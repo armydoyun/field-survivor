@@ -1,0 +1,108 @@
+import { MODIFIER_LABELS, STAT_LABELS } from '../data/labels.ts';
+import type { Label } from '../data/labels.ts';
+import { passiveData } from '../data/passives.ts';
+import type { ModifierId, StatId } from '../data/schema.ts';
+import { weaponData } from '../data/weapons.ts';
+import { levelStats } from '../sim/index.ts';
+import type { Choice, PassiveId, WeaponId, WeaponStats } from '../sim/types.ts';
+
+/** 카드 한 장에 쓰는 글. 숫자는 모두 데이터에서 만든다. */
+export interface CardText {
+  badge: string;
+  title: string;
+  /** "지금 → 다음" 한 줄 */
+  change: string;
+  text: string;
+}
+
+/** 처음 얻는 무기의 카드에 보이는 칸 */
+const FIRST_STATS: readonly StatId[] = ['damage', 'interval', 'radius'];
+
+function round(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
+
+export function formatValue(value: number, unit: Label['unit']): string {
+  if (unit === 'percent') return `${value < 0 ? '-' : '+'}${round(Math.abs(value) * 100)}%`;
+  if (unit === 'seconds') return `${round(value)}초`;
+  if (unit === 'degrees') return `${round(value)}°`;
+  return round(value);
+}
+
+function statChanges(before: WeaponStats, after: WeaponStats): string {
+  const parts: string[] = [];
+  for (const key of Object.keys(STAT_LABELS) as StatId[]) {
+    const label = STAT_LABELS[key];
+    if (!label || before[key] === after[key]) continue;
+    const from = formatValue(before[key], label.unit);
+    parts.push(`${label.name} ${from} → ${formatValue(after[key], label.unit)}`);
+  }
+  return parts.join(' · ');
+}
+
+function weaponCard(id: WeaponId, level: number): CardText {
+  const data = weaponData(id);
+  const { name, text } = data;
+  const after = levelStats(data, level);
+  if (level > 1) {
+    const change = statChanges(levelStats(data, level - 1), after);
+    return { badge: `무기 Lv${level}`, title: name, change, text };
+  }
+  const parts: string[] = [];
+  for (const key of FIRST_STATS) {
+    const label = STAT_LABELS[key];
+    // 반경은 범위가 있는 무기에서만 뜻이 있다.
+    if (!label || after[key] === 0 || (key === 'radius' && !data.areaStats.includes(key))) continue;
+    parts.push(`${label.name} ${formatValue(after[key], label.unit)}`);
+  }
+  return { badge: '새 무기', title: name, change: parts.join(' · '), text };
+}
+
+export function passiveChange(id: PassiveId, level: number): string {
+  const { perLevel } = passiveData(id);
+  const parts = (Object.keys(perLevel) as ModifierId[]).map((key) => {
+    const { name, unit } = MODIFIER_LABELS[key];
+    const step = perLevel[key] ?? 0;
+    const after = formatValue(step * level, unit);
+    if (level === 1) return `${name} ${after}`;
+    return `${name} ${formatValue(step * (level - 1), unit)} → ${after}`;
+  });
+  return parts.join(' · ');
+}
+
+function evolveCard(id: WeaponId, branch: 'A' | 'B'): CardText {
+  const data = weaponData(id);
+  const evolution = data.evolutions?.[branch];
+  if (!evolution) throw new Error(`완성형 데이터가 없다: ${id} ${branch}`);
+  const before = levelStats(data, data.levels.length);
+  const change = statChanges(before, { ...before, ...evolution.stats });
+  return { badge: `${data.name} 완성형`, title: evolution.name, change, text: evolution.text };
+}
+
+export function cardText(choice: Choice): CardText {
+  switch (choice.kind) {
+    case 'weapon':
+      return weaponCard(choice.id, choice.level);
+    case 'passive': {
+      const { name, text } = passiveData(choice.id);
+      const badge = choice.level === 1 ? '새 도구' : `도구 Lv${choice.level}`;
+      return { badge, title: name, change: passiveChange(choice.id, choice.level), text };
+    }
+    case 'evolve':
+      return evolveCard(choice.id, choice.branch);
+    case 'heal':
+      return {
+        badge: '쉬어 가기',
+        title: '숨 고르기',
+        change: `체력 +${choice.amount}`,
+        text: '잃은 체력을 되찾는다.',
+      };
+    case 'gold':
+      return {
+        badge: '쉬어 가기',
+        title: '잔돈',
+        change: `골드 +${choice.amount}`,
+        text: '판이 끝나면 받는다.',
+      };
+  }
+}
