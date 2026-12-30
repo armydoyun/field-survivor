@@ -54,20 +54,21 @@ export function damageEnemy(
   state.events.push({ type: 'hit', target: enemy.id, source, x: enemy.x, y: enemy.y, amount });
 }
 
-/** 태어나는 시각의 체력 · 피해 배율. 보스는 표의 값 그대로다. */
-function scaling(state: GameState, boss: boolean): { hp: number; damage: number } {
-  const minutes = boss ? 0 : state.time / SECONDS_PER_MINUTE;
-  return {
-    hp: 1 + SCALING.hpLinear * minutes + SCALING.hpQuadratic * minutes ** 2,
-    damage: 1 + SCALING.damageLinear * minutes,
-  };
+/** 이 시각에 태어나는 일반 적의 체력 배율. 올가미 피해도 같은 배율로 커진다. */
+export function hpScale(time: number): number {
+  const minutes = time / SECONDS_PER_MINUTE;
+  return 1 + SCALING.hpLinear * minutes + SCALING.hpQuadratic * minutes ** 2;
+}
+
+function damageScale(time: number): number {
+  return 1 + (SCALING.damageLinear * time) / SECONDS_PER_MINUTE;
 }
 
 export function spawnEnemy(state: GameState, type: FoeId, x: number, y: number): Enemy {
   const boss = BOSSES.find((data) => data.id === type);
   const data = boss ?? enemyData(type);
-  const scale = scaling(state, boss !== undefined);
-  const hp = data.hp * scale.hp;
+  // 보스의 체력과 피해는 표의 값 그대로다.
+  const hp = data.hp * (boss ? 1 : hpScale(state.time));
   const enemy: Enemy = {
     id: takeId(state),
     type,
@@ -80,7 +81,7 @@ export function spawnEnemy(state: GameState, type: FoeId, x: number, y: number):
     hp,
     maxHp: hp,
     speed: data.speed,
-    damage: data.damage * scale.damage,
+    damage: data.damage * (boss ? 1 : damageScale(state.time)),
     xp: data.xp,
     heavy: data.heavy ?? false,
     angle: Math.atan2(state.player.y - y, state.player.x - x),

@@ -5,4 +5,4 @@ export { createRun } from './state.ts';
 export { step } from './step.ts';
 export { magnetRadius } from './systems/pickups.ts';
 export { choose, earnedGold, reroll } from './systems/progression.ts';
-export { loopDamage } from './systems/trail.ts';
+export { loopBossDamage, loopDamage } from './systems/trail.ts';

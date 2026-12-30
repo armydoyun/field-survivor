@@ -1,4 +1,5 @@
 import { bossData } from '../../data/bosses.ts';
+import { LOOP } from '../../data/rules.ts';
 import { addPickup } from '../drops.ts';
 import { enemyDef } from '../enemies/index.ts';
 import type { BossId, Enemy, GameState, SimContext } from '../types.ts';
@@ -31,9 +32,10 @@ function bury(ctx: SimContext, enemy: Enemy): void {
     angle: enemy.angle,
   });
   if (enemy.xp > 0) {
-    const drop = addPickup(state, 'xp', enemy.x, enemy.y, enemy.xp);
-    // 올가미로 지웠으면 주우러 갈 것 없이 이 틱에 바로 먹는다.
-    drop.absorbed = enemy.killer === 'loop';
+    // 올가미로 지웠으면 더 많이, 주우러 갈 것 없이 이 틱에 바로 먹는다.
+    const looped = enemy.killer === 'loop';
+    const value = enemy.xp * (looped ? LOOP.xpRate : 1);
+    addPickup(state, 'xp', enemy.x, enemy.y, value).absorbed = looped;
   }
   if (enemy.rank === 'elite') addPickup(state, 'chest', enemy.x, enemy.y, 0);
   if (enemy.rank === 'boss') fellBoss(state, enemy.type as BossId);

@@ -29,6 +29,11 @@ export function formatValue(value: number, unit: Label['unit']): string {
   return round(value);
 }
 
+/** 도구와 영구 강화처럼 더해지는 값. 언제나 부호를 붙인다. */
+export function formatBonus(value: number, unit: Label['unit']): string {
+  return unit === 'percent' ? formatValue(value, unit) : `+${formatValue(value, unit)}`;
+}
+
 function statChanges(before: WeaponStats, after: WeaponStats): string {
   const parts: string[] = [];
   for (const key of Object.keys(STAT_LABELS) as StatId[]) {
@@ -63,9 +68,9 @@ export function passiveChange(id: PassiveId, level: number): string {
   const parts = (Object.keys(perLevel) as ModifierId[]).map((key) => {
     const { name, unit } = MODIFIER_LABELS[key];
     const step = perLevel[key] ?? 0;
-    const after = formatValue(step * level, unit);
+    const after = formatBonus(step * level, unit);
     if (level === 1) return `${name} ${after}`;
-    return `${name} ${formatValue(step * (level - 1), unit)} → ${after}`;
+    return `${name} ${formatBonus(step * (level - 1), unit)} → ${after}`;
   });
   return parts.join(' · ');
 }

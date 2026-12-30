@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { LOOP } from '../src/data/rules.ts';
 import { damageEnemy, spawnEnemy, addHazard } from '../src/sim/context.ts';
 import { addPickup } from '../src/sim/drops.ts';
-import { loopDamage } from '../src/sim/index.ts';
+import { loopBossDamage } from '../src/sim/index.ts';
 import type { GameState, Input } from '../src/sim/types.ts';
 import { DOWN, LEFT, RIGHT, STILL, UP, draw, emptyRun, hold, only, travel } from './helpers.ts';
 
@@ -121,7 +121,22 @@ test('보스는 올가미 피해의 절반만 받는다', () => {
   enemy.rank = 'boss';
   enemy.hp = 1000;
   draw(state, square(125));
-  assert.equal(1000 - enemy.hp, loopDamage(state) * LOOP.bossRate);
+  assert.equal(1000 - enemy.hp, loopBossDamage(state));
+});
+
+test('올가미 피해는 적 체력과 같은 배율로 커져 어느 시각의 적이든 한 번에 지운다', () => {
+  for (const minute of [0, 5, 10, 15]) {
+    const state = emptyRun();
+    state.time = minute * 60;
+    const foe = pin(state, 60, 60);
+    const boss = pin(state, 90, 60);
+    Object.assign(boss, { rank: 'boss', hp: 1000 });
+    const [loop] = only(draw(state, square(125)), 'loop');
+    assert.equal(loop.kills, 1, `${minute}분`);
+    assert.ok(foe.hp <= 0);
+    // 보스에게는 시각과 관계없이 같은 피해가 들어간다.
+    assert.equal(1000 - boss.hp, (LOOP.damage + LOOP.damagePerLevel) * LOOP.bossRate);
+  }
 });
 
 test('안의 경험치는 바로 먹고 적 탄은 사라진다', () => {
@@ -147,16 +162,20 @@ test('안의 경험치는 바로 먹고 적 탄은 사라진다', () => {
 
 test('올가미로 지운 적의 경험치는 바로 들어오고, 무기로 지운 것은 바닥에 남는다', () => {
   const state = emptyRun();
-  pin(state, 90, 90).xp = 3;
+  pin(state, 90, 90).xp = 2;
   const other = pin(state, 90, -200);
   const [loop] = only(draw(state, square(175)), 'loop');
   assert.equal(loop.kills, 1);
   assert.equal(loop.absorbed, 1);
-  assert.equal(state.player.xp, 3);
+  // 올가미로 지운 적은 경험치를 50% 더 준다.
+  assert.equal(state.player.xp, 2 * LOOP.xpRate);
   assert.equal(state.pickups.length, 0);
   damageEnemy(state, other, 999, 'pencil');
   hold(state, STILL, 1);
-  assert.equal(state.pickups.length, 1);
+  assert.deepEqual(
+    state.pickups.map((pickup) => pickup.value),
+    [other.xp],
+  );
 });
 
 test('고리가 닫히면 0.5초 동안 맞지 않는다', () => {

@@ -3,7 +3,7 @@ import { bossData } from '../data/bosses.ts';
 import { MODIFIER_LABELS } from '../data/labels.ts';
 import type { ModifierId } from '../data/schema.ts';
 import { weaponData } from '../data/weapons.ts';
-import { formatValue } from './cards.ts';
+import { formatBonus } from './cards.ts';
 import { button, clock, h, primary } from './dom.ts';
 import type { ScreenData, SettingKey, UiActions, UpgradeRow } from './view.ts';
 
@@ -79,10 +79,7 @@ function effect({ item, level, price }: UpgradeRow): string {
   return (Object.keys(item.perLevel) as ModifierId[])
     .map((key) => {
       const { name, unit } = MODIFIER_LABELS[key];
-      const at = (times: number) => {
-        const value = (item.perLevel[key] ?? 0) * times;
-        return unit === 'percent' ? formatValue(value, unit) : `+${formatValue(value, unit)}`;
-      };
+      const at = (times: number) => formatBonus((item.perLevel[key] ?? 0) * times, unit);
       return price === null ? `${name} ${at(level)}` : `${name} ${at(level)} → ${at(level + 1)}`;
     })
     .join(' · ');

@@ -1,0 +1,91 @@
+/** 봇 한 판을 끝까지 돌리고 균형을 볼 때 쓰는 것만 추린다. */
+import { TICK } from '../../src/data/rules.ts';
+import { choose, createRun, step } from '../../src/sim/index.ts';
+import type { BossId, DamageSource, GameState, MetaId } from '../../src/sim/types.ts';
+import { createBot } from './bot.ts';
+import type { BotKind } from './bot.ts';
+
+export interface PlaySpec {
+  seed: number;
+  bot: BotKind;
+  minutes: number;
+  god: boolean;
+  meta: Partial<Record<MetaId, number>>;
+}
+
+export interface Report {
+  spec: PlaySpec;
+  character: string;
+  status: GameState['status'];
+  minutes: number;
+  level: number;
+  /** 매분의 레벨. levels[5]는 5분 */
+  levels: number[];
+  kills: number;
+  loops: number;
+  loopKills: number;
+  loopBest: number;
+  damage: Partial<Record<DamageSource, number>>;
+  /** 무기를 들고 있던 시간(분) */
+  held: Partial<Record<DamageSource, number>>;
+  build: string;
+  /** 보스마다 나타난 뒤 잡기까지(초). 못 잡았으면 없다. */
+  bosses: Partial<Record<BossId, number>>;
+  /** 무엇에 맞았는지 모르므로 맞은 횟수만 센다. */
+  hurts: number;
+}
+
+const CHARACTER_ORDER = ['clerk', 'drafter', 'librarian'] as const;
+const TICKS_PER_MINUTE = Math.round(60 / TICK);
+
+/** 규칙이 망가지면 여기서 멈춘다. */
+function verify(state: GameState): void {
+  const bodies = [state.player, ...state.enemies, ...state.shots];
+  if (bodies.every((body) => Number.isFinite(body.x) && Number.isFinite(body.y))) return;
+  throw new Error(`좌표가 깨졌다: ${state.time.toFixed(1)}초`);
+}
+
+export function play(spec: PlaySpec): Report {
+  const characterId = CHARACTER_ORDER[(spec.seed - 1) % CHARACTER_ORDER.length];
+  const state = createRun({ seed: spec.seed, characterId, meta: spec.meta });
+  const bot = createBot(spec.bot, spec.seed);
+  const levels = [1];
+  const spawned: Partial<Record<BossId, number>> = {};
+  const bosses: Report['bosses'] = {};
+  const held: Report['held'] = {};
+  let hurts = 0;
+  const over = () => state.status === 'dead' || state.status === 'won';
+  for (let tick = 1; tick <= spec.minutes * TICKS_PER_MINUTE && !over(); tick += 1) {
+    if (spec.god) state.player.invulnerable = 1;
+    step(state, bot.move(state));
+    for (const event of state.events) {
+      if (event.type === 'hurt') hurts += 1;
+      if (event.type !== 'boss') continue;
+      if (event.phase === 'spawn') spawned[event.boss] = state.time;
+      else bosses[event.boss] = state.time - (spawned[event.boss] ?? 0);
+    }
+    for (const slot of state.weapons) held[slot.id] = (held[slot.id] ?? 0) + 1 / TICKS_PER_MINUTE;
+    while (state.choices) choose(state, bot.pick(state));
+    if (tick % TICKS_PER_MINUTE !== 0) continue;
+    levels.push(state.player.level);
+    verify(state);
+  }
+  const { stats, player } = state;
+  return {
+    spec,
+    character: characterId,
+    status: state.status,
+    minutes: state.time / 60,
+    level: player.level,
+    levels,
+    kills: stats.kills,
+    loops: stats.loops,
+    loopKills: stats.loopKills,
+    loopBest: stats.loopBest,
+    damage: stats.damage,
+    held,
+    build: state.weapons.map((slot) => `${slot.id}${slot.evolution ?? slot.level}`).join(' '),
+    bosses,
+    hurts,
+  };
+}

@@ -1,5 +1,5 @@
 import { LOOP, TICK } from '../../data/rules.ts';
-import { damageEnemy } from '../context.ts';
+import { damageEnemy, hpScale } from '../context.ts';
 import { addPickup } from '../drops.ts';
 import { distance, isInside, touchesPolygon } from '../geometry.ts';
 import { findLoop, trimTrail } from '../loop.ts';
@@ -17,20 +17,29 @@ function extend(points: Point[], head: Point): void {
   points.push({ x: head.x, y: head.y });
 }
 
-export function loopDamage(state: GameState): number {
+function baseDamage(state: GameState): number {
   const base = LOOP.damage + LOOP.damagePerLevel * state.player.level;
   return base * (1 + state.mods.loopDamage);
 }
 
+/** 일반 적과 정예가 받는 피해. 적 체력과 같은 시간 배율로 커져 끝까지 한 번에 지운다. */
+export function loopDamage(state: GameState): number {
+  return baseDamage(state) * hpScale(state.time);
+}
+
+/** 보스의 체력에는 시간 배율이 없으므로 올가미도 배율 없이 들어간다. */
+export function loopBossDamage(state: GameState): number {
+  return baseDamage(state) * LOOP.bossRate;
+}
+
 function eraseEnemies(state: GameState, loop: readonly Point[]): { hits: number; kills: number } {
-  const amount = loopDamage(state);
+  const [normal, boss] = [loopDamage(state), loopBossDamage(state)];
   let hits = 0;
   let kills = 0;
   for (const enemy of state.enemies) {
     if (enemy.hp <= 0 || !touchesPolygon(enemy, enemy.radius, loop)) continue;
-    const rate =
-      (enemy.rank === 'boss' ? LOOP.bossRate : 1) * (enemy.marked > 0 ? LOOP.markedRate : 1);
-    damageEnemy(state, enemy, amount * rate, 'loop');
+    const amount = enemy.rank === 'boss' ? boss : normal;
+    damageEnemy(state, enemy, amount * (enemy.marked > 0 ? LOOP.markedRate : 1), 'loop');
     hits += 1;
     if (enemy.hp <= 0) kills += 1;
   }

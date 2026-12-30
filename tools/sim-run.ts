@@ -1,179 +1,157 @@
 /**
- * 봇 자동 플레이. 화면 없이 규칙만 돌려 균형을 본다.
- *   npm run sim -- [판 수=6] [최대 분=8] [loop|kite|both] [god]
+ * 봇 자동 플레이. 화면 없이 규칙만 돌려 균형을 본다. 판마다 일꾼을 나눠 동시에 돌린다.
+ *   npm run sim -- [판 수=12] [최대 분=20] [loop|kite|both] [god] [meta]
+ *   npm run sim -- weapons      무기마다 하나만 들었을 때의 힘(레벨 1 · 3 · 5 · 완성형)
  *
- * god   점검용 무적. 15분을 넘겨 최종 보스까지 오류 없이 가는지 본다(균형 수치로 쓰지 않는다).
- *
- * loop  곁에 셋 이상 모이면 그 둘레로 네모를 그려 올가미를 쓴다.
- * kite  피하며 경험치만 줍는다. 올가미는 발동하지 않는다(판정을 막아 둔다).
+ * god   점검용 무적. 최종 보스까지 오류 없이 가는지, 레벨 곡선이 어떤지 본다.
+ * meta  영구 강화를 모두 끝까지 올리고 시작한다.
  */
-import { PLAYER, TICK } from '../src/data/rules.ts';
-import { choose, createRun, step } from '../src/sim/index.ts';
-import type { GameState, Input, Point } from '../src/sim/types.ts';
+import { META } from '../src/data/meta.ts';
+import { WEAPONS } from '../src/data/weapons.ts';
+import type { Branch, DamageSource } from '../src/sim/types.ts';
+import type { BenchSpec } from './sim/bench.ts';
+import type { BotKind } from './sim/bot.ts';
+import type { PlaySpec, Report } from './sim/play.ts';
+import { benchAll, playAll } from './sim/pool.ts';
 
-type Bot = 'loop' | 'kite';
+function median(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = sorted.length / 2;
+  if (sorted.length === 0) return NaN;
+  return (sorted[Math.floor(middle)] + sorted[Math.ceil(middle) - 1]) / 2;
+}
 
-const DIRECTIONS: Input[] = [
-  { x: 1, y: 0 },
-  { x: 1, y: 1 },
-  { x: 0, y: 1 },
-  { x: -1, y: 1 },
-  { x: -1, y: 0 },
-  { x: -1, y: -1 },
-  { x: 0, y: -1 },
-  { x: 1, y: -1 },
-];
+const percent = (value: number) => `${(100 * value).toFixed(0)}%`;
 
-/** 그 방향으로 조금 갔을 때 적과 얼마나 가까워지는지. 클수록 위험하다. */
-function danger(state: GameState, input: Input): number {
-  const reach = 45 / Math.hypot(input.x, input.y);
-  const x = state.player.x + input.x * reach;
-  const y = state.player.y + input.y * reach;
-  let total = 0;
-  for (const enemy of state.enemies) {
-    const gap = Math.hypot(enemy.x - x, enemy.y - y) - enemy.radius - PLAYER.radius;
-    if (gap < 90) total += (90 - Math.max(gap, 0)) ** 2;
+/** 판마다 한 줄 */
+function line(report: Report): string {
+  const { spec, character, status, minutes, level, bosses, build } = report;
+  const felled = Object.entries(bosses).map(([id, time]) => `${id} ${time.toFixed(0)}초`);
+  return (
+    `  ${character.padEnd(9)} 시드 ${String(spec.seed).padStart(2)} · ${status.padEnd(7)}` +
+    ` ${minutes.toFixed(1).padStart(4)}분 · Lv${String(level).padStart(2)}` +
+    ` · 올가미 ${percent(report.loopKills / Math.max(1, report.kills)).padStart(3)}` +
+    ` · ${felled.join(', ') || '보스 없음'} · ${build}`
+  );
+}
+
+/** 무기마다 들고 있던 1분 동안 준 피해를, 같은 판의 무기 평균으로 나눈 값의 중앙값 */
+function weaponShares(reports: readonly Report[]): string {
+  const rates = new Map<string, number[]>();
+  for (const { damage, held } of reports) {
+    const ids = (Object.keys(held) as DamageSource[]).filter((id) => (held[id] ?? 0) > 1);
+    const rate = (id: DamageSource) => (damage[id] ?? 0) / (held[id] ?? 1);
+    const mean = ids.reduce((sum, id) => sum + rate(id), 0) / Math.max(1, ids.length);
+    for (const id of ids) rates.set(id, [...(rates.get(id) ?? []), rate(id) / mean]);
   }
-  return total;
+  return WEAPONS.map(({ id }) => `${id} ${median(rates.get(id) ?? []).toFixed(2)}`).join(' · ');
 }
 
-/** 가려는 쪽(goal, 라디안)에서 덜 벗어나면서 덜 위험한 방향 */
-function steer(state: GameState, goal: number): Input {
-  let best = DIRECTIONS[0];
-  let bestScore = Infinity;
-  for (const input of DIRECTIONS) {
-    const off = 1 - Math.cos(Math.atan2(input.y, input.x) - goal);
-    const score = danger(state, input) + off * 1500;
-    if (score < bestScore) {
-      best = input;
-      bestScore = score;
-    }
-  }
-  return best;
-}
-
-function angleTo(state: GameState, target: Point): number {
-  return Math.atan2(target.y - state.player.y, target.x - state.player.x);
-}
-
-function nearest<T extends Point>(state: GameState, items: readonly T[]): T | undefined {
-  const gap = (item: Point) => Math.hypot(item.x - state.player.x, item.y - state.player.y);
-  return items.reduce<T | undefined>((a, b) => (a && gap(a) <= gap(b) ? a : b), undefined);
-}
-
-/** 네모 한 변의 길이와 그동안의 틱 수 */
-const SIDE = 125;
-const SIDE_TICKS = Math.round(SIDE / (PLAYER.speed * TICK));
-
-/** 지금 자리를 모서리로 하는 여덟 네모 가운데 적이 가장 많이 드는 것. 3마리는 되어야 그린다. */
-function planSquare(state: GameState): Input[] {
-  let best: Input[] = [];
-  let most = 2;
-  for (const sx of [-1, 1] as const) {
-    for (const sy of [-1, 1] as const) {
-      const caught = state.enemies.filter((enemy) => {
-        const x = (enemy.x - state.player.x) * sx;
-        const y = (enemy.y - state.player.y) * sy;
-        return x > 15 && x < SIDE + 60 && y > 15 && y < SIDE + 60;
-      }).length;
-      if (caught <= most) continue;
-      most = caught;
-      const across: Input = { x: sx, y: 0 };
-      const down: Input = { x: 0, y: sy };
-      const back: Input = { x: sx === 1 ? -1 : 1, y: 0 };
-      const up: Input = { x: 0, y: sy === 1 ? -1 : 1 };
-      best =
-        Math.abs(state.player.facing.x) > 0.5 ? [across, down, back, up] : [down, across, up, back];
-    }
-  }
-  return best.flatMap((input) => Array<Input>(SIDE_TICKS).fill(input));
-}
-
-/** 보스와 이 거리 안에 머문다. 무기 사거리 안이어야 잡는다. */
-const BOSS_GAP = 150;
-
-/** 덜 위험한 쪽으로 가며 떨어진 경험치를 줍는다. 보스가 있으면 사거리 안으로 간다. */
-function gather(state: GameState): Input {
-  const boss = state.enemies.find((enemy) => enemy.rank === 'boss');
-  if (boss) {
-    const gap = Math.hypot(boss.x - state.player.x, boss.y - state.player.y);
-    const toward = angleTo(state, boss);
-    // 가까우면 옆으로 돌고 멀면 다가간다.
-    return steer(state, gap > BOSS_GAP ? toward : toward + Math.PI / 2);
-  }
-  const pickup = nearest(state, state.pickups);
-  return steer(state, pickup ? angleTo(state, pickup) : state.time / 2);
-}
-
-/** 적 하나와 거의 닿을 만큼의 위험 */
-const BLOCKED = 6500;
-
-/** 규칙이 망가지면 여기서 멈춘다. */
-function verify(state: GameState): void {
-  const bodies = [state.player, ...state.enemies, ...state.shots];
-  if (bodies.every((body) => Number.isFinite(body.x) && Number.isFinite(body.y))) return;
-  throw new Error(`좌표가 깨졌다: ${state.time.toFixed(1)}초`);
-}
-
-const CHARACTER_ORDER = ['clerk', 'drafter', 'librarian'] as const;
-
-function play(seed: number, bot: Bot, maxMinutes: number, god: boolean): GameState {
-  const characterId = CHARACTER_ORDER[(seed - 1) % CHARACTER_ORDER.length];
-  const state = createRun({ seed, characterId, meta: {} });
-  let input = DIRECTIONS[0];
-  let plan: Input[] = [];
-  const over = () => state.status === 'dead' || state.status === 'won';
-  for (let tick = 0; tick < maxMinutes * 3600 && !over(); tick += 1) {
-    if (god) state.player.invulnerable = 1;
-    if (tick % 600 === 0) verify(state);
-    if (bot === 'kite') state.trail.cooldown = 1;
-    if (state.trail.cooldown > 0) plan = [];
-    else if (plan.length === 0 && tick % 6 === 0) plan = planSquare(state);
-    // 길이 막히면 그리다 만다. 사람도 부딪히면서까지 네모를 완성하지는 않는다.
-    if (plan.length > 0 && danger(state, plan[0]) > BLOCKED) plan = [];
-    const next = plan.shift();
-    if (next) input = next;
-    else if (tick % 6 === 0) input = gather(state);
-    step(state, input);
-    while (state.choices) choose(state, tick % state.choices.length);
-  }
-  return state;
-}
-
-function summarize(bot: Bot, runs: readonly GameState[]): void {
-  const mean = (pick: (state: GameState) => number) =>
-    (runs.reduce((sum, state) => sum + pick(state), 0) / runs.length).toFixed(1);
-  const share = (state: GameState) => {
-    const total = Object.values(state.stats.damage).reduce((sum, value) => sum + value, 0);
-    return (100 * (state.stats.damage.loop ?? 0)) / Math.max(1, total);
+function summarize(bot: BotKind, reports: readonly Report[]): void {
+  const middle = (pick: (report: Report) => number) => median(reports.map(pick));
+  const won = reports.filter(({ status }) => status === 'won');
+  const minutes = reports.map((report) => report.minutes);
+  const share = ({ damage }: Report) => {
+    const total = Object.values(damage).reduce((sum, value) => sum + value, 0);
+    return (damage.loop ?? 0) / Math.max(1, total);
   };
   console.log(
-    `${bot.padEnd(5)} 버틴 분 ${mean((state) => state.time / 60)}` +
-      ` (최소 ${(Math.min(...runs.map((state) => state.time)) / 60).toFixed(1)})` +
-      ` · 레벨 ${mean((state) => state.player.level)}` +
-      ` · 처치 ${mean((state) => state.stats.kills)}` +
-      ` · 올가미 ${mean((state) => state.stats.loops)}회` +
-      ` · 한 번 최고 ${mean((state) => state.stats.loopBest)}` +
-      ` · 올가미 피해 비중 ${mean(share)}%`,
+    `${bot} 중앙값: ${middle((report) => report.minutes).toFixed(1)}분` +
+      ` (${Math.min(...minutes).toFixed(1)} ~ ${Math.max(...minutes).toFixed(1)})` +
+      ` · 레벨 ${middle((report) => report.level)}` +
+      ` · 클리어 ${won.length}/${reports.length}` +
+      ` · 처치 ${middle((report) => report.kills).toFixed(0)}` +
+      ` · 올가미 ${middle((report) => report.loops)}회` +
+      ` · 처치 중 올가미 ${percent(middle((report) => report.loopKills / Math.max(1, report.kills)))}` +
+      ` · 피해 중 올가미 ${percent(middle(share))}` +
+      ` · 한 번 최고 ${middle((report) => report.loopBest)}` +
+      ` · 맞은 횟수/분 ${middle((report) => report.hurts / report.minutes).toFixed(1)}`,
   );
+  const at = [1, 2, 3, 5, 7, 10, 12, 15].map((minute) => {
+    const levels = reports.flatMap(({ levels }) => levels[minute] ?? []);
+    return levels.length > 0 ? `${minute}분 ${median(levels)}` : '';
+  });
+  console.log(`  레벨 곡선(살아 있는 판): ${at.filter(Boolean).join(' · ')}`);
+  const bosses = (['crumple', 'spill', 'shredder'] as const).map((id) => {
+    const times = reports.flatMap((report) => report.bosses[id] ?? []);
+    return `${id} ${times.length}판 ${times.length > 0 ? median(times).toFixed(0) : '-'}초`;
+  });
+  console.log(`  보스 처치: ${bosses.join(' · ')}`);
+  console.log(`  들고 있던 시간당 피해(그 판 평균 = 1): ${weaponShares(reports)}`);
 }
 
-/** 판마다 한 줄. 어떻게 끝났고 어느 보스를 잡았는지 */
-function report(state: GameState): void {
-  const build = state.weapons.map((slot) => `${slot.id}${slot.evolution ?? slot.level}`).join(' ');
-  console.log(
-    `  ${state.config.characterId.padEnd(9)} 시드 ${state.config.seed} · ${state.status.padEnd(7)}` +
-      ` ${(state.time / 60).toFixed(1)}분 · Lv${state.player.level}` +
-      ` · 보스 ${state.stats.bosses.join(',') || '없음'} · ${build}`,
+/** 레벨과 그 레벨쯤의 시각 */
+const STAGES: readonly { level: number; branch: Branch | null; minute: number }[] = [
+  { level: 1, branch: null, minute: 1 },
+  { level: 3, branch: null, minute: 4 },
+  { level: 5, branch: null, minute: 7 },
+  { level: 5, branch: 'A', minute: 10 },
+  { level: 5, branch: 'B', minute: 10 },
+];
+const BENCH_SEEDS = 4;
+
+async function weapons(): Promise<void> {
+  const specs = WEAPONS.flatMap(({ id }) =>
+    STAGES.flatMap(({ level, branch, minute }) =>
+      Array.from({ length: BENCH_SEEDS }, (_, seed): BenchSpec => ({
+        weapon: id,
+        level,
+        evolution: branch,
+        minute,
+        seconds: 60,
+        seed: seed + 1,
+      })),
+    ),
   );
+  const results = await benchAll(specs);
+  const dps = (id: string, stage: (typeof STAGES)[number]) => {
+    const mine = results.filter(
+      ({ spec }) =>
+        spec.weapon === id && spec.level === stage.level && spec.evolution === stage.branch,
+    );
+    return mine.reduce((sum, result) => sum + result.dps, 0) / mine.length;
+  };
+  // 완성형 열여섯은 서로 견준다.
+  const evolved = STAGES.filter((stage) => stage.branch !== null);
+  const base = STAGES.map((stage) => {
+    const pool = stage.branch ? evolved : [stage];
+    return median(pool.flatMap((item) => WEAPONS.map(({ id }) => dps(id, item))));
+  });
+  console.log('무기 하나만 들었을 때 초당 피해(중앙값의 몇 배)');
+  for (const { id } of WEAPONS) {
+    const cells = STAGES.map((stage, index) => {
+      const value = dps(id, stage);
+      const name = stage.branch ?? `Lv${stage.level}`;
+      return `${name} ${value.toFixed(0).padStart(4)} (${(value / base[index]).toFixed(2)})`;
+    });
+    console.log(`  ${id.padEnd(8)} ${cells.join(' · ')}`);
+  }
 }
 
-const [count = '6', minutes = '8', only, mode] = process.argv.slice(2);
-for (const bot of ['loop', 'kite'] as const) {
-  if (only && only !== 'both' && only !== bot) continue;
-  const runs = Array.from({ length: Number(count) }, (_, index) =>
-    play(index + 1, bot, Number(minutes), mode === 'god'),
+async function runs(args: readonly string[]): Promise<void> {
+  const numbers = args.filter((arg) => /^\d+$/.test(arg)).map(Number);
+  const [count = 12, minutes = 20] = numbers;
+  const bots = (['loop', 'kite'] as const).filter(
+    (bot) => args.includes(bot) || !args.some((arg) => arg === 'loop' || arg === 'kite'),
   );
-  runs.forEach(report);
-  summarize(bot, runs);
+  const full = Object.fromEntries(META.map((item) => [item.id, item.maxLevel]));
+  const specs = bots.flatMap((bot) =>
+    Array.from({ length: count }, (_, index): PlaySpec => ({
+      seed: index + 1,
+      bot,
+      minutes,
+      god: args.includes('god'),
+      meta: args.includes('meta') ? full : {},
+    })),
+  );
+  const reports = await playAll(specs);
+  for (const bot of bots) {
+    const mine = reports.filter(({ spec }) => spec.bot === bot);
+    if (args.includes('each') || count <= 12) mine.forEach((report) => console.log(line(report)));
+    summarize(bot, mine);
+  }
 }
+
+const args = process.argv.slice(2);
+if (args.includes('weapons')) await weapons();
+else await runs(args);

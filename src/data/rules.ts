@@ -28,7 +28,10 @@ export const LOOP = {
   minArea: 2500,
   damage: 30,
   damagePerLevel: 6,
+  /** 보스에게는 시간 배율 없이 이 비율만 들어간다. */
   bossRate: 0.5,
+  /** 올가미로 지운 적이 주는 경험치의 배율 */
+  xpRate: 1.5,
   cooldown: 1.5,
   /** 형광펜 '표시'가 붙은 적이 받는 올가미 피해 배율 */
   markedRate: 2,

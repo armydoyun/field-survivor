@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BOSSES, CRUMPLE, SHREDDER, SPILL } from '../src/data/bosses.ts';
-import { LOOP } from '../src/data/rules.ts';
 import { addHazard, damageEnemy, spawnEnemy } from '../src/sim/context.ts';
 import { BOSS_DEFS } from '../src/sim/bosses/index.ts';
-import { loopDamage } from '../src/sim/index.ts';
+import { loopBossDamage } from '../src/sim/index.ts';
 import type { BossId, Enemy, GameState } from '../src/sim/types.ts';
 import { STILL, emptyRun, hold, only, travel } from './helpers.ts';
 
@@ -114,7 +113,7 @@ test('보스는 멈칫하지 않고, 올가미는 절반만 들어간다', () =>
     travel(state, { x: 0, y: -1 }, 125),
   ].flat();
   const hit = only(events, 'hit').find((event) => event.source === 'loop');
-  assert.equal(hit?.amount, loopDamage(state) * LOOP.bossRate);
+  assert.equal(hit?.amount, loopBossDamage(state));
 });
 
 test('보스를 잡으면 기록과 골드가 남고 그 보스의 탄이 사라진다', () => {

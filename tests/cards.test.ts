@@ -26,6 +26,12 @@ test('도구 카드는 레벨만큼 곱한 비율을 적는다', () => {
   );
 });
 
+test('더해지는 도구 수치에는 처음부터 +가 붙는다', () => {
+  const { change } = cardText({ kind: 'passive', id: 'bandage', level: 1 });
+  const { maxHp, regen } = passiveData('bandage').perLevel;
+  assert.equal(change, `최대 체력 +${maxHp} · 초당 회복 +${regen}`);
+});
+
 test('값은 단위에 맞게 적는다', () => {
   assert.equal(formatValue(-0.07, 'percent'), '-7%');
   assert.equal(formatValue(0.3, 'percent'), '+30%');

@@ -136,7 +136,7 @@ export function createHud(): Hud {
       ready.hidden = !waiting;
       coach.hidden = stats.loops > 0;
       const sound = settings.sound ? '켜짐' : '꺼짐';
-      setText(keys, `ESC 일시정지 · F9 숨기기 · M 소리 ${sound}(준비 중)`);
+      setText(keys, `ESC 일시정지 · F9 숨기기 · M 소리 ${sound}`);
     },
   };
 }
