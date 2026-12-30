@@ -8,12 +8,29 @@ export function movePlayer(state: GameState, input: Input): void {
   player.invulnerable = Math.max(0, player.invulnerable - TICK);
   player.hp = Math.min(player.maxHp, player.hp + mods.regen * TICK);
   player.moving = input.x !== 0 || input.y !== 0;
-  if (!player.moving) return;
+  if (player.moving) walk(state, input);
+  drag(state);
+}
 
+function walk(state: GameState, input: Input): void {
+  const { player, mods } = state;
   // 대각선으로도 같은 빠르기
   const length = Math.hypot(input.x, input.y);
   player.facing = { x: input.x / length, y: input.y / length };
   const step = PLAYER.speed * (1 + mods.speed) * TICK;
   player.x += player.facing.x * step;
   player.y += player.facing.y * step;
+}
+
+/** 빨아들이는 적 쪽으로 끌려간다. 힘은 적이 memory.pull에 적어 둔다. */
+function drag(state: GameState): void {
+  const { player } = state;
+  for (const enemy of state.enemies) {
+    if (enemy.pose !== 'suck' || enemy.hp <= 0) continue;
+    const gap = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+    if (gap === 0) continue;
+    const step = Math.min(gap, (enemy.memory.pull ?? 0) * TICK);
+    player.x += ((enemy.x - player.x) / gap) * step;
+    player.y += ((enemy.y - player.y) / gap) * step;
+  }
 }

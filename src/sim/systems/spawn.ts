@@ -10,7 +10,7 @@ export function currentWave(time: number): WaveData {
 }
 
 /** 화면 바로 밖의 네모 테두리에서 고른 자리. 뭉치는 반경만큼 더 밖에 두어 통째로 가려지게 한다. */
-function edgePoint(ctx: SimContext, extra: number): Point {
+export function edgePoint(ctx: SimContext, extra: number): Point {
   const { player } = ctx.state;
   const halfWidth = VIEW.width / 2 + SPAWN.margin + extra;
   const halfHeight = VIEW.height / 2 + SPAWN.margin + extra;
@@ -90,7 +90,8 @@ export function spawnWave(ctx: SimContext): void {
   const { state } = ctx;
   for (const enemy of state.enemies) recall(ctx, enemy);
   const wave = currentWave(state.time);
-  state.director.debt += wave.rate * TICK;
+  const halved = !wave.fixedRate && state.enemies.some((enemy) => enemy.rank === 'boss');
+  state.director.debt += wave.rate * (halved ? SPAWN.bossRate : 1) * TICK;
   while (state.director.debt >= 1) {
     const { id, pack } = pickEntry(ctx, wave);
     const size = pack?.size ?? 1;

@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { spawnEnemy } from '../src/sim/context.ts';
 import { step } from '../src/sim/index.ts';
+import { computeMods } from '../src/sim/mods.ts';
+import { newWeapon } from '../src/sim/state.ts';
 import { emptyRun } from './helpers.ts';
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src');
@@ -91,4 +93,42 @@ test('적 300 · 발사체 400에서 한 틱이 평균 4ms 이하다', () => {
   }
   assert.equal(state.enemies.length, 300);
   assert.ok(spent / ticks <= 4, `평균 ${(spent / ticks).toFixed(2)}ms`);
+});
+
+test('완성형 무기 넷을 든 채 적 300이어도 한 틱이 평균 4ms 이하다', () => {
+  const loadouts = [
+    [
+      ['pencil', 'B'],
+      ['ruler', 'B'],
+      ['compass', 'B'],
+      ['tack', 'A'],
+    ],
+    [
+      ['band', 'B'],
+      ['stapler', 'B'],
+      ['marker', 'A'],
+      ['plane', 'A'],
+    ],
+  ] as const;
+  for (const loadout of loadouts) {
+    const state = emptyRun();
+    state.player.invulnerable = Infinity;
+    state.weapons = loadout.map(([id, evolution]) => ({ ...newWeapon(id), level: 5, evolution }));
+    state.passives = [{ id: 'carbon', level: 2 }];
+    state.mods = computeMods(state.config, state.passives);
+    for (let index = 0; index < 300; index += 1) {
+      const angle = index * 2.4;
+      const gap = 60 + (index % 20) * 18;
+      const type = index % 2 ? 'dust' : 'clip';
+      spawnEnemy(state, type, Math.cos(angle) * gap, Math.sin(angle) * gap).hp = Infinity;
+    }
+    const ticks = 600;
+    let spent = 0;
+    for (let tick = 0; tick < ticks; tick += 1) {
+      const start = performance.now();
+      step(state, { x: tick % 120 < 60 ? 1 : -1, y: 0 });
+      spent += performance.now() - start;
+    }
+    assert.ok(spent / ticks <= 4, `평균 ${(spent / ticks).toFixed(2)}ms`);
+  }
 });

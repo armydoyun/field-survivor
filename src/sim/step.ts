@@ -2,6 +2,7 @@ import { TICK } from '../data/rules.ts';
 import { createContext } from './context.ts';
 import { buildGrid } from './grid.ts';
 import { clearDead } from './systems/deaths.ts';
+import { runEvents } from './systems/director.ts';
 import { updateEnemies } from './systems/enemies.ts';
 import { updateHazards } from './systems/hazards.ts';
 import { movePlayer } from './systems/movement.ts';
@@ -24,6 +25,7 @@ export function step(state: GameState, input: Input): void {
 
   const before = createContext(state, buildGrid(state.enemies));
   spawnWave(before);
+  runEvents(before);
   updateEnemies(before);
 
   // 적이 움직였으므로 무기가 쓸 공간 해시를 다시 만든다.

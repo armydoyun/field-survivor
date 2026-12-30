@@ -18,7 +18,15 @@ export const EMPTY_STATS: Readonly<WeaponStats> = {
   width: 0,
   stun: 0,
   push: 0,
+  rings: 0,
+  shards: 0,
+  pull: 0,
+  split: 0,
+  mark: 0,
 };
+
+/** '끝까지 관통'. 한 화면에 있을 수 있는 적보다 크다. */
+const THROUGH = 99;
 
 export const WEAPONS: readonly WeaponData[] = [
   {
@@ -34,6 +42,18 @@ export const WEAPONS: readonly WeaponData[] = [
     ],
     areaStats: [],
     countStats: ['count'],
+    evolutions: {
+      A: {
+        name: '샤프',
+        text: '가는 심을 쉬지 않고 쏟아 낸다.',
+        stats: { interval: 0.25, damage: 9 },
+      },
+      B: {
+        name: '색연필',
+        text: '세 갈래로 뻗어 끝까지 뚫는다.',
+        stats: { count: 3, pierce: THROUGH },
+      },
+    },
   },
   {
     id: 'ruler',
@@ -48,14 +68,162 @@ export const WEAPONS: readonly WeaponData[] = [
     ],
     areaStats: ['radius'],
     countStats: ['count'],
+    evolutions: {
+      A: {
+        name: '줄자',
+        text: '길게 뽑아 채찍처럼 후려친다.',
+        stats: { radius: 300, arc: 30, damage: 34 },
+      },
+      B: {
+        name: '삼각자',
+        text: '세 방향을 한꺼번에 휘두른다.',
+        stats: { count: 3, arc: 110, damage: 24 },
+      },
+    },
+  },
+  {
+    id: 'compass',
+    name: '컴퍼스',
+    text: '바늘이 주위를 돌며 찌른다.',
+    levels: [
+      { damage: 8, interval: 0.5, count: 2, radius: 70, speed: 2.5, rings: 1 },
+      { damage: 11 },
+      { count: 3 },
+      { radius: 90 },
+      { count: 4 },
+    ],
+    areaStats: ['radius'],
+    countStats: ['count'],
+    evolutions: {
+      A: { name: '큰 원', text: '크게 돌며 밀어낸다.', stats: { radius: 150, push: 36 } },
+      B: { name: '겹원', text: '안팎 두 겹이 거꾸로 돈다.', stats: { rings: 2 } },
+    },
+  },
+  {
+    id: 'tack',
+    name: '압정',
+    text: '지나간 자리에 놓고, 밟으면 터진다.',
+    levels: [
+      { damage: 22, interval: 1.1, count: 1, limit: 6, radius: 40 },
+      { damage: 30 },
+      { limit: 9 },
+      { radius: 55 },
+      { interval: 0.8 },
+    ],
+    areaStats: ['radius', 'pull'],
+    countStats: ['count', 'limit'],
+    evolutions: {
+      A: { name: '압정 상자', text: '터지면 압정이 사방으로 튄다.', stats: { shards: 8 } },
+      B: {
+        name: '자석 압정',
+        text: '둘레의 적을 당긴 뒤 터진다.',
+        stats: { pull: 120, radius: 70 },
+      },
+    },
+  },
+  {
+    id: 'band',
+    name: '고무줄',
+    text: '적과 적 사이를 튕겨 다닌다.',
+    levels: [
+      { damage: 12, interval: 1.6, count: 1, bounce: 3, range: 360, speed: 480, radius: 5 },
+      { damage: 17 },
+      { bounce: 5 },
+      { count: 2 },
+      { interval: 1.25 },
+    ],
+    areaStats: [],
+    countStats: ['count'],
+    evolutions: {
+      A: {
+        name: '새총',
+        text: '크고 느린 한 발이 모두 밀친다.',
+        stats: {
+          count: 1,
+          damage: 45,
+          bounce: 0,
+          pierce: THROUGH,
+          radius: 18,
+          speed: 260,
+          push: 70,
+          range: 420,
+        },
+      },
+      B: { name: '뭉치', text: '튕길 때마다 둘로 갈라진다.', stats: { split: 2 } },
+    },
+  },
+  {
+    id: 'stapler',
+    name: '스테이플러',
+    text: '가는 쪽으로 연달아 박아 멈칫하게 한다.',
+    levels: [
+      { damage: 6, interval: 1.5, burst: 3, stun: 0.4, range: 300, speed: 600, radius: 4 },
+      { damage: 9 },
+      { burst: 5 },
+      { stun: 0.8 },
+      { interval: 1.2 },
+    ],
+    areaStats: ['pull'],
+    countStats: ['burst'],
+    evolutions: {
+      A: { name: '타카', text: '쉬지 않고 연달아 박는다.', stats: { interval: 0.35, stun: 0.2 } },
+      B: { name: '제본기', text: '맞은 무리를 한데 묶는다.', stats: { pull: 80, damage: 12 } },
+    },
+  },
+  {
+    id: 'marker',
+    name: '형광펜',
+    text: '가까운 무리 쪽에 띠를 칠한다.',
+    levels: [
+      {
+        damage: 6,
+        interval: 3,
+        count: 1,
+        range: 320,
+        length: 220,
+        width: 36,
+        duration: 1.5,
+        tick: 0.3,
+      },
+      { damage: 8 },
+      { duration: 2.5 },
+      { count: 2 },
+      { width: 52 },
+    ],
+    areaStats: ['length', 'width'],
+    countStats: ['count'],
+    evolutions: {
+      A: {
+        name: '굵은 마커',
+        text: '내 잉크 선도 형광 피해를 준다.',
+        stats: { width: 64, damage: 10 },
+      },
+      B: { name: '표시', text: '칠해진 적은 올가미에 두 배로 아프다.', stats: { mark: 4 } },
+    },
+  },
+  {
+    id: 'plane',
+    name: '종이비행기',
+    text: '적을 쫓아가 터진다.',
+    levels: [
+      { damage: 24, interval: 2.4, count: 1, radius: 50, range: 480, speed: 260 },
+      { damage: 34 },
+      { count: 2 },
+      { radius: 70 },
+      { interval: 1.9 },
+    ],
+    areaStats: ['radius'],
+    countStats: ['count'],
+    evolutions: {
+      A: { name: '편대', text: '다섯 대가 한꺼번에 날아간다.', stats: { count: 5 } },
+      B: {
+        name: '폭격기',
+        text: '한 대가 크게 터뜨린다.',
+        stats: { count: 1, damage: 100, radius: 150 },
+      },
+    },
   },
 ];
-
-/** 무기 규칙 파일이 쓰는 나머지 상수 */
-export const PENCIL = {
-  /** 같은 적을 여러 발로 노릴 때 벌어지는 각도 */
-  spread: 0.12,
-} as const;
 
 export function weaponData(id: WeaponId): WeaponData {
   const data = WEAPONS.find((weapon) => weapon.id === id);

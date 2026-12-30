@@ -1,6 +1,16 @@
 import { PLAYER, TICK } from '../src/data/rules.ts';
+import { spawnEnemy } from '../src/sim/context.ts';
 import { createRun, step } from '../src/sim/index.ts';
-import type { GameEvent, GameState, Input, RunConfig } from '../src/sim/types.ts';
+import { newWeapon } from '../src/sim/state.ts';
+import type {
+  Branch,
+  Enemy,
+  GameEvent,
+  GameState,
+  Input,
+  RunConfig,
+  WeaponId,
+} from '../src/sim/types.ts';
 
 export const STILL: Input = { x: 0, y: 0 };
 export const RIGHT: Input = { x: 1, y: 0 };
@@ -16,6 +26,7 @@ export function newRun(config: Partial<RunConfig> = {}): GameState {
 export function emptyRun(config: Partial<RunConfig> = {}): GameState {
   const state = newRun(config);
   state.director.debt = -Infinity;
+  state.director.nextEvent = Infinity;
   state.weapons = [];
   state.enemies = [];
   return state;
@@ -42,4 +53,28 @@ export function draw(state: GameState, path: readonly [Input, number][]): GameEv
 
 export function only<T extends GameEvent['type']>(events: readonly GameEvent[], type: T) {
   return events.filter((event): event is Extract<GameEvent, { type: T }> => event.type === type);
+}
+
+/** 그 무기 하나만 든 죽지 않는 판 */
+export function armed(id: WeaponId, evolution: Branch | null = null, level = 5): GameState {
+  const state = emptyRun();
+  state.player.invulnerable = Infinity;
+  state.weapons = [{ ...newWeapon(id), level, evolution }];
+  return state;
+}
+
+/** 움직이지 않고 밀리지 않으며 오래 버티는 과녁 */
+export function target(state: GameState, x: number, y: number): Enemy {
+  const enemy = spawnEnemy(state, 'dust', x, y);
+  Object.assign(enemy, { stun: Infinity, hp: 1e5, maxHp: 1e5, heavy: true });
+  return enemy;
+}
+
+/** 밀리고 끌려오는 과녁 */
+export function light(state: GameState, x: number, y: number): Enemy {
+  return Object.assign(target(state, x, y), { heavy: false });
+}
+
+export function hurt(enemy: Enemy): boolean {
+  return enemy.hp < enemy.maxHp;
 }

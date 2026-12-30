@@ -30,6 +30,8 @@ export const LOOP = {
   damagePerLevel: 6,
   bossRate: 0.5,
   cooldown: 1.5,
+  /** 형광펜 '표시'가 붙은 적이 받는 올가미 피해 배율 */
+  markedRate: 2,
   /** 닫힌 뒤 맞지 않는 시간 */
   invulnerable: 0.5,
   /** 한 번에 이만큼 지우면 별을 준다. */
@@ -58,7 +60,18 @@ export const SPAWN = {
   margin: 40,
   /** 가장자리에서 이만큼 넘게 뒤처진 적은 플레이어 건너편으로 다시 들어온다. */
   leash: 260,
+  /** 보스가 살아 있으면 일반 적 등장이 이 비율이 된다. */
+  bossRate: 0.5,
+  /** 사방 포위의 원 반경. 좌우는 화면 안, 위아래는 화면 밖에 걸친다. */
+  ringRadius: 430,
+  /** 떼가 모여 나타나는 반경 */
+  swarmRadius: 150,
+  /** 사건으로 상한을 넘겨도 이 수는 넘지 않는다(성능). */
+  eventCap: 360,
 } as const;
+
+/** 도장 상자가 1 · 2 · 3개를 올려 줄 비율 */
+export const CHEST = { odds: [6, 3, 1] } as const;
 
 export const CROWD = {
   /** 겹친 만큼 중 한 틱에 풀어 주는 비율 */
@@ -71,6 +84,7 @@ export const CROWD = {
 export const PICKUP = {
   radius: 6,
   starRadius: 10,
+  chestRadius: 15,
   /** 끌려올 때의 속도와 가속 */
   pullSpeed: 260,
   pullGain: 900,

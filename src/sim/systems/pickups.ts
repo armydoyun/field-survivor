@@ -1,6 +1,7 @@
 import { PICKUP, PLAYER, TICK } from '../../data/rules.ts';
 import { distance } from '../geometry.ts';
 import type { GameState, Pickup } from '../types.ts';
+import { openChest } from './chest.ts';
 
 export function magnetRadius(state: GameState): number {
   return PLAYER.magnet * (1 + state.mods.magnetRate) + state.mods.magnetFlat;
@@ -30,6 +31,7 @@ export function collectPickups(state: GameState): void {
     state.player.xp += pickup.value;
     const { kind, x, y, value } = pickup;
     state.events.push({ type: 'pickup', kind, x, y, value });
+    if (kind === 'chest') openChest(state);
     return false;
   });
 }

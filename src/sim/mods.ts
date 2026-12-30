@@ -49,6 +49,7 @@ export function levelStats(data: WeaponData, level: number): WeaponStats {
 export function weaponStats(slot: WeaponSlot, mods: Modifiers): WeaponStats {
   const data = weaponData(slot.id);
   const stats = levelStats(data, slot.level);
+  if (slot.evolution) Object.assign(stats, data.evolutions?.[slot.evolution].stats);
   stats.damage *= 1 + mods.damage;
   stats.interval *= 1 + mods.interval;
   for (const key of data.areaStats) stats[key] *= 1 + mods.area;

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { passiveData } from '../src/data/passives.ts';
 import { PLAYER } from '../src/data/rules.ts';
 import { spawnEnemy } from '../src/sim/context.ts';
 import { addPickup } from '../src/sim/drops.ts';
@@ -79,7 +80,7 @@ test('경험치가 여러 레벨치면 한 번에 하나씩 고른다', () => {
 test('선택지는 서로 다르고 이미 끝까지 키운 것은 나오지 않는다', () => {
   for (let seed = 0; seed < 40; seed += 1) {
     const state = newRun({ seed });
-    state.weapons[0].level = 5;
+    Object.assign(state.weapons[0], { level: 5, evolution: 'A' });
     state.player.xp = 5;
     step(state, STILL);
     const keys = state.choices?.map((choice) => JSON.stringify(choice)) ?? [];
@@ -105,7 +106,11 @@ test('고를 것이 없으면 회복과 골드가 나오고 실제로 적용된�
   state.player.hp = 50;
   choose(state, 0);
   assert.equal(state.player.hp, 80);
-  assert.ok(state.weapons.length === 2 && state.weapons.every((slot) => slot.level === 5));
+  // 칸 4개씩이 모두 끝까지 자라고, 무기는 완성형까지 골라야 남는 것이 없다.
+  assert.equal(state.weapons.length, 4);
+  assert.ok(state.weapons.every((slot) => slot.level === 5 && slot.evolution !== null));
+  assert.equal(state.passives.length, 4);
+  assert.ok(state.passives.every((slot) => slot.level === passiveData(slot.id).maxLevel));
 });
 
 test('새로고침은 남은 횟수만큼만 된다', () => {

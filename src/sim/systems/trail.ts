@@ -28,7 +28,9 @@ function eraseEnemies(state: GameState, loop: readonly Point[]): { hits: number;
   let kills = 0;
   for (const enemy of state.enemies) {
     if (enemy.hp <= 0 || !touchesPolygon(enemy, enemy.radius, loop)) continue;
-    damageEnemy(state, enemy, enemy.rank === 'boss' ? amount * LOOP.bossRate : amount, 'loop');
+    const rate =
+      (enemy.rank === 'boss' ? LOOP.bossRate : 1) * (enemy.marked > 0 ? LOOP.markedRate : 1);
+    damageEnemy(state, enemy, amount * rate, 'loop');
     hits += 1;
     if (enemy.hp <= 0) kills += 1;
   }
@@ -74,7 +76,9 @@ export function updateTrail(state: GameState): void {
   const { trail, player } = state;
   trail.cooldown = Math.max(0, trail.cooldown - TICK);
   trail.maxLength = LOOP.length * (1 + state.mods.trail);
-  if (!player.moving) {
+  // 키를 놓고 있어도 끌려가면 선이 따라온다.
+  const dragged = player.x !== player.px || player.y !== player.py;
+  if (!player.moving && !dragged) {
     trail.length = trimTrail(trail.points, Math.max(0, trail.length - LOOP.idleShrink * TICK));
     return;
   }

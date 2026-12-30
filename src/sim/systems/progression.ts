@@ -1,6 +1,6 @@
 import { PASSIVES } from '../../data/passives.ts';
 import { GOLD, LEVELING } from '../../data/rules.ts';
-import { WEAPONS } from '../../data/weapons.ts';
+import { WEAPONS, weaponData } from '../../data/weapons.ts';
 import { computeMods } from '../mods.ts';
 import { nextRandom } from '../rng.ts';
 import { newWeapon, xpToNext } from '../state.ts';
@@ -26,9 +26,22 @@ export function availableChoices(state: GameState): Choice[] {
   return pool;
 }
 
+/** Lv5가 된 무기의 두 갈래. 고를 때까지 선택지마다 맨 앞에 나온다. */
+function evolutionChoices(state: GameState): Choice[] {
+  const slot = state.weapons.find(({ id, level, evolution }) => {
+    const data = weaponData(id);
+    return !evolution && data.evolutions !== undefined && level >= data.levels.length;
+  });
+  if (!slot) return [];
+  return [
+    { kind: 'evolve', id: slot.id, branch: 'A' },
+    { kind: 'evolve', id: slot.id, branch: 'B' },
+  ];
+}
+
 function rollChoices(state: GameState): Choice[] {
   const pool = availableChoices(state);
-  const picked: Choice[] = [];
+  const picked = evolutionChoices(state);
   while (picked.length < LEVELING.choices && pool.length > 0) {
     const index = Math.floor(nextRandom(state) * pool.length);
     picked.push(...pool.splice(index, 1));
@@ -62,7 +75,8 @@ function refreshMods(state: GameState): void {
   player.hp += Math.max(0, gained);
 }
 
-function applyChoice(state: GameState, choice: Choice): void {
+/** 레벨업 카드와 도장 상자가 함께 쓴다. */
+export function applyChoice(state: GameState, choice: Choice): void {
   const { player } = state;
   if (choice.kind === 'heal') player.hp = Math.min(player.maxHp, player.hp + choice.amount);
   if (choice.kind === 'gold') state.stats.bonusGold += choice.amount;
@@ -70,6 +84,10 @@ function applyChoice(state: GameState, choice: Choice): void {
     const slot = state.weapons.find((weapon) => weapon.id === choice.id);
     if (slot) slot.level = choice.level;
     else state.weapons.push(newWeapon(choice.id));
+  }
+  if (choice.kind === 'evolve') {
+    const slot = state.weapons.find((weapon) => weapon.id === choice.id);
+    if (slot) Object.assign(slot, { evolution: choice.branch, cooldown: 0, memory: {} });
   }
   if (choice.kind === 'passive') {
     const slot = state.passives.find((passive) => passive.id === choice.id);

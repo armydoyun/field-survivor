@@ -1,3 +1,4 @@
+import { BOSSES } from '../data/bosses.ts';
 import { enemyData } from '../data/enemies.ts';
 import { CROWD, SCALING } from '../data/rules.ts';
 import { distance } from './geometry.ts';
@@ -47,19 +48,30 @@ export function damageEnemy(
   state.stats.damage[source] = (state.stats.damage[source] ?? 0) + dealt;
   enemy.hp -= amount;
   if (enemy.hp <= 0) enemy.killer = source;
-  if (options.stun) enemy.stun = Math.max(enemy.stun, options.stun);
+  // 보스는 멈칫하지 않는다. 연사 무기로 묶어 둘 수 있으면 패턴이 사라진다.
+  if (options.stun && enemy.rank !== 'boss') enemy.stun = Math.max(enemy.stun, options.stun);
   if (options.push && !enemy.heavy) pushAway(enemy, options.from ?? state.player, options.push);
   state.events.push({ type: 'hit', target: enemy.id, source, x: enemy.x, y: enemy.y, amount });
 }
 
+/** 태어나는 시각의 체력 · 피해 배율. 보스는 표의 값 그대로다. */
+function scaling(state: GameState, boss: boolean): { hp: number; damage: number } {
+  const minutes = boss ? 0 : state.time / SECONDS_PER_MINUTE;
+  return {
+    hp: 1 + SCALING.hpLinear * minutes + SCALING.hpQuadratic * minutes ** 2,
+    damage: 1 + SCALING.damageLinear * minutes,
+  };
+}
+
 export function spawnEnemy(state: GameState, type: FoeId, x: number, y: number): Enemy {
-  const data = enemyData(type);
-  const minutes = state.time / SECONDS_PER_MINUTE;
-  const hp = data.hp * (1 + SCALING.hpLinear * minutes + SCALING.hpQuadratic * minutes ** 2);
+  const boss = BOSSES.find((data) => data.id === type);
+  const data = boss ?? enemyData(type);
+  const scale = scaling(state, boss !== undefined);
+  const hp = data.hp * scale.hp;
   const enemy: Enemy = {
     id: takeId(state),
     type,
-    rank: 'normal',
+    rank: boss ? 'boss' : 'normal',
     x,
     y,
     px: x,
@@ -68,7 +80,7 @@ export function spawnEnemy(state: GameState, type: FoeId, x: number, y: number):
     hp,
     maxHp: hp,
     speed: data.speed,
-    damage: data.damage * (1 + SCALING.damageLinear * minutes),
+    damage: data.damage * scale.damage,
     xp: data.xp,
     heavy: data.heavy ?? false,
     angle: Math.atan2(state.player.y - y, state.player.x - x),

@@ -148,7 +148,7 @@ function peaceful(time: number): GameState {
   return state;
 }
 
-test('판을 시작하면 350px 거리에 먼지 뭉치 하나가 있다', () => {
+test('판을 시작하면 정해진 거리에 먼지 뭉치 하나가 있다', () => {
   for (let seed = 0; seed < 10; seed += 1) {
     const { enemies } = newRun({ seed });
     assert.equal(enemies.length, 6);
@@ -186,9 +186,10 @@ test('뭉치로 나와도 등장량과 구성은 마리 수로 맞고, 상한을
   const full = peaceful(0);
   hold(full, STILL, 60 * 55);
   assert.equal(full.enemies.length, 30);
+  // GAME.md 9절의 구성: 0분 먼지, 1분 책벌레, 3분 클립, 5분 방울, 7분 압정병, 10분 얼룩, 15분 다시 둘
   assert.deepEqual(
-    [0, 59, 60, 179, 180, 5000].map((time) => currentWave(time).enemies.length),
-    [1, 1, 2, 2, 3, 3],
+    [0, 59, 60, 180, 300, 420, 600, 780, 900].map((time) => currentWave(time).enemies.length),
+    [1, 1, 2, 3, 4, 5, 6, 6, 2],
   );
 });
 

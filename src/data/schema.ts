@@ -62,6 +62,16 @@ export interface WeaponStats {
   stun: number;
   /** 밀어내는 거리(px) */
   push: number;
+  /** 컴퍼스 바늘이 도는 겹 수 */
+  rings: number;
+  /** 압정이 터질 때 흩어지는 파편 수 */
+  shards: number;
+  /** 적을 끌어모으는 반경 */
+  pull: number;
+  /** 고무줄이 튕길 때 갈라지는 단계 수 */
+  split: number;
+  /** 형광펜이 남기는 '표시' 시간(초) */
+  mark: number;
 }
 
 export type StatId = keyof WeaponStats;
@@ -151,6 +161,8 @@ export interface EnemyData {
 export interface BossData extends EnemyData {
   id: BossId;
   gold: number;
+  /** 이 보스를 잡으면 승리 */
+  final?: boolean;
 }
 
 /** 한자리에 모여 나타나는 무리 */
@@ -184,6 +196,8 @@ export interface WaveData {
   /** 동시 상한 */
   cap: number;
   enemies: readonly WaveEntry[];
+  /** 보스가 살아 있어도 등장량을 줄이지 않는다. 최종 보스의 줄은 표의 값이 이미 보스전의 양이다. */
+  fixedRate?: boolean;
 }
 
 /** 정해진 시각에 한 번 일어나는 사건. 시각 순서로 적는다. */

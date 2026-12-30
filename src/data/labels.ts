@@ -20,6 +20,13 @@ export const STAT_LABELS: Partial<Record<StatId, Label>> = {
   length: { name: '길이', unit: 'number' },
   width: { name: '폭', unit: 'number' },
   stun: { name: '멈칫', unit: 'seconds' },
+  arc: { name: '각도', unit: 'degrees' },
+  push: { name: '밀침', unit: 'number' },
+  rings: { name: '겹', unit: 'number' },
+  shards: { name: '파편', unit: 'number' },
+  pull: { name: '당기는 반경', unit: 'number' },
+  split: { name: '갈라짐', unit: 'number' },
+  mark: { name: '표시', unit: 'seconds' },
 };
 
 export const MODIFIER_LABELS: Record<ModifierId, Label> = {
