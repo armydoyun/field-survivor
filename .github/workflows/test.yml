@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   check:
+    # 같은 저장소의 브랜치에서 연 PR은 push 실행이 이미 같은 커밋을 검사한다(결과도 PR에 그대로 표시된다). 중복 실행을 막는다.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
