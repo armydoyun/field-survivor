@@ -1,50 +1,18 @@
-import { WEAPONS, weaponData } from '../data/weapons.ts';
+import { bossData } from '../data/bosses.ts';
 import { passiveData } from '../data/passives.ts';
-import { earnedGold, loopDamage, weaponStats } from '../sim/index.ts';
+import { PLAYER } from '../data/rules.ts';
+import { WEAPONS, weaponData } from '../data/weapons.ts';
+import { loopDamage, magnetRadius, weaponStats } from '../sim/index.ts';
 import type { DamageSource, GameState } from '../sim/types.ts';
 import { cardText, formatValue, passiveChange } from './cards.ts';
-import { clock, h } from './dom.ts';
-
-/** 화면이 바깥에 부탁하는 일 */
-export interface UiActions {
-  start(): void;
-  choose(index: number): void;
-  reroll(): void;
-  resume(): void;
-  quit(): void;
-}
-
-/** 화면이 뜨면 이 버튼에 초점이 간다. Enter로 바로 누를 수 있다. */
-function primary(label: string, onClick: () => void): HTMLElement {
-  const button = h('button', { class: 'primary', onClick }, label);
-  button.dataset.autofocus = 'true';
-  return button;
-}
+import { button, clock, h, primary } from './dom.ts';
+import type { ScreenData, UiActions } from './view.ts';
 
 function facts(rows: readonly (readonly [string, string])[]): HTMLElement {
   return h(
     'dl',
     { class: 'facts' },
     ...rows.flatMap(([name, value]) => [h('dt', {}, name), h('dd', {}, value)]),
-  );
-}
-
-export function titleScreen(actions: UiActions): HTMLElement {
-  return h(
-    'section',
-    { class: 'screen title' },
-    h('h1', {}, '여백'),
-    h('p', { class: 'lead' }, '종이 위의 낙서들이 살아났다.'),
-    h('div', { class: 'demo' }, h('i', { class: 'demo-loop' }), h('i', { class: 'demo-dot' })),
-    h(
-      'p',
-      {},
-      '움직이면 파란 선이 남습니다. ',
-      h('strong', {}, '선으로 고리를 만들면 안에 갇힌 것이 지워집니다.'),
-    ),
-    h('p', { class: 'dim' }, '무기는 저절로 나갑니다. WASD 또는 방향키로 움직이기만 하세요.'),
-    primary('시작 (Enter)', actions.start),
-    h('p', { class: 'dim small' }, 'ESC 일시정지 · F9 즉시 숨기기 · M 소리'),
   );
 }
 
@@ -62,11 +30,7 @@ export function choiceScreen(state: Readonly<GameState>, actions: UiActions): HT
     );
   });
   const { rerolls, level } = state.player;
-  const again = h(
-    'button',
-    { class: 'plain', onClick: actions.reroll },
-    `새로고침 (R) · ${rerolls}번 남음`,
-  );
+  const again = button(`새로고침 (R) · ${rerolls}번 남음`, () => actions.reroll());
   again.disabled = rerolls <= 0;
   return h(
     'section',
@@ -78,20 +42,35 @@ export function choiceScreen(state: Readonly<GameState>, actions: UiActions): HT
   );
 }
 
-function buildRows(state: Readonly<GameState>): [string, string][] {
+function weaponRows(state: Readonly<GameState>): [string, string][] {
   const weapons = state.weapons.map((slot): [string, string] => {
+    const data = weaponData(slot.id);
     const stats = weaponStats(slot, state.mods);
-    const damage = formatValue(stats.damage, 'number');
-    const interval = formatValue(stats.interval, 'seconds');
-    return [`${weaponData(slot.id).name} Lv${slot.level}`, `피해 ${damage} · 주기 ${interval}`];
+    const name = slot.evolution ? data.evolutions?.[slot.evolution].name : undefined;
+    const parts = [
+      `피해 ${formatValue(stats.damage, 'number')}`,
+      `주기 ${formatValue(stats.interval, 'seconds')}`,
+    ];
+    if (stats.count > 1) parts.push(`개수 ${formatValue(stats.count, 'number')}`);
+    return [`${name ?? data.name} Lv${slot.level}`, parts.join(' · ')];
   });
+  const trail = Math.round(state.trail.maxLength);
+  const loop = formatValue(loopDamage(state), 'number');
+  return [...weapons, ['올가미', `피해 ${loop} · 선 ${trail}`]];
+}
+
+function bodyRows(state: Readonly<GameState>): [string, string][] {
   const passives = state.passives.map((slot): [string, string] => [
     `${passiveData(slot.id).name} Lv${slot.level}`,
     passiveChange(slot.id, slot.level).replace(/[^ ]+ → /g, ''),
   ]);
-  const trail = Math.round(state.trail.maxLength);
-  const loop = formatValue(loopDamage(state), 'number');
-  return [...weapons, ['올가미', `피해 ${loop} · 선 ${trail}`], ...passives];
+  const speed = Math.round(PLAYER.speed * (1 + state.mods.speed));
+  return [
+    ...passives,
+    ['이동 속도', String(speed)],
+    ['흡수 반경', String(Math.round(magnetRadius(state)))],
+    ['새로고침', `${state.player.rerolls}번`],
+  ];
 }
 
 export function pauseScreen(state: Readonly<GameState>, actions: UiActions): HTMLElement {
@@ -101,12 +80,13 @@ export function pauseScreen(state: Readonly<GameState>, actions: UiActions): HTM
     { class: 'screen veil' },
     h('h2', {}, '일시정지'),
     h('p', { class: 'dim' }, `레벨 ${level} · 체력 ${Math.ceil(hp)} / ${maxHp}`),
-    facts(buildRows(state)),
+    h('div', { class: 'build' }, facts(weaponRows(state)), facts(bodyRows(state))),
     h(
       'div',
       { class: 'row' },
-      primary('계속 (ESC)', actions.resume),
-      h('button', { class: 'plain', onClick: actions.quit }, '포기'),
+      primary('계속 (ESC)', () => actions.resume()),
+      button('설정', () => actions.openSettings()),
+      button('포기', () => actions.quit()),
     ),
   );
 }
@@ -131,25 +111,39 @@ function damageRows(state: Readonly<GameState>): [string, string][] {
     });
 }
 
-export function resultScreen(state: Readonly<GameState>, actions: UiActions): HTMLElement {
-  const { stats, player, status, time } = state;
+const HEADINGS = { won: '끝까지 버텼다', dead: '지워졌다', quit: '여기서 접었다' } as const;
+
+export function resultScreen(
+  state: Readonly<GameState>,
+  data: ScreenData,
+  actions: UiActions,
+): HTMLElement {
+  const { stats, player, time } = state;
+  const settlement = data.settlement ?? { outcome: 'dead', earned: 0, unlocked: [] };
+  const bosses = stats.bosses.map((id) => bossData(id).name).join(' · ');
+  const bonus = stats.bonusGold > 0 ? ` (보스 · 선택 몫 ${stats.bonusGold} 포함)` : '';
+  const summary: [string, string][] = [
+    ['레벨', String(player.level)],
+    ['처치', String(stats.kills)],
+    ['올가미', `${stats.loops}번 · 한 번에 최고 ${stats.loopBest}`],
+    ['잡은 보스', bosses || '없음'],
+    ['얻은 골드', `+${settlement.earned}${bonus}`],
+    ['가진 골드', String(data.gold)],
+  ];
   return h(
     'section',
     { class: 'screen veil' },
-    h('h2', {}, status === 'won' ? '끝까지 버텼다' : '지워졌다'),
+    h('h2', {}, HEADINGS[settlement.outcome]),
     h('p', { class: 'big' }, clock(time)),
-    facts([
-      ['레벨', String(player.level)],
-      ['처치', String(stats.kills)],
-      ['올가미', `${stats.loops}번 · 한 번에 최고 ${stats.loopBest}`],
-      ...damageRows(state),
-      ['골드', String(earnedGold(state))],
-    ]),
+    ...settlement.unlocked.map((name) => h('p', { class: 'unlock' }, `새 캐릭터: ${name}`)),
+    h('div', { class: 'build' }, facts(summary), facts(damageRows(state))),
     h(
       'div',
       { class: 'row' },
-      primary('다시 시작 (Enter)', actions.start),
-      h('button', { class: 'plain', onClick: actions.quit }, '제목으로'),
+      primary('다시 시작 (Enter)', () => actions.start()),
+      button('캐릭터 선택', () => actions.openSelect()),
+      button('영구 강화', () => actions.openUpgrade()),
+      button('제목으로', () => actions.openTitle()),
     ),
   );
 }

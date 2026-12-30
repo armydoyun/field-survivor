@@ -143,6 +143,8 @@ export interface MetaData {
   name: string;
   maxLevel: number;
   perLevel: Partial<Modifiers>;
+  /** prices[n]은 Lv n에서 n+1로 올리는 골드. maxLevel만큼 있다. */
+  prices: readonly number[];
 }
 
 export interface EnemyData {

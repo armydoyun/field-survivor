@@ -10,6 +10,12 @@ const CHUNKS = 8;
 /** 이만큼 다가오면 어디에서 닫힐지 미리 보여 준다(px). */
 const HINT_REACH = 60;
 
+/** 머리 자리를 화면의 자리로 바꾼 선 */
+function trailPoints(scene: Scene): Point[] {
+  const { trail, player } = scene.state;
+  return [...trail.points.slice(0, -1), between(player, scene.alpha)];
+}
+
 /** 머리 쪽이 진하고 굵다. 꼬리로 갈수록 말라 간다. */
 function strokeTrail(scene: Scene, points: readonly Point[], ready: boolean): void {
   const { pen } = scene;
@@ -53,13 +59,27 @@ function drawHint(scene: Scene, head: Point): void {
   pen.globalAlpha = 1;
 }
 
+/** 형광펜 완성형 '굵은 마커': 내 잉크 선 자체가 형광으로 칠해진다. */
+function drawGlow(scene: Scene, points: readonly Point[]): void {
+  const marker = scene.state.weapons.find((slot) => slot.id === 'marker');
+  if (marker?.evolution !== 'A') return;
+  const { pen } = scene;
+  pen.globalAlpha = 0.55;
+  pen.strokeStyle = COLOR.highlight;
+  pen.lineWidth = 18;
+  pen.beginPath();
+  smoothPath(pen, points);
+  pen.stroke();
+  pen.globalAlpha = 1;
+}
+
 export function drawTrail(scene: Scene): void {
-  const { trail, player } = scene.state;
+  const { trail } = scene.state;
   if (trail.length < 1) return;
-  const head = between(player, scene.alpha);
-  const points = [...trail.points.slice(0, -1), head];
+  const points = trailPoints(scene);
   const ready = trail.cooldown <= 0;
-  if (ready) drawHint(scene, head);
+  drawGlow(scene, points);
+  if (ready) drawHint(scene, points[points.length - 1]);
   strokeTrail(scene, points, ready);
   if (!ready) return;
   // 선의 끝. 여기까지는 닿을 수 있다는 표시다.
@@ -70,4 +90,18 @@ export function drawTrail(scene: Scene): void {
   disc(pen, points[0].x, points[0].y, 4);
   pen.fill();
   pen.stroke();
+}
+
+/** 적에게 덮여도 선이 어디를 지났는지 보이게 위에 한 겹 옅게 긋는다. */
+export function drawTrailOver(scene: Scene): void {
+  const { trail } = scene.state;
+  if (trail.length < 1 || trail.cooldown > 0) return;
+  const { pen } = scene;
+  pen.globalAlpha = 0.45;
+  pen.strokeStyle = COLOR.mine;
+  pen.lineWidth = 2;
+  pen.beginPath();
+  smoothPath(pen, trailPoints(scene));
+  pen.stroke();
+  pen.globalAlpha = 1;
 }

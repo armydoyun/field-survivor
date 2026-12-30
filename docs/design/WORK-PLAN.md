@@ -60,6 +60,14 @@
 보정 배율을 새로 만들지 않고 무기 수치 자체를 고친다.
 소리가 들어온 뒤 HUD의 "(준비 중)" 표시를 지운다.
 
+### GitHub Pages 배포 (3단계에 포함)
+
+- `.github/workflows/pages.yml`: `main`에 push할 때와 수동 실행(`workflow_dispatch`)에서 돈다.
+  `npm ci` → `npm run check` → `deploy/`를 올려 배포한다. 검사가 실패하면 배포하지 않는다.
+- 배포물은 지금의 한 파일 빌드 그대로다. 서버도 외부 요청도 없다.
+- 저장소 설정(Pages Source를 GitHub Actions로, 기본 브랜치를 `main`으로)은 저장소 주인이 한다.
+- README에 플레이 주소를 적는다: `https://armydoyun.github.io/field-survivor/`
+
 ## 하위 세션 보고 형식
 
 1. 만든 것 / 만들지 못한 것

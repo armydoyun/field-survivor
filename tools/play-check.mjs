@@ -103,6 +103,8 @@ async function head(x, y) {
 await page.goto(`${pathToFileURL(resolve('deploy/index.html')).href}#debug`);
 await shoot('1-title');
 await page.keyboard.press('Enter');
+await shoot('1-select');
+await page.keyboard.press('Enter');
 
 const tally = {
   played: 0,
