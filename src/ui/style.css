@@ -106,7 +106,7 @@ button:focus-visible {
 
 .slot {
   position: relative;
-  width: 78px;
+  width: 84px;
   height: 28px;
   padding: 4px 6px;
   border: 1.5px solid var(--ink);

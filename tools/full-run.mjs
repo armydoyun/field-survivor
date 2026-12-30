@@ -21,7 +21,14 @@ function takeClock() {
   let waiting = [];
   performance.now = () => now;
   window.requestAnimationFrame = (callback) => waiting.push(callback);
-  const seen = { events: {}, hidden: 0 };
+  // 빨리 넘길 때는 칠하는 것만 건너뛴다. 그리는 코드는 그대로 돌아 오류가 나면 드러난다.
+  let blind = false;
+  for (const name of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) {
+    const paint = CanvasRenderingContext2D.prototype[name];
+    CanvasRenderingContext2D.prototype[name] = function (...args) {
+      if (!blind) paint.apply(this, args);
+    };
+  }
   const press = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code }));
   let held = [];
   const hold = (codes) => {
@@ -29,8 +36,8 @@ function takeClock() {
     for (const code of codes) if (!held.includes(code)) press('keydown', code);
     held = codes;
   };
-  const frame = () => {
-    now += 1000 / 60;
+  const frame = (ms = 1000 / 60) => {
+    now += ms;
     const batch = waiting;
     waiting = [];
     for (const callback of batch) callback(now);
@@ -53,17 +60,24 @@ function takeClock() {
     screen,
     hold,
     frame,
-    seen,
     /** 판의 시계가 until초가 되거나 stop이 참이 될 때까지 */
     play(until, stop = '') {
       const done = stop ? new Function('run', `return ${stop}`) : () => false;
+      blind = true;
       for (let count = 0; count < 4000; count += 1) {
         const run = window.marginRun();
-        if (!run || screen() === 'result' || run.time >= until || done(run)) return true;
+        if (!run || screen() === 'result' || run.time >= until || done(run)) {
+          blind = false;
+          frame();
+          return true;
+        }
         run.player.invulnerable = 1;
-        if (screen() === 'choice') press('keydown', `Digit${1 + (run.player.level % 3)}`);
-        else hold(steer(run));
-        frame();
+        // 다 키우면 카드가 두 장뿐이다.
+        if (screen() === 'choice') {
+          press('keydown', `Digit${1 + (run.player.level % (run.choices?.length ?? 1))}`);
+        } else hold(steer(run));
+        // 게임이 한 번에 따라잡는 최대치(0.1초 = 6틱). 그리는 횟수를 줄여 빨리 본다.
+        frame(100);
       }
       return false;
     },
@@ -137,13 +151,15 @@ await press('m');
 check('M으로 소리가 켜지고 저장된다', (await saved()).settings.sound === true);
 await play(
   200,
-  'run.time > 125 && run.enemies.every((enemy) => enemy.rank !== "elite") && run.time > 135',
+  'run.time > 125 && run.enemies.every((enemy) => enemy.rank !== "elite") && run.pickups.every((p) => p.kind !== "chest")',
 );
 await settle();
 await shoot('04-early');
 check(
   '정예를 잡았고 상자가 남지 않았다',
-  await run("run.pickups.every((p) => p.kind !== 'chest')"),
+  await run(
+    "run.time < 200 && run.enemies.every((e) => e.rank !== 'elite') && run.pickups.every((p) => p.kind !== 'chest')",
+  ),
 );
 
 await settle();
@@ -165,7 +181,7 @@ for (const [at, id, name] of [
   [600, 'spill', '08-boss2'],
   [900, 'shredder', '09-boss3'],
 ]) {
-  await play(at + 6);
+  await play(at + 6, `run.enemies.some((enemy) => enemy.type === '${id}')`);
   await settle();
   check(`${id} 등장`, await run(`run.enemies.some((enemy) => enemy.type === '${id}')`));
   await shoot(name);
