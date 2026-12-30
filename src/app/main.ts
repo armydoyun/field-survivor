@@ -1,10 +1,12 @@
 import { createAudio } from '../audio/index.ts';
 import { createRenderer } from '../render/index.ts';
 import { createUi } from '../ui/index.ts';
+import type { Direction, Ui } from '../ui/index.ts';
 import { createDisguise } from './disguise.ts';
 import { Game } from './game.ts';
 import { createKeyboard } from './input.ts';
 import type { AudioPort } from './ports.ts';
+import { browserStorage, openStore } from './storage.ts';
 import { fitStage } from './viewport.ts';
 
 function byId<T extends HTMLElement>(id: string): T {
@@ -13,13 +15,31 @@ function byId<T extends HTMLElement>(id: string): T {
   return element as T;
 }
 
-/** 이동이 아닌 키. 처리했으면 true */
-function handleKey(game: Game, code: string): boolean {
+/** 메뉴에서 초점을 옮기는 키 */
+const DIRECTIONS: Record<string, Direction> = {
+  KeyW: 'up',
+  ArrowUp: 'up',
+  KeyS: 'down',
+  ArrowDown: 'down',
+  KeyA: 'left',
+  ArrowLeft: 'left',
+  KeyD: 'right',
+  ArrowRight: 'right',
+};
+
+/** 처리했으면 true */
+function handleKey(game: Game, ui: Ui, code: string): boolean {
+  const direction = DIRECTIONS[code];
+  if (direction) {
+    if (game.screen !== 'play') ui.navigate(direction);
+    return true;
+  }
   switch (code) {
     case 'Escape':
     case 'KeyP':
-      if (game.screen === 'pause') game.resume();
-      else game.pause();
+      if (game.screen === 'play') game.pause();
+      else if (game.screen === 'pause') game.resume();
+      else game.back();
       return true;
     case 'Digit1':
     case 'Digit2':
@@ -57,14 +77,16 @@ function main(): void {
   const stage = byId('stage');
   const renderer = createRenderer(canvas);
   const audio: AudioPort = createAudio();
-  const ui = createUi(stage, {
-    start: () => game.start(),
-    choose: (index) => game.choose(index),
-    reroll: () => game.reroll(),
-    resume: () => game.resume(),
-    quit: () => game.quit(),
+  // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
+  const ui: Ui = createUi(stage, () => game);
+  const game: Game = new Game({
+    renderer,
+    audio,
+    show: ui.show,
+    notify: ui.notify,
+    readInput: () => keyboard.read(),
+    store: openStore(browserStorage()),
   });
-  const game = new Game({ renderer, audio, show: ui.show, readInput: () => keyboard.read() });
   const disguise = createDisguise(byId('cover'), byId('game'));
 
   const keyboard = createKeyboard(window, (code) => {
@@ -72,7 +94,8 @@ function main(): void {
       game.setCovered(disguise.toggle());
       return true;
     }
-    return game.covered ? false : handleKey(game, code);
+    // 숨긴 동안에는 뒤에 있는 버튼이 눌리지 않게 모두 삼킨다.
+    return game.covered ? true : handleKey(game, ui, code);
   });
 
   const leave = () => {
@@ -86,7 +109,7 @@ function main(): void {
 
   unlockOnce(audio);
   fitStage(canvas, stage, renderer.resize);
-  ui.show('title', null);
+  game.openTitle();
 
   // 자동 점검 도구가 상태를 읽는 창구. 주소 끝에 #debug를 붙였을 때만 연다.
   if (location.hash === '#debug') Object.assign(window, { marginRun: () => game.run });

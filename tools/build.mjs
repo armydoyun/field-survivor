@@ -12,7 +12,7 @@ const { outputFiles } = await build({
   charset: 'utf8',
 });
 const [template, ...styles] = await Promise.all(
-  ['src/app/index.html', 'src/ui/style.css', 'src/ui/screens.css'].map((path) =>
+  ['src/app/index.html', 'src/ui/style.css', 'src/ui/screens.css', 'src/ui/menus.css'].map((path) =>
     readFile(path, 'utf8'),
   ),
 );
