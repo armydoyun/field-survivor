@@ -125,7 +125,7 @@ test('영구 강화와 캐릭터 특성이 판에 적용된다', () => {
   assert.equal(state.player.maxHp, 140);
   assert.equal(state.player.hp, 140);
   assert.equal(state.player.rerolls, 4);
-  assert.equal(state.trail.maxLength, 600);
+  assert.equal(state.trail.maxLength, 720);
   state.director.debt = -Infinity;
   hold(state, DOWN, 60);
   assert.ok(Math.abs(state.player.y - PLAYER.speed * 1.06) < 1e-6);

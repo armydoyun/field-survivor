@@ -105,11 +105,23 @@ function drawRecharge(scene: Scene, at: Point): void {
   pen.stroke();
 }
 
+function drawGuard(scene: Scene, at: Point): void {
+  const { pen, state } = scene;
+  pen.globalAlpha = 0.5;
+  pen.fillStyle = COLOR.mineSoft;
+  disc(pen, at.x, at.y, state.player.radius + 12);
+  pen.fill();
+  pen.globalAlpha = 1;
+}
+
 export function drawPlayer(scene: Scene): void {
   const { pen, state, sprites } = scene;
   const { player } = state;
   const at = between(player, scene.alpha);
-  const blinking = player.invulnerable > 0 && Math.floor(scene.clock * 16) % 2 === 0;
+  // 올가미의 무적은 깜빡이지 않는다. 다친 것처럼 보이기 때문이다. 대신 둘레에 옅은 막을 그린다.
+  const guarded = state.trail.cooldown > LOOP.cooldown - LOOP.invulnerable;
+  if (guarded) drawGuard(scene, at);
+  const blinking = !guarded && player.invulnerable > 0 && Math.floor(scene.clock * 16) % 2 === 0;
   drawRecharge(scene, at);
   pen.globalAlpha = blinking ? 0.35 : 1;
   pen.save();

@@ -1,6 +1,7 @@
 import { characterData } from '../data/characters.ts';
 import { LEVELING, LOOP, PLAYER } from '../data/rules.ts';
 import { computeMods } from './mods.ts';
+import { spawnOpening } from './systems/spawn.ts';
 import type { GameState, Modifiers, Player, RunConfig, WeaponId, WeaponSlot } from './types.ts';
 
 export function xpToNext(level: number): number {
@@ -33,7 +34,7 @@ function createPlayer(mods: Modifiers): Player {
 
 export function createRun(config: RunConfig): GameState {
   const mods = computeMods(config, []);
-  return {
+  const state: GameState = {
     config,
     time: 0,
     status: 'running',
@@ -55,9 +56,10 @@ export function createRun(config: RunConfig): GameState {
     passives: [],
     mods,
     choices: null,
-    choiceSource: null,
     director: { debt: 0, nextEvent: 0 },
     stats: { kills: 0, loops: 0, loopBest: 0, loopKills: 0, damage: {}, bosses: [], bonusGold: 0 },
     events: [],
   };
+  spawnOpening(state);
+  return state;
 }

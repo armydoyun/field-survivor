@@ -16,7 +16,9 @@ function bury(ctx: SimContext, enemy: Enemy): void {
     radius: enemy.radius,
     angle: enemy.angle,
   });
-  addPickup(state, 'xp', enemy.x, enemy.y, enemy.xp);
+  const drop = addPickup(state, 'xp', enemy.x, enemy.y, enemy.xp);
+  // 올가미로 지웠으면 주우러 갈 것 없이 이 틱에 바로 먹는다.
+  drop.absorbed = enemy.killer === 'loop';
   enemyDef(enemy.type).onDeath?.(ctx, enemy);
 }
 

@@ -16,11 +16,11 @@ export interface RenderPort {
   draw(state: Readonly<GameState>, alpha: number, settings: Settings): void;
 }
 
-/** app이 audio에 기대하는 것. 2B가 src/audio/index.ts에 만들고 main.ts에서 잇는다. */
+/** app이 audio에 기대하는 것. 2B는 src/audio 안에서 이 모양을 지키며 속을 채운다. */
 export interface AudioPort {
-  /** 첫 키 입력이나 클릭 때 부른다. 브라우저는 그 전에 소리를 막는다. */
+  /** 첫 키 입력이나 클릭 때 한 번 부른다. 브라우저는 그 전에 소리를 막는다. */
   unlock(): void;
   consume(events: readonly GameEvent[], state: Readonly<GameState>): void;
-  /** 설정이 바뀌거나 F9로 숨길 때. muted면 설정과 관계없이 조용하다. */
+  /** 시작할 때, 소리 설정이 바뀔 때, F9로 숨기거나 되돌릴 때. muted면 설정과 관계없이 조용하다. */
   configure(settings: Settings, muted: boolean): void;
 }

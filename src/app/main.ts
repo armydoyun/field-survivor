@@ -1,8 +1,10 @@
+import { createAudio } from '../audio/index.ts';
 import { createRenderer } from '../render/index.ts';
 import { createUi } from '../ui/index.ts';
 import { createDisguise } from './disguise.ts';
 import { Game } from './game.ts';
 import { createKeyboard } from './input.ts';
+import type { AudioPort } from './ports.ts';
 import { fitStage } from './viewport.ts';
 
 function byId<T extends HTMLElement>(id: string): T {
@@ -31,11 +33,22 @@ function handleKey(game: Game, code: string): boolean {
       game.reroll();
       return true;
     case 'KeyM':
-      // 소리는 2단계에서 만든다. 지금은 설정값과 표시만 바뀐다.
-      game.settings.sound = !game.settings.sound;
+      game.toggleSound();
       return true;
     default:
       return false;
+  }
+}
+
+/** 브라우저는 사람이 무언가 누르기 전에는 소리를 막는다. 처음 한 번만 푼다. */
+function unlockOnce(audio: AudioPort): void {
+  const controller = new AbortController();
+  const unlock = () => {
+    controller.abort();
+    audio.unlock();
+  };
+  for (const type of ['keydown', 'pointerdown'] as const) {
+    window.addEventListener(type, unlock, { signal: controller.signal, capture: true });
   }
 }
 
@@ -43,6 +56,7 @@ function main(): void {
   const canvas = byId<HTMLCanvasElement>('paper');
   const stage = byId('stage');
   const renderer = createRenderer(canvas);
+  const audio: AudioPort = createAudio();
   const ui = createUi(stage, {
     start: () => game.start(),
     choose: (index) => game.choose(index),
@@ -50,19 +64,15 @@ function main(): void {
     resume: () => game.resume(),
     quit: () => game.quit(),
   });
-  const game = new Game({ renderer, show: ui.show, readInput: () => keyboard.read() });
+  const game = new Game({ renderer, audio, show: ui.show, readInput: () => keyboard.read() });
   const disguise = createDisguise(byId('cover'), byId('game'));
-  let covered = false;
 
   const keyboard = createKeyboard(window, (code) => {
     if (code === 'F9') {
-      game.pause();
-      covered = disguise.toggle();
-      // 감췄던 화면이 돌아오면 초점도 되돌린다.
-      if (!covered) ui.show(game.screen, game.run);
+      game.setCovered(disguise.toggle());
       return true;
     }
-    return covered ? false : handleKey(game, code);
+    return game.covered ? false : handleKey(game, code);
   });
 
   const leave = () => {
@@ -74,6 +84,7 @@ function main(): void {
     if (document.hidden) leave();
   });
 
+  unlockOnce(audio);
   fitStage(canvas, stage, renderer.resize);
   ui.show('title', null);
 
@@ -84,9 +95,8 @@ function main(): void {
   const frame = (now: number) => {
     const elapsed = Math.max(0, now - before) / 1000;
     before = now;
-    if (!covered) game.frame(elapsed);
-    const run = game.run;
-    if (!covered && run) ui.update(run, game.settings);
+    game.frame(elapsed);
+    if (game.run && !game.covered) ui.update(game.run, game.settings);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

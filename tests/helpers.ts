@@ -17,6 +17,7 @@ export function emptyRun(config: Partial<RunConfig> = {}): GameState {
   const state = newRun(config);
   state.director.debt = -Infinity;
   state.weapons = [];
+  state.enemies = [];
   return state;
 }
 

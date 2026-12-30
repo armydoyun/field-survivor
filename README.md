@@ -24,11 +24,12 @@ npm run build   # deploy/index.html 한 파일. 두 번 눌러 바로 연다
 npm run check   # 타입 + lint + 형식 + 테스트 + 빌드
 ```
 
-| 도구                                 | 하는 일                                                    |
-| ------------------------------------ | ---------------------------------------------------------- |
-| `npm run sim -- 6 8 loop`            | 봇 자동 플레이(판 수, 최대 분, `loop` 또는 `kite`)         |
-| `npm run play -- 180 test-results/p` | 빌드한 파일을 Chromium에서 실제 키로 진행. Playwright 필요 |
-| `deploy/index.html#debug`            | 콘솔에서 `marginRun()`으로 지금 판의 상태를 읽는다         |
+| 도구                                 | 하는 일                                                     |
+| ------------------------------------ | ----------------------------------------------------------- |
+| `npm run sim -- 6 8 loop`            | 봇 자동 플레이(판 수, 최대 분, `loop` 또는 `kite`)          |
+| `npm run play -- 180 test-results/p` | 빌드한 파일을 Chromium에서 실제 키로 진행. Playwright 필요  |
+| `npm run first -- 6`                 | 첫 올가미 처치와 첫 레벨업까지 걸리는 시간. Playwright 필요 |
+| `deploy/index.html#debug`            | 콘솔에서 `marginRun()`으로 지금 판의 상태를 읽는다          |
 
 ## 문서
 

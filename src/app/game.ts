@@ -4,7 +4,7 @@ import type { Settings } from '../data/settings.ts';
 import { choose, createRun, reroll, step } from '../sim/index.ts';
 import type { GameState, Input } from '../sim/types.ts';
 import type { ScreenName } from '../ui/index.ts';
-import type { RenderPort } from './ports.ts';
+import type { AudioPort, RenderPort } from './ports.ts';
 
 /** 한 프레임이 아무리 늦어도 이만큼만 따라잡는다(초). */
 const MAX_FRAME = 0.1;
@@ -18,6 +18,7 @@ const RESULT_WAIT = 0.7;
 
 export interface GameDeps {
   renderer: RenderPort;
+  audio: AudioPort;
   show(name: ScreenName, state: Readonly<GameState> | null): void;
   readInput(): Input;
 }
@@ -27,6 +28,8 @@ export class Game {
   readonly settings: Settings = { ...DEFAULT_SETTINGS };
   run: GameState | null = null;
   screen: ScreenName = 'title';
+  /** F9로 숨긴 상태. 그동안 판도 연출도 소리도 멈춘다. */
+  covered = false;
   private readonly deps: GameDeps;
   /** 아직 규칙에 쓰지 않은 실제 시간 */
   private owed = 0;
@@ -36,6 +39,20 @@ export class Game {
 
   constructor(deps: GameDeps) {
     this.deps = deps;
+    this.configureAudio();
+  }
+
+  toggleSound(): void {
+    this.settings.sound = !this.settings.sound;
+    this.configureAudio();
+  }
+
+  setCovered(covered: boolean): void {
+    if (covered) this.pause();
+    this.covered = covered;
+    this.configureAudio();
+    // 감췄던 화면이 돌아오면 초점도 되돌린다.
+    if (!covered) this.deps.show(this.screen, this.run);
   }
 
   start(): void {
@@ -73,7 +90,7 @@ export class Game {
 
   frame(elapsed: number): void {
     const { run, deps } = this;
-    if (!run) return;
+    if (!run || this.covered) return;
     const dt = Math.min(elapsed, MAX_FRAME);
     if (this.screen === 'play') {
       if (run.status === 'running') this.simulate(run, dt);
@@ -89,7 +106,12 @@ export class Game {
     this.deps.show(name, this.run);
   }
 
+  private configureAudio(): void {
+    this.deps.audio.configure(this.settings, this.covered);
+  }
+
   private publish(state: GameState): void {
+    this.deps.audio.consume(state.events, state);
     this.deps.renderer.consume(state.events, state, this.settings);
     for (const event of state.events) {
       if (event.type !== 'loop' || event.kills === 0) continue;

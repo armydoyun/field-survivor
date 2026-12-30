@@ -126,8 +126,8 @@ test('보스는 올가미 피해의 절반만 받는다', () => {
 
 test('안의 경험치는 바로 먹고 적 탄은 사라진다', () => {
   const state = emptyRun();
-  // 흡수 반경(60)에 걸리지 않게 큰 사각형의 가운데에 둔다.
-  addPickup(state, 'xp', 75, 75, 2);
+  // 흡수 반경(80)에 걸리지 않게 큰 사각형의 가운데에 둔다.
+  addPickup(state, 'xp', 90, 90, 2);
   addPickup(state, 'xp', 300, 75, 2);
   const bullet = {
     owner: 'pin',
@@ -135,14 +135,44 @@ test('안의 경험치는 바로 먹고 적 탄은 사라진다', () => {
     damage: 1,
     life: 99,
   } as const;
-  addHazard(state, { ...bullet, x: 75, y: 80, isBullet: true });
+  addHazard(state, { ...bullet, x: 90, y: 90, isBullet: true });
   addHazard(state, { ...bullet, x: 300, y: 80, isBullet: true });
-  const [loop] = only(draw(state, square(150)), 'loop');
+  const [loop] = only(draw(state, square(175)), 'loop');
   assert.equal(loop.absorbed, 1);
   assert.equal(loop.erased, 1);
   assert.equal(state.player.xp, 2);
   assert.equal(state.pickups.length, 1);
   assert.equal(state.hazards.length, 1);
+});
+
+test('올가미로 지운 적의 경험치는 바로 들어오고, 무기로 지운 것은 바닥에 남는다', () => {
+  const state = emptyRun();
+  pin(state, 90, 90).xp = 3;
+  const other = pin(state, 90, -200);
+  const [loop] = only(draw(state, square(175)), 'loop');
+  assert.equal(loop.kills, 1);
+  assert.equal(loop.absorbed, 1);
+  assert.equal(state.player.xp, 3);
+  assert.equal(state.pickups.length, 0);
+  damageEnemy(state, other, 999, 'pencil');
+  hold(state, STILL, 1);
+  assert.equal(state.pickups.length, 1);
+});
+
+test('고리가 닫히면 0.5초 동안 맞지 않는다', () => {
+  const state = emptyRun();
+  while (state.stats.loops === 0) {
+    draw(state, [
+      [RIGHT, 125],
+      [DOWN, 125],
+      [LEFT, 125],
+    ]);
+    for (let tick = 0; tick < 60 && state.stats.loops === 0; tick += 1) hold(state, UP, 1);
+  }
+  const foe = spawnEnemy(state, 'dust', state.player.x, state.player.y);
+  foe.stun = Infinity;
+  assert.equal(only(hold(state, STILL, 28), 'hurt').length, 0);
+  assert.equal(only(hold(state, STILL, 4), 'hurt').length, 1);
 });
 
 test('한 번에 5마리를 지워야 별이 나온다', () => {

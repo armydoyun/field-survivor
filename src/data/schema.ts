@@ -153,14 +153,37 @@ export interface BossData extends EnemyData {
   gold: number;
 }
 
+/** 한자리에 모여 나타나는 무리 */
+export interface PackData {
+  size: number;
+  /** 가운데에서 이 거리 안에 흩어진다. */
+  radius: number;
+}
+
+export interface WaveEntry {
+  id: EnemyId;
+  /** 마리 수의 비율. 뭉치로 나와도 전체에서 차지하는 몫은 같다. */
+  weight: number;
+  /** 없으면 한 마리씩 나온다. */
+  pack?: PackData;
+}
+
+/** 판을 시작할 때 이미 있는 무리 */
+export interface OpeningData {
+  enemy: EnemyId;
+  /** 플레이어에게서 뭉치 가운데까지의 거리 */
+  distance: number;
+  pack: PackData;
+}
+
 export interface WaveData {
   /** 이 줄이 시작되는 시각(초). 다음 줄 전까지 이어진다. */
   from: number;
-  /** 초당 등장 수 */
+  /** 초당 등장 수. 뭉치도 마리 수로 센다. */
   rate: number;
   /** 동시 상한 */
   cap: number;
-  enemies: readonly { id: EnemyId; weight: number }[];
+  enemies: readonly WaveEntry[];
 }
 
 /** 정해진 시각에 한 번 일어나는 사건. 시각 순서로 적는다. */

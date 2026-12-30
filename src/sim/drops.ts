@@ -1,5 +1,5 @@
 import { PICKUP } from '../data/rules.ts';
-import type { GameState, PickupKind } from './types.ts';
+import type { GameState, Pickup, PickupKind } from './types.ts';
 
 /** 바닥에 너무 많이 쌓이면 가장 오래된 경험치를 새것에 합친다. 값은 잃지 않는다. */
 function mergeOldest(state: GameState): number {
@@ -16,9 +16,9 @@ export function addPickup(
   x: number,
   y: number,
   value: number,
-): void {
+): Pickup {
   const merged = kind === 'chest' ? 0 : mergeOldest(state);
-  state.pickups.push({
+  const pickup: Pickup = {
     id: state.nextId,
     kind,
     x,
@@ -29,6 +29,8 @@ export function addPickup(
     value: value + merged,
     pull: 0,
     absorbed: false,
-  });
+  };
   state.nextId += 1;
+  state.pickups.push(pickup);
+  return pickup;
 }

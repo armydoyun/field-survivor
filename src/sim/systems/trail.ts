@@ -48,7 +48,8 @@ function dropStar(state: GameState, loop: readonly Point[]): void {
 function closeLoop(state: GameState, loop: Point[]): void {
   const { stats, trail, player } = state;
   const { hits, kills } = eraseEnemies(state, loop);
-  let absorbed = 0;
+  // 지운 적의 경험치는 죽음 정리에서 떨어지자마자 흡수된다.
+  let absorbed = kills;
   for (const pickup of state.pickups) {
     if (pickup.kind === 'chest' || !touchesPolygon(pickup, pickup.radius, loop)) continue;
     pickup.absorbed = true;
@@ -59,6 +60,7 @@ function closeLoop(state: GameState, loop: Point[]): void {
   const erased = before - state.hazards.length;
   if (kills >= LOOP.starKills) dropStar(state, loop);
 
+  player.invulnerable = Math.max(player.invulnerable, LOOP.invulnerable);
   stats.loops += 1;
   stats.loopKills += kills;
   stats.loopBest = Math.max(stats.loopBest, kills);

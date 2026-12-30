@@ -26,7 +26,7 @@ export const WEAPONS: readonly WeaponData[] = [
     name: '연필',
     text: '가장 가까운 적에게 심을 쏜다.',
     levels: [
-      { damage: 10, interval: 0.8, count: 1, range: 450, speed: 560, radius: 4 },
+      { damage: 10, interval: 0.8, count: 1, range: 320, speed: 560, radius: 4 },
       { damage: 14 },
       { count: 2 },
       { interval: 0.68 },

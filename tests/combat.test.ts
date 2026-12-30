@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CLIP, ENEMIES } from '../src/data/enemies.ts';
 import { PASSIVES } from '../src/data/passives.ts';
-import { WAVES } from '../src/data/waves.ts';
+import { OPENING, WAVES } from '../src/data/waves.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
 import { addHazard, spawnEnemy } from '../src/sim/context.ts';
 import { ENEMY_DEFS } from '../src/sim/enemies/index.ts';
@@ -115,36 +115,89 @@ test('적의 체력과 피해는 시간에 따라 커진다', () => {
   const state = emptyRun();
   state.time = 600;
   const enemy = spawnEnemy(state, 'dust', 500, 0);
-  assert.ok(Math.abs(enemy.maxHp - 8 * (1 + 1.5 + 3)) < 1e-9);
+  assert.ok(Math.abs(enemy.maxHp - 12 * (1 + 1.5 + 3)) < 1e-9);
   assert.ok(Math.abs(enemy.damage - 8 * 1.4) < 1e-9);
 });
 
-test('등장은 정해진 양과 상한을 지키고 화면 밖에서 시작한다', () => {
+/** 새로 나타난 적을 나타난 순간의 자리로 모은다. */
+function arrivals(state: GameState, ticks: number): Enemy[][] {
+  const groups: Enemy[][] = [];
+  let newest = Math.max(0, ...state.enemies.map((enemy) => enemy.id));
+  for (let tick = 0; tick < ticks; tick += 1) {
+    hold(state, STILL, 1);
+    const fresh = state.enemies.filter((enemy) => enemy.id > newest);
+    if (fresh.length === 0) continue;
+    newest = Math.max(...fresh.map((enemy) => enemy.id));
+    groups.push(fresh.map((enemy) => ({ ...enemy })));
+  }
+  return groups;
+}
+
+function spread(group: readonly Enemy[]): number {
+  return Math.max(...group.flatMap((a) => group.map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
+}
+
+/** 아무도 죽지 않는 판 */
+function peaceful(time: number): GameState {
   const state = newRun();
   state.weapons = [];
+  state.enemies = [];
+  state.time = time;
   state.player.invulnerable = Infinity;
-  hold(state, STILL, 1);
-  for (let tick = 0; tick < 60 * 10; tick += 1) {
-    const known = new Set(state.enemies.map((enemy) => enemy.id));
-    hold(state, STILL, 1);
-    for (const enemy of state.enemies.filter((item) => !known.has(item.id))) {
-      assert.ok(Math.abs(enemy.x) > 640 || Math.abs(enemy.y) > 360);
+  return state;
+}
+
+test('판을 시작하면 350px 거리에 먼지 뭉치 하나가 있다', () => {
+  for (let seed = 0; seed < 10; seed += 1) {
+    const { enemies } = newRun({ seed });
+    assert.equal(enemies.length, 6);
+    assert.ok(enemies.every((enemy) => enemy.type === 'dust'));
+    for (const { x, y } of enemies) {
+      assert.ok(Math.abs(Math.hypot(x, y) - OPENING.distance) <= OPENING.pack.radius);
     }
   }
-  assert.ok(Math.abs(state.enemies.length - 10) <= 1);
-  hold(state, STILL, 60 * 45);
-  assert.equal(state.enemies.length, 30);
+});
+
+test('먼지는 여섯 마리씩 뭉쳐서 화면 밖에 나타난다', () => {
+  const groups = arrivals(peaceful(0), 60 * 14);
+  assert.equal(groups.length, 3);
+  for (const group of groups) {
+    assert.equal(group.length, 6);
+    assert.ok(spread(group) <= OPENING.pack.radius * 2 + 2);
+    assert.ok(group.every(({ x, y }) => Math.abs(x) > 640 || Math.abs(y) > 360));
+  }
+});
+
+test('뭉치로 나와도 등장량과 구성은 마리 수로 맞고, 상한을 넘지 않는다', () => {
+  const counts = { dust: 0, all: 0 };
+  for (let round = 0; round < 60; round += 1) {
+    const state = peaceful(70);
+    state.rng = round;
+    const born = arrivals(state, 60 * 30).flat();
+    counts.all += born.length;
+    counts.dust += born.filter((enemy) => enemy.type === 'dust').length;
+  }
+  // 표는 초당 1.8마리, 그중 먼지가 5분의 3이다. 뭉치 하나를 미리 당겨 쓰는 만큼은 넘칠 수 있다.
+  const perSecond = counts.all / (60 * 30);
+  assert.ok(perSecond > 1.75 && perSecond < 1.8 + 6 / 30, `초당 ${perSecond}`);
+  assert.ok(Math.abs(counts.dust / counts.all - 0.6) < 0.06, `먼지 ${counts.dust / counts.all}`);
+
+  const full = peaceful(0);
+  hold(full, STILL, 60 * 55);
+  assert.equal(full.enemies.length, 30);
   assert.deepEqual(
     [0, 59, 60, 179, 180, 5000].map((time) => currentWave(time).enemies.length),
     [1, 1, 2, 2, 3, 3],
   );
 });
 
-test('뒤처진 적은 다시 화면 가까이로 들어온다', () => {
+test('뒤처진 뭉치는 앞쪽 화면 밖으로 다시 모여서 들어온다', () => {
   const state = emptyRun();
-  const enemy = spawnEnemy(state, 'dust', -300, 0);
-  hold(state, RIGHT, 60 * 12);
-  assert.ok(Math.abs(enemy.x - state.player.x) < 1000);
+  const pack = [-20, 0, 20].map((y) => spawnEnemy(state, 'dust', -300, y));
+  hold(state, RIGHT, 60 * 5);
+  assert.ok(pack.every((enemy) => enemy.x > state.player.x));
+  assert.ok(pack.every((enemy) => enemy.x - state.player.x < 700));
+  assert.ok(spread(pack) < 100);
 });
 
 test('위험 범위는 예고가 끝난 뒤에만 아프고, 탄은 맞히면 사라진다', () => {

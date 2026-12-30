@@ -48,7 +48,6 @@ export function checkLevelUp(state: GameState): void {
   player.level += 1;
   player.xpNeed = xpToNext(player.level);
   state.status = 'choosing';
-  state.choiceSource = 'levelup';
   state.choices = rollChoices(state);
   state.events.push({ type: 'levelup', level: player.level });
 }
@@ -87,7 +86,6 @@ export function choose(state: GameState, index: number): void {
   state.events = [];
   applyChoice(state, choice);
   state.choices = null;
-  state.choiceSource = null;
   state.status = 'running';
   checkLevelUp(state);
 }

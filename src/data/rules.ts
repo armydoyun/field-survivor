@@ -10,7 +10,7 @@ export const PLAYER = {
   radius: 9,
   hp: 100,
   speed: 200,
-  magnet: 60,
+  magnet: 80,
   /** 맞은 뒤 다시 맞지 않는 시간 */
   invulnerable: 0.6,
   rerolls: 1,
@@ -18,7 +18,7 @@ export const PLAYER = {
 
 /** 올가미 */
 export const LOOP = {
-  length: 500,
+  length: 600,
   /** 서 있을 때 1초당 짧아지는 길이 */
   idleShrink: 250,
   /** 머리 바로 뒤의 이만큼은 판정하지 않는다. */
@@ -30,6 +30,8 @@ export const LOOP = {
   damagePerLevel: 6,
   bossRate: 0.5,
   cooldown: 1.5,
+  /** 닫힌 뒤 맞지 않는 시간 */
+  invulnerable: 0.5,
   /** 한 번에 이만큼 지우면 별을 준다. */
   starKills: 5,
   starXp: 5,
@@ -54,7 +56,7 @@ export const SCALING = { hpLinear: 0.15, hpQuadratic: 0.03, damageLinear: 0.04 }
 export const SPAWN = {
   /** 화면 가장자리에서 이만큼 밖에 나타난다. */
   margin: 40,
-  /** 가장자리에서 이만큼 넘게 뒤처진 적은 진행 방향 쪽으로 다시 들어온다. */
+  /** 가장자리에서 이만큼 넘게 뒤처진 적은 플레이어 건너편으로 다시 들어온다. */
   leash: 260,
 } as const;
 

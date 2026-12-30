@@ -65,8 +65,6 @@ export interface GameState {
   mods: Modifiers;
   /** status === 'choosing'일 때만 있다. */
   choices: Choice[] | null;
-  /** 무엇 때문에 고르는 중인지 */
-  choiceSource: ChoiceSource | null;
   director: Director;
   stats: RunStats;
   /** step · choose · reroll이 시작할 때 비운다. 부른 쪽은 돌아온 직후에 읽는다. */
@@ -234,8 +232,6 @@ export interface PassiveSlot {
   level: number;
 }
 
-export type ChoiceSource = 'levelup' | 'chest';
-
 /** level은 고른 뒤의 레벨이다. 1이면 새로 얻는다. */
 export type Choice =
   | { kind: 'weapon'; id: WeaponId; level: number }
@@ -280,10 +276,11 @@ export type GameEvent =
   | { type: 'hit'; target: number; source: DamageSource; x: number; y: number; amount: number }
   | ({ type: 'kill'; target: number; source: DamageSource; enemy: FoeId; rank: Rank } & Mark)
   | { type: 'hurt'; amount: number }
-  /** points는 닫힌 고리. absorbed는 흡수한 경험치 수, erased는 지운 탄 수 */
+  /** points는 닫힌 고리. absorbed는 흡수한 경험치 수(지운 적의 것 포함), erased는 지운 탄 수 */
   | { type: 'loop'; points: Point[]; kills: number; hits: number; absorbed: number; erased: number }
   | { type: 'pickup'; kind: PickupKind; x: number; y: number; value: number }
   | { type: 'levelup'; level: number }
+  /** 상자는 자동으로 적용된다. 화면은 멈추지 않고 알림만 띄운다. */
   | { type: 'chest'; gains: Choice[] }
   | { type: 'boss'; boss: BossId; phase: 'spawn' | 'down' }
   | { type: 'end'; result: 'dead' | 'won' };

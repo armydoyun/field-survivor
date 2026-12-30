@@ -1,7 +1,7 @@
 import type { EnemyData, FoeId } from './schema.ts';
 
 export const ENEMIES: readonly EnemyData[] = [
-  { id: 'dust', name: '먼지', hp: 8, speed: 60, damage: 8, xp: 1, radius: 11 },
+  { id: 'dust', name: '먼지', hp: 12, speed: 60, damage: 8, xp: 1, radius: 11 },
   { id: 'bug', name: '책벌레', hp: 6, speed: 110, damage: 6, xp: 1, radius: 9 },
   { id: 'clip', name: '클립', hp: 30, speed: 55, damage: 14, xp: 3, radius: 14 },
 ];
