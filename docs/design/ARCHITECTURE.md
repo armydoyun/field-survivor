@@ -114,3 +114,34 @@ export interface WeaponDef {
 - 적 · 발사체 탐색은 공간 해시. 전체 × 전체 비교 금지.
 - 헤드리스에서 적 300 · 발사체 400일 때 `step` 평균 4ms 이하(테스트로 확인).
 - 렌더는 화면 밖을 건너뛰고 스프라이트를 캐시한다. 파티클 상한 600.
+
+## 7. 전투와 그림 사이의 약속 (2단계)
+
+2A와 2B는 동시에 작업하므로, 화면에 보여야 하는 것은 아래 모양으로만 상태와 이벤트에 담는다.
+`Shot.kind` · `Zone.kind`는 그림을 고르는 이름이다. 적지 않으면 그 무기의 기본 모습이다.
+
+| 무기 | 담는 곳 | kind |
+| --- | --- | --- |
+| 연필 · 고무줄 · 스테이플러 · 종이비행기 | `shots` | 없음 |
+| 자 (완성형 포함) | `fire` 이벤트의 `angle` · `radius` · `arc` | 줄자는 좁은 `arc`와 긴 `radius` |
+| 컴퍼스 | `zones`, 원. 틱마다 자리를 옮긴다 | `needle` |
+| 압정: 바닥에 놓인 것 | `zones`, 원(밟는 반경) | `tack` |
+| 형광펜: 띠 | `zones`, `band` | `stripe` |
+| 폭발(압정 · 종이비행기) | `zones`, 원, 수명 0.25초 안팎 | `blast` |
+
+그림은 완성형을 `state.weapons`의 `evolution`으로 안다. 완성형 전용 모습이 필요하면 `kind`를 새로 만들지 말고 이것을 본다.
+
+| 적 · 보스의 것 | 담는 곳 |
+| --- | --- |
+| 적 탄 | `hazards`, `isBullet: true`, `owner` |
+| 바닥 예고 · 웅덩이 · 칼날 띠 | `hazards`, `warn`이 0보다 크면 예고 |
+| 돌진 예고 | `Enemy.warning` |
+| 파쇄기가 빨아들이는 중 | `Enemy.pose === 'suck'` |
+| 정예 | `Enemy.rank === 'elite'` (크기는 `radius`) |
+| 도장 상자 | `pickups`, `kind: 'chest'` |
+
+**담당 경계**
+- 화면 밖 보스 방향 표시: 2B(캔버스).
+- 보스 체력 띠, 상자 획득 알림: 2C(HUD). 보스 이름은 `data/bosses.ts`.
+- `data/meta.ts`의 가격: 2C. `data/characters.ts` · `data/bosses.ts`: 2A.
+- `types.ts` · `schema.ts`는 추가만 한다. 겹쳐서 충돌이 나면 나중에 합치는 쪽 세션이 해결한다.
