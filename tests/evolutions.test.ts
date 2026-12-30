@@ -134,8 +134,9 @@ test('형광펜 A 굵은 마커는 잉크 선에 닿은 적도 다치게 한다'
   const state = armed('marker', 'A');
   state.weapons[0].cooldown = Infinity;
   travel(state, RIGHT, 300);
-  const onLine = target(state, state.player.x - 150, 20);
-  const off = target(state, state.player.x - 150, 120);
+  // 칠해진 형광 선(폭 18)에 몸이 닿는 적만 다친다.
+  const onLine = target(state, state.player.x - 150, 16);
+  const off = target(state, state.player.x - 150, 30);
   hold(state, STILL, 20);
   assert.ok(hurt(onLine));
   assert.ok(!hurt(off));
@@ -171,6 +172,8 @@ test('종이비행기 A 편대는 다섯 대씩, B 폭격기는 크게 한 대',
   const [aim, edge] = [target(bomber, 200, 0), target(bomber, 200, 130)];
   hold(bomber, STILL, 1);
   assert.equal(bomber.shots.length, 1);
+  // 화면이 크게 그리도록 몸도 크다.
+  assert.ok(bomber.shots[0].radius > squad.shots[0].radius);
   hold(bomber, STILL, 70);
   assert.ok(hurt(aim) && hurt(edge));
 });

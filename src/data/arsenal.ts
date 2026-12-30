@@ -61,10 +61,14 @@ export const MARKER = {
   apart: 0.6,
   /** 잉크 선을 따라 피해를 줄 때 점을 건너뛰는 간격(px) */
   inkStep: 16,
+  /** 굵은 마커의 선 폭. 화면이 선 밑에 칠하는 형광 폭과 같아야 닿은 적만 아프다. */
+  inkWidth: 18,
 } as const;
 
 export const PLANE = {
   radius: 8,
+  /** 폭격기의 몸 크기. 화면은 발사체 반경으로 크기를 정한다. */
+  bomberRadius: 12,
   /** 방향을 트는 빠르기(rad/s) */
   turn: 5,
   life: 3.5,

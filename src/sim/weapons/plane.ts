@@ -28,7 +28,7 @@ export const plane: WeaponDef = {
         weapon: 'plane',
         x: player.x,
         y: player.y,
-        radius: PLANE.radius,
+        radius: slot.evolution === 'B' ? PLANE.bomberRadius : PLANE.radius,
         damage: stats.damage,
         life: PLANE.life,
         angle,

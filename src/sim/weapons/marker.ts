@@ -77,7 +77,7 @@ function ink(ctx: SimContext, slot: WeaponSlot, stats: Readonly<WeaponStats>): v
   memory.ink = stats.tick;
   const touched = new Set<Enemy>();
   for (const point of along(ctx.state.trail.points)) {
-    for (const enemy of ctx.near(point.x, point.y, stats.width / 2)) touched.add(enemy);
+    for (const enemy of ctx.near(point.x, point.y, MARKER.inkWidth / 2)) touched.add(enemy);
   }
   for (const enemy of touched) ctx.damage(enemy, stats.damage, 'marker');
 }
