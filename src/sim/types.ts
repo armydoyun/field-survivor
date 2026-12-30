@@ -5,6 +5,7 @@
  * 규칙 함수는 sim/index.ts가 내보낸다: createRun · step · choose · reroll.
  * render · ui · audio는 GameState를 읽기만 한다.
  */
+import type { GameEvent } from './events.ts';
 import type {
   BossId,
   Branch,
@@ -22,6 +23,8 @@ export type { BossId, Branch, CharacterId, EnemyId, FoeId, MetaId, Modifiers, Pa
 export type { WeaponId, WeaponStats };
 /** 무기와 적을 만들 때 쓰는 나머지 절반의 계약 */
 export type * from './defs.ts';
+/** step · choose · reroll에서 일어난 일 */
+export type * from './events.ts';
 
 export interface Point {
   x: number;
@@ -118,6 +121,8 @@ export interface Enemy extends Body {
   /** 바라보거나 돌진하는 방향 */
   angle: number;
   phase: EnemyPhase;
+  /** 특별한 자세. suck: 파쇄기가 빨아들이는 중 */
+  pose?: 'suck';
   /** 지금 phase의 남은 시간 */
   timer: number;
   /** 태어난 뒤 지난 시간 */
@@ -150,6 +155,8 @@ export interface Warning {
 export interface Shot extends Body {
   readonly id: number;
   weapon: WeaponId;
+  /** 그림을 고르는 이름(ARCHITECTURE.md 7절). 없으면 무기의 기본 모습 */
+  kind?: string;
   vx: number;
   vy: number;
   damage: number;
@@ -193,6 +200,11 @@ export interface Hazard extends Point {
 export interface Zone extends Point {
   readonly id: number;
   weapon: WeaponId;
+  /** needle · tack · stripe · blast (ARCHITECTURE.md 7절) */
+  kind?: string;
+  /** 직전 틱의 자리. 컴퍼스 바늘처럼 움직이는 범위를 부드럽게 그릴 때 쓴다. */
+  px: number;
+  py: number;
   shape: Shape;
   damage: number;
   /** 남은 시간과 처음 시간 */
@@ -260,33 +272,4 @@ export interface RunStats {
   bosses: BossId[];
   /** 선택지 · 보스에서 얻은 골드. 처치와 시간 몫은 earnedGold()가 더한다. */
   bonusGold: number;
-}
-
-export type GameEvent =
-  | {
-      type: 'fire';
-      weapon: WeaponId;
-      x: number;
-      y: number;
-      angle: number;
-      /** 부채꼴 · 범위 공격이 실제로 닿은 크기. 발사체는 0 */
-      radius: number;
-      arc: number;
-    }
-  | { type: 'hit'; target: number; source: DamageSource; x: number; y: number; amount: number }
-  | ({ type: 'kill'; target: number; source: DamageSource; enemy: FoeId; rank: Rank } & Mark)
-  | { type: 'hurt'; amount: number }
-  /** points는 닫힌 고리. absorbed는 흡수한 경험치 수(지운 적의 것 포함), erased는 지운 탄 수 */
-  | { type: 'loop'; points: Point[]; kills: number; hits: number; absorbed: number; erased: number }
-  | { type: 'pickup'; kind: PickupKind; x: number; y: number; value: number }
-  | { type: 'levelup'; level: number }
-  /** 상자는 자동으로 적용된다. 화면은 멈추지 않고 알림만 띄운다. */
-  | { type: 'chest'; gains: Choice[] }
-  | { type: 'boss'; boss: BossId; phase: 'spawn' | 'down' }
-  | { type: 'end'; result: 'dead' | 'won' };
-
-/** 사라진 것의 마지막 모습. 이미 목록에 없으므로 이벤트가 들고 있다. */
-export interface Mark extends Point {
-  radius: number;
-  angle: number;
 }

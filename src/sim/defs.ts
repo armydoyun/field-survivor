@@ -25,9 +25,10 @@ export interface HitOptions {
 export type ShotSpec = Pick<Shot, 'weapon' | 'x' | 'y' | 'radius' | 'damage' | 'life'> & {
   angle: number;
   speed: number;
-} & Partial<Pick<Shot, 'pierce' | 'bounce' | 'stun' | 'push'>>;
+} & Partial<Pick<Shot, 'kind' | 'pierce' | 'bounce' | 'stun' | 'push'>>;
 
-export type ZoneSpec = Pick<Zone, 'weapon' | 'x' | 'y' | 'shape' | 'damage' | 'life'>;
+export type ZoneSpec = Pick<Zone, 'weapon' | 'x' | 'y' | 'shape' | 'damage' | 'life'> &
+  Partial<Pick<Zone, 'kind'>>;
 
 export type HazardSpec = Pick<Hazard, 'owner' | 'x' | 'y' | 'shape' | 'damage' | 'life'> &
   Partial<Pick<Hazard, 'vx' | 'vy' | 'warn' | 'isBullet'>>;

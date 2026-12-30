@@ -107,7 +107,15 @@ function shoot(state: GameState, spec: ShotSpec): Shot {
 }
 
 function addZone(state: GameState, spec: ZoneSpec): Zone {
-  const zone: Zone = { ...spec, id: takeId(state), lifeTotal: spec.life, timer: 0, memory: {} };
+  const zone: Zone = {
+    ...spec,
+    id: takeId(state),
+    px: spec.x,
+    py: spec.y,
+    lifeTotal: spec.life,
+    timer: 0,
+    memory: {},
+  };
   state.zones.push(zone);
   return zone;
 }

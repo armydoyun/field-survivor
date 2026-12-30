@@ -4,8 +4,9 @@ import { CLIP, ENEMIES } from '../src/data/enemies.ts';
 import { PASSIVES } from '../src/data/passives.ts';
 import { OPENING, WAVES } from '../src/data/waves.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
-import { addHazard, spawnEnemy } from '../src/sim/context.ts';
+import { addHazard, createContext, spawnEnemy } from '../src/sim/context.ts';
 import { ENEMY_DEFS } from '../src/sim/enemies/index.ts';
+import { buildGrid } from '../src/sim/grid.ts';
 import { weaponStats } from '../src/sim/index.ts';
 import { computeMods } from '../src/sim/mods.ts';
 import { newWeapon } from '../src/sim/state.ts';
@@ -210,4 +211,26 @@ test('위험 범위는 예고가 끝난 뒤에만 아프고, 탄은 맞히면 �
   state.player.invulnerable = 0;
   addHazard(state, { ...base, x: -200, shape: { type: 'band', angle: 0, length: 300, width: 20 } });
   assert.equal(only(hold(state, STILL, 1), 'hurt').length, 1);
+});
+
+test('내 범위는 직전 틱의 자리를 기억하고, 수명이 다하면 사라진다', () => {
+  const state = armed('pencil', 1);
+  const ctx = createContext(state, buildGrid([]));
+  const shape = { type: 'circle', radius: 10 } as const;
+  const zone = ctx.addZone({
+    weapon: 'pencil',
+    kind: 'blast',
+    x: 0,
+    y: 0,
+    shape,
+    damage: 1,
+    life: 0.1,
+  });
+  assert.equal(zone.kind, 'blast');
+  zone.x = 30;
+  hold(state, STILL, 1);
+  assert.equal(zone.px, 30);
+  assert.equal(state.zones.length, 1);
+  hold(state, STILL, 6);
+  assert.equal(state.zones.length, 0);
 });

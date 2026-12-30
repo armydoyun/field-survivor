@@ -113,7 +113,7 @@ export function bandPath(
 export function drawZones(scene: Scene): void {
   const { pen, state } = scene;
   for (const zone of state.zones) {
-    shapePath(pen, zone, zone.shape);
+    shapePath(pen, between(zone, scene.alpha), zone.shape);
     pen.globalAlpha = 0.3 * Math.min(1, zone.life * 4);
     pen.fillStyle = COLOR.mine;
     pen.fill();
