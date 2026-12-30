@@ -17,7 +17,8 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build",
     "sim": "node --experimental-strip-types --no-warnings tools/sim-run.ts",
     "play": "node tools/play-check.mjs",
-    "first": "node tools/first-minute.mjs"
+    "first": "node tools/first-minute.mjs",
+    "full": "node tools/full-run.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

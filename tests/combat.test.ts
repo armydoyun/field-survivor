@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CLIP, ENEMIES, enemyData } from '../src/data/enemies.ts';
 import { PASSIVES, passiveData } from '../src/data/passives.ts';
-import { SCALING } from '../src/data/rules.ts';
+import { LOOP, SCALING } from '../src/data/rules.ts';
 import { OPENING, WAVES } from '../src/data/waves.ts';
 import { WEAPONS, weaponData } from '../src/data/weapons.ts';
 import { addHazard, createContext, spawnEnemy } from '../src/sim/context.ts';
@@ -123,6 +123,16 @@ test('적의 체력과 피해는 시간에 따라 커진다', () => {
   const { hpLinear, hpQuadratic, damageLinear } = SCALING;
   assert.ok(Math.abs(enemy.maxHp - hp * (1 + hpLinear * 10 + hpQuadratic * 100)) < 1e-9);
   assert.ok(Math.abs(enemy.damage - damage * (1 + damageLinear * 10)) < 1e-9);
+});
+
+test('일반 적은 처음 나올 때의 낮은 레벨에서도 올가미 한 번에 지워진다', () => {
+  for (const { id, hp } of ENEMIES) {
+    const wave = WAVES.find(({ enemies }) => enemies.some((entry) => entry.id === id));
+    // 느린 성장(1분에 1.5레벨)으로 잡는다. 봇은 10분에 23레벨쯤 된다.
+    const level = 1 + (1.5 * (wave?.from ?? 0)) / 60;
+    const power = LOOP.damage + LOOP.damagePerLevel * level;
+    assert.ok(power >= hp, `${id} ${power} < ${hp}`);
+  }
 });
 
 /** 새로 나타난 적을 나타난 순간의 자리로 모은다. */

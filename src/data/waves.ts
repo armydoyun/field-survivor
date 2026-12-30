@@ -19,7 +19,7 @@ export const WAVES: readonly WaveData[] = [
   },
   {
     from: 300,
-    rate: 3,
+    rate: 2.7,
     cap: 160,
     enemies: [
       dust(6),
@@ -30,7 +30,7 @@ export const WAVES: readonly WaveData[] = [
   },
   {
     from: 420,
-    rate: 3.8,
+    rate: 3.4,
     cap: 200,
     enemies: [
       dust(6),
@@ -40,8 +40,8 @@ export const WAVES: readonly WaveData[] = [
       { id: 'pin', weight: 1.5 },
     ],
   },
-  { from: 600, rate: 4.9, cap: 250, enemies: everyone() },
-  { from: 780, rate: 6.5, cap: 300, enemies: everyone() },
+  { from: 600, rate: 4.4, cap: 250, enemies: everyone() },
+  { from: 780, rate: 6, cap: 300, enemies: everyone() },
   { from: 900, rate: 2, cap: 80, enemies: [dust(3), { id: 'bug', weight: 2 }], fixedRate: true },
 ];
 

@@ -16,7 +16,7 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'spill',
     name: '쏟아진 잉크',
-    hp: 2200,
+    hp: 1500,
     speed: 45,
     damage: 16,
     xp: 80,
@@ -27,7 +27,7 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'shredder',
     name: '파쇄기',
-    hp: 12000,
+    hp: 6000,
     speed: 40,
     damage: 20,
     xp: 0,
@@ -68,8 +68,8 @@ export const SPILL = {
   puddleLife: 3.5,
   puddleDamage: 10,
   summonFirst: 6,
-  summonEvery: 9,
-  summons: 4,
+  summonEvery: 12,
+  summons: 3,
   /** 부른 방울이 이만큼 살아 있으면 더 부르지 않는다. */
   summonLimit: 8,
   summonGap: 30,

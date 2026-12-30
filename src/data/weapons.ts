@@ -202,7 +202,7 @@ export const WEAPONS: readonly WeaponData[] = [
     levels: [
       {
         damage: 3,
-        interval: 3,
+        interval: 3.4,
         count: 1,
         range: 320,
         length: 220,

@@ -38,9 +38,9 @@ export default tseslint.config(
   { files: ['tools/**/*.mjs'], languageOptions: { globals: { ...globals.node } } },
   // page.evaluate 안쪽은 브라우저에서 돈다.
   {
-    files: ['tools/play-check.mjs', 'tools/first-minute.mjs'],
+    files: ['tools/play-check.mjs', 'tools/first-minute.mjs', 'tools/full-run.mjs'],
     languageOptions: {
-      globals: { document: 'readonly', window: 'readonly', requestAnimationFrame: 'readonly' },
+      globals: { ...globals.browser },
     },
   },
   layer('data', ['sim', 'render', 'ui', 'audio', 'app']),
