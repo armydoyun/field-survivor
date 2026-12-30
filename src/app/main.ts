@@ -96,7 +96,7 @@ function main(): void {
     const elapsed = Math.max(0, now - before) / 1000;
     before = now;
     game.frame(elapsed);
-    if (game.run && !game.covered) ui.update(game.run, game.settings);
+    if (game.run && !game.covered) ui.update(game.run, game.settings, game.waiting);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

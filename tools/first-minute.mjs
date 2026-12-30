@@ -3,7 +3,7 @@
  *   npm run first -- [시드 수=6] [최대 초=40] [clumsy]
  *
  * 사람처럼 가까운 무리에 다가가 네모를 그리고, 재사용을 기다리는 동안 경험치를 줍는다.
- * clumsy는 3초 동안 가만히 있다가 시작하고, 변마다 누르는 시간이 ±25% 어긋난다.
+ * clumsy는 변마다 누르는 시간이 ±25% 어긋난다.
  * 시간은 판의 시계(state.time) 기준이라 레벨업 화면이나 컴퓨터 빠르기에 영향받지 않는다.
  */
 import { createRequire } from 'node:module';
@@ -117,7 +117,6 @@ async function measure(browser, seed) {
   await page.goto(GAME);
   await page.keyboard.press('Enter');
   const hands = createHands(page, createSlip(seed));
-  if (clumsy) await page.waitForTimeout(3000);
   for (;;) {
     const now = await page.evaluate(look);
     const done = now.firsts.levelUp !== null && now.firsts.loopKill !== null;

@@ -31,8 +31,8 @@ export function createUi(stage: HTMLElement, actions: UiActions) {
       stage.append(screen);
       screen.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     },
-    update(state: Readonly<GameState>, settings: Readonly<Settings>): void {
-      hud.update(state, settings);
+    update(state: Readonly<GameState>, settings: Readonly<Settings>, waiting: boolean): void {
+      hud.update(state, settings, waiting);
     },
   };
 }

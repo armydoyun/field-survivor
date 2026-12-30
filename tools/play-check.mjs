@@ -53,7 +53,7 @@ async function hold(...directions) {
 
 /** 곁에 위험이 없으면 가장 가까운 경험치를 주우러 간다. */
 async function gather(items) {
-  const [x, y] = items.sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0] ?? [0, 0];
+  const [x, y] = items.sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0] ?? [1, 0];
   await head(x, y);
 }
 

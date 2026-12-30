@@ -30,6 +30,8 @@ export class Game {
   screen: ScreenName = 'title';
   /** F9로 숨긴 상태. 그동안 판도 연출도 소리도 멈춘다. */
   covered = false;
+  /** 새 판에서 처음 움직이기를 기다리는 중. 안내문을 읽는 동안 맞지 않게 한다. */
+  waiting = false;
   private readonly deps: GameDeps;
   /** 아직 규칙에 쓰지 않은 실제 시간 */
   private owed = 0;
@@ -59,6 +61,7 @@ export class Game {
     this.run = createRun({ seed: Date.now() >>> 0, characterId: 'clerk', meta: {} });
     this.owed = 0;
     this.freeze = 0;
+    this.waiting = true;
     this.deps.renderer.reset();
     this.show('play');
   }
@@ -119,7 +122,16 @@ export class Game {
     }
   }
 
+  /** 기다리는 동안에는 step을 부르지 않는다. 그래서 규칙의 시간과 난수는 그대로다. */
+  private isWaiting(): boolean {
+    if (!this.waiting) return false;
+    const { x, y } = this.deps.readInput();
+    this.waiting = x === 0 && y === 0;
+    return this.waiting;
+  }
+
   private simulate(state: GameState, dt: number): void {
+    if (this.isWaiting()) return;
     if (this.freeze > 0) {
       this.freeze -= dt;
       return;
