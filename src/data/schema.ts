@@ -1,0 +1,171 @@
+/**
+ * id와 데이터 표의 모양. 로직은 없다.
+ *
+ * data는 sim을 import하지 않으므로 둘이 함께 쓰는 이름은 여기에 둔다.
+ * sim/types.ts가 다시 내보내니 render · ui · audio는 sim/types.ts만 보면 된다.
+ */
+
+export type WeaponId =
+  'pencil' | 'ruler' | 'compass' | 'tack' | 'band' | 'stapler' | 'marker' | 'plane';
+
+export type PassiveId =
+  'lead' | 'coffee' | 'lens' | 'shoes' | 'magnet' | 'bandage' | 'inkwell' | 'carbon';
+
+export type EnemyId = 'dust' | 'bug' | 'blot' | 'clip' | 'pin' | 'smudge';
+
+/** 구겨진 뭉치 · 쏟아진 잉크 · 파쇄기 */
+export type BossId = 'crumple' | 'spill' | 'shredder';
+
+/** 적 목록에는 보스도 함께 들어 있다. 무기가 둘을 구별하지 않고 노릴 수 있게 하기 위해서다. */
+export type FoeId = EnemyId | BossId;
+
+/** 서기 · 제도사 · 사서 */
+export type CharacterId = 'clerk' | 'drafter' | 'librarian';
+
+/** 튼튼한 종이 · 좋은 문구 · 가벼운 손 · 긴 팔 · 용돈 · 다시 쓰기 */
+export type MetaId = 'paper' | 'stationery' | 'hand' | 'arm' | 'allowance' | 'rewrite';
+
+export type Branch = 'A' | 'B';
+
+/** 무기 수치. 무기마다 쓰는 칸만 채우고 나머지는 0이다. */
+export interface WeaponStats {
+  /** 한 번 맞을 때의 피해 */
+  damage: number;
+  /** 다음 발동까지(초) */
+  interval: number;
+  /** 발사체 · 휘두르기 · 바늘 수 */
+  count: number;
+  /** 한 번 발동할 때의 연발 수 */
+  burst: number;
+  /** 적을 찾거나 발사체가 날아가는 거리 */
+  range: number;
+  /** 원형 범위의 반지름 */
+  radius: number;
+  /** 부채꼴 각도(도) */
+  arc: number;
+  /** 발사체 속도(px/s) 또는 회전 속도(rad/s) */
+  speed: number;
+  /** 첫 적을 맞힌 뒤 더 뚫는 수 */
+  pierce: number;
+  /** 튕기는 횟수 */
+  bounce: number;
+  /** 동시에 놓아 둘 수 있는 수 */
+  limit: number;
+  /** 범위가 남아 있는 시간(초) */
+  duration: number;
+  /** 지속 범위가 피해를 주는 간격(초) */
+  tick: number;
+  /** 띠의 길이와 폭 */
+  length: number;
+  width: number;
+  /** 멈칫하는 시간(초) */
+  stun: number;
+  /** 밀어내는 거리(px) */
+  push: number;
+}
+
+export type StatId = keyof WeaponStats;
+
+export interface EvolutionData {
+  name: string;
+  text: string;
+  /** Lv5 수치 위에 덮어쓴다. */
+  stats: Partial<WeaponStats>;
+}
+
+export interface WeaponData {
+  id: WeaponId;
+  name: string;
+  text: string;
+  /** levels[0]이 Lv1. 다음 칸부터는 바뀌는 값만 적는다. */
+  levels: readonly Partial<WeaponStats>[];
+  /** '범위'(돋보기 · 제도사)가 곱해지는 칸 */
+  areaStats: readonly StatId[];
+  /** '개수'(먹지)가 더해지는 칸 */
+  countStats: readonly StatId[];
+  evolutions?: Record<Branch, EvolutionData>;
+}
+
+/**
+ * 캐릭터 · 도구 · 영구 강화가 바꾸는 값. 비율은 0.1 = +10%이고, 같은 칸끼리는 더한다.
+ * 새 도구나 강화는 데이터에 한 줄을 더하면 적용된다.
+ */
+export interface Modifiers {
+  damage: number;
+  /** 무기 주기. 음수면 빨라진다. */
+  interval: number;
+  area: number;
+  count: number;
+  speed: number;
+  maxHp: number;
+  /** 초당 회복 */
+  regen: number;
+  magnetRate: number;
+  magnetFlat: number;
+  trail: number;
+  loopDamage: number;
+  gold: number;
+  rerolls: number;
+}
+
+export type ModifierId = keyof Modifiers;
+
+export interface PassiveData {
+  id: PassiveId;
+  name: string;
+  text: string;
+  maxLevel: number;
+  perLevel: Partial<Modifiers>;
+}
+
+export interface CharacterData {
+  id: CharacterId;
+  name: string;
+  text: string;
+  weapon: WeaponId;
+  bonus: Partial<Modifiers>;
+  /** 이 보스를 잡으면 풀린다. 없으면 처음부터 쓸 수 있다. */
+  unlockedBy?: BossId;
+}
+
+export interface MetaData {
+  id: MetaId;
+  name: string;
+  maxLevel: number;
+  perLevel: Partial<Modifiers>;
+}
+
+export interface EnemyData {
+  id: FoeId;
+  name: string;
+  hp: number;
+  speed: number;
+  /** 접촉 피해 */
+  damage: number;
+  xp: number;
+  radius: number;
+  /** 밀리지 않는다. */
+  heavy?: boolean;
+}
+
+export interface BossData extends EnemyData {
+  id: BossId;
+  gold: number;
+}
+
+export interface WaveData {
+  /** 이 줄이 시작되는 시각(초). 다음 줄 전까지 이어진다. */
+  from: number;
+  /** 초당 등장 수 */
+  rate: number;
+  /** 동시 상한 */
+  cap: number;
+  enemies: readonly { id: EnemyId; weight: number }[];
+}
+
+/** 정해진 시각에 한 번 일어나는 사건. 시각 순서로 적는다. */
+export type WaveEventData =
+  | { at: number; type: 'elite'; enemy: EnemyId; count: number }
+  | { at: number; type: 'ring'; enemy: EnemyId; count: number }
+  | { at: number; type: 'swarm'; enemy: EnemyId; count: number }
+  | { at: number; type: 'boss'; boss: BossId };

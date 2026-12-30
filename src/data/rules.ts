@@ -1,0 +1,81 @@
+/** 게임 전체에 걸친 수치. 거리는 px, 시간은 초, 각도는 라디안. */
+
+/** 한 틱 */
+export const TICK = 1 / 60;
+
+/** 논리 화면. 창 크기와 관계없이 언제나 이만큼 보인다. */
+export const VIEW = { width: 1280, height: 720 } as const;
+
+export const PLAYER = {
+  radius: 9,
+  hp: 100,
+  speed: 200,
+  magnet: 60,
+  /** 맞은 뒤 다시 맞지 않는 시간 */
+  invulnerable: 0.6,
+  rerolls: 1,
+} as const;
+
+/** 올가미 */
+export const LOOP = {
+  length: 500,
+  /** 서 있을 때 1초당 짧아지는 길이 */
+  idleShrink: 250,
+  /** 머리 바로 뒤의 이만큼은 판정하지 않는다. */
+  skip: 80,
+  /** 지나온 길에 이만큼 다가가면 닫힌다. */
+  reach: 24,
+  minArea: 2500,
+  damage: 30,
+  damagePerLevel: 6,
+  bossRate: 0.5,
+  cooldown: 1.5,
+  /** 한 번에 이만큼 지우면 별을 준다. */
+  starKills: 5,
+  starXp: 5,
+  /** 선을 이루는 점 사이의 거리 */
+  spacing: 6,
+} as const;
+
+export const LEVELING = {
+  firstXp: 5,
+  xpStep: 7,
+  choices: 3,
+  weaponSlots: 4,
+  passiveSlots: 4,
+  /** 고를 것이 모자랄 때의 대체 선택지 */
+  heal: 30,
+  gold: 25,
+} as const;
+
+/** 적이 태어나는 시각에 따른 배율. 1 + a×분 + b×분² */
+export const SCALING = { hpLinear: 0.15, hpQuadratic: 0.03, damageLinear: 0.04 } as const;
+
+export const SPAWN = {
+  /** 화면 가장자리에서 이만큼 밖에 나타난다. */
+  margin: 40,
+  /** 가장자리에서 이만큼 넘게 뒤처진 적은 진행 방향 쪽으로 다시 들어온다. */
+  leash: 260,
+} as const;
+
+export const CROWD = {
+  /** 겹친 만큼 중 한 틱에 풀어 주는 비율 */
+  separation: 0.2,
+  /** 밀려난 속도가 줄어드는 빠르기(1/초) */
+  pushDecay: 9,
+  gridCell: 64,
+} as const;
+
+export const PICKUP = {
+  radius: 6,
+  starRadius: 10,
+  /** 끌려올 때의 속도와 가속 */
+  pullSpeed: 260,
+  pullGain: 900,
+  /** 바닥에 이보다 많이 깔리면 오래된 것부터 새것에 합친다. */
+  limit: 300,
+  /** 한 자리에 여러 개가 떨어질 때 흩어지는 거리 */
+  scatter: 14,
+} as const;
+
+export const GOLD = { killsPerGold: 10, perMinute: 10 } as const;

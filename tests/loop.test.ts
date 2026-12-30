@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { LOOP } from '../src/data/rules.ts';
+import { damageEnemy, spawnEnemy, addHazard } from '../src/sim/context.ts';
+import { addPickup } from '../src/sim/drops.ts';
+import { loopDamage } from '../src/sim/index.ts';
+import type { GameState, Input } from '../src/sim/types.ts';
+import { DOWN, LEFT, RIGHT, STILL, UP, draw, emptyRun, hold, only, travel } from './helpers.ts';
+
+const DOWN_RIGHT: Input = { x: 1, y: 1 };
+const DOWN_LEFT: Input = { x: -1, y: 1 };
+const UP_LEFT: Input = { x: -1, y: -1 };
+const UP_RIGHT: Input = { x: 1, y: -1 };
+
+function square(side: number): [Input, number][] {
+  return [
+    [RIGHT, side],
+    [DOWN, side],
+    [LEFT, side],
+    [UP, side],
+  ];
+}
+
+/** 움직이지 않는 적. 올가미 안팎만 본다. */
+function pin(state: GameState, x: number, y: number) {
+  const enemy = spawnEnemy(state, 'dust', x, y);
+  enemy.stun = Infinity;
+  return enemy;
+}
+
+test('한 변 125px 사각형이 기본 선 길이로 닫힌다', () => {
+  const state = emptyRun();
+  state.mods.trail = 0;
+  assert.equal(only(draw(state, square(125)), 'loop').length, 1);
+});
+
+test('대각선으로 그린 마름모와 여덟 방향으로 그린 원도 닫힌다', () => {
+  const diamond: [Input, number][] = [
+    [DOWN_RIGHT, 125],
+    [DOWN_LEFT, 125],
+    [UP_LEFT, 125],
+    [UP_RIGHT, 125],
+  ];
+  assert.equal(only(draw(emptyRun(), diamond), 'loop').length, 1);
+  const directions = [RIGHT, DOWN_RIGHT, DOWN, DOWN_LEFT, LEFT, UP_LEFT, UP, UP_RIGHT];
+  const circle = directions.map((input): [Input, number] => [input, 60]);
+  assert.equal(only(draw(emptyRun(), circle), 'loop').length, 1);
+});
+
+/** 가로 · 세로 · 되돌아오는 변이 [a, b, c]배로 어긋난 사각형을 그린 뒤 위로 올라간다. */
+function sloppySquare(lead: number, scales: readonly number[]): number {
+  const [a, b, c] = scales.map((scale) => 125 * scale);
+  const path: [Input, number][] = [
+    [RIGHT, lead + a],
+    [DOWN, b],
+    [LEFT, c],
+    [UP, 180],
+  ];
+  return only(draw(emptyRun(), path), 'loop').length;
+}
+
+test('변의 길이가 어긋난 사각형도 닫힌다', () => {
+  // 움직이던 중이면 앞서 남긴 선까지 이어져 있어 20%씩 어긋나도 된다.
+  for (const scales of [
+    [1.2, 1, 0.8],
+    [0.8, 1.2, 1.2],
+    [1, 0.8, 1.2],
+    [1.2, 1.2, 1.2],
+  ]) {
+    assert.equal(sloppySquare(120, scales), 1, `움직이던 중 ${scales}`);
+  }
+  // 막 출발했으면 시작점을 지나친 거리가 24px 안쪽이면 된다.
+  for (const scales of [
+    [1.2, 1, 0.8],
+    [1, 1.1, 1.15],
+    [0.9, 1.1, 1.05],
+  ]) {
+    assert.equal(sloppySquare(0, scales), 1, `막 출발 ${scales}`);
+  }
+});
+
+test('직선으로 왕복하거나 제자리에서 떨면 닫히지 않는다', () => {
+  const back = draw(emptyRun(), [
+    [RIGHT, 220],
+    [LEFT, 220],
+    [RIGHT, 220],
+  ]);
+  assert.equal(only(back, 'loop').length, 0);
+  const shake = Array.from({ length: 40 }, () => square(12)).flat();
+  assert.equal(only(draw(emptyRun(), shake), 'loop').length, 0);
+  assert.equal(only(hold(emptyRun(), STILL, 300), 'loop').length, 0);
+});
+
+test('선은 최대 길이를 넘지 않고 서 있으면 짧아진다', () => {
+  const state = emptyRun();
+  travel(state, RIGHT, 900);
+  assert.ok(Math.abs(state.trail.length - LOOP.length * 1.2) < 1e-6);
+  const tail = state.trail.points[0];
+  assert.ok(Math.abs(state.player.x - tail.x - state.trail.length) < 1e-6);
+  hold(state, STILL, 60);
+  assert.ok(Math.abs(state.trail.length - (LOOP.length * 1.2 - LOOP.idleShrink)) < 1e-6);
+  hold(state, STILL, 120);
+  assert.equal(state.trail.length, 0);
+});
+
+test('안의 적만 지우고 밖의 적은 그대로 둔다', () => {
+  const state = emptyRun();
+  const inside = [pin(state, 60, 60), pin(state, 90, 50)];
+  const outside = pin(state, 220, 60);
+  const [loop] = only(draw(state, square(125)), 'loop');
+  assert.equal(loop.kills, 2);
+  assert.ok(inside.every((enemy) => enemy.hp <= 0));
+  assert.equal(outside.hp, outside.maxHp);
+  assert.deepEqual(state.enemies, [outside]);
+  assert.equal(state.stats.loopBest, 2);
+});
+
+test('보스는 올가미 피해의 절반만 받는다', () => {
+  const state = emptyRun();
+  const enemy = pin(state, 60, 60);
+  enemy.rank = 'boss';
+  enemy.hp = 1000;
+  draw(state, square(125));
+  assert.equal(1000 - enemy.hp, loopDamage(state) * LOOP.bossRate);
+});
+
+test('안의 경험치는 바로 먹고 적 탄은 사라진다', () => {
+  const state = emptyRun();
+  // 흡수 반경(60)에 걸리지 않게 큰 사각형의 가운데에 둔다.
+  addPickup(state, 'xp', 75, 75, 2);
+  addPickup(state, 'xp', 300, 75, 2);
+  const bullet = {
+    owner: 'pin',
+    shape: { type: 'circle', radius: 5 },
+    damage: 1,
+    life: 99,
+  } as const;
+  addHazard(state, { ...bullet, x: 75, y: 80, isBullet: true });
+  addHazard(state, { ...bullet, x: 300, y: 80, isBullet: true });
+  const [loop] = only(draw(state, square(150)), 'loop');
+  assert.equal(loop.absorbed, 1);
+  assert.equal(loop.erased, 1);
+  assert.equal(state.player.xp, 2);
+  assert.equal(state.pickups.length, 1);
+  assert.equal(state.hazards.length, 1);
+});
+
+test('한 번에 5마리를 지워야 별이 나온다', () => {
+  for (const [count, stars] of [
+    [4, 0],
+    [5, 1],
+  ]) {
+    const state = emptyRun();
+    for (let index = 0; index < count; index += 1) pin(state, 45 + index * 9, 62);
+    state.player.xpNeed = Infinity;
+    const events = draw(state, square(125));
+    const eaten = only(events, 'pickup').filter((event) => event.kind === 'star').length;
+    const lying = state.pickups.filter((pickup) => pickup.kind === 'star').length;
+    assert.equal(eaten + lying, stars, `${count}마리`);
+  }
+});
+
+test('발동하면 선이 비고, 재사용 대기 중에는 닫혀도 발동하지 않는다', () => {
+  const state = emptyRun();
+  draw(state, [
+    [RIGHT, 125],
+    [DOWN, 125],
+    [LEFT, 125],
+  ]);
+  while (state.stats.loops === 0) hold(state, UP, 1);
+  assert.equal(state.trail.length, 0);
+  assert.equal(state.trail.cooldown, LOOP.cooldown);
+  // 1.5초(300px)보다 짧은 고리를 대기 시간 안에 완성한다.
+  assert.equal(only(draw(state, square(70)), 'loop').length, 0);
+  assert.equal(state.stats.loops, 1);
+});
+
+test('죽은 적은 다시 맞지 않는다', () => {
+  const state = emptyRun();
+  const enemy = pin(state, 60, 60);
+  damageEnemy(state, enemy, 100, 'pencil');
+  damageEnemy(state, enemy, 100, 'loop');
+  assert.equal(enemy.killer, 'pencil');
+  assert.equal(state.stats.damage.loop, undefined);
+});

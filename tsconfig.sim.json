@@ -1,0 +1,9 @@
+{
+  // sim · data는 DOM도 Node도 모른다. 여기서만 라이브러리를 좁혀 한 번 더 검사한다.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src/sim", "src/data"]
+}

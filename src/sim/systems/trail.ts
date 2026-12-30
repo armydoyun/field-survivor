@@ -1,0 +1,84 @@
+import { LOOP, TICK } from '../../data/rules.ts';
+import { damageEnemy } from '../context.ts';
+import { addPickup } from '../drops.ts';
+import { distance, isInside, touchesPolygon } from '../geometry.ts';
+import { findLoop, trimTrail } from '../loop.ts';
+import type { GameState, Point } from '../types.ts';
+
+/** 마지막 점은 언제나 머리다. 직전 점에서 충분히 멀어졌을 때만 점을 새로 남긴다. */
+function extend(points: Point[], head: Point): void {
+  const last = points[points.length - 1];
+  const anchor = points[points.length - 2];
+  if (anchor && distance(anchor, last) < LOOP.spacing) {
+    last.x = head.x;
+    last.y = head.y;
+    return;
+  }
+  points.push({ x: head.x, y: head.y });
+}
+
+export function loopDamage(state: GameState): number {
+  const base = LOOP.damage + LOOP.damagePerLevel * state.player.level;
+  return base * (1 + state.mods.loopDamage);
+}
+
+function eraseEnemies(state: GameState, loop: readonly Point[]): { hits: number; kills: number } {
+  const amount = loopDamage(state);
+  let hits = 0;
+  let kills = 0;
+  for (const enemy of state.enemies) {
+    if (enemy.hp <= 0 || !touchesPolygon(enemy, enemy.radius, loop)) continue;
+    damageEnemy(state, enemy, enemy.rank === 'boss' ? amount * LOOP.bossRate : amount, 'loop');
+    hits += 1;
+    if (enemy.hp <= 0) kills += 1;
+  }
+  return { hits, kills };
+}
+
+function dropStar(state: GameState, loop: readonly Point[]): void {
+  let x = 0;
+  let y = 0;
+  for (const point of loop) {
+    x += point.x / loop.length;
+    y += point.y / loop.length;
+  }
+  addPickup(state, 'star', x, y, LOOP.starXp);
+}
+
+function closeLoop(state: GameState, loop: Point[]): void {
+  const { stats, trail, player } = state;
+  const { hits, kills } = eraseEnemies(state, loop);
+  let absorbed = 0;
+  for (const pickup of state.pickups) {
+    if (pickup.kind === 'chest' || !touchesPolygon(pickup, pickup.radius, loop)) continue;
+    pickup.absorbed = true;
+    absorbed += 1;
+  }
+  const before = state.hazards.length;
+  state.hazards = state.hazards.filter((hazard) => !hazard.isBullet || !isInside(hazard, loop));
+  const erased = before - state.hazards.length;
+  if (kills >= LOOP.starKills) dropStar(state, loop);
+
+  stats.loops += 1;
+  stats.loopKills += kills;
+  stats.loopBest = Math.max(stats.loopBest, kills);
+  trail.points = [{ x: player.x, y: player.y }];
+  trail.length = 0;
+  trail.cooldown = LOOP.cooldown;
+  state.events.push({ type: 'loop', points: loop, kills, hits, absorbed, erased });
+}
+
+export function updateTrail(state: GameState): void {
+  const { trail, player } = state;
+  trail.cooldown = Math.max(0, trail.cooldown - TICK);
+  trail.maxLength = LOOP.length * (1 + state.mods.trail);
+  if (!player.moving) {
+    trail.length = trimTrail(trail.points, Math.max(0, trail.length - LOOP.idleShrink * TICK));
+    return;
+  }
+  extend(trail.points, player);
+  trail.length = trimTrail(trail.points, trail.maxLength);
+  if (trail.cooldown > 0) return;
+  const loop = findLoop(trail.points, LOOP.reach);
+  if (loop) closeLoop(state, loop.points);
+}
