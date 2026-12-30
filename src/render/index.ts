@@ -1,50 +1,25 @@
 import { VIEW } from '../data/rules.ts';
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
-import { drawEnemies, drawPlayer } from './actors.ts';
-import { SWING_TIME, advanceEffects, consumeEvents, createEffects } from './effects.ts';
-import type { Effects, Swing } from './effects.ts';
-import { drawHazards, drawPaper, drawPickups, drawShots, drawZones } from './field.ts';
-import { drawTrail } from './ink.ts';
+import { drawEnemies } from './actors.ts';
+import { TINT_TIME, advanceEffects, consumeEvents, createEffects } from './effects.ts';
+import type { Effects } from './effects.ts';
+import { drawPaper, drawPickups } from './field.ts';
+import { drawDangerTop, drawDashFloor, drawHazardFloor } from './hazards.ts';
+import { drawBossArrows } from './indicator.ts';
+import { drawTrail, drawTrailOver } from './ink.ts';
+import { drawLabels } from './labels.ts';
 import { drawLoopFloor, drawLoopTop } from './loopfx.ts';
 import { COLOR } from './palette.ts';
-import { drawLabels, drawParticles } from './particles.ts';
+import { drawParticles } from './particles.ts';
+import { drawPlayer } from './player.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
+import { drawShots } from './shots.ts';
+import { disc } from './sketch.ts';
 import { createSprites, rescaleSprites } from './sprites.ts';
-
-/** 휘두르는 자. 지나간 부채꼴이 옅게 남는다. */
-function drawSwing(scene: Scene, swing: Swing): void {
-  const { pen } = scene;
-  const ratio = Math.min(1, swing.age / (SWING_TIME * 0.7));
-  const start = swing.angle - swing.arc / 2;
-  const now = start + swing.arc * ratio;
-  pen.save();
-  pen.translate(scene.camera.x, scene.camera.y);
-  pen.globalAlpha = 0.28 * (1 - swing.age / SWING_TIME) + 0.05;
-  pen.fillStyle = COLOR.mine;
-  pen.beginPath();
-  pen.moveTo(0, 0);
-  pen.arc(0, 0, swing.radius, start, now);
-  pen.closePath();
-  pen.fill();
-  pen.globalAlpha = 1;
-  pen.rotate(now);
-  pen.fillStyle = COLOR.paperBright;
-  pen.strokeStyle = COLOR.ink;
-  pen.lineWidth = 1.5;
-  pen.beginPath();
-  pen.rect(12, -6, swing.radius - 12, 12);
-  pen.fill();
-  pen.stroke();
-  pen.beginPath();
-  for (let mark = 18; mark < swing.radius; mark += 8) {
-    pen.moveTo(mark, -6);
-    pen.lineTo(mark, -1);
-  }
-  pen.stroke();
-  pen.restore();
-}
+import { drawSwings } from './swings.ts';
+import { drawTacks, drawZoneFloor, drawZoneTop } from './zones.ts';
 
 function drawHurt(scene: Scene, strength: number): void {
   if (strength <= 0) return;
@@ -58,36 +33,74 @@ function drawHurt(scene: Scene, strength: number): void {
     height / 2,
     width * 0.6,
   );
+  const peak = scene.settings.reducedEffects ? 0.2 : 0.35;
   edge.addColorStop(0, 'rgba(214, 69, 69, 0)');
-  edge.addColorStop(1, `rgba(214, 69, 69, ${0.35 * strength})`);
+  edge.addColorStop(1, `rgba(214, 69, 69, ${peak * strength})`);
   pen.fillStyle = edge;
   pen.fillRect(0, 0, width, height);
 }
 
-function drawWorld(scene: Scene, fx: Effects): void {
-  const { pen, camera } = scene;
-  const shake = scene.settings.shake ? fx.shake : 0;
-  pen.save();
-  pen.translate(
-    VIEW.width / 2 - camera.x + Math.sin(fx.clock * 71) * shake,
-    VIEW.height / 2 - camera.y + Math.cos(fx.clock * 83) * shake,
-  );
-  pen.lineCap = 'round';
-  pen.lineJoin = 'round';
+function drawTint(scene: Scene, left: number): void {
+  if (left <= 0) return;
+  const { pen } = scene;
+  pen.globalAlpha = 0.12 * (left / TINT_TIME);
+  pen.fillStyle = COLOR.mine;
+  pen.fillRect(0, 0, VIEW.width, VIEW.height);
+  pen.globalAlpha = 1;
+}
+
+function drawRings(scene: Scene, fx: Effects): void {
+  const { pen } = scene;
+  for (const ring of fx.rings) {
+    const progress = ring.age / ring.total;
+    pen.globalAlpha = 1 - progress;
+    pen.strokeStyle = ring.color;
+    pen.lineWidth = 6 * (1 - progress) + 1;
+    disc(pen, ring.x, ring.y, ring.radius * Math.sqrt(progress));
+    pen.stroke();
+  }
+  pen.globalAlpha = 1;
+}
+
+/** 아래부터 쌓는다. 위험은 내 연출 위에, 내 자리는 맨 위에. */
+function drawLayers(scene: Scene, fx: Effects): void {
   drawPaper(scene);
-  drawZones(scene);
+  drawZoneFloor(scene);
   for (const loop of fx.loops) drawLoopFloor(scene, loop);
   drawPickups(scene);
   drawTrail(scene);
-  drawHazards(scene);
+  drawHazardFloor(scene);
+  drawDashFloor(scene);
+  drawTacks(scene);
   drawEnemies(scene, fx.flashes);
+  drawTrailOver(scene);
+  drawSwings(scene, fx.swings);
   drawShots(scene);
-  for (const swing of fx.swings) drawSwing(scene, swing);
+  drawZoneTop(scene);
   for (const loop of fx.loops) drawLoopTop(scene, loop);
+  drawRings(scene, fx);
   drawParticles(scene, fx.particles);
   drawLabels(scene, fx.labels);
-  // 어떤 연출도 내 위치를 가리지 않는다.
+  drawDangerTop(scene);
   drawPlayer(scene);
+}
+
+function shakeOf(fx: Effects, settings: Settings): number {
+  if (!settings.shake) return 0;
+  return settings.reducedEffects ? fx.shake * 0.5 : fx.shake;
+}
+
+function drawWorld(scene: Scene, fx: Effects): void {
+  const { pen, camera } = scene;
+  const shake = shakeOf(fx, scene.settings);
+  const { sprites } = scene;
+  sprites.originX = VIEW.width / 2 - camera.x + Math.sin(fx.clock * 71) * shake;
+  sprites.originY = VIEW.height / 2 - camera.y + Math.cos(fx.clock * 83) * shake;
+  pen.save();
+  pen.translate(sprites.originX, sprites.originY);
+  pen.lineCap = 'round';
+  pen.lineJoin = 'round';
+  drawLayers(scene, fx);
   pen.restore();
 }
 
@@ -124,7 +137,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       pen.fillStyle = COLOR.paper;
       pen.fillRect(0, 0, VIEW.width, VIEW.height);
       drawWorld(scene, fx);
+      drawTint(scene, fx.tint);
       drawHurt(scene, fx.hurt);
+      drawBossArrows(scene);
     },
   };
 }

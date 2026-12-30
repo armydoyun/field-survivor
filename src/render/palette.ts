@@ -4,12 +4,27 @@ export const COLOR = {
   paperBright: '#fffdf8',
   grid: '#e6e1d5',
   gridBold: '#d9d3c4',
+  speck: '#ded8c8',
   ink: '#23303f',
   inkSoft: '#8a93a0',
+  /** 낙서의 옅은 속칠 */
+  inkWash: '#cdd1d8',
+  /** 맞은 적의 번쩍임. 선이 하얗게 바랜다. 파랑은 내 것이라 쓰지 않는다. */
+  flash: '#b9c3d4',
   mine: '#2f6fed',
   mineSoft: '#a9c4fb',
+  mineWash: '#dce7fd',
   danger: '#d64545',
+  dangerDark: '#8f2424',
   xp: '#2e9e6b',
+  /** 형광펜. 내 것이지만 선과 겹쳐도 읽히는 노랑 */
+  highlight: '#ffdc3d',
+  /** 색연필 */
+  violet: '#7b5bd6',
+  teal: '#17899a',
+  /** 자 · 상자의 나무색 */
+  wood: '#e9d29a',
+  steel: '#b8bfca',
 } as const;
 
 export const FONT = "'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif";

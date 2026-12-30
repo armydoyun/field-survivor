@@ -1,14 +1,16 @@
 import { VIEW } from '../data/rules.ts';
-import type { Shape } from '../sim/types.ts';
+import type { Pickup } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { disc, star } from './sketch.ts';
+import { disc, jitter, line, star, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
-import { stamp } from './sprites.ts';
+import { blit, stamp } from './sprites.ts';
 
 const GRID = 40;
 const BOLD_EVERY = 5;
+/** 종이 결을 흩뿌리는 칸 */
+const SPECK_CELL = 64;
 
 function gridLines(scene: Scene, bold: boolean): void {
   const { pen, camera } = scene;
@@ -32,113 +34,110 @@ function gridLines(scene: Scene, bold: boolean): void {
   pen.stroke();
 }
 
+/** 종이의 티끌. 같은 자리에는 언제나 같은 티끌이 있다. */
+function specks(scene: Scene): void {
+  const { pen, camera } = scene;
+  const firstColumn = Math.floor((camera.x - VIEW.width / 2) / SPECK_CELL);
+  const firstRow = Math.floor((camera.y - VIEW.height / 2) / SPECK_CELL);
+  const columns = Math.ceil(VIEW.width / SPECK_CELL) + 1;
+  const rows = Math.ceil(VIEW.height / SPECK_CELL) + 1;
+  pen.fillStyle = COLOR.speck;
+  pen.beginPath();
+  for (let column = firstColumn; column < firstColumn + columns; column += 1) {
+    for (let row = firstRow; row < firstRow + rows; row += 1) {
+      const seed = column * 57 + row * 131;
+      const x = (column + 0.5 + jitter(seed) * 0.5) * SPECK_CELL;
+      const y = (row + 0.5 + jitter(seed + 1) * 0.5) * SPECK_CELL;
+      pen.rect(x, y, 2.5 + jitter(seed + 2), 1.5);
+    }
+  }
+  pen.fill();
+}
+
 export function drawPaper(scene: Scene): void {
   gridLines(scene, false);
   gridLines(scene, true);
+  specks(scene);
+}
+
+function paintGem(pen: Pen, radius: number): void {
+  pen.fillStyle = COLOR.xp;
+  pen.strokeStyle = COLOR.paperBright;
+  pen.lineWidth = 2;
+  pen.rotate(Math.PI / 4);
+  pen.beginPath();
+  pen.rect(-radius * 0.65, -radius * 0.65, radius * 1.3, radius * 1.3);
+  pen.stroke();
+  pen.fill();
+}
+
+function paintStar(pen: Pen, radius: number): void {
+  pen.fillStyle = COLOR.xp;
+  pen.strokeStyle = COLOR.paperBright;
+  pen.lineWidth = 3.5;
+  star(pen, radius);
+  pen.stroke();
+  pen.fill();
+  pen.strokeStyle = COLOR.ink;
+  pen.lineWidth = 1;
+  pen.stroke();
+}
+
+/** 도장 상자: 뚜껑 달린 나무 상자에 파란 도장 자국 */
+function paintChest(pen: Pen): void {
+  pen.strokeStyle = COLOR.ink;
+  pen.lineWidth = 2;
+  pen.fillStyle = COLOR.wood;
+  pen.beginPath();
+  pen.roundRect(-15, -5, 30, 18, 3);
+  pen.fill();
+  pen.stroke();
+  pen.beginPath();
+  pen.roundRect(-17, -13, 34, 9, 3);
+  pen.fill();
+  pen.stroke();
+  pen.strokeStyle = COLOR.mine;
+  pen.lineWidth = 2;
+  wobblyCircle(pen, 6.5, 0.06, 4);
+  pen.stroke();
+  pen.fillStyle = COLOR.mine;
+  star(pen, 3.6);
+  pen.fill();
+  pen.strokeStyle = COLOR.ink;
+  pen.lineWidth = 3;
+  line(pen, -3, -13, 3, -13);
+}
+
+function drawChest(scene: Scene, chest: Pickup): void {
+  const { pen, sprites } = scene;
+  const pulse = (scene.clock * 1.6) % 1;
+  pen.strokeStyle = COLOR.mine;
+  pen.lineWidth = 2;
+  pen.globalAlpha = 0.7 * (1 - pulse);
+  disc(pen, 0, 0, 18 + pulse * 22);
+  pen.stroke();
+  pen.globalAlpha = 1;
+  stamp(pen, sprites, `chest:${chest.radius}`, 42, paintChest);
 }
 
 export function drawPickups(scene: Scene): void {
   const { pen, sprites, state } = scene;
   for (const pickup of state.pickups) {
     const at = between(pickup, scene.alpha);
-    if (!isVisible(scene, at, pickup.radius)) continue;
-    const bob = Math.sin(scene.clock * 4 + pickup.id) * 1.5;
-    pen.save();
-    pen.translate(at.x, at.y + bob);
+    if (!isVisible(scene, at, 40)) continue;
+    const bobbing = { x: at.x, y: at.y + Math.sin(scene.clock * 4 + pickup.id) * 1.5 };
     const { kind, radius } = pickup;
-    stamp(pen, sprites, `pickup:${kind}`, radius * 2 + 8, (brush) => {
-      brush.fillStyle = COLOR.xp;
-      brush.strokeStyle = COLOR.paperBright;
-      brush.lineWidth = 2;
-      if (kind === 'xp') {
-        brush.rotate(Math.PI / 4);
-        brush.beginPath();
-        brush.rect(-radius * 0.65, -radius * 0.65, radius * 1.3, radius * 1.3);
-      } else star(brush, radius);
-      brush.stroke();
-      brush.fill();
-    });
-    pen.restore();
-  }
-}
-
-export function drawShots(scene: Scene): void {
-  const { pen, state } = scene;
-  for (const shot of state.shots) {
-    const at = between(shot, scene.alpha);
-    if (!isVisible(scene, at, 20)) continue;
-    const speed = Math.hypot(shot.vx, shot.vy) || 1;
-    const [dx, dy] = [shot.vx / speed, shot.vy / speed];
-    for (const [length, width, color] of [
-      [18, shot.radius + 2, COLOR.mineSoft],
-      [9, shot.radius, COLOR.ink],
-    ] as const) {
-      pen.strokeStyle = color;
-      pen.lineWidth = width;
-      pen.beginPath();
-      pen.moveTo(at.x - dx * length, at.y - dy * length);
-      pen.lineTo(at.x + dx * 4, at.y + dy * 4);
-      pen.stroke();
+    if (kind === 'chest') {
+      pen.save();
+      pen.translate(bobbing.x, bobbing.y);
+      drawChest(scene, pickup);
+      pen.restore();
+      continue;
     }
-  }
-}
-
-/** 원 또는 띠의 윤곽. scale로 안쪽에 진행률만큼의 모양을 그린다. */
-function shapePath(pen: Pen, at: { x: number; y: number }, shape: Shape, scale = 1): void {
-  if (shape.type === 'circle') {
-    disc(pen, at.x, at.y, shape.radius * scale);
-    return;
-  }
-  bandPath(pen, at, shape.angle, shape.length * scale, shape.width);
-}
-
-export function bandPath(
-  pen: Pen,
-  at: { x: number; y: number },
-  angle: number,
-  length: number,
-  width: number,
-): void {
-  const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
-  const [nx, ny] = [(-uy * width) / 2, (ux * width) / 2];
-  pen.beginPath();
-  pen.moveTo(at.x + nx, at.y + ny);
-  pen.lineTo(at.x + ux * length + nx, at.y + uy * length + ny);
-  pen.lineTo(at.x + ux * length - nx, at.y + uy * length - ny);
-  pen.lineTo(at.x - nx, at.y - ny);
-  pen.closePath();
-}
-
-/** 내 지속 범위. 무기별 모습은 2B가 만든다. */
-export function drawZones(scene: Scene): void {
-  const { pen, state } = scene;
-  for (const zone of state.zones) {
-    shapePath(pen, between(zone, scene.alpha), zone.shape);
-    pen.globalAlpha = 0.3 * Math.min(1, zone.life * 4);
-    pen.fillStyle = COLOR.mine;
-    pen.fill();
-    pen.globalAlpha = 1;
-  }
-}
-
-/** 적 탄과 위험 범위. 예고 중에는 속이 차오르고, 켜지면 진하게 칠한다. */
-export function drawHazards(scene: Scene): void {
-  const { pen, state } = scene;
-  for (const hazard of state.hazards) {
-    const at = between(hazard, scene.alpha);
-    const waiting = hazard.warn > 0;
-    pen.fillStyle = COLOR.danger;
-    pen.strokeStyle = COLOR.danger;
-    pen.lineWidth = 2;
-    shapePath(pen, at, hazard.shape);
-    pen.globalAlpha = waiting ? 0.12 : hazard.isBullet ? 1 : 0.45;
-    pen.fill();
-    pen.globalAlpha = 1;
-    pen.stroke();
-    if (!waiting) continue;
-    pen.globalAlpha = 0.25;
-    shapePath(pen, at, hazard.shape, 1 - hazard.warn / hazard.warnTotal);
-    pen.fill();
-    pen.globalAlpha = 1;
+    blit(pen, sprites, bobbing, {
+      key: `pickup:${kind}:${radius}`,
+      size: radius * 2 + 10,
+      paint: (brush) => (kind === 'star' ? paintStar : paintGem)(brush, radius),
+    });
   }
 }
