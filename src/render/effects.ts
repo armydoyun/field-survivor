@@ -19,6 +19,8 @@ export interface Swing {
 export const SWING_TIME = 0.18;
 const FLASH_TIME = 0.09;
 const HURT_TIME = 0.35;
+/** 피해 숫자는 이만큼까지만 띄운다. 그보다 많으면 읽히지도 않고 느려지기만 한다. */
+const NUMBER_LIMIT = 60;
 
 /** 규칙과 무관한 화면 연출의 상태. 실제 시간으로 흐른다. */
 export interface Effects {
@@ -73,7 +75,7 @@ function addLoop(fx: Effects, event: EventOf<'loop'>, events: readonly GameEvent
 
 function addHit(fx: Effects, event: EventOf<'hit'>, settings: Settings): void {
   fx.flashes.set(event.target, FLASH_TIME);
-  if (!settings.damageNumbers) return;
+  if (!settings.damageNumbers || fx.labels.length >= NUMBER_LIMIT) return;
   fx.labels.push({
     x: event.x + (Math.random() - 0.5) * 14,
     y: event.y - 16,
