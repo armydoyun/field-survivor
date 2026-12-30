@@ -1,0 +1,86 @@
+import { LOOP } from '../data/rules.ts';
+import type { Point } from '../sim/types.ts';
+import { COLOR } from './palette.ts';
+import { between } from './scene.ts';
+import type { Scene } from './scene.ts';
+import { disc, wobblyCircle } from './sketch.ts';
+import { stamp } from './sprites.ts';
+
+function drawHealth(scene: Scene, at: Point): void {
+  const { pen, state } = scene;
+  const { hp, maxHp, radius } = state.player;
+  const width = 42;
+  const [left, top] = [at.x - width / 2, at.y + radius + 11];
+  const ratio = hp / maxHp;
+  pen.fillStyle = COLOR.paperBright;
+  pen.fillRect(left, top, width, 5);
+  pen.fillStyle = ratio < 0.3 ? COLOR.danger : COLOR.ink;
+  pen.fillRect(left, top, width * ratio, 5);
+  pen.strokeStyle = COLOR.ink;
+  pen.lineWidth = 1;
+  pen.strokeRect(left, top, width, 5);
+}
+
+/** 올가미를 다시 쓸 때까지 차오르는 고리 */
+function drawRecharge(scene: Scene, at: Point): void {
+  const { pen, state } = scene;
+  const { cooldown } = state.trail;
+  if (cooldown <= 0) return;
+  const done = 1 - cooldown / LOOP.cooldown;
+  pen.strokeStyle = COLOR.mine;
+  pen.lineWidth = 3;
+  pen.beginPath();
+  pen.arc(at.x, at.y, state.player.radius + 8, -Math.PI / 2, -Math.PI / 2 + done * Math.PI * 2);
+  pen.stroke();
+}
+
+function drawGuard(scene: Scene, at: Point): void {
+  const { pen, state } = scene;
+  pen.globalAlpha = 0.5;
+  pen.fillStyle = COLOR.mineSoft;
+  disc(pen, at.x, at.y, state.player.radius + 12);
+  pen.fill();
+  pen.globalAlpha = 1;
+}
+
+/** 낙서 더미 속에서도 내 자리를 찾을 수 있게 흰 후광과 파란 테를 두른다. */
+function drawBody(scene: Scene, radius: number): void {
+  const { pen, sprites } = scene;
+  stamp(pen, sprites, `player:${radius}`, radius * 2 + 28, (brush) => {
+    brush.fillStyle = 'rgba(255, 253, 248, 0.85)';
+    disc(brush, 0, 0, radius + 9);
+    brush.fill();
+    brush.strokeStyle = COLOR.mine;
+    brush.lineWidth = 2.5;
+    wobblyCircle(brush, radius + 9, 0.03, 9, 16);
+    brush.stroke();
+    brush.fillStyle = COLOR.mine;
+    brush.strokeStyle = COLOR.ink;
+    brush.lineWidth = 2;
+    wobblyCircle(brush, radius, 0.05, 5);
+    brush.fill();
+    brush.stroke();
+  });
+}
+
+export function drawPlayer(scene: Scene): void {
+  const { pen, state } = scene;
+  const { player } = state;
+  const at = between(player, scene.alpha);
+  // 올가미의 무적은 깜빡이지 않는다. 다친 것처럼 보이기 때문이다. 대신 둘레에 옅은 막을 그린다.
+  const guarded = state.trail.cooldown > LOOP.cooldown - LOOP.invulnerable;
+  if (guarded) drawGuard(scene, at);
+  const blinking = !guarded && player.invulnerable > 0 && Math.floor(scene.clock * 16) % 2 === 0;
+  pen.globalAlpha = blinking ? 0.35 : 1;
+  pen.save();
+  pen.translate(at.x, at.y);
+  drawBody(scene, player.radius);
+  pen.restore();
+  // 바라보는 쪽의 작은 점
+  pen.fillStyle = COLOR.paperBright;
+  disc(pen, at.x + player.facing.x * 4, at.y + player.facing.y * 4, 2.4);
+  pen.fill();
+  pen.globalAlpha = 1;
+  drawRecharge(scene, at);
+  drawHealth(scene, at);
+}
