@@ -11,14 +11,17 @@ const { outputFiles } = await build({
   target: 'es2022',
   charset: 'utf8',
 });
-const [template, style] = await Promise.all([
-  readFile('src/app/index.html', 'utf8'),
-  readFile('src/ui/style.css', 'utf8'),
-]);
+const [template, ...styles] = await Promise.all(
+  ['src/app/index.html', 'src/ui/style.css', 'src/ui/screens.css'].map((path) =>
+    readFile(path, 'utf8'),
+  ),
+);
 
 /** 글 안의 $&나 </script>가 HTML을 깨지 않게 함수로 끼워 넣는다. */
 const script = outputFiles[0].text.replaceAll('</script', '<\\/script');
-const html = template.replace('/*STYLE*/', () => style).replace('/*SCRIPT*/', () => script);
+const html = template
+  .replace('/*STYLE*/', () => styles.join('\n'))
+  .replace('/*SCRIPT*/', () => script);
 
 await mkdir('deploy', { recursive: true });
 await writeFile('deploy/index.html', html);
