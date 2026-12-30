@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CLIP, ENEMIES } from '../src/data/enemies.ts';
-import { PASSIVES } from '../src/data/passives.ts';
+import { CLIP, ENEMIES, enemyData } from '../src/data/enemies.ts';
+import { PASSIVES, passiveData } from '../src/data/passives.ts';
+import { SCALING } from '../src/data/rules.ts';
 import { OPENING, WAVES } from '../src/data/waves.ts';
-import { WEAPONS } from '../src/data/weapons.ts';
+import { WEAPONS, weaponData } from '../src/data/weapons.ts';
 import { addHazard, createContext, spawnEnemy } from '../src/sim/context.ts';
 import { ENEMY_DEFS } from '../src/sim/enemies/index.ts';
 import { buildGrid } from '../src/sim/grid.ts';
-import { weaponStats } from '../src/sim/index.ts';
+import { levelStats, weaponStats } from '../src/sim/index.ts';
 import { computeMods } from '../src/sim/mods.ts';
 import { newWeapon } from '../src/sim/state.ts';
 import { currentWave } from '../src/sim/systems/spawn.ts';
@@ -45,7 +46,7 @@ test('연필은 사거리 안의 가장 가까운 적을 맞힌다', () => {
   const near = target(state, 0, 150);
   const beyond = target(state, -600, 0);
   hold(state, STILL, 40);
-  assert.equal(near.hp, 990);
+  assert.equal(near.maxHp - near.hp, levelStats(weaponData('pencil'), 1).damage);
   assert.equal(far.hp, 1000);
   assert.equal(beyond.hp, 1000);
 });
@@ -72,7 +73,7 @@ test('자는 이동 방향만 때리고, 멈추면 마지막 방향을 쓴다', 
   const [left, right] = [target(state, -60, 0), target(state, 60, 0)];
   state.weapons[0].cooldown = 0;
   hold(state, STILL, 1);
-  assert.equal(left.hp, 986);
+  assert.equal(left.maxHp - left.hp, levelStats(weaponData('ruler'), 1).damage);
   assert.equal(right.hp, 1000);
 });
 
@@ -90,8 +91,10 @@ test('도구는 무기 피해와 주기를 데이터만큼 바꾼다', () => {
     { id: 'coffee', level: 5 },
   ]);
   const stats = weaponStats(newWeapon('pencil'), mods);
-  assert.ok(Math.abs(stats.damage - 13) < 1e-9);
-  assert.ok(Math.abs(stats.interval - 0.8 * 0.65) < 1e-9);
+  const base = levelStats(weaponData('pencil'), 1);
+  const [lead, coffee] = [passiveData('lead').perLevel, passiveData('coffee').perLevel];
+  assert.ok(Math.abs(stats.damage - base.damage * (1 + 3 * (lead.damage ?? 0))) < 1e-9);
+  assert.ok(Math.abs(stats.interval - base.interval * (1 + 5 * (coffee.interval ?? 0))) < 1e-9);
   assert.ok(PASSIVES.every((passive) => passive.maxLevel > 0));
 });
 
@@ -116,8 +119,10 @@ test('적의 체력과 피해는 시간에 따라 커진다', () => {
   const state = emptyRun();
   state.time = 600;
   const enemy = spawnEnemy(state, 'dust', 500, 0);
-  assert.ok(Math.abs(enemy.maxHp - 12 * (1 + 1.5 + 3)) < 1e-9);
-  assert.ok(Math.abs(enemy.damage - 8 * 1.4) < 1e-9);
+  const { hp, damage } = enemyData('dust');
+  const { hpLinear, hpQuadratic, damageLinear } = SCALING;
+  assert.ok(Math.abs(enemy.maxHp - hp * (1 + hpLinear * 10 + hpQuadratic * 100)) < 1e-9);
+  assert.ok(Math.abs(enemy.damage - damage * (1 + damageLinear * 10)) < 1e-9);
 });
 
 /** 새로 나타난 적을 나타난 순간의 자리로 모은다. */
@@ -160,8 +165,11 @@ test('판을 시작하면 정해진 거리에 먼지 뭉치 하나가 있다', (
 });
 
 test('먼지는 여섯 마리씩 뭉쳐서 화면 밖에 나타난다', () => {
-  const groups = arrivals(peaceful(0), 60 * 14);
-  assert.equal(groups.length, 3);
+  const seconds = 14;
+  const groups = arrivals(peaceful(0), 60 * seconds);
+  // 뭉치는 등장량을 미리 당겨 쓰므로 하나 더 나와 있을 수 있다.
+  const packs = (currentWave(0).rate * seconds) / 6;
+  assert.ok(groups.length >= Math.floor(packs) && groups.length <= packs + 1, `${groups.length}`);
   for (const group of groups) {
     assert.equal(group.length, 6);
     assert.ok(spread(group) <= OPENING.pack.radius * 2 + 2);
@@ -178,14 +186,15 @@ test('뭉치로 나와도 등장량과 구성은 마리 수로 맞고, 상한을
     counts.all += born.length;
     counts.dust += born.filter((enemy) => enemy.type === 'dust').length;
   }
-  // 표는 초당 1.8마리, 그중 먼지가 5분의 3이다. 뭉치 하나를 미리 당겨 쓰는 만큼은 넘칠 수 있다.
+  // 1분의 구성은 먼지가 5분의 3이다. 뭉치 하나를 미리 당겨 쓰는 만큼은 넘칠 수 있다.
   const perSecond = counts.all / (60 * 30);
-  assert.ok(perSecond > 1.75 && perSecond < 1.8 + 6 / 30, `초당 ${perSecond}`);
+  const { rate } = currentWave(70);
+  assert.ok(perSecond > rate - 0.05 && perSecond < rate + 6 / 30, `초당 ${perSecond}`);
   assert.ok(Math.abs(counts.dust / counts.all - 0.6) < 0.06, `먼지 ${counts.dust / counts.all}`);
 
   const full = peaceful(0);
   hold(full, STILL, 60 * 55);
-  assert.equal(full.enemies.length, 30);
+  assert.equal(full.enemies.length, currentWave(0).cap);
   // GAME.md 9절의 구성: 0분 먼지, 1분 책벌레, 3분 클립, 5분 방울, 7분 압정병, 10분 얼룩, 15분 다시 둘
   assert.deepEqual(
     [0, 59, 60, 180, 300, 420, 600, 780, 900].map((time) => currentWave(time).enemies.length),

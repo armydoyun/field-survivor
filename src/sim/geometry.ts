@@ -1,7 +1,10 @@
 import type { Point } from './types.ts';
 
 export function distance(a: Point, b: Point): number {
-  return Math.hypot(a.x - b.x, a.y - b.y);
+  // 가장 자주 불린다. Math.hypot은 넘침까지 막느라 몇 배 느리다.
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.sqrt(dx * dx + dy * dy);
 }
 
 /** 두 점 사이를 ratio(0 ~ 1)만큼 간 자리 */

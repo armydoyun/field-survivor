@@ -7,7 +7,7 @@ export const BOSSES: readonly BossData[] = [
     name: '구겨진 뭉치',
     hp: 1200,
     speed: 70,
-    damage: 20,
+    damage: 15,
     xp: 40,
     radius: 46,
     heavy: true,
@@ -16,9 +16,9 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'spill',
     name: '쏟아진 잉크',
-    hp: 4000,
+    hp: 2200,
     speed: 45,
-    damage: 22,
+    damage: 16,
     xp: 80,
     radius: 56,
     heavy: true,
@@ -27,9 +27,9 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'shredder',
     name: '파쇄기',
-    hp: 15000,
+    hp: 12000,
     speed: 40,
-    damage: 28,
+    damage: 20,
     xp: 0,
     radius: 64,
     heavy: true,
@@ -52,7 +52,7 @@ export const CRUMPLE = {
   scraps: 10,
   scrapSpeed: 150,
   scrapRadius: 7,
-  scrapDamage: 10,
+  scrapDamage: 7,
   scrapLife: 3,
 } as const;
 
@@ -66,12 +66,12 @@ export const SPILL = {
   puddleRadius: 62,
   puddleWarn: 1.2,
   puddleLife: 3.5,
-  puddleDamage: 14,
+  puddleDamage: 10,
   summonFirst: 6,
   summonEvery: 9,
   summons: 4,
   /** 부른 방울이 이만큼 살아 있으면 더 부르지 않는다. */
-  summonLimit: 14,
+  summonLimit: 8,
   summonGap: 30,
 } as const;
 
@@ -92,7 +92,7 @@ export const SHREDDER = {
   bladeWidth: 54,
   bladeWarn: 1.2,
   bladeLife: 0.35,
-  bladeDamage: 24,
+  bladeDamage: 16,
   /** 플레이어를 겨누지 않는 띠가 비켜 가는 거리 */
   bladeOffset: 210,
   /** 체력이 이 비율 아래면 화난다. */

@@ -46,7 +46,7 @@ export const LOOP = {
 
 export const LEVELING = {
   firstXp: 5,
-  xpStep: 7,
+  xpStep: 9,
   choices: 3,
   weaponSlots: 4,
   passiveSlots: 4,
@@ -56,7 +56,7 @@ export const LEVELING = {
 } as const;
 
 /** 적이 태어나는 시각에 따른 배율. 1 + a×분 + b×분² */
-export const SCALING = { hpLinear: 0.15, hpQuadratic: 0.03, damageLinear: 0.04 } as const;
+export const SCALING = { hpLinear: 0.54, hpQuadratic: 0.03, damageLinear: 0.02 } as const;
 
 export const SPAWN = {
   /** 화면 가장자리에서 이만큼 밖에 나타난다. */

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { WEAPONS, weaponData } from '../src/data/weapons.ts';
-import { choose, weaponStats } from '../src/sim/index.ts';
+import { choose, levelStats, weaponStats } from '../src/sim/index.ts';
 import { computeMods } from '../src/sim/mods.ts';
 import { newWeapon } from '../src/sim/state.ts';
 import { cardText } from '../src/ui/cards.ts';
@@ -106,7 +106,7 @@ test('스테이플러는 가는 쪽으로 연발하고 멈칫하게 한다', () 
   const enemy = Object.assign(target(state, 120, 0), { stun: 0 });
   const events = hold(state, STILL, 60);
   assert.equal(only(events, 'fire').length, 3);
-  assert.equal(enemy.maxHp - enemy.hp, 18);
+  assert.equal(enemy.maxHp - enemy.hp, 3 * levelStats(weaponData('stapler'), 1).damage);
   assert.equal(only(events, 'hit').length, 3);
   // 멈칫하지 않았다면 1초 동안 60px를 왔을 것이다.
   assert.ok(enemy.x > 80, `${enemy.x}`);
@@ -119,8 +119,9 @@ test('형광펜은 무리 쪽에 띠를 칠해 0.3초마다 피해를 준다', (
   const stripe = state.zones.find((zone) => zone.kind === 'stripe');
   assert.equal(stripe, undefined);
   const ticks = only(events, 'hit').length;
-  assert.ok(ticks >= 5 && ticks <= 6, `${ticks}`);
-  assert.equal(enemy.maxHp - enemy.hp, ticks * 6);
+  const { damage, duration, tick } = levelStats(weaponData('marker'), 1);
+  assert.ok(Math.abs(ticks - duration / tick) <= 1, `${ticks}`);
+  assert.ok(Math.abs(enemy.maxHp - enemy.hp - ticks * damage) < 1e-9);
 });
 
 test('형광펜 Lv4부터는 서로 다른 쪽에 두 줄을 칠한다', () => {
@@ -143,7 +144,8 @@ test('종이비행기는 쫓아가 터져 둘레까지 때린다', () => {
   Object.assign(beside, { y: -80 });
   const events = hold(state, STILL, 110);
   assert.ok(hurt(enemy) && hurt(beside));
-  assert.equal(enemy.maxHp - enemy.hp, 24);
-  assert.equal(beside.maxHp - beside.hp, 24);
-  assert.ok(only(events, 'fire').some((event) => event.radius === 50));
+  const { damage, radius } = levelStats(weaponData('plane'), 1);
+  assert.equal(enemy.maxHp - enemy.hp, damage);
+  assert.equal(beside.maxHp - beside.hp, damage);
+  assert.ok(only(events, 'fire').some((event) => event.radius === radius));
 });

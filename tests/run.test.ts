@@ -6,6 +6,7 @@ import { spawnEnemy } from '../src/sim/context.ts';
 import { addPickup } from '../src/sim/drops.ts';
 import { choose, reroll, step } from '../src/sim/index.ts';
 import { nextRandom } from '../src/sim/rng.ts';
+import { xpToNext } from '../src/sim/state.ts';
 import type { GameState, Input } from '../src/sim/types.ts';
 import { DOWN, RIGHT, STILL, emptyRun, hold, newRun, only } from './helpers.ts';
 
@@ -61,7 +62,7 @@ test('체력이 다하면 판이 끝나고 더 진행되지 않는다. 같은 �
 
 test('경험치가 여러 레벨치면 한 번에 하나씩 고른다', () => {
   const state = emptyRun();
-  addPickup(state, 'xp', 0, 0, 5 + 12 + 3);
+  addPickup(state, 'xp', 0, 0, xpToNext(1) + xpToNext(2) + 3);
   hold(state, STILL, 1);
   assert.equal(state.player.level, 2);
   assert.equal(state.status, 'choosing');

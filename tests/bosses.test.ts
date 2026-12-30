@@ -18,10 +18,6 @@ const seconds = (value: number) => Math.round(value * 60);
 
 test('보스 셋은 데이터와 동작이 짝을 이루고 시간 배율을 받지 않는다', () => {
   assert.deepEqual(BOSSES.map((boss) => boss.id).sort(), BOSS_DEFS.map((def) => def.id).sort());
-  assert.deepEqual(
-    BOSSES.map((boss) => boss.hp),
-    [1200, 4000, 15000],
-  );
   for (const data of BOSSES) {
     const { boss } = facing(data.id, 500, 900);
     assert.equal(boss.rank, 'boss');

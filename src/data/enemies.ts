@@ -1,12 +1,12 @@
 import type { EnemyData, FoeId } from './schema.ts';
 
 export const ENEMIES: readonly EnemyData[] = [
-  { id: 'dust', name: '먼지', hp: 12, speed: 60, damage: 8, xp: 1, radius: 11 },
-  { id: 'bug', name: '책벌레', hp: 6, speed: 110, damage: 6, xp: 1, radius: 9 },
-  { id: 'blot', name: '잉크 방울', hp: 20, speed: 50, damage: 10, xp: 2, radius: 13 },
-  { id: 'clip', name: '클립', hp: 30, speed: 55, damage: 14, xp: 3, radius: 14 },
-  { id: 'pin', name: '압정병', hp: 18, speed: 45, damage: 8, xp: 3, radius: 12 },
-  { id: 'smudge', name: '얼룩', hp: 90, speed: 35, damage: 18, xp: 5, radius: 22, heavy: true },
+  { id: 'dust', name: '먼지', hp: 24, speed: 60, damage: 3, xp: 1, radius: 11 },
+  { id: 'bug', name: '책벌레', hp: 14, speed: 110, damage: 3, xp: 1, radius: 9 },
+  { id: 'blot', name: '잉크 방울', hp: 32, speed: 50, damage: 4, xp: 2, radius: 13 },
+  { id: 'clip', name: '클립', hp: 34, speed: 55, damage: 5, xp: 3, radius: 14 },
+  { id: 'pin', name: '압정병', hp: 26, speed: 45, damage: 4, xp: 3, radius: 12 },
+  { id: 'smudge', name: '얼룩', hp: 110, speed: 35, damage: 9, xp: 5, radius: 22, heavy: true },
 ];
 
 /** 책벌레: 플레이어 쪽을 기준으로 좌우로 꺾으며 온다. */
@@ -46,7 +46,7 @@ export const PIN = {
   /** 이 안에 있을 때만 쏜다. 화면 밖에서 맞지 않게 한다. */
   range: 420,
   interval: 2.6,
-  bulletDamage: 10,
+  bulletDamage: 5,
   bulletSpeed: 150,
   bulletRadius: 6,
   bulletLife: 4,

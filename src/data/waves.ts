@@ -9,47 +9,47 @@ const dust = (weight: number): WaveEntry => ({ id: 'dust', weight, pack: DUST_PA
 
 /** 등장량 · 상한 · 구성은 GAME.md 9절의 표를 따른다. 마지막 줄은 최종 보스전이다. */
 export const WAVES: readonly WaveData[] = [
-  { from: 0, rate: 1, cap: 30, enemies: [dust(1)] },
-  { from: 60, rate: 1.8, cap: 60, enemies: [dust(3), { id: 'bug', weight: 2 }] },
+  { from: 0, rate: 1.4, cap: 40, enemies: [dust(1)] },
+  { from: 60, rate: 2.4, cap: 80, enemies: [dust(3), { id: 'bug', weight: 2 }] },
   {
     from: 180,
-    rate: 2.5,
-    cap: 90,
-    enemies: [dust(5), { id: 'bug', weight: 3 }, { id: 'clip', weight: 2 }],
+    rate: 2.7,
+    cap: 110,
+    enemies: [dust(6), { id: 'bug', weight: 2.4 }, { id: 'clip', weight: 1.2 }],
   },
   {
     from: 300,
     rate: 3,
-    cap: 120,
+    cap: 160,
     enemies: [
-      dust(4),
-      { id: 'bug', weight: 3 },
-      { id: 'clip', weight: 2 },
+      dust(6),
+      { id: 'bug', weight: 2.4 },
+      { id: 'clip', weight: 1.2 },
       { id: 'blot', weight: 2 },
     ],
   },
   {
     from: 420,
-    rate: 4,
-    cap: 170,
+    rate: 3.8,
+    cap: 200,
     enemies: [
-      dust(4),
-      { id: 'bug', weight: 3 },
-      { id: 'clip', weight: 2 },
+      dust(6),
+      { id: 'bug', weight: 2.4 },
+      { id: 'clip', weight: 1.2 },
       { id: 'blot', weight: 2 },
       { id: 'pin', weight: 1.5 },
     ],
   },
-  { from: 600, rate: 5.5, cap: 230, enemies: everyone() },
-  { from: 780, rate: 8, cap: 300, enemies: everyone() },
+  { from: 600, rate: 4.9, cap: 250, enemies: everyone() },
+  { from: 780, rate: 6.5, cap: 300, enemies: everyone() },
   { from: 900, rate: 2, cap: 80, enemies: [dust(3), { id: 'bug', weight: 2 }], fixedRate: true },
 ];
 
 function everyone(): WaveEntry[] {
   return [
-    dust(4),
-    { id: 'bug', weight: 3 },
-    { id: 'clip', weight: 2 },
+    dust(6),
+    { id: 'bug', weight: 2.4 },
+    { id: 'clip', weight: 1.2 },
     { id: 'blot', weight: 2 },
     { id: 'pin', weight: 1.5 },
     { id: 'smudge', weight: 1 },
@@ -59,7 +59,7 @@ function everyone(): WaveEntry[] {
 /** 정해진 시각의 사건(GAME.md 9절). 시각 순서로 적는다. */
 export const EVENTS: readonly WaveEventData[] = [
   { at: 120, type: 'elite', enemy: 'dust', count: 1 },
-  { at: 240, type: 'ring', enemy: 'dust', count: 40 },
+  { at: 240, type: 'ring', enemy: 'dust', count: 32 },
   { at: 300, type: 'boss', boss: 'crumple' },
   { at: 360, type: 'elite', enemy: 'clip', count: 1 },
   { at: 480, type: 'swarm', enemy: 'bug', count: 60 },

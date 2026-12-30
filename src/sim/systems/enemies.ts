@@ -8,7 +8,7 @@ function separate(ctx: SimContext, enemy: Enemy): void {
     if (other.id <= enemy.id) continue;
     const dx = other.x - enemy.x;
     const dy = other.y - enemy.y;
-    const gap = Math.hypot(dx, dy);
+    const gap = Math.sqrt(dx * dx + dy * dy);
     const overlap = enemy.radius + other.radius - gap;
     if (overlap <= 0) continue;
     // 완전히 같은 자리면 정해진 방향으로 가른다.

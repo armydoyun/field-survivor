@@ -10,6 +10,7 @@ import { damageEnemy, spawnEnemy } from '../src/sim/context.ts';
 import { addPickup } from '../src/sim/drops.ts';
 import { createRun } from '../src/sim/index.ts';
 import { newWeapon } from '../src/sim/state.ts';
+import { currentWave } from '../src/sim/systems/spawn.ts';
 import type { GameState } from '../src/sim/types.ts';
 import { STILL, emptyRun, hold, newRun, only } from './helpers.ts';
 
@@ -101,7 +102,8 @@ test('포위는 사방을 둘러싸고, 떼는 한쪽에서 몰려온다', () =>
   const index = EVENTS.findIndex((event) => event.type === 'ring');
   const ring = eventsAt(EVENTS[index].at, index);
   hold(ring, STILL, 1);
-  assert.equal(ring.enemies.length, 40);
+  const { count } = EVENTS[index] as { count: number };
+  assert.equal(ring.enemies.length, count);
   const quadrants = new Set(ring.enemies.map(({ x, y }) => `${x > 0}${y > 0}`));
   assert.equal(quadrants.size, 4);
   assert.ok(ring.enemies.every(({ x, y }) => Math.abs(Math.hypot(x, y) - SPAWN.ringRadius) < 3));
@@ -132,8 +134,9 @@ test('보스는 화면 밖에 나타나고, 보스가 있는 동안 일반 등�
     return run.enemies.filter((enemy) => enemy.rank !== 'boss').length;
   };
   const [normal, halved] = [born(false), born(true)];
-  assert.ok(Math.abs(normal - 60) <= 6, `${normal}`);
-  assert.ok(Math.abs(halved - 30) <= 6, `${halved}`);
+  const expected = currentWave(301).rate * 20;
+  assert.ok(Math.abs(normal - expected) <= 6, `${normal}`);
+  assert.ok(Math.abs(halved - expected * SPAWN.bossRate) <= 6, `${halved}`);
 });
 
 test('정예는 체력 8배 · 크기 1.6배이고 죽으면 도장 상자를 남긴다', () => {

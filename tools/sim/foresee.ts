@@ -6,8 +6,9 @@
  */
 import { CRUMPLE } from '../../src/data/bosses.ts';
 import { CLIP } from '../../src/data/enemies.ts';
-import { PLAYER } from '../../src/data/rules.ts';
-import type { Enemy, GameState, Hazard, Input } from '../../src/sim/types.ts';
+import { LOOP, PLAYER } from '../../src/data/rules.ts';
+import { findLoop, trimTrail } from '../../src/sim/loop.ts';
+import type { Enemy, GameState, Hazard, Input, Point } from '../../src/sim/types.ts';
 
 export interface Leg {
   input: Input;
@@ -20,9 +21,10 @@ const DT = 0.1;
 /** 이보다 먼 적은 보지 않는다. */
 const SIGHT = 520;
 const CROWD = 70;
-/** 이만큼 스치면 부딪히지 않아도 아슬아슬하다고 친다. */
+/** 이만큼 안으로 스치면 부딪히지 않아도 아슬아슬하다고 친다. */
 const CLOSE = 16;
-const CLOSE_COST = 2.5;
+/** 약한 적이라도 맞는 것은 싫다. 피해가 작다고 부딪히며 다니지 않게 한다. */
+const HIT_COST = 9;
 
 interface Ghost {
   enemy: Enemy;
@@ -31,12 +33,14 @@ interface Ghost {
 }
 
 export interface Forecast {
-  /** 맞을 것으로 보이는 피해 + 아슬아슬한 만큼 */
+  /** 맞을 것으로 보이는 피해 */
   cost: number;
+  /** 아슬아슬하게 스친 만큼 */
+  close: number;
   x: number;
   y: number;
-  /** 지나간 꺾이는 자리 */
-  corners: { x: number; y: number }[];
+  /** 처음 닫히는 고리. 이미 남아 있는 선에 먼저 닿으면 거기서 닫힌다. 안 닫히면 null */
+  loop: Point[] | null;
   ghosts: Ghost[];
 }
 
@@ -87,20 +91,24 @@ export function watch(state: GameState): Enemy[] {
     .map(({ enemy }) => enemy);
 }
 
-/** legs를 차례로 걸었을 때. cost가 limit를 넘으면 더 보지 않는다. */
+/**
+ * legs를 차례로 걸었을 때. cost가 limit를 넘으면 더 보지 않는다.
+ * trail을 주면 선도 함께 그려 보고, 고리가 닫히는 순간 멈춘다.
+ */
 export function foresee(
   state: GameState,
   seen: readonly Enemy[],
   legs: readonly Leg[],
   limit = Infinity,
+  trail: Point[] | null = null,
 ): Forecast {
   const ghosts = seen.map((enemy): Ghost => ({ enemy, x: enemy.x, y: enemy.y }));
   const speed = PLAYER.speed * (1 + state.mods.speed);
   let { x, y } = state.player;
   let time = 0;
   let cost = 0;
+  let close = 0;
   let safeUntil = state.player.invulnerable;
-  const corners = [{ x, y }];
   for (const { input, time: length } of legs) {
     const size = Math.hypot(input.x, input.y) || 1;
     for (let left = length; left > 1e-6; left -= DT) {
@@ -115,18 +123,22 @@ export function foresee(
         const dy = ghost.y - y;
         const gap = Math.sqrt(dx * dx + dy * dy) - ghost.enemy.radius - PLAYER.radius;
         if (gap <= 0) pain = Math.max(pain, ghost.enemy.damage);
-        else if (gap < CLOSE) cost += CLOSE_COST * (1 - gap / CLOSE);
+        else if (gap < CLOSE) close += 1 - gap / CLOSE;
       }
       for (const hazard of state.hazards) {
         if (burns(hazard, x, y, time)) pain = Math.max(pain, hazard.damage);
       }
       if (pain > 0 && time > safeUntil) {
-        cost += pain;
+        cost += Math.max(HIT_COST, pain);
         safeUntil = time + PLAYER.invulnerable;
       }
-      if (cost > limit) return { cost, x, y, corners, ghosts };
+      if (cost > limit) return { cost, close, x, y, loop: null, ghosts };
+      if (!trail) continue;
+      trail.push({ x, y });
+      trimTrail(trail, state.trail.maxLength);
+      const found = findLoop(trail, LOOP.reach);
+      if (found) return { cost, close, x, y, loop: found.points, ghosts };
     }
-    corners.push({ x, y });
   }
-  return { cost, x, y, corners, ghosts };
+  return { cost, close, x, y, loop: null, ghosts };
 }

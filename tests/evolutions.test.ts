@@ -12,7 +12,7 @@ test('연필 A 샤프는 훨씬 자주 쏜다', () => {
       only(hold(state, STILL, 120), 'fire').length / weaponStats(state.weapons[0], state.mods).count
     );
   };
-  assert.ok(shots('A') >= 7 && shots(null) <= 3, `${shots('A')} / ${shots(null)}`);
+  assert.ok(shots('A') >= shots(null) * 2, `${shots('A')} / ${shots(null)}`);
 });
 
 test('연필 B 색연필은 세 갈래로 쏘고 끝까지 뚫는다', () => {
