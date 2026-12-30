@@ -15,8 +15,12 @@
   background: rgb(246 243 236 / 82%);
 }
 
-.title {
+.solid {
   background: var(--paper);
+}
+
+.title {
+  gap: 14px;
 }
 
 h1 {

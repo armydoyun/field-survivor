@@ -23,6 +23,17 @@ export function setText(element: HTMLElement, text: string): void {
   if (element.textContent !== text) element.textContent = text;
 }
 
+export function button(label: string, onClick: () => void): HTMLButtonElement {
+  return h('button', { class: 'plain', onClick }, label);
+}
+
+/** 화면이 뜨면 이 버튼에 초점이 간다. Enter로 바로 누를 수 있다. */
+export function primary(label: string, onClick: () => void): HTMLButtonElement {
+  const element = h('button', { class: 'primary', onClick }, label);
+  element.dataset.autofocus = 'true';
+  return element;
+}
+
 export function clock(seconds: number): string {
   const whole = Math.floor(seconds);
   const rest = String(whole % 60).padStart(2, '0');

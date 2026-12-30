@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../src/app/game.ts';
 import type { AudioPort, RenderPort } from '../src/app/ports.ts';
+import { openStore } from '../src/app/storage.ts';
 import { TICK } from '../src/data/rules.ts';
 import type { GameEvent, Input } from '../src/sim/types.ts';
 
@@ -22,7 +23,8 @@ function harness(input: Input = { x: 1, y: 0 }) {
     consume: (events) => void heard.push(...events.map((event) => event.type)),
     configure: ({ sound }, muted) => void configured.push({ sound, muted }),
   };
-  const game = new Game({ renderer, audio, show() {}, readInput: () => input });
+  const store = openStore(null);
+  const game = new Game({ renderer, audio, show() {}, readInput: () => input, store });
   return { game, input, heard, configured };
 }
 

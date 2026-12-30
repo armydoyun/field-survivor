@@ -115,6 +115,8 @@ async function measure(browser, seed) {
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   await page.addInitScript(watch, seed);
   await page.goto(GAME);
+  // 제목 → 캐릭터 선택 → 시작
+  await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   const hands = createHands(page, createSlip(seed));
   for (;;) {
