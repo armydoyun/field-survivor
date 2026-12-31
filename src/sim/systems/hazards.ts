@@ -2,7 +2,7 @@
 import { PLAYER, TICK } from '../../data/rules.ts';
 import { enemyDef } from '../enemies/index.ts';
 import { announceHazard } from '../entities.ts';
-import { closestOnSegment, distance } from '../geometry.ts';
+import { closestOnSegment, distance, touchesFan } from '../geometry.ts';
 import type { FoeId, GameState, Hazard, Player } from '../types.ts';
 import { isHeld } from '../wrap-state.ts';
 
@@ -20,6 +20,7 @@ function hurt(state: GameState, amount: number, foe: FoeId): void {
 function reaches(hazard: Hazard, player: Player): boolean {
   const { shape } = hazard;
   if (shape.type === 'circle') return distance(hazard, player) <= shape.radius + player.radius;
+  if (shape.type === 'fan') return touchesFan(player, player.radius, hazard, shape);
   const end = {
     x: hazard.x + Math.cos(shape.angle) * shape.length,
     y: hazard.y + Math.sin(shape.angle) * shape.length,

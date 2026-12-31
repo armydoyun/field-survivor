@@ -1,4 +1,4 @@
-/** 감싸기가 통한 순간 → 연출: 펴기 · 닦기 · 종이 걸림. */
+/** 감싸기가 통한 순간 → 연출: 펴기 · 닦기 · 종이 걸림 · 멈춤. */
 import type { GameEvent } from '../sim/types.ts';
 import type { Effects } from './effects.ts';
 import { COLOR } from './palette.ts';
@@ -10,6 +10,7 @@ const WORDS: Record<WrapEvent['wrap'], string> = {
   unfold: '펴기!',
   wipe: '닦기!',
   jam: '종이 걸림!',
+  halt: '멈춤!',
 };
 
 /** 구겨진 뭉치가 펴지며 종이 조각이 사방으로 날린다. */
@@ -43,10 +44,25 @@ function jam(fx: Effects, event: WrapEvent, calm: boolean): void {
   fx.rings.push({ x, y, radius: radius * 2.6, color: COLOR.mine, age: 0, total: 0.5 });
 }
 
+/** 메트로놈의 추가 멎는다. 박자가 끊기듯 고리 셋이 차례로 퍼진다. */
+function halt(fx: Effects, event: WrapEvent, calm: boolean): void {
+  const { x, y, radius } = event;
+  burstCalm(fx.particles, event, { count: 24, speed: 260, color: COLOR.wood, size: 5 }, calm);
+  burstCalm(fx.particles, event, { count: 14, speed: 340, color: COLOR.ink }, calm);
+  for (const [reach, total] of [
+    [1.7, 0.35],
+    [2.3, 0.5],
+    [2.9, 0.65],
+  ]) {
+    fx.rings.push({ x, y, radius: radius * reach, color: COLOR.mine, age: 0, total });
+  }
+}
+
 export function addWrap(fx: Effects, event: WrapEvent, calm: boolean): void {
   if (event.wrap === 'unfold') unfold(fx, event, calm);
   else if (event.wrap === 'wipe') wipe(fx, event, calm);
-  else jam(fx, event, calm);
+  else if (event.wrap === 'jam') jam(fx, event, calm);
+  else halt(fx, event, calm);
   fx.shake = Math.max(fx.shake, event.wrap === 'wipe' ? 4 : 9);
   fx.labels.push({
     x: event.x,

@@ -2,7 +2,7 @@
 import { LOOP } from '../../src/data/rules.ts';
 import { INKS } from '../../src/data/inks.ts';
 import { DEFAULT_SETTINGS } from '../../src/data/settings.ts';
-import type { FoeAttack, FoeId } from '../../src/data/schema.ts';
+import type { BossId, FoeAttack, FoeId, WrapId } from '../../src/data/schema.ts';
 import type { GameEvent, GameState, Point } from '../../src/sim/types.ts';
 import { render } from './sheets.ts';
 import { emptyState, foe, hazard, loopEvents, spread } from './state.ts';
@@ -18,13 +18,15 @@ export function ringPoints(x: number, y: number, radius: number): Point[] {
   });
 }
 
-export function wrapEvent(
-  wrap: 'unfold' | 'wipe' | 'jam',
-  x: number,
-  y: number,
-  radius: number,
-): GameEvent {
-  const boss = wrap === 'unfold' ? 'crumple' : wrap === 'wipe' ? 'spill' : 'shredder';
+const WRAPPED: Record<WrapId, BossId> = {
+  unfold: 'crumple',
+  wipe: 'spill',
+  jam: 'shredder',
+  halt: 'metronome',
+};
+
+export function wrapEvent(wrap: WrapId, x: number, y: number, radius: number): GameEvent {
+  const boss = WRAPPED[wrap];
   return { type: 'wrap', wrap, boss, target: 1, held: 3, x, y, radius, angle: 0 };
 }
 

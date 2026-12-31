@@ -5,11 +5,11 @@ import { decodeRun, encodeRun } from '../src/app/saved-run.ts';
 import { RUN_KEY } from '../src/app/storage.ts';
 import { BOSSES } from '../src/data/bosses.ts';
 import { TICK } from '../src/data/rules.ts';
-import { EVENTS } from '../src/data/stages/grid.ts';
+import { stageData } from '../src/data/stages/index.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
 import { choose, step } from '../src/sim/index.ts';
 import { newWeapon } from '../src/sim/create-run.ts';
-import type { Branch, GameState, Input, WeaponId } from '../src/sim/types.ts';
+import type { Branch, GameState, Input, StageId, WeaponId } from '../src/sim/types.ts';
 import { memoryStorage, openTab } from './browser.ts';
 import { newRun } from './helpers.ts';
 
@@ -51,19 +51,22 @@ function broken(value: unknown, path = 'state'): string[] {
   return Object.entries(value).flatMap(([key, item]) => broken(item, `${path}.${key}`));
 }
 
-const LOADOUTS: [WeaponId[], Branch, number][] = [
+const LOADOUTS: [WeaponId[], Branch, number, StageId?][] = [
   [WEAPONS.slice(0, 4).map(({ id }) => id), 'A', 295],
   [WEAPONS.slice(4).map(({ id }) => id), 'A', 595],
   [WEAPONS.slice(0, 4).map(({ id }) => id), 'B', 895],
   [WEAPONS.slice(4).map(({ id }) => id), 'B', 835],
+  [WEAPONS.slice(4).map(({ id }) => id), 'A', 479, 'staff'],
+  // 넷을 다 들면 보는 동안 메트로놈을 이겨 버린다.
+  [WEAPONS.slice(0, 2).map(({ id }) => id), 'B', 895, 'staff'],
 ];
 
 test('저장했다가 불러와 같은 입력을 주면 저장하지 않은 판과 상태가 똑같다', () => {
   const met = new Set<string>();
-  for (const [ids, evolution, time] of LOADOUTS) {
-    const kept = newRun();
+  for (const [ids, evolution, time, stage = 'grid'] of LOADOUTS) {
+    const kept = newRun({ stage });
     kept.time = time;
-    kept.director.nextEvent = EVENTS.findIndex((event) => event.at >= time);
+    kept.director.nextEvent = stageData(stage).events.findIndex((event) => event.at >= time);
     kept.weapons = ids.map((id) => ({ ...newWeapon(id), level: 5, evolution }));
     let restored = reload(kept);
     // 한 번이 아니라 여러 번 끊겨도 같아야 한다. 간격을 어긋나게 해 공격의 중간에서도 끊는다.

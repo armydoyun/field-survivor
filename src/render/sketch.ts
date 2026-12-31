@@ -99,3 +99,16 @@ export function bandPath(pen: Pen, at: Point, angle: number, length: number, wid
   pen.lineTo(at.x - nx, at.y - ny);
   pen.closePath();
 }
+
+/** at에서 펼친 부채꼴 */
+export function fanPath(
+  pen: Pen,
+  at: Point,
+  { angle, half, radius }: { angle: number; half: number; radius: number },
+  scale = 1,
+): void {
+  pen.beginPath();
+  pen.moveTo(at.x, at.y);
+  pen.arc(at.x, at.y, radius * scale, angle - half, angle + half);
+  pen.closePath();
+}

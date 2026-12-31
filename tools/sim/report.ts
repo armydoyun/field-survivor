@@ -1,4 +1,5 @@
 /** 봇 판들의 결과를 글로: 판마다 한 줄, 봇마다 중앙값. */
+import { stageData } from '../../src/data/stages/index.ts';
 import { WEAPONS } from '../../src/data/weapons.ts';
 import type { DamageSource } from '../../src/sim/types.ts';
 import type { BotKind } from './bot.ts';
@@ -70,12 +71,15 @@ export function summarize(bot: BotKind, reports: readonly Report[]): void {
     return levels.length > 0 ? `${minute}분 ${median(levels)}` : '';
   });
   console.log(`  레벨 곡선(살아 있는 판): ${at.filter(Boolean).join(' · ')}`);
-  const bosses = (['crumple', 'spill', 'shredder'] as const).map((id) => {
+  const { events } = stageData(reports[0].spec.stage);
+  const ids = events.flatMap((event) => (event.type === 'boss' ? [event.boss] : []));
+  const bosses = ids.map((id) => {
     const times = reports.flatMap((report) => report.bosses[id] ?? []);
     return `${id} ${times.length}판 ${times.length > 0 ? median(times).toFixed(0) : '-'}초`;
   });
   console.log(`  보스 처치: ${bosses.join(' · ')}`);
-  const wraps = (['unfold', 'wipe', 'jam'] as const).map(
+  const last = reports[0].spec.stage === 'staff' ? 'halt' : 'jam';
+  const wraps = (['unfold', 'wipe', last] as const).map(
     (id) => `${id} ${reports.reduce((sum, report) => sum + (report.wraps[id] ?? 0), 0)}번`,
   );
   console.log(`  감싸기(모든 판 합): ${wraps.join(' · ')}`);

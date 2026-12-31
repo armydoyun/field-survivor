@@ -178,7 +178,7 @@ U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tool
 | --- | --- | --- |
 | `attack` (`phase: 'warn' \| 'act'`) | 적의 공격이 예고된 / 시작된 순간. 아래 표 | U1 |
 | `erase` | 올가미가 지운 적 탄 하나마다. 같은 틱의 `loop`보다 먼저 | U1 |
-| `wrap` | 감싸기가 통했다. `unfold` · `wipe` · `jam` | U2 |
+| `wrap` | 감싸기가 통했다. `unfold` · `wipe` · `jam` · `halt` | U2 |
 | `echo` | 덧그린 고리가 그어졌다. `loop`와 따로 온다 | U2 |
 | `stamp` | 새 도장. `config.stamps`에 있는 것은 오지 않는다 | U2 |
 
@@ -256,6 +256,9 @@ U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tool
 | 이벤트 `cut` | 선이 끊겼다: 끊긴 자리와 버려진 점들 |
 | 이벤트 `hurt`의 `foe` | 누구에게 맞았는가 |
 | 박자 (`sim/beat.ts`) | `BEAT`와 `state.time`에서 셈한다. 새 전역 상태는 없다 |
+| `Hazard.shape`의 `fan` | (x, y)에서 `angle`을 가운데로 펼친 부채꼴(`half`는 반각). 판정은 `geometry.ts`의 `touchesFan`. 내 범위(`Zone`)에는 없다 |
+| 공격 `beat` · `hold` | 메트로놈의 부채(target은 Hazard의 id) · 늘임표(warn은 기울이기, act는 멈추기) |
+| 감싸기 `halt` | 멈춤. 추의 기울기는 `enemy.memory.tilt`(-1 ~ 1) |
 | `RunSummary.stage` | 정산이 지면을 안다. `Profile.tiers`에는 1지면의 승리만 적는다 |
 
 하던 판에 `stage`가 없으면(1.4까지) 1지면으로 읽는다. 1지면의 규칙은 같으므로 `RULES_VERSION`은 그대로다.

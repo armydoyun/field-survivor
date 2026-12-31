@@ -6,7 +6,7 @@
  */
 import { PAIR, REST } from '../../src/data/enemies.ts';
 import { LOOP, PLAYER } from '../../src/data/rules.ts';
-import { closestOnSegment } from '../../src/sim/geometry.ts';
+import { closestOnSegment, touchesFan } from '../../src/sim/geometry.ts';
 import { stemTip } from '../../src/sim/index.ts';
 import { findLoop, trimTrail } from '../../src/sim/loop-geometry.ts';
 import type { Enemy, GameState, Hazard, Input, Point } from '../../src/sim/types.ts';
@@ -109,6 +109,7 @@ function burns(hazard: Hazard, x: number, y: number, time: number): boolean {
     const hy = hazard.y + hazard.vy * since;
     return Math.hypot(hx - x, hy - y) < shape.radius + PLAYER.radius + 4;
   }
+  if (shape.type === 'fan') return touchesFan({ x, y }, PLAYER.radius + 4, hazard, shape);
   const dx = x - hazard.x;
   const dy = y - hazard.y;
   const along = dx * Math.cos(shape.angle) + dy * Math.sin(shape.angle);

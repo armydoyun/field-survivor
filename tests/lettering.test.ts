@@ -149,10 +149,12 @@ function labels(): string[] {
       ? [{ type: 'echo' as const, points: event.points, kills: 5, hits: 0 }]
       : [],
   );
-  const wraps = (['unfold', 'wipe', 'jam'] as const).map((wrap) => wrapEvent(wrap, 0, 0, 40));
+  const wraps = (['unfold', 'wipe', 'jam', 'halt'] as const).map((wrap) =>
+    wrapEvent(wrap, 0, 0, 40),
+  );
   consumeEvents(fx, [...loop, ...echo, ...wraps], state, DEFAULT_SETTINGS);
   const large = fx.labels.filter(({ size }) => size >= HAND_SIZE);
-  assert.equal(large.length, 5);
+  assert.equal(large.length, 6);
   return large.map(({ text }) => text);
 }
 

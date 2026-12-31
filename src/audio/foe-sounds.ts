@@ -91,6 +91,44 @@ export const FOE_SOUNDS = {
       tone(kit, { ...spec, gain: 0.12, wave: 'sawtooth', freq: 170, to: 120 });
     },
   },
+  /** 똑 */
+  beatWarn: {
+    length: 0.1,
+    rule: { max: 1, gap: 0.2, vital: true },
+    play(kit, at) {
+      tone(kit, { at, length: 0.06, gain: 0.24, wave: 'triangle', freq: 1180, to: 900 });
+      tap(kit, at, 2600, 0.14, 0.02);
+    },
+  },
+  /** 딱, 하고 추가 바람을 가른다. */
+  beat: {
+    length: 0.25,
+    rule: { max: 1, gap: 0.2, vital: true },
+    play(kit, at) {
+      tone(kit, { at, length: 0.08, gain: 0.34, wave: 'triangle', freq: 560, to: 260 });
+      noise(kit, { at, length: 0.2, gain: 0.3, filter: 'bandpass', freq: 1800, to: 500 });
+    },
+  },
+  /** 태엽이 천천히 감긴다. */
+  holdWarn: {
+    length: 1.9,
+    rule: { max: 1, gap: 0.5, vital: true },
+    play(kit, at) {
+      for (let click = 0; click < 5; click += 1) {
+        tap(kit, at + click * (0.34 + click * 0.03), 1500 - click * 180, 0.2, 0.03);
+      }
+    },
+  },
+  /** 늘임표: 한 음이 길게 남는다. */
+  hold: {
+    length: 1.6,
+    rule: { max: 1, gap: 1, vital: true },
+    play(kit, at) {
+      const spec = { at, length: 1.5, attack: 0.08, wave: 'sine' } as const;
+      tone(kit, { ...spec, gain: 0.2, freq: 440 });
+      tone(kit, { ...spec, gain: 0.1, freq: 660 });
+    },
+  },
   shot: {
     length: 0.06,
     rule: { max: 1, gap: 0.18 },

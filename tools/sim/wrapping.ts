@@ -11,7 +11,7 @@ import { containsCircle } from '../../src/sim/geometry.ts';
 import type { GameState, Input, Point } from '../../src/sim/types.ts';
 import { foresee, watch } from './foresee.ts';
 import type { Route } from './foresee.ts';
-import { chances, pullAt } from './habits.ts';
+import { chances, isRestSoon, pullAt } from './habits.ts';
 import type { Chance } from './habits.ts';
 import { DIRECTIONS, REACT } from './stroll.ts';
 
@@ -170,7 +170,8 @@ export function createWrapper(dice: () => number, hand: Hand): Wrapper {
   }
 
   return {
-    waiting: (state) => chances(state).some(({ key }) => key.startsWith('boss')),
+    waiting: (state) =>
+      chances(state).some(({ key }) => key.startsWith('boss')) || state.enemies.some(isRestSoon),
     decide(state, pending) {
       const found = noticed(state);
       if (!attempt) begin(state, found, pending);

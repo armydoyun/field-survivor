@@ -2,6 +2,7 @@
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { drawHighlight } from './highlighter.ts';
+import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
@@ -152,6 +153,7 @@ function drawEnemy(scene: Scene, enemy: Enemy, flashes: ReadonlyMap<number, numb
   const ink = flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
   const look = { ...at, radius: enemy.radius, angle: enemy.angle };
   drawFoe(scene, enemy.type, look, enemy.id, ink);
+  if (enemy.type === 'metronome') drawPendulum(scene, enemy, at, ink);
   drawStatus(scene, enemy, at);
   if (enemy.rank !== 'elite') return;
   drawEliteRing(scene, enemy, at);

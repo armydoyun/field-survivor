@@ -26,7 +26,15 @@ export type Shape =
   | { type: 'circle'; radius: number }
   | { type: 'band'; angle: number; length: number; width: number };
 
-/** 적 탄 · 예고 범위 · 웅덩이 · 칼날 띠. 언제나 빨간색으로 그린다. */
+/** (x, y)에서 angle을 가운데로 펼친 부채꼴. half는 반각 */
+export interface Fan {
+  type: 'fan';
+  angle: number;
+  half: number;
+  radius: number;
+}
+
+/** 적 탄 · 예고 범위 · 웅덩이 · 칼날 띠 · 부채. 언제나 빨간색으로 그린다. */
 export interface Hazard extends Point {
   readonly id: number;
   /** 만든 쪽. 그림을 고를 때 쓴다. */
@@ -37,7 +45,7 @@ export interface Hazard extends Point {
   py: number;
   vx: number;
   vy: number;
-  shape: Shape;
+  shape: Shape | Fan;
   damage: number;
   /** 남은 예고 시간. 0이 되기 전에는 아프지 않다. */
   warn: number;
