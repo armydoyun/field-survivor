@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TICK } from '../src/data/rules.ts';
+import { stageData } from '../src/data/stages/index.ts';
 import { STAMPS, stampData } from '../src/data/stamps.ts';
 import { spawnEnemy, addHazard } from '../src/sim/entities.ts';
 import { choose, step } from '../src/sim/index.ts';
 import { newWeapon } from '../src/sim/create-run.ts';
-import type { GameEvent, GameState, StampId, WeaponId } from '../src/sim/types.ts';
+import type { GameEvent, GameState, StageId, StampId, WeaponId } from '../src/sim/types.ts';
 import { STILL, emptyRun, hold, lasso, only, waitFor } from './helpers.ts';
 
 const stamped = (events: readonly GameEvent[]) => only(events, 'stamp').map((event) => event.stamp);
@@ -26,9 +27,9 @@ function quiet(config: Parameters<typeof emptyRun>[0] = {}): GameState {
   return state;
 }
 
-test('도장은 12개이고 저마다 다르다', () => {
-  assert.equal(STAMPS.length, 12);
-  assert.equal(new Set(STAMPS.map((stamp) => stamp.id)).size, 12);
+test('도장은 14개이고 저마다 다르다', () => {
+  assert.equal(STAMPS.length, 14);
+  assert.equal(new Set(STAMPS.map((stamp) => stamp.id)).size, 14);
 });
 
 test('올가미 도장: 처음 지우기 · 한 번에 많이 · 더 많이', () => {
@@ -76,10 +77,11 @@ test('완성형 도장은 고르는 순간 찍힌다', () => {
   assert.deepEqual(got, [['evolved'], [], [], ['fourEvolved']]);
 });
 
-test('감싸기 도장 셋은 실제로 감싸야 찍힌다', () => {
+test('감싸기 도장 넷은 실제로 감싸야 찍힌다', () => {
   for (const [boss, stamp] of [
     ['crumple', 'unfold'],
     ['shredder', 'jam'],
+    ['metronome', 'halt'],
   ] as const) {
     const state = quiet();
     const enemy = spawnEnemy(state, boss, 300, 0);
@@ -121,9 +123,9 @@ test('무결점: 맞지 않고 버틴 시간이며 맞으면 다시 센다', () 
 });
 
 /** 최종 보스를 쓰러뜨리는 틱 */
-function win(tier: number): { state: GameState; got: StampId[] } {
-  const state = quiet({ tier });
-  const boss = spawnEnemy(state, 'shredder', 500, 0);
+function win(tier: number, stage: StageId = 'grid'): { state: GameState; got: StampId[] } {
+  const state = quiet({ tier, stage });
+  const boss = spawnEnemy(state, stageData(stage).finalBoss, 500, 0);
   boss.hp = 0;
   step(state, STILL);
   return { state, got: stamped(state.events) };
@@ -154,4 +156,10 @@ test('지면 승리 도장이 없다', () => {
   hold(state, STILL, 1);
   assert.equal(state.status, 'dead');
   assert.deepEqual(state.stats.stamps, []);
+});
+
+test('연주 끝은 오선지에서 이겨야 찍히고, 승리와 덧칠 3은 어느 지면에서나 찍힌다', () => {
+  assert.deepEqual(win(0, 'staff').got, ['won', 'finale']);
+  assert.deepEqual(win(stampData('thirdCoat').goal, 'staff').got, ['won', 'finale', 'thirdCoat']);
+  assert.ok(!win(0).got.includes('finale'));
 });

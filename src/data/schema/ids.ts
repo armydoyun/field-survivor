@@ -68,8 +68,10 @@ export type StampId =
   | 'unfold'
   | 'wipe'
   | 'jam'
+  | 'halt'
   | 'untouched'
   | 'won'
+  | 'finale'
   | 'thirdCoat';
 
 /** 선 색. 모습만 바뀐다. */

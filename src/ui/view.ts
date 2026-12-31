@@ -1,7 +1,7 @@
 /** 화면에 필요한 것과 화면이 바깥에 부탁하는 일. app이 채우고 ui는 그리기만 한다. */
-import type { CharacterData, MetaData, MetaId } from '../data/schema.ts';
+import type { CharacterData, MetaData, MetaId, StageData } from '../data/schema.ts';
 import type { Settings } from '../data/settings.ts';
-import type { CharacterId, Choice, GameState, StampId } from '../sim/types.ts';
+import type { CharacterId, Choice, GameState, StageId, StampId } from '../sim/types.ts';
 
 export type ScreenName =
   | 'title'
@@ -81,10 +81,22 @@ export interface Settlement {
   stamps: StampId[];
   /** 이 승리로 새로 고를 수 있게 된 덧칠 단계. 없으면 null */
   openedTier: number | null;
+  /** 이 승리로 처음 열린 지면의 이름 */
+  stages: string[];
   /** 이 판의 도장으로 새로 풀린 선 색 이름 */
   inks: string[];
 }
 
+export interface StageRow {
+  data: StageData;
+  unlocked: boolean;
+  /** 지금 고른 지면 */
+  chosen: boolean;
+  /** 여기서 이긴 가장 높은 덧칠 단계. 아직 못 이겼으면 null */
+  cleared: number | null;
+}
+
+/** 덧칠은 고른 지면의 것 */
 export interface CharacterRow {
   data: CharacterData;
   unlocked: boolean;
@@ -102,6 +114,7 @@ export interface CharacterRow {
 export interface SavedView {
   time: number;
   level: number;
+  stage: string;
   character: string;
   tier: number;
   /** 접으면 받는 골드 */
@@ -113,6 +126,7 @@ export interface ScreenData {
   state: Readonly<GameState> | null;
   gold: number;
   records: { time: number; kills: number; loopBest: number; wins: number };
+  stages: StageRow[];
   characters: CharacterRow[];
   /** 찍은 도장 */
   stamps: readonly StampId[];
@@ -141,6 +155,10 @@ export interface UiActions {
   discardRun(): void;
   openUpgrade(): void;
   openStamps(): void;
+  /** 캐릭터 선택에서 열린 지면을 한 칸 옮긴다. 0은 Enter · 클릭: 다음 것으로 돌린다. */
+  pickStage(direction: -1 | 0 | 1): void;
+  /** 그 지면으로 바로 바꾼다. 잠긴 지면이면 그대로다. */
+  setStage(stage: StageId): void;
   /** 캐릭터 선택에서 덧칠 단계를 한 칸 바꾼다. */
   pickTier(character: CharacterId, direction: -1 | 1): void;
   /** 그 단계로 바로 바꾼다. 안 열린 단계면 그대로다. */

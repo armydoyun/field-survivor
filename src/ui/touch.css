@@ -117,6 +117,7 @@
   width: 1180px;
 }
 
+.touch .line.stage .dim,
 .touch .line.character .about {
   font-size: 18px;
 }

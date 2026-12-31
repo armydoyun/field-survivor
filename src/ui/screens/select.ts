@@ -1,4 +1,4 @@
-/** 캐릭터 선택 화면: 위아래로 캐릭터, 좌우로 덧칠 단계를 고른다. */
+/** 캐릭터 선택 화면: 위아래로 줄, 좌우로 지면(맨 윗줄)이나 덧칠 단계(캐릭터 줄)를 고른다. */
 import { bossData } from '../../data/bosses.ts';
 import { TIERS } from '../../data/tiers.ts';
 import { weaponData } from '../../data/weapons.ts';
@@ -8,8 +8,31 @@ import { optionRow } from '../options.ts';
 import type { CharacterRow, ScreenData, UiActions } from '../view.ts';
 import { coatText } from './notes.ts';
 
-const KEY_HELP = '위아래로 캐릭터, 좌우로 덧칠 단계를 고르고 Enter로 시작합니다.';
-const TOUCH_HELP = '캐릭터를 누르면 시작합니다. 덧칠 단계는 먼저 눌러 고르세요.';
+const KEY_HELP =
+  '위아래로 캐릭터, 좌우로 덧칠 단계를 고르고 Enter로 시작합니다. 맨 윗줄은 지면입니다.';
+const TOUCH_HELP = '캐릭터를 누르면 시작합니다. 지면과 덧칠 단계는 먼저 눌러 고르세요.';
+
+/** 지면 고르기. 아직 안 열린 지면은 흐리고, 여는 조건을 적는다. */
+function stageLine({ stages }: ScreenData, actions: UiActions): HTMLButtonElement {
+  const chosen = stages.findIndex((row) => row.chosen);
+  const next = stages.find((row) => !row.unlocked);
+  const boss = bossData(stages[chosen].data.finalBoss).name;
+  const condition = next?.data.needs && `${next.data.name}: ${next.data.needs.text}`;
+  const options = stages.map(({ data: { name }, unlocked }) => ({
+    face: name,
+    name,
+    locked: !unlocked,
+  }));
+  const line = h(
+    'button',
+    { class: 'line stage', onClick: () => actions.pickStage(0) },
+    h('strong', {}, '지면'),
+    h('span', { class: 'dim' }, condition ?? `마지막 상대는 ${boss}`),
+    optionRow(options, chosen, (index) => actions.setStage(stages[index].data.id)),
+  );
+  line.dataset.stages = 'true';
+  return line;
+}
 
 /** 덧칠 단계. 아직 안 열린 단계도 흐리게 보인다. */
 function coatPicker({ data, tier, maxTier }: CharacterRow, actions: UiActions): HTMLElement {
@@ -70,6 +93,7 @@ export function selectScreen(data: ScreenData, actions: UiActions): HTMLElement 
     h(
       'div',
       { class: 'lines characters' },
+      stageLine(data, actions),
       ...data.characters.map((row) => characterLine(row, actions)),
     ),
     button(withKey('뒤로', 'ESC', data.touch), () => actions.back()),

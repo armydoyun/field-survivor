@@ -4,10 +4,11 @@ import { withKey } from '../key-hints.ts';
 import type { SavedView, ScreenData, UiActions } from '../view.ts';
 import { facts } from './facts.ts';
 
-function savedRows({ time, character, level, tier, gold }: SavedView): [string, string][] {
+function savedRows({ time, stage, character, level, tier, gold }: SavedView): [string, string][] {
   const coat: [string, string][] = tier > 0 ? [['덧칠', `${tier}단계`]] : [];
   return [
     ['버틴 시간', clock(time)],
+    ['지면', stage],
     ['캐릭터', character],
     ['레벨', String(level)],
     ...coat,

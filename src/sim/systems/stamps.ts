@@ -16,8 +16,10 @@ const PROGRESS: Record<StampId, (state: GameState) => number> = {
   unfold: (state) => state.stats.wraps.unfold ?? 0,
   wipe: (state) => state.stats.wraps.wipe ?? 0,
   jam: (state) => state.stats.wraps.jam ?? 0,
+  halt: (state) => state.stats.wraps.halt ?? 0,
   untouched: (state) => state.stats.unhurt,
   won: (state) => (wonAt(state) === null ? 0 : 1),
+  finale: (state) => (state.config.stage === 'staff' && wonAt(state) !== null ? 1 : 0),
   thirdCoat: (state) => wonAt(state) ?? 0,
 };
 

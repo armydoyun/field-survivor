@@ -154,14 +154,14 @@ test('덧칠은 열린 데까지만 고르고, 고른 단계로 시작한다', (
   game.openSelect();
   const tierOf = (id: string) => latest().characters.find((row) => row.data.id === id)?.tier;
   for (let press = 0; press < 5; press += 1) game.pickTier('clerk', 1);
-  assert.equal(tierOf('clerk'), maxTier(game.profile, 'clerk'));
+  assert.equal(tierOf('clerk'), maxTier(game.profile, 'clerk', 'grid'));
   // 아직 못 이긴 캐릭터는 0이고, 거기서 눌러도 고른 단계가 내려가지 않는다.
   assert.equal(tierOf('drafter'), 0);
   game.pickTier('drafter', 1);
   game.pickTier('drafter', -1);
-  assert.equal(tierOf('clerk'), maxTier(game.profile, 'clerk'));
+  assert.equal(tierOf('clerk'), maxTier(game.profile, 'clerk', 'grid'));
   game.start('clerk', tierOf('clerk'));
-  assert.equal(game.run?.config.tier, maxTier(game.profile, 'clerk'));
+  assert.equal(game.run?.config.tier, maxTier(game.profile, 'clerk', 'grid'));
 });
 
 test('이기면 새로 열린 덧칠 단계와 도장으로 풀린 선 색을 알린다', () => {

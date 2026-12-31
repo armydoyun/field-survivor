@@ -2,9 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readDebug } from '../src/app/debug.ts';
-import { recordRun } from '../src/app/payout.ts';
-import { defaultProfile } from '../src/app/profile.ts';
-import { decodeRun, encodeRun, summarize } from '../src/app/saved-run.ts';
+import { decodeRun, encodeRun } from '../src/app/saved-run.ts';
 import { BOSSES } from '../src/data/bosses.ts';
 import { ENEMIES } from '../src/data/enemies.ts';
 import { TICK } from '../src/data/rules.ts';
@@ -81,19 +79,11 @@ test('지면이 없는 옛 판은 1지면으로 이어지고, 오선지는 오�
   assert.equal(unknown.state, null);
 });
 
-test('오선지에서 이겨도 1지면의 덧칠은 열리지 않는다', () => {
-  const profile = defaultProfile();
-  recordRun(profile, 'a', summarize(newRun({ stage: 'staff' })), true);
-  assert.deepEqual(profile.tiers, {});
-  recordRun(profile, 'b', summarize(newRun()), true);
-  assert.equal(profile.tiers.clerk, 0);
-});
-
-test('#debug=staff일 때만 새 판이 오선지다', () => {
+test('#debug=staff는 언제나 오선지, 그 밖에는 고른 지면이다', () => {
   assert.deepEqual(readDebug('#debug=staff'), { open: true, stage: 'staff' });
-  assert.deepEqual(readDebug('#debug'), { open: true, stage: 'grid' });
+  assert.deepEqual(readDebug('#debug'), { open: true, stage: null });
   for (const hash of ['', '#staff', '#debugger=staff', '#play=staff']) {
-    assert.deepEqual(readDebug(hash), { open: false, stage: 'grid' }, hash);
+    assert.deepEqual(readDebug(hash), { open: false, stage: null }, hash);
   }
 });
 

@@ -3,16 +3,17 @@ import { CHARACTERS } from '../data/characters.ts';
 import type { Settings } from '../data/settings.ts';
 import { choose, reroll } from '../sim/index.ts';
 import type { GuideId } from '../data/schema.ts';
-import type { CharacterId, GameState, MetaId } from '../sim/types.ts';
+import type { CharacterId, GameState, MetaId, StageId } from '../sim/types.ts';
 import type { ScreenName, SettingKey, UiActions } from '../ui/view.ts';
 import { adjustSetting, setSetting } from './adjust-setting.ts';
 import { Archive } from './archive.ts';
 import { fieldGuide, markGuides } from './guides.ts';
 import { newRun } from './new-run.ts';
+import { pickStage, pickTier, stageBeside } from './pick-run.ts';
 import type { GameDeps } from './ports.ts';
 import { RunSession } from './run-session.ts';
 import { buy } from './shop.ts';
-import { allowedTier, isUnlocked } from './unlocks.ts';
+import { allowedStage, allowedTier, isUnlocked } from './unlocks.ts';
 import type { Profile } from './profile.ts';
 import { MAX_FRAME } from './ticker.ts';
 import { NOTICES, savedView, screenData } from './screen-data.ts';
@@ -64,6 +65,11 @@ export class Game implements UiActions {
   /** 제목 화면이 보인다. 그 그림은 이때만 움직인다. */
   get titleShown(): boolean {
     return this.screen === 'title' && !this.covered;
+  }
+
+  /** 새 판의 지면 */
+  private get stage(): StageId {
+    return this.deps.stage ?? allowedStage(this.profile, this.profile.stage);
   }
 
   toggleSound(): void {
@@ -126,18 +132,24 @@ export class Game implements UiActions {
     this.show('stamps');
   }
 
+  pickStage(direction: -1 | 0 | 1): void {
+    this.setStage(stageBeside(this.profile, this.stage, direction));
+  }
+
+  setStage(stage: StageId): void {
+    if (this.screen !== 'select') return;
+    this.archive.update((profile) => pickStage(profile, stage));
+    this.show('select');
+  }
+
   /** 캐릭터마다 열린 단계가 달라, 보이는 단계에서 한 칸 움직인 것을 기억한다. */
   pickTier(character: CharacterId, direction: -1 | 1): void {
-    this.setTier(character, allowedTier(this.profile, character, this.profile.tier) + direction);
+    this.setTier(character, allowedTier(this.profile, character, this.stage) + direction);
   }
 
   setTier(character: CharacterId, tier: number): void {
     if (this.screen !== 'select') return;
-    this.archive.update((profile) => {
-      const shown = allowedTier(profile, character, profile.tier);
-      // 끝에서 더 누르거나 이미 고른 것을 누르면 다른 캐릭터의 단계를 낮추지 않는다.
-      if (tier !== shown && tier === allowedTier(profile, character, tier)) profile.tier = tier;
-    });
+    this.archive.update((profile) => pickTier(profile, character, this.stage, tier));
     this.show('select');
   }
 
@@ -168,14 +180,14 @@ export class Game implements UiActions {
   }
 
   /** 적지 않으면 마지막에 고른 캐릭터와 덧칠 단계로 다시 한다. */
-  start(character: CharacterId = this.profile.character, tier = this.profile.tier): void {
-    const { archive, profile } = this;
+  start(character: CharacterId = this.profile.character, tier?: number): void {
+    const { archive, profile, stage } = this;
     const data = CHARACTERS.find((item) => item.id === character);
     if (!data || !isUnlocked(profile, data)) return;
     // 고르는 사이에 다른 탭이 저장한 판이 있으면 접고 골드를 준다. 저장할 자리는 하나뿐이다.
     const left = archive.saved();
     if (left) archive.discard(left);
-    const run = archive.update(() => newRun(profile, character, tier, this.deps.stage));
+    const run = archive.update(() => newRun(profile, character, stage, tier));
     archive.begin();
     this.session.open(run);
     this.show('play');
@@ -238,7 +250,7 @@ export class Game implements UiActions {
     const saved = menu ? savedView(archive.saved()) : null;
     this.deps.show(
       this.screen,
-      screenData(archive, this.run, this.session.settlement, {
+      screenData(archive, this.run, this.session.settlement, this.stage, {
         saved,
         notice,
         touch: this.deps.touch ?? false,

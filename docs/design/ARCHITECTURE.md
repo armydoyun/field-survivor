@@ -259,7 +259,10 @@ U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tool
 | `Hazard.shape`의 `fan` | (x, y)에서 `angle`을 가운데로 펼친 부채꼴(`half`는 반각). 판정은 `geometry.ts`의 `touchesFan`. 내 범위(`Zone`)에는 없다 |
 | 공격 `beat` · `hold` | 메트로놈의 부채(target은 Hazard의 id) · 늘임표(warn은 기울이기, act는 멈추기) |
 | 감싸기 `halt` | 멈춤. 추의 기울기는 `enemy.memory.tilt`(-1 ~ 1) |
-| `RunSummary.stage` | 정산이 지면을 안다. `Profile.tiers`에는 1지면의 승리만 적는다 |
+| `StageData.needs` | 몇 번 이겨야 열리는가와 화면에 적는 조건. 없으면 처음부터 열려 있다. `openStages()` · `allowedStage()`(`app/unlocks.ts`)로 읽는다 |
+| `Profile.stage` · `Profile.stages` | 마지막에 고른 지면 · 1지면이 아닌 지면의 덧칠. 1지면의 것은 `tier` · `tiers`에 그대로 있으므로, 어느 지면이든 `coatsOf(profile, stage)`로 읽고 쓴다 |
+| `RunSummary.stage` | 정산이 지면을 안다. 이긴 단계는 그 지면에만 적는다 |
+| `ScreenData.stages` · `UiActions.pickStage` · `setStage` | 고를 지면과 고르기. `characters`의 덧칠은 고른 지면의 것 |
 
 하던 판에 `stage`가 없으면(1.4까지) 1지면으로 읽는다. 1지면의 규칙은 같으므로 `RULES_VERSION`은 그대로다.
 모르는 지면의 판은 이어하지 않고 골드만 준다.

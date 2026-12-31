@@ -8,7 +8,7 @@ import { learned, markGuides } from './guides.ts';
 import { recordBoss } from './payout.ts';
 import type { GameDeps } from './ports.ts';
 import { Ticker } from './ticker.ts';
-import { isUnlocked, lockedCharacters, maxTier, unlockedInks } from './unlocks.ts';
+import { isUnlocked, lockedCharacters, maxTier, openStages, unlockedInks } from './unlocks.ts';
 
 /** 하던 판을 저장하는 간격(판의 시계로 초) */
 const SAVE_EVERY = 10;
@@ -96,21 +96,25 @@ export class RunSession {
   settle(state: GameState, outcome: Settlement['outcome']): boolean {
     if (this.settlement) return true;
     const { profile } = this.archive;
-    const { characterId, tier } = state.config;
+    const { characterId, tier, stage } = state.config;
     // 이 판이 무엇을 새로 열었는지 알려면 정산하기 전의 것을 적어 둔다.
-    const tierBefore = maxTier(profile, characterId);
+    const tierBefore = maxTier(profile, characterId, stage);
+    const stagesBefore = openStages(profile).length;
     const inksBefore = unlockedInks(profile).length;
     const payout = this.archive.finish(state, outcome === 'won');
     if (!payout) return this.letGo();
     const { gold: earned, stamps } = payout;
     const opened = this.locked.filter((item) => isUnlocked(profile, item));
     const unlocked = opened.map((item) => item.name);
-    const tierAfter = maxTier(profile, characterId);
+    const tierAfter = maxTier(profile, characterId, stage);
     const openedTier = tierAfter > tierBefore ? tierAfter : null;
     const inks = unlockedInks(profile)
       .slice(inksBefore)
       .map((ink) => ink.name);
-    this.settlement = { outcome, earned, unlocked, tier, stamps, openedTier, inks };
+    const stages = openStages(profile)
+      .slice(stagesBefore)
+      .map((item) => item.name);
+    this.settlement = { outcome, earned, unlocked, tier, stamps, openedTier, stages, inks };
     return true;
   }
 

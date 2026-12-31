@@ -8,7 +8,7 @@ import { damageEnemy } from '../src/sim/damage.ts';
 import { spawnEnemy } from '../src/sim/entities.ts';
 import { touchesFan } from '../src/sim/geometry.ts';
 import type { Enemy, Fan, GameEvent, GameState, Hazard } from '../src/sim/types.ts';
-import { STILL, emptyRun, hold, lasso, only, waitFor } from './helpers.ts';
+import { LEFT, STILL, emptyRun, hold, lasso, only, waitFor } from './helpers.ts';
 
 const ticks = (seconds: number) => Math.round(seconds / TICK);
 
@@ -66,8 +66,28 @@ test('박자 부채 셋을 이어서 치고, 쪽을 번갈아 비킨다. 가만�
     const spot = (angle: number) => ({ x: Math.cos(angle) * 150, y: Math.sin(angle) * 150 });
     const apex = { x: 0, y: 0 };
     assert.ok(touchesFan(spot(aim), PLAYER.radius, apex, fan), '제자리는 맞는다');
-    const away = aim - Math.sign(Math.sin(fan.angle - aim)) * 0.35;
+    const side = Math.sign(Math.sin(fan.angle - aim));
+    const away = aim - side * (METRONOME.fanHalf - METRONOME.fanAside + 0.1);
     assert.ok(!touchesFan(spot(away), PLAYER.radius, apex, fan), '반대편으로 조금 옮기면 피한다');
+  }
+});
+
+test('예고를 보고 0.3초 뒤에 물러나기 시작해도 이어 치는 부채 셋을 모두 피한다', () => {
+  for (const angry of [false, true]) {
+    for (let far = 120; far <= METRONOME.fanRadius; far += 20) {
+      const { state, boss } = facing(far + 60);
+      if (angry) boss.hp = boss.maxHp * METRONOME.rageAt - 1;
+      for (let tick = 0; state.hazards.length === 0; tick += 1) {
+        assert.ok(tick < ticks(METRONOME.strikeFirst) + 2);
+        boss.x = far;
+        hold(state, STILL, 1);
+      }
+      state.player.invulnerable = 0;
+      const before = hold(state, STILL, ticks(0.3));
+      const volley = METRONOME.strikes * METRONOME.strikeGap + METRONOME.fanWarn;
+      const events = [...before, ...hold(state, LEFT, ticks(volley))];
+      assert.equal(only(events, 'hurt').length, 0, `${far}px ${angry}`);
+    }
   }
 });
 

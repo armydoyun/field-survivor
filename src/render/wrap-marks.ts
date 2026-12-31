@@ -1,4 +1,5 @@
-/** 감싸기 표시: 지금 감싸면 통하는 보스 · 웅덩이의 파란 점선, 걸려 있는 보스의 남은 시간. */
+/** 감싸기 표시: 지금 감싸면 통하는 보스 · 웅덩이의 파란 점선과 그 예고, 걸려 있는 보스의 남은 시간. */
+import { METRONOME } from '../data/bosses.ts';
 import type { Enemy, Point } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import { between, isVisible } from './scene.ts';
@@ -20,6 +21,27 @@ function drawOpen(scene: Scene, at: Point, reach: number): void {
   pen.stroke();
   pen.setLineDash([]);
   pen.lineDashOffset = 0;
+}
+
+/** 늘임표가 오는 만큼(0 ~ 1). 왔을 때 감싸기가 통하지 않으면 예고하지 않는다. */
+function restNear({ type, phase, timer, wrap }: Enemy): number {
+  if (type !== 'metronome' || phase !== 'windup' || !wrap || wrap.cooldown > timer) return 0;
+  return 1 - timer / METRONOME.holdWarn;
+}
+
+/** 곧 통할 자리를 옅게 미리 두른다. 덧그리기의 미리 보기처럼 때가 가까울수록 진해진다. */
+function drawComing(scene: Scene, at: Point, reach: number, near: number): void {
+  const { pen } = scene;
+  disc(pen, at.x, at.y, reach);
+  pen.globalAlpha = 0.1 + 0.5 * near;
+  pen.strokeStyle = COLOR.mine;
+  pen.lineWidth = 2 + near;
+  pen.setLineDash([16, 11]);
+  pen.lineDashOffset = -scene.clock * 40;
+  pen.stroke();
+  pen.setLineDash([]);
+  pen.lineDashOffset = 0;
+  pen.globalAlpha = 1;
 }
 
 /**
@@ -75,11 +97,13 @@ export function drawWrapMarks(scene: Scene): void {
   drawWipeable(scene);
   for (const enemy of scene.state.enemies) {
     const { wrap } = enemy;
-    if (!wrap || (!wrap.open && wrap.held <= 0)) continue;
+    const near = restNear(enemy);
+    if (!wrap || (!wrap.open && wrap.held <= 0 && near <= 0)) continue;
     const at = between(enemy, scene.alpha);
     const reach = enemy.radius + 20;
     if (!isVisible(scene, at, reach + 10)) continue;
     if (wrap.held > 0) drawHeld(scene, enemy, at, reach);
-    else drawOpen(scene, at, reach);
+    else if (wrap.open) drawOpen(scene, at, reach);
+    else drawComing(scene, at, reach, near);
   }
 }
