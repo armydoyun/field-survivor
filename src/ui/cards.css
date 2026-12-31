@@ -4,6 +4,33 @@
   gap: 20px;
 }
 
+/* 레벨업 카드는 아래에서 올라오며 나타난다. '이펙트 줄이기'(calm)면 바로 뜬다. */
+.choice.arriving {
+  animation: appear 0.15s ease-out;
+}
+
+.choice .cards {
+  animation: rise 0.15s ease-out;
+}
+
+.choice.calm,
+.choice.calm .cards {
+  animation: none;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
 .card {
   position: relative;
   display: flex;

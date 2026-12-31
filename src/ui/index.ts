@@ -54,10 +54,14 @@ export function createUi(stage: HTMLElement, actions: () => UiActions) {
           : -1;
       screen?.remove();
       screen = build(name, data, actions());
+      const arriving = current !== name;
       current = name;
       stage.dataset.screen = name;
       hud.root.hidden = data.state === null;
       if (!screen) return;
+      // 새로 온 화면만 서서히 나타난다. 새로고침처럼 같은 화면을 다시 그릴 때는 바탕이 깜빡이지 않는다.
+      screen.classList.toggle('arriving', arriving);
+      screen.classList.toggle('calm', data.settings.reducedEffects);
       stage.append(screen);
       const target = buttons(screen)[focused] ?? screen.querySelector('[data-autofocus]');
       (target as HTMLElement | null)?.focus();

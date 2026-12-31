@@ -34,6 +34,23 @@ export async function firstRun(driver) {
   await frames(60);
   check('레벨업 카드', (await screen()) === 'choice');
   await shoot('03-choice');
+  const motion = await page.evaluate(() => {
+    const screen = document.querySelector('.choice');
+    const names = () =>
+      [screen, screen.querySelector('.cards')].map((item) => getComputedStyle(item).animationName);
+    const { animationDuration } = getComputedStyle(screen.querySelector('.cards'));
+    const usual = names();
+    screen.classList.add('calm');
+    const calm = names();
+    screen.classList.remove('calm');
+    return { usual, calm, animationDuration };
+  });
+  check(
+    '카드는 0.15초에 걸쳐 올라오고, 이펙트를 줄이면 바로 뜬다',
+    motion.usual.join() === 'appear,rise' &&
+      motion.animationDuration === '0.15s' &&
+      motion.calm.join() === 'none,none',
+  );
   await press('r');
   check('새로고침 1번', (await run('run.player.rerolls')) === 0);
   await settle();

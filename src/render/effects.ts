@@ -33,8 +33,6 @@ export interface Slash {
 }
 
 const HURT_TIME = 0.35;
-/** 올가미가 닫힐 때 화면이 살짝 물드는 시간 */
-export const TINT_TIME = 0.16;
 /** 규칙과 무관한 화면 연출의 상태. 실제 시간으로 흐른다. */
 export interface Effects {
   clock: number;
@@ -48,8 +46,6 @@ export interface Effects {
   flashes: Map<number, number>;
   /** 다친 뒤 남은 시간 비율(1 → 0) */
   hurt: number;
-  /** 올가미로 화면이 물든 정도(남은 시간) */
-  tint: number;
   /** 남은 흔들림 크기(px) */
   shake: number;
 }
@@ -65,7 +61,6 @@ export function createEffects(): Effects {
     slashes: [],
     flashes: new Map(),
     hurt: 0,
-    tint: 0,
     shake: 0,
   };
 }
@@ -87,6 +82,5 @@ export function advanceEffects(fx: Effects, dt: number): void {
     else fx.flashes.set(id, left - dt);
   }
   fx.hurt = Math.max(0, fx.hurt - dt / HURT_TIME);
-  fx.tint = Math.max(0, fx.tint - dt);
   fx.shake *= Math.exp(-13 * dt);
 }

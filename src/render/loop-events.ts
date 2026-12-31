@@ -1,6 +1,5 @@
 /** 올가미의 이벤트 → 연출: 닫힌 고리 · 덧그린 고리 · 지워진 탄. */
 import type { DamageSource, GameEvent } from '../sim/types.ts';
-import { TINT_TIME } from './effects.ts';
 import type { Effects } from './effects.ts';
 import type { Ink } from './ink.ts';
 import { createLoopFx, splash } from './loop-effect.ts';
@@ -10,8 +9,12 @@ import { burst } from './particles.ts';
 
 type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
 
-/** 크게 지웠다고 별 바탕을 까는 수 */
+/** 크게 지웠다고 글자에 형광펜을 긋는 수 */
 const BIG_LOOP = 5;
+
+/** 올가미로 흔들리는 가장 큰 폭(px). 덧그린 고리는 그 절반까지만 */
+export const LOOP_SHAKE = 6;
+const ECHO_SHAKE = LOOP_SHAKE / 2;
 
 /** 같은 틱에 이 공격이 지운 적들. 지우개가 지나갈 때까지 화면에 남는다. */
 function ghostsOf(events: readonly GameEvent[], source: DamageSource): Ghost[] {
@@ -42,11 +45,11 @@ export function addLoop(
   fx.loops.push(loop);
   splash(loop, fx.particles);
   if (event.kills === 0) {
-    fx.shake = Math.max(fx.shake, event.hits > 0 ? 3 : 1.5);
+    fx.shake = Math.max(fx.shake, event.hits > 0 ? 1.5 : 0.75);
     return;
   }
-  fx.shake = Math.min(12, 4 + event.kills * 0.8);
-  if (!calm) fx.tint = TINT_TIME;
+  // 같은 때의 피격이나 보스 등장이 더 크게 흔들고 있으면 줄이지 않는다.
+  fx.shake = Math.max(fx.shake, Math.min(LOOP_SHAKE, 2 + event.kills * 0.4));
   const big = event.kills >= BIG_LOOP;
   const size = Math.min(64, 30 + event.kills * 4);
   addCount(fx, loop, `${event.kills} 지움`, size, big && !calm);
@@ -64,7 +67,7 @@ export function addEcho(
   const loop = createLoopFx(event.points, ghosts, ink, { calm, light: true });
   fx.loops.push(loop);
   if (event.kills === 0) return;
-  fx.shake = Math.max(fx.shake, Math.min(6, 2 + event.kills * 0.4));
+  fx.shake = Math.max(fx.shake, Math.min(ECHO_SHAKE, 1 + event.kills * 0.2));
   addCount(fx, loop, `덧 ${event.kills}`, Math.min(40, 22 + event.kills * 2), false);
 }
 
