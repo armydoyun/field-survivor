@@ -59,8 +59,8 @@ function act(fx: Effects, event: AttackEvent, state: Readonly<GameState>, calm: 
     // 빨아들이는 그림은 적의 자세(pose)가 그린다. 여기서는 덜컥 한 번 흔든다.
     fx.shake = Math.max(fx.shake, 5);
   } else {
-    const drops = { count: 4, speed: 90, color: COLOR.danger, shape: 'crumb' } as const;
-    burstCalm(fx.particles, event, drops, calm);
+    const spark = { count: 4, speed: 90, color: COLOR.danger, shape: 'spark' } as const;
+    burstCalm(fx.particles, event, spark, calm);
   }
 }
 

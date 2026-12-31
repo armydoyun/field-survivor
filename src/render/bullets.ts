@@ -2,22 +2,9 @@
 import type { Hazard, Point } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import type { Scene } from './scene.ts';
-import { disc, wobblyCircle } from './sketch.ts';
+import { disc, spikes, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { blit } from './sprites.ts';
-
-/** 종이 뭉치 탄의 밝은 구김선. 둥근 점이 찍힌 다른 탄과 구별된다. */
-function paintCreases(pen: Pen, radius: number): void {
-  pen.strokeStyle = COLOR.paperBright;
-  pen.lineWidth = Math.max(1.2, radius * 0.2);
-  pen.beginPath();
-  pen.moveTo(-radius * 0.75, -radius * 0.2);
-  pen.quadraticCurveTo(-radius * 0.3, -radius * 0.25, 0, radius * 0.1);
-  pen.quadraticCurveTo(radius * 0.4, 0, radius * 0.6, -radius * 0.4);
-  pen.moveTo(0, radius * 0.1);
-  pen.quadraticCurveTo(-radius * 0.1, radius * 0.4, radius * 0.1, radius * 0.7);
-  pen.stroke();
-}
 
 /** 탄 그림. 어두운 테와 밝은 둘레가 있어 잉크 낙서 속에서도 뜬다. */
 function paintBullet(pen: Pen, owner: string, radius: number): void {
@@ -27,7 +14,7 @@ function paintBullet(pen: Pen, owner: string, radius: number): void {
   pen.fillStyle = COLOR.danger;
   pen.strokeStyle = COLOR.dangerDark;
   pen.lineWidth = 1.8;
-  if (owner === 'crumple') wobblyCircle(pen, radius * 1.15, 0.2, 7, 9);
+  if (owner === 'crumple') spikes(pen, radius * 1.2, 0.68, 6, 7, 0.12);
   else if (owner === 'shredder') {
     pen.beginPath();
     pen.rect(-radius * 1.3, -radius * 0.65, radius * 2.6, radius * 1.3);
@@ -35,10 +22,6 @@ function paintBullet(pen: Pen, owner: string, radius: number): void {
   else disc(pen, 0, 0, radius);
   pen.fill();
   pen.stroke();
-  if (owner === 'crumple') {
-    paintCreases(pen, radius);
-    return;
-  }
   pen.fillStyle = COLOR.paperBright;
   disc(pen, -radius * 0.3, -radius * 0.3, Math.max(1, radius * 0.22));
   pen.fill();

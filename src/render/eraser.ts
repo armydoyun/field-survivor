@@ -3,7 +3,7 @@ import type { Point } from '../sim/types.ts';
 import type { Ink } from './ink.ts';
 import { COLOR } from './palette.ts';
 import type { Scene } from './scene.ts';
-import { closedPath, line } from './sketch.ts';
+import { line, polygonPath } from './sketch.ts';
 
 /** 지우개가 오르내리는 횟수 */
 const STROKES = 6;
@@ -32,7 +32,7 @@ export function drawScrub(scene: Scene, box: Box, ratio: number): void {
   const { pen } = scene;
   const steps = Math.ceil(ratio * STROKES * 8);
   pen.save();
-  closedPath(pen, box.points);
+  polygonPath(pen, box.points);
   pen.clip();
   pen.strokeStyle = COLOR.paperBright;
   pen.lineWidth = (box.right - box.left) / STROKES + 34;
@@ -43,10 +43,6 @@ export function drawScrub(scene: Scene, box: Box, ratio: number): void {
     pen.lineTo(point.x, point.y);
   }
   pen.stroke();
-  // 획이 꺾이는 가장자리에 남는 쐐기 모양 틈을 메운다.
-  const behind = (box.right - box.left) * (ratio - 1 / STROKES);
-  pen.fillStyle = COLOR.paperBright;
-  if (behind > 0) pen.fillRect(box.left, box.top, behind, box.bottom - box.top);
   pen.restore();
 }
 

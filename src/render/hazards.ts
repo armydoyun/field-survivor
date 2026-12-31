@@ -5,7 +5,7 @@ import { outlineDash } from './dash-warning.ts';
 import { COLOR } from './palette.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { bandPath, disc, jitter, wobblyCircle } from './sketch.ts';
+import { bandPath, disc, jitter, line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
 function shapeReach(hazard: Hazard): number {
@@ -52,40 +52,36 @@ function drawPuddle(scene: Scene, hazard: Hazard, at: Point, radius: number): vo
   pen.globalAlpha = 1;
 }
 
-/** 칼날 띠의 빗금 사이(px) */
-const HATCH_GAP = 26;
-
-/** 칼날 띠: 띠를 따라 흐르는 평행한 빗금과 또렷한 테두리 */
+/** 칼날 띠: 빗금과 톱니 */
 function drawBlades(scene: Scene, hazard: Hazard, at: Point): void {
   const { pen } = scene;
   const { shape } = hazard;
   if (shape.type !== 'band') return;
-  const { length, width } = shape;
-  const half = width / 2;
   pen.save();
   pen.translate(at.x, at.y);
   pen.rotate(shape.angle);
+  const half = shape.width / 2;
   pen.fillStyle = COLOR.danger;
-  pen.globalAlpha = 0.35;
-  pen.fillRect(0, -half, length, width);
-  pen.globalAlpha = 0.6;
-  pen.strokeStyle = COLOR.danger;
-  pen.lineWidth = 5;
-  pen.lineCap = 'butt';
-  pen.beginPath();
-  // 45도 빗금. 띠의 양 끝에서는 띠 안에 드는 만큼만 긋는다.
-  for (let x = ((scene.clock * 90) % HATCH_GAP) - width; x < length; x += HATCH_GAP) {
-    const start = Math.max(0, x);
-    const end = Math.min(length, x + width);
-    pen.moveTo(start, start - x - half);
-    pen.lineTo(end, end - x - half);
+  pen.globalAlpha = 0.45;
+  pen.fillRect(0, -half, shape.length, shape.width);
+  pen.globalAlpha = 0.9;
+  for (const side of [-1, 1]) {
+    pen.beginPath();
+    pen.moveTo(0, side * half);
+    for (let x = 0; x < shape.length; x += 24) {
+      pen.lineTo(x + 12, side * (half - Math.min(12, half * 0.5)));
+      pen.lineTo(Math.min(shape.length, x + 24), side * half);
+    }
+    pen.fill();
   }
-  pen.stroke();
-  pen.globalAlpha = 1;
   pen.strokeStyle = COLOR.dangerDark;
   pen.lineWidth = 3;
-  pen.strokeRect(0, -half, length, width);
+  const slide = (scene.clock * 90) % 36;
+  for (let x = slide; x < shape.length - half; x += 36) {
+    line(pen, x, -half * 0.45, x + half * 0.6, half * 0.45);
+  }
   pen.restore();
+  pen.globalAlpha = 1;
 }
 
 function drawActive(scene: Scene, hazard: Hazard, at: Point): void {

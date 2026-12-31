@@ -10,7 +10,7 @@ import { burst } from './particles.ts';
 
 type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
 
-/** 크게 지웠다고 글자에 형광펜을 긋는 수 */
+/** 크게 지웠다고 별 바탕을 까는 수 */
 const BIG_LOOP = 5;
 
 /** 같은 틱에 이 공격이 지운 적들. 지우개가 지나갈 때까지 화면에 남는다. */
@@ -25,10 +25,10 @@ function ghostsOf(events: readonly GameEvent[], source: DamageSource): Ghost[] {
 }
 
 /** 고리 위쪽에 '몇 지움'을 띄운다. 지워지는 모습을 가리지 않게 한다. */
-function addCount(fx: Effects, loop: LoopFx, text: string, size: number, marked: boolean): void {
+function addCount(fx: Effects, loop: LoopFx, text: string, size: number, badge: boolean): void {
   const x = (loop.left + loop.right) / 2;
-  const y = loop.top - (marked ? 48 : 32);
-  fx.labels.push({ x, y, text, size, color: loop.ink.main, age: 0, total: 1.2, marked });
+  const y = loop.top - (badge ? 48 : 32);
+  fx.labels.push({ x, y, text, size, color: loop.ink.main, age: 0, total: 1.2, badge });
 }
 
 export function addLoop(

@@ -13,7 +13,7 @@ export interface Label {
   age: number;
   total: number;
   /** 글자 아래쪽에 형광펜을 한 번 긋는다(크게 지웠거나 감싸기가 통했을 때). */
-  marked?: boolean;
+  badge?: boolean;
 }
 
 /** 형광펜이 왼쪽에서 오른쪽까지 그어지는 시간 */
@@ -58,7 +58,7 @@ export function drawLabels(scene: Scene, labels: readonly Label[]): void {
     pen.scale(pop, pop);
     pen.globalAlpha = Math.min(1, (1 - ratio) * 3);
     pen.font = `800 ${label.size}px ${FONT}`;
-    if (label.marked) drawMark(pen, label);
+    if (label.badge) drawMark(pen, label);
     pen.strokeStyle = COLOR.paperBright;
     pen.lineWidth = Math.max(3, label.size / 5);
     pen.strokeText(label.text, 0, 0);
