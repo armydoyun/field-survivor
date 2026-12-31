@@ -24,6 +24,8 @@ export interface Report {
   /** 매분의 레벨. levels[5]는 5분 */
   levels: number[];
   kills: number;
+  /** 한꺼번에 있던 적의 가장 많은 수(성능 상한과 견준다) */
+  peak: number;
   loops: number;
   loopKills: number;
   loopBest: number;
@@ -58,10 +60,12 @@ export function play(spec: PlaySpec): Report {
   const bosses: Report['bosses'] = {};
   const held: Report['held'] = {};
   let hurts = 0;
+  let peak = 0;
   const over = () => state.status === 'dead' || state.status === 'won';
   for (let tick = 1; tick <= spec.minutes * TICKS_PER_MINUTE && !over(); tick += 1) {
     if (spec.god) state.player.invulnerable = 1;
     step(state, bot.move(state));
+    peak = Math.max(peak, state.enemies.length);
     for (const event of state.events) {
       if (event.type === 'hurt') hurts += 1;
       if (event.type !== 'boss') continue;
@@ -83,6 +87,7 @@ export function play(spec: PlaySpec): Report {
     level: player.level,
     levels,
     kills: stats.kills,
+    peak,
     loops: stats.loops,
     loopKills: stats.loopKills,
     loopBest: stats.loopBest,

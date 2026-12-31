@@ -45,7 +45,9 @@ function weaponShares(reports: readonly Report[]): string {
     const mean = ids.reduce((sum, id) => sum + rate(id), 0) / Math.max(1, ids.length);
     for (const id of ids) rates.set(id, [...(rates.get(id) ?? []), rate(id) / mean]);
   }
-  return WEAPONS.map(({ id }) => `${id} ${median(rates.get(id) ?? []).toFixed(2)}`).join(' · ');
+  // 아무도 들지 않은 무기는 잴 것이 없다.
+  const cell = (values?: readonly number[]) => (values ? median(values).toFixed(2) : '-');
+  return WEAPONS.map(({ id }) => `${id} ${cell(rates.get(id))}`).join(' · ');
 }
 
 function summarize(bot: BotKind, reports: readonly Report[]): void {
@@ -66,7 +68,8 @@ function summarize(bot: BotKind, reports: readonly Report[]): void {
       ` · 처치 중 올가미 ${percent(middle((report) => report.loopKills / Math.max(1, report.kills)))}` +
       ` · 피해 중 올가미 ${percent(middle(share))}` +
       ` · 한 번 최고 ${middle((report) => report.loopBest)}` +
-      ` · 맞은 횟수/분 ${middle((report) => report.hurts / report.minutes).toFixed(1)}`,
+      ` · 맞은 횟수/분 ${middle((report) => report.hurts / report.minutes).toFixed(1)}` +
+      ` · 가장 많은 적 ${Math.max(...reports.map(({ peak }) => peak))}`,
   );
   const at = [1, 2, 3, 5, 7, 10, 12, 15].map((minute) => {
     const levels = reports.flatMap(({ levels }) => levels[minute] ?? []);

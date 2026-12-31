@@ -1,4 +1,5 @@
-/** 가장 붐비는 순간: 적 300 · 발사체 400. 읽히는지 보고 그리는 시간을 잰다. */
+/** 가장 붐비는 순간: 사건으로 상한까지 찬 적 · 발사체 400. 읽히는지 보고 그리는 시간을 잰다. */
+import { SPAWN } from '../../src/data/rules.ts';
 import { DEFAULT_SETTINGS } from '../../src/data/settings.ts';
 import { createRenderer } from '../../src/render/index.ts';
 import type { GameEvent, GameState } from '../../src/sim/types.ts';
@@ -17,10 +18,12 @@ import {
 } from './state.ts';
 
 const IDS = ['dust', 'dust', 'dust', 'bug', 'clip', 'blot', 'pin', 'smudge'];
+/** 정예 둘 · 보스 둘을 뺀 일반 적의 수 */
+const NORMAL = SPAWN.eventCap - 4;
 const circle = (radius: number) => ({ type: 'circle' as const, radius });
 
 function addFoes(state: GameState): void {
-  for (let index = 0; index < 296; index += 1) {
+  for (let index = 0; index < NORMAL; index += 1) {
     const at = spread(index + 1, 55, 700);
     state.enemies.push(foe(IDS[index % IDS.length], at.x, at.y * 0.62));
   }
@@ -95,7 +98,7 @@ export function crowdState(): GameState {
 function busyEvents(state: GameState, tick: number): GameEvent[] {
   const events: GameEvent[] = [];
   for (let index = 0; index < 8; index += 1) {
-    const enemy = state.enemies[(tick * 8 + index) % 296];
+    const enemy = state.enemies[(tick * 8 + index) % NORMAL];
     const { id: target, x, y, radius, angle, type: id } = enemy;
     events.push({ type: 'hit', target, source: 'pencil', x, y, amount: 14 });
     if (index < 2) {
