@@ -4,7 +4,7 @@
  * 규칙 판 번호. 저장된 판(margin.v1.run)과 다르면 이어하지 않고 골드만 준다.
  * 배포된 뒤에 규칙 · data/ 수치 · GameState 모양을 바꾸면 하나 올린다.
  */
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 
 /** 한 틱 */
 export const TICK = 1 / 60;
@@ -68,7 +68,7 @@ export const LEVELING = {
 } as const;
 
 /** 적이 태어나는 시각에 따른 배율. 1 + a×분 + b×분² */
-export const SCALING = { hpLinear: 0.62, hpQuadratic: 0.03, damageLinear: 0.02 } as const;
+export const SCALING = { hpLinear: 0.62, hpQuadratic: 0.045, damageLinear: 0.015 } as const;
 
 export const SPAWN = {
   /** 화면 가장자리에서 이만큼 밖에 나타난다. */

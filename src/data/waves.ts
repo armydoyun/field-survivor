@@ -38,7 +38,7 @@ export const WAVES: readonly WaveData[] = [
       { id: 'bug', weight: 2.4 },
       { id: 'clip', weight: 1.2 },
       { id: 'blot', weight: 2 },
-      { id: 'pin', weight: 1.5 },
+      { id: 'pin', weight: 1 },
     ],
   },
   { from: 600, rate: 4.4, cap: 250, enemies: everyone() },

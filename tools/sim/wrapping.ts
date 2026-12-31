@@ -115,7 +115,13 @@ export function createWrapper(dice: () => number, hand: Hand): Wrapper {
     };
   }
 
-  function judge(state: GameState, chance: Chance, way: Attempt, pending: Input) {
+  function judge(
+    state: GameState,
+    chance: Chance,
+    way: Attempt,
+    pending: Input,
+    near = watch(state),
+  ) {
     const { x, y } = chance.center;
     const doubt = chance.from > 0 ? 1 : PLAIN;
     const center = { x: x + way.offset.x * doubt, y: y + way.offset.y * doubt };
@@ -123,7 +129,7 @@ export function createWrapper(dice: () => number, hand: Hand): Wrapper {
     // 지금 정해도 한 박자는 앞서 누른 쪽으로 간다.
     const late: Route = (x, y, time) =>
       time < REACT * TICK - 1e-6 ? { input: pending, time: REACT * TICK } : walk(x, y, time);
-    const ahead = foresee(state, watch(state), late, daring(state), [...state.trail.points]);
+    const ahead = foresee(state, near, late, daring(state), [...state.trail.points]);
     const inTime = ahead.time >= chance.from && ahead.time <= chance.until - SPARE;
     const holds = ahead.loop !== null && containsCircle(center, chance.radius, ahead.loop);
     return { walk, center, ahead, good: inTime && holds };
@@ -151,10 +157,11 @@ export function createWrapper(dice: () => number, hand: Hand): Wrapper {
   function begin(state: GameState, found: readonly Chance[], pending: Input): void {
     let best = Infinity;
     const { player } = state;
+    const near = watch(state);
     const gap = ({ center }: Chance) => Math.hypot(center.x - player.x, center.y - player.y);
     for (const chance of [...found].sort((a, b) => gap(a) - gap(b)).slice(0, CHOICES)) {
       for (const way of ways(state, chance)) {
-        const { ahead, good } = judge(state, chance, way, pending);
+        const { ahead, good } = judge(state, chance, way, pending, near);
         if (!good || ahead.time + ahead.close >= best) continue;
         best = ahead.time + ahead.close;
         attempt = way;

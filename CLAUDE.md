@@ -17,7 +17,7 @@
 - `npm run check` — 타입 + lint + 형식 + 시험 + 빌드. 커밋 전에 돌린다. CI도 이것이다.
 - `npm test` — 시험만. 하나만: `node --experimental-strip-types --test tests/loop.test.ts`
 - `npm run full` — 빌드한 파일로 한 판 전체를 Chromium에서 점검(Playwright 필요).
-- `npm run sim -- 4 15` — 봇 자동 플레이(`tier=3`처럼 덧칠 단계도 준다). 균형을 보거나 동작이 그대로인지 비교할 때. 나머지는 `README.md`.
+- `npm run sim -- 4 15` — 봇 자동 플레이(`tier=3`처럼 덧칠 단계도 준다). 균형을 보거나 동작이 그대로인지 비교할 때. 무기 하나씩은 `weapons`, 감싸기 성공률은 `wraps`, 도구 하나의 힘은 `with=echo`. 나머지는 `README.md`.
 
 ## 지킬 것
 
@@ -128,4 +128,4 @@
 ## 시험과 도구
 
 - `tests/`: 파일 이름이 다루는 영역이다. 규칙을 확인하고 수치는 `data/`에서 읽는다(스냅숏 금지). 함께 쓰는 것은 `tests/helpers.ts`(규칙) · `tests/browser.ts`(app) · `tests/canvas.ts`(그림).
-- `tools/`: 빌드 `tools/build.mjs`, 봇 `tools/sim-run.ts` + `tools/sim/`, 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`.
+- `tools/`: 빌드 `tools/build.mjs`, 봇 `tools/sim-run.ts` + `tools/sim/`(판단 `bot.ts` · 걸음 `stroll.ts` · 감싸기 `wrapping.ts` · 어림 `foresee.ts` + `habits.ts`), 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`.

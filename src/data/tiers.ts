@@ -6,11 +6,18 @@ const GOLD = 0.2;
 
 /** 덧칠(UPDATE-1.md 4절). TIERS[0]이 1단계이고, 조건은 아래로 갈수록 쌓인다. */
 export const TIERS: readonly TierData[] = [
-  { text: '적 체력 +20%', rules: { enemyHp: 0.2, gold: GOLD } },
-  { text: '초당 등장 +20%', rules: { spawnRate: 0.2, gold: GOLD } },
+  { text: '적 체력 +40%', rules: { enemyHp: 0.4, gold: GOLD } },
+  {
+    text: '초당 등장 +10% · 적 체력 +10%',
+    // 등장만 늘리면 경험치도 늘어 오히려 쉬워진다. 체력을 함께 올린다.
+    rules: { spawnRate: 0.1, enemyHp: 0.1, gold: GOLD },
+  },
   { text: '회복량 절반', rules: { healing: -0.5, gold: GOLD } },
-  { text: '보스 패턴 간격 -20%', rules: { bossInterval: -0.2, gold: GOLD } },
-  { text: '올가미 재사용 +0.5초', rules: { loopCooldown: 0.5, gold: GOLD } },
+  { text: '보스 패턴 간격 -30%', rules: { bossInterval: -0.3, gold: GOLD } },
+  {
+    text: '올가미 재사용 +0.8초 · 적 체력 +10%',
+    rules: { loopCooldown: 0.8, enemyHp: 0.1, gold: GOLD },
+  },
 ];
 
 /** 그 단계까지 쌓인 조건. 0단계는 모두 0이다. */

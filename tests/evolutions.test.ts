@@ -200,16 +200,19 @@ test('제본기는 한 연발에 한 번만 묶고, 보스와 무거운 적은 �
   const beside = light(state, 120, 60);
   const heavy = target(state, 120, -60);
   const boss = spawnEnemy(state, 'crumple', 170, 0);
-  let binds = 0;
-  for (let tick = 0; tick < 60; tick += 1) {
+  // 다음 연발이 시작되기 바로 앞까지 본다.
+  const { interval, burst } = weaponStats(state.weapons[0], state.mods);
+  const ticks = Math.floor(interval / TICK) - 1;
+  let [binds, fired] = [0, 0];
+  for (let tick = 0; tick < ticks; tick += 1) {
     beside.pull = null;
     step(state, STILL);
+    fired += only(state.events, 'fire').length;
     if (beside.pull) binds += 1;
     assert.equal(heavy.pull, null);
     assert.equal(boss.pull, null);
   }
-  const { interval } = weaponStats(state.weapons[0], state.mods);
-  assert.ok(interval > 60 * TICK, '한 연발만 본다');
+  assert.equal(fired, burst, '한 연발을 다 쏜다');
   assert.equal(binds, 1);
 });
 

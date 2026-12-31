@@ -1,7 +1,9 @@
 /** 봇 한 판을 끝까지 돌리고 균형을 볼 때 쓰는 것만 추린다. */
+import { passiveData } from '../../src/data/passives.ts';
 import { TICK } from '../../src/data/rules.ts';
 import { choose, createRun, step } from '../../src/sim/index.ts';
-import type { BossId, DamageSource, GameState, MetaId } from '../../src/sim/types.ts';
+import { computeMods } from '../../src/sim/mods.ts';
+import type { BossId, DamageSource, GameState, MetaId, PassiveId } from '../../src/sim/types.ts';
 import { createBot } from './bot.ts';
 import type { BotKind } from './bot.ts';
 
@@ -13,6 +15,8 @@ export interface PlaySpec {
   meta: Partial<Record<MetaId, number>>;
   /** 덧칠 단계 */
   tier: number;
+  /** 처음부터 끝까지 키워 들고 시작하는 도구. 도구의 힘을 견줄 때 쓴다. */
+  gift: PassiveId | null;
 }
 
 export interface Report {
@@ -42,6 +46,8 @@ export interface Report {
 }
 
 const CHARACTER_ORDER = ['clerk', 'drafter', 'librarian'] as const;
+/** 올가미 도구 3종의 끝. 다른 도구도 여기까지만 주어 견준다. */
+const GIFT_LEVEL = 3;
 const TICKS_PER_MINUTE = Math.round(60 / TICK);
 
 /** 규칙이 망가지면 여기서 멈춘다. */
@@ -51,9 +57,17 @@ function verify(state: GameState): void {
   throw new Error(`좌표가 깨졌다: ${state.time.toFixed(1)}초`);
 }
 
+function give(state: GameState, id: PassiveId): void {
+  state.passives = [{ id, level: Math.min(GIFT_LEVEL, passiveData(id).maxLevel) }];
+  state.mods = computeMods(state.config, state.passives);
+  state.player.maxHp += state.mods.maxHp;
+  state.player.hp = state.player.maxHp;
+}
+
 export function play(spec: PlaySpec): Report {
   const characterId = CHARACTER_ORDER[(spec.seed - 1) % CHARACTER_ORDER.length];
   const state = createRun({ seed: spec.seed, characterId, meta: spec.meta, tier: spec.tier });
+  if (spec.gift) give(state, spec.gift);
   const bot = createBot(spec.bot, spec.seed);
   const levels = [1];
   const spawned: Partial<Record<BossId, number>> = {};
