@@ -45,4 +45,6 @@ export interface GameDeps {
   /** 마우스로 정한 이동. 화면이 바뀌거나 멈칫하면 버린다. */
   pointer?: Pick<PointerControl, 'goal' | 'dropGoal' | 'release'>;
   store: SaveStore;
+  /** 손가락 기기인가. 키 안내를 뺀다. */
+  touch?: boolean;
 }

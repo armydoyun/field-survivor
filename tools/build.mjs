@@ -24,6 +24,7 @@ const STYLES = [
   'menus',
   'options',
   'penned',
+  'touch',
 ];
 const [template, ...styles] = await Promise.all(
   ['src/app/index.html', ...STYLES.map((name) => `src/ui/${name}.css`)].map((path) =>

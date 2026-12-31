@@ -17,6 +17,7 @@ const GUIDES: Partial<Record<GuideId, string>> = {
 
 /** 처음 움직일 때까지 시간이 멈춰 있는 동안 */
 const READY = 'WASD · 방향키로 움직이거나 갈 곳을 누르면 시작합니다';
+const READY_TOUCH = '갈 곳을 누르고 있으면 그쪽으로 움직입니다';
 
 export interface Hud {
   root: HTMLElement;
@@ -30,21 +31,29 @@ export interface Hud {
   ): boolean;
 }
 
-export function createHud(makeIcon: MakeIcon): Hud {
+/** 손가락 기기의 일시정지 버튼. 모양은 touch.css */
+function pauseButton(onPause: () => void): HTMLElement {
+  const element = h('button', { class: 'plain hud-pause', onClick: onPause }, h('i'), h('i'));
+  element.setAttribute('aria-label', '일시정지');
+  return element;
+}
+
+/** onPause는 손가락 기기에만 있다. 키 안내 대신 일시정지 버튼을 둔다. */
+export function createHud(makeIcon: MakeIcon, onPause: (() => void) | null): Hud {
   const xp = createGauge('xp');
   const time = h('div', { class: 'time' });
   const level = h('span', { class: 'level' });
   const kills = h('div', { class: 'kills' });
   const hintText = h('span');
   const coach = h('div', { class: 'coach' }, hintText);
-  const ready = h('div', { class: 'ready' }, READY);
+  const ready = h('div', { class: 'ready' }, onPause ? READY_TOUCH : READY);
   const keys = h('div', { class: 'keys' });
   const loadout = createLoadout(makeIcon);
   const left = h('div', { class: 'hud-left' }, level, ...loadout.rows);
   const bosses = createBossBars();
   const toast = createToast();
   const root = h('div', { class: 'hud' }, xp.root, time, kills, left, bosses.root);
-  root.append(toast.root, ready, coach, keys);
+  root.append(toast.root, ready, coach, onPause ? pauseButton(onPause) : keys);
   return {
     root,
     notify: toast.notify,

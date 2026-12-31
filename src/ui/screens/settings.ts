@@ -1,13 +1,14 @@
 /** 설정 화면. */
 import { INKS } from '../../data/inks.ts';
 import { button, h } from '../dom.ts';
+import { withKey } from '../key-hints.ts';
 import { onPick, optionRow, spoken } from '../options.ts';
 import type { Option } from '../options.ts';
 import type { ScreenData, SettingKey, UiActions } from '../view.ts';
 import { unsaved } from './notes.ts';
 
 const SETTING_NAMES: readonly [SettingKey, string][] = [
-  ['sound', '소리 (M)'],
+  ['sound', '소리'],
   ['volume', '음량'],
   ['shake', '화면 흔들림'],
   ['damageNumbers', '피해 숫자'],
@@ -68,21 +69,22 @@ export function settingsScreen(data: ScreenData, actions: UiActions): HTMLElemen
     const entry = h(
       'button',
       { class: 'line setting', onClick: () => actions.adjust(key, 0) },
-      h('strong', {}, name),
+      h('strong', {}, key === 'sound' ? withKey(name, 'M', data.touch) : name),
       choices(data, key, actions),
     );
     entry.dataset.adjust = key;
     if (index === 0) entry.dataset.autofocus = 'true';
     return entry;
   });
+  const help = data.touch ? '눌러서 바꿉니다.' : '위아래로 고르고 좌우 또는 Enter로 바꿉니다.';
   return h(
     'section',
     { class: data.state ? 'screen veil' : 'screen solid' },
     h('h2', {}, '설정'),
     h('div', { class: 'lines narrow' }, ...rows),
     ...nextInk(data.stamps.length),
-    h('p', { class: 'dim small' }, '위아래로 고르고 좌우 또는 Enter로 바꿉니다.'),
-    button('뒤로 (ESC)', () => actions.back()),
+    h('p', { class: 'dim small' }, help),
+    button(withKey('뒤로', 'ESC', data.touch), () => actions.back()),
     ...unsaved(data).map((text) => h('p', { class: 'small warn' }, text)),
   );
 }

@@ -4,8 +4,9 @@ import { takeClock } from './clock.mjs';
 const SMALL = { width: 1366, height: 768 };
 const WIDE = { width: 1920, height: 1080 };
 
-export async function createDriver(browser, shots) {
-  const page = await browser.newPage({ viewport: SMALL });
+/** options: 휴대폰처럼 다른 창으로 열 때의 Playwright 설정 */
+export async function createDriver(browser, shots, options = {}) {
+  const page = await browser.newPage({ viewport: SMALL, ...options });
   const errors = [];
   page.on('console', (message) => {
     if (['error', 'warning'].includes(message.type())) errors.push(message.text());

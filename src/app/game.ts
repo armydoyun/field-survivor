@@ -238,7 +238,11 @@ export class Game implements UiActions {
     const saved = menu ? savedView(archive.saved()) : null;
     this.deps.show(
       this.screen,
-      screenData(archive, this.run, this.session.settlement, { saved, notice }),
+      screenData(archive, this.run, this.session.settlement, {
+        saved,
+        notice,
+        touch: this.deps.touch ?? false,
+      }),
     );
   }
 

@@ -14,6 +14,14 @@ const SHADES = 4;
 const DROP_RADIUS = 0.58;
 /** 튀는 획: 앞과 꼬리의 반지름, 가장 긴 반 길이(size의 배), 빠르기(px/초)를 길이로 바꾸는 값 */
 const DASH = { head: 0.5, tail: 0.36, longest: 1.7, pace: 90 } as const;
+/**
+ * 말린 조각의 윤곽(size의 배). long · short는 바깥 · 안쪽 모서리까지의 거리, drop은 그 높이,
+ * outer · inner는 휜 정도, tip은 끝의 반원이 나온 만큼이다. 모서리가 매끈하게 이어지도록 맞춘 값이다.
+ */
+const CRUMB = {
+  ...{ long: 1.84, short: 1.56, drop: 0.22 },
+  ...{ outer: 1.41, inner: 0.79, tipX: 0.29, tipY: 0.19 },
+} as const;
 /** 곡선 하나로 반원을 그을 때 조절점까지의 거리(반지름의 배) */
 const ROUND = 4 / 3;
 
@@ -93,12 +101,21 @@ export function advanceParticles(list: Particle[], dt: number): Particle[] {
   return list.filter((particle) => particle.life > 0);
 }
 
-/** 말린 지우개 똥: 가늘고 길게 휜 조각 */
+/** 말린 지우개 똥: 가늘고 길게 휜 조각. 양 끝이 둥글다. */
 function crumbPath(pen: Pen, { x, y, size, spin }: Particle): void {
   const [ux, uy] = [Math.cos(spin) * size, Math.sin(spin) * size];
-  pen.moveTo(x - ux * 1.7, y - uy * 1.7);
-  pen.quadraticCurveTo(x - uy * 1.9, y + ux * 1.9, x + ux * 1.7, y + uy * 1.7);
-  pen.quadraticCurveTo(x - uy * 0.3, y + ux * 0.3, x - ux * 1.7, y - uy * 1.7);
+  const px = (along: number, over: number) => x + ux * along - uy * over;
+  const py = (along: number, over: number) => y + uy * along + ux * over;
+  const { long, short, drop, outer, inner, tipX, tipY } = CRUMB;
+  const [high, low] = [drop - tipY, -drop - tipY];
+  const [far, near] = [long + tipX, short + tipX];
+  pen.moveTo(px(-long, drop), py(-long, drop));
+  pen.quadraticCurveTo(px(0, outer), py(0, outer), px(long, drop), py(long, drop));
+  const [endX, endY] = [px(short, -drop), py(short, -drop)];
+  pen.bezierCurveTo(px(far, high), py(far, high), px(near, low), py(near, low), endX, endY);
+  pen.quadraticCurveTo(px(0, inner), py(0, inner), px(-short, -drop), py(-short, -drop));
+  const [backX, backY] = [px(-long, drop), py(-long, drop)];
+  pen.bezierCurveTo(px(-near, low), py(-near, low), px(-far, high), py(-far, high), backX, backY);
 }
 
 /**

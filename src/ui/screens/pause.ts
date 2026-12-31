@@ -6,7 +6,8 @@ import { loopDamage, magnetRadius, weaponStats } from '../../sim/index.ts';
 import type { GameState } from '../../sim/types.ts';
 import { formatValue, passiveChange } from '../cards.ts';
 import { button, h, primary } from '../dom.ts';
-import type { UiActions } from '../view.ts';
+import { withKey } from '../key-hints.ts';
+import type { ScreenData, UiActions } from '../view.ts';
 import { facts } from './facts.ts';
 import { coatText } from './notes.ts';
 
@@ -41,7 +42,11 @@ function bodyRows(state: Readonly<GameState>): [string, string][] {
   ];
 }
 
-export function pauseScreen(state: Readonly<GameState>, actions: UiActions): HTMLElement {
+export function pauseScreen(
+  state: Readonly<GameState>,
+  { touch }: ScreenData,
+  actions: UiActions,
+): HTMLElement {
   const { hp, maxHp, level } = state.player;
   const { tier } = state.config;
   const coat = tier > 0 ? [h('p', { class: 'small' }, `덧칠 ${tier} · ${coatText(tier)}`)] : [];
@@ -55,7 +60,7 @@ export function pauseScreen(state: Readonly<GameState>, actions: UiActions): HTM
     h(
       'div',
       { class: 'row' },
-      primary('계속 (ESC)', () => actions.resume()),
+      primary(withKey('계속', 'ESC', touch), () => actions.resume()),
       button('설정', () => actions.openSettings()),
       button('포기', () => actions.quit()),
     ),

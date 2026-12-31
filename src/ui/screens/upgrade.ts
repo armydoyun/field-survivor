@@ -3,6 +3,7 @@ import type { ModifierId } from '../../data/schema.ts';
 import { MODIFIER_LABELS } from '../../data/stat-labels.ts';
 import { formatBonus } from '../cards.ts';
 import { button, h } from '../dom.ts';
+import { withKey } from '../key-hints.ts';
 import type { ScreenData, UiActions, UpgradeRow } from '../view.ts';
 import { unsaved } from './notes.ts';
 
@@ -36,14 +37,15 @@ export function upgradeScreen(data: ScreenData, actions: UiActions): HTMLElement
     if (index === 0) entry.dataset.autofocus = 'true';
     return entry;
   });
+  const help = data.touch ? '눌러서 삽니다.' : '위아래로 고르고 Enter로 삽니다.';
   return h(
     'section',
     { class: 'screen solid' },
     h('h2', {}, '영구 강화'),
     h('p', { class: 'gold' }, `가진 골드 ${data.gold}`),
     h('div', { class: 'lines' }, ...rows),
-    h('p', { class: 'dim small' }, '위아래로 고르고 Enter로 삽니다. 다음 판부터 적용됩니다.'),
-    button('뒤로 (ESC)', () => actions.back()),
+    h('p', { class: 'dim small' }, `${help} 다음 판부터 적용됩니다.`),
+    button(withKey('뒤로', 'ESC', data.touch), () => actions.back()),
     ...unsaved(data).map((text) => h('p', { class: 'small warn' }, text)),
   );
 }

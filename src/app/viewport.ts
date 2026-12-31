@@ -10,19 +10,28 @@ export function fitStage(
   canvas: HTMLCanvasElement,
   stage: HTMLElement,
   resize: (scale: number) => void,
+  pixels: (scale: number, density: number) => number = (scale, density) => scale * density,
 ): ToView {
   let [scale, left, top] = [1, 0, 0];
+  let [width, height] = [0, 0];
   function fit(): void {
-    scale = Math.min(window.innerWidth / VIEW.width, window.innerHeight / VIEW.height);
-    left = (window.innerWidth - VIEW.width * scale) / 2;
-    top = (window.innerHeight - VIEW.height * scale) / 2;
-    resize(scale * window.devicePixelRatio);
+    [width, height] = [window.innerWidth, window.innerHeight];
+    scale = Math.min(width / VIEW.width, height / VIEW.height);
+    left = (width - VIEW.width * scale) / 2;
+    top = (height - VIEW.height * scale) / 2;
+    resize(pixels(scale, window.devicePixelRatio));
     canvas.style.width = `${VIEW.width * scale}px`;
     canvas.style.height = `${VIEW.height * scale}px`;
     canvas.style.transform = `translate(${left}px, ${top}px)`;
     stage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
   }
+  /** 창은 그대로인데 두 손가락으로 확대한 것이면 다시 맞추지 않는다. */
+  function refit(): void {
+    if (window.innerWidth !== width || window.innerHeight !== height) fit();
+  }
   window.addEventListener('resize', fit);
+  // 휴대폰의 주소창이 접히고 펴질 때 window의 resize가 늦거나 오지 않는 브라우저가 있다.
+  window.visualViewport?.addEventListener('resize', refit);
   fit();
   return (x, y) => ({ x: (x - left) / scale, y: (y - top) / scale });
 }

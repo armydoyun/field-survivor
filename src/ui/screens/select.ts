@@ -3,9 +3,13 @@ import { bossData } from '../../data/bosses.ts';
 import { TIERS } from '../../data/tiers.ts';
 import { weaponData } from '../../data/weapons.ts';
 import { button, h } from '../dom.ts';
+import { withKey } from '../key-hints.ts';
 import { optionRow } from '../options.ts';
 import type { CharacterRow, ScreenData, UiActions } from '../view.ts';
 import { coatText } from './notes.ts';
+
+const KEY_HELP = '위아래로 캐릭터, 좌우로 덧칠 단계를 고르고 Enter로 시작합니다.';
+const TOUCH_HELP = '캐릭터를 누르면 시작합니다. 덧칠 단계는 먼저 눌러 고르세요.';
 
 /** 덧칠 단계. 아직 안 열린 단계도 흐리게 보인다. */
 function coatPicker({ data, tier, maxTier }: CharacterRow, actions: UiActions): HTMLElement {
@@ -62,12 +66,12 @@ export function selectScreen(data: ScreenData, actions: UiActions): HTMLElement 
     'section',
     { class: 'screen solid' },
     h('h2', {}, '캐릭터 선택'),
-    h('p', { class: 'dim' }, '위아래로 캐릭터, 좌우로 덧칠 단계를 고르고 Enter로 시작합니다.'),
+    h('p', { class: 'dim' }, data.touch ? TOUCH_HELP : KEY_HELP),
     h(
       'div',
       { class: 'lines characters' },
       ...data.characters.map((row) => characterLine(row, actions)),
     ),
-    button('뒤로 (ESC)', () => actions.back()),
+    button(withKey('뒤로', 'ESC', data.touch), () => actions.back()),
   );
 }

@@ -127,7 +127,7 @@ function headings(): string[] {
     settingsScreen(data, actions),
     stampsScreen(data, actions),
     choiceScreen(state, data, actions, art.icon),
-    pauseScreen(state, actions),
+    pauseScreen(state, data, actions),
     ...OUTCOMES.map((outcome) =>
       resultScreen(state, { ...data, settlement: { ...base, outcome } }, actions),
     ),

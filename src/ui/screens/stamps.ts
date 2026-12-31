@@ -2,6 +2,7 @@
 import { INKS } from '../../data/inks.ts';
 import { STAMPS, STAMP_GOLD } from '../../data/stamps.ts';
 import { h, primary } from '../dom.ts';
+import { withKey } from '../key-hints.ts';
 import type { ScreenData, UiActions } from '../view.ts';
 
 function stampCard({ name, text }: (typeof STAMPS)[number], stamped: boolean): HTMLElement {
@@ -37,6 +38,6 @@ export function stampsScreen(data: ScreenData, actions: UiActions): HTMLElement 
     h('h2', {}, `도장첩 ${stamped.size} / ${STAMPS.length}`),
     inkLine(stamped.size),
     h('div', { class: 'stamps' }, ...STAMPS.map((item) => stampCard(item, stamped.has(item.id)))),
-    primary('뒤로 (ESC)', () => actions.back()),
+    primary(withKey('뒤로', 'ESC', data.touch), () => actions.back()),
   );
 }

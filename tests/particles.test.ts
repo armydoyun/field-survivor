@@ -24,6 +24,11 @@ function corners(shape: ParticleShape, speed: number): number[] {
       go(at[0], at[1], x, y);
       at = [x, y];
     },
+    quadraticCurveTo(ax: number, ay: number, x: number, y: number) {
+      go(at[0], at[1], ax, ay);
+      heading = Math.atan2(y - ay, x - ax);
+      at = [x, y];
+    },
     bezierCurveTo(ax: number, ay: number, bx: number, by: number, x: number, y: number) {
       go(at[0], at[1], ax, ay);
       heading = Math.atan2(y - by, x - bx);
@@ -40,9 +45,9 @@ function corners(shape: ParticleShape, speed: number): number[] {
   return turns;
 }
 
-test('방울과 튀는 획은 빠를 때나 느릴 때나 모서리가 없다', () => {
+test('방울 · 튀는 획 · 지우개 똥은 빠를 때나 느릴 때나 모서리가 없다', () => {
   for (const speed of [0, 10, 60, 400]) {
-    for (const shape of ['drop', 'dash'] as const) {
+    for (const shape of ['drop', 'dash', 'crumb'] as const) {
       assert.ok(Math.max(...corners(shape, speed)) < 0.2, `${shape} ${speed}`);
     }
   }

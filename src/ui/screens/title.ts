@@ -1,6 +1,7 @@
 /** 제목 화면. */
 import { STAMPS } from '../../data/stamps.ts';
 import { button, clock, h, primary } from '../dom.ts';
+import { withKey } from '../key-hints.ts';
 import type { Art, ScreenData, UiActions } from '../view.ts';
 import { runLabel, unsaved } from './notes.ts';
 
@@ -21,7 +22,7 @@ function menu(data: ScreenData, actions: UiActions): HTMLElement[] {
     button('설정', () => actions.openSettings()),
   ];
   if (!saved) {
-    const start = primary('시작 (Enter)', () => actions.openSelect());
+    const start = primary(withKey('시작', 'Enter', data.touch), () => actions.openSelect());
     return [h('div', { class: 'row' }, start, ...others)];
   }
   const resume = primary(`이어하기 (${runLabel(saved)})`, () => actions.continueRun());
