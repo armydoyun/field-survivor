@@ -19,6 +19,12 @@ export interface Label {
 /** 형광펜이 왼쪽에서 오른쪽까지 그어지는 시간 */
 const MARK_TIME = 0.1;
 
+/** 옅은 데서 제 진하기로 떠오르는 시간과 거리(px) */
+export const APPEAR_TIME = 0.12;
+const APPEAR_RISE = 8;
+/** 나타나는 첫 순간의 진하기 */
+const APPEAR_FROM = 0.2;
+
 export function advanceLabels(labels: Label[], dt: number): Label[] {
   for (const label of labels) label.age += dt;
   return labels.filter((label) => label.age < label.total);
@@ -44,19 +50,27 @@ function drawMark(pen: Pen, label: Label): void {
   pen.restore();
 }
 
+/** 지금의 진하기와 처음 자리에서 떠오른 높이. 크기는 바뀌지 않는다. */
+export function labelPose(label: Label): { alpha: number; rise: number } {
+  const ratio = label.age / label.total;
+  const shown = Math.min(1, label.age / APPEAR_TIME);
+  const fade = Math.min(1, (1 - ratio) * 3);
+  return {
+    alpha: Math.min(fade, APPEAR_FROM + (1 - APPEAR_FROM) * shown),
+    rise: 26 * ratio - APPEAR_RISE * (1 - shown),
+  };
+}
+
 export function drawLabels(scene: Scene, labels: readonly Label[]): void {
   const { pen } = scene;
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
   pen.lineJoin = 'round';
   for (const label of labels) {
-    const ratio = label.age / label.total;
-    // 툭 튀어나왔다가 제 크기로 돌아온다.
-    const pop = 1 + 0.5 * Math.max(0, 1 - label.age / 0.12);
+    const { alpha, rise } = labelPose(label);
     pen.save();
-    pen.translate(label.x, label.y - 26 * ratio);
-    pen.scale(pop, pop);
-    pen.globalAlpha = Math.min(1, (1 - ratio) * 3);
+    pen.translate(label.x, label.y - rise);
+    pen.globalAlpha = alpha;
     pen.font = `800 ${label.size}px ${FONT}`;
     if (label.badge) drawMark(pen, label);
     pen.strokeStyle = COLOR.paperBright;

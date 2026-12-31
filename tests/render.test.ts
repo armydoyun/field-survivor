@@ -7,11 +7,13 @@ import { advanceEffects, createEffects } from '../src/render/effects.ts';
 import { consumeEvents } from '../src/render/effect-events.ts';
 import { createRenderer } from '../src/render/index.ts';
 import { edgePoint } from '../src/render/boss-arrows.ts';
+import { APPEAR_TIME, labelPose } from '../src/render/float-text.ts';
+import { LOOP_SHAKE } from '../src/render/loop-events.ts';
 import { COLOR } from '../src/render/palette.ts';
 import { PARTICLE_LIMIT } from '../src/render/particles.ts';
 import type { Scene } from '../src/render/scene.ts';
 import { drawWrapMarks } from '../src/render/wrap-marks.ts';
-import type { Enemy } from '../src/sim/types.ts';
+import type { Enemy, GameEvent } from '../src/sim/types.ts';
 import { attackEvent, ringPoints, wrapEvent } from '../tools/look/effect-sheets.ts';
 import { foe, hazard } from '../tools/look/state.ts';
 import { INKS } from '../src/data/inks.ts';
@@ -182,4 +184,40 @@ test('예고 중인 것까지, 웅덩이는 쏟아진 잉크가 살아 있을 �
   };
   assert.ok(marked([foe('spill', 200, 0)]));
   assert.ok(!marked([]));
+});
+
+test('올가미는 6px까지만 흔들고, 덧그린 고리는 더 약하고, 더 큰 흔들림을 줄이지 않는다', () => {
+  const points = ringPoints(0, 0, 80);
+  const loop = (kills: number): GameEvent => ({
+    type: 'loop',
+    points,
+    kills,
+    hits: 0,
+    absorbed: 0,
+    erased: 0,
+  });
+  const echo = (kills: number): GameEvent => ({ type: 'echo', points, kills, hits: 0 });
+  const shakeAfter = (event: GameEvent, before = 0) => {
+    const fx = createEffects();
+    fx.shake = before;
+    consumeEvents(fx, [event], emptyRun(), DEFAULT_SETTINGS);
+    return fx.shake;
+  };
+  assert.equal(LOOP_SHAKE, 6);
+  assert.equal(shakeAfter(loop(100)), LOOP_SHAKE);
+  assert.ok(shakeAfter(loop(1)) < shakeAfter(loop(5)));
+  for (const kills of [1, 5, 100]) assert.ok(shakeAfter(echo(kills)) < shakeAfter(loop(kills)));
+  assert.equal(shakeAfter(loop(5), 9), 9);
+});
+
+test('떠오르는 글자는 옅은 데서 진해지며 위로만 움직인다', () => {
+  const label = { x: 0, y: 0, text: '14 지움', size: 40, color: COLOR.ink, age: 0, total: 1.2 };
+  const poses = [0, 0.03, 0.06, 0.09, APPEAR_TIME].map((age) => labelPose({ ...label, age }));
+  assert.ok(poses[0].alpha < 0.5);
+  assert.equal(poses[4].alpha, 1);
+  for (let index = 1; index < poses.length; index += 1) {
+    assert.ok(poses[index].alpha > poses[index - 1].alpha);
+    assert.ok(poses[index].rise > poses[index - 1].rise);
+  }
+  assert.ok(labelPose({ ...label, age: 1.19 }).alpha < 0.1);
 });

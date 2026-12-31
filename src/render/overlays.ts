@@ -1,6 +1,5 @@
-/** 화면 전체를 덮는 연출: 피격 테두리 · 올가미 물들임. */
+/** 화면 전체를 덮는 연출: 피격 테두리. */
 import { VIEW } from '../data/rules.ts';
-import { TINT_TIME } from './effects.ts';
 import type { Scene } from './scene.ts';
 
 export function drawHurt(scene: Scene, strength: number): void {
@@ -20,13 +19,4 @@ export function drawHurt(scene: Scene, strength: number): void {
   edge.addColorStop(1, `rgba(214, 69, 69, ${peak * strength})`);
   pen.fillStyle = edge;
   pen.fillRect(0, 0, width, height);
-}
-
-export function drawTint(scene: Scene, left: number): void {
-  if (left <= 0) return;
-  const { pen } = scene;
-  pen.globalAlpha = 0.12 * (left / TINT_TIME);
-  pen.fillStyle = scene.ink.main;
-  pen.fillRect(0, 0, VIEW.width, VIEW.height);
-  pen.globalAlpha = 1;
 }
