@@ -1,7 +1,13 @@
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { createHud } from './hud.ts';
-import { selectScreen, settingsScreen, titleScreen, upgradeScreen } from './menus.ts';
+import {
+  discardScreen,
+  selectScreen,
+  settingsScreen,
+  titleScreen,
+  upgradeScreen,
+} from './menus.ts';
 import { choiceScreen, pauseScreen, resultScreen } from './screens.ts';
 import type { ScreenData, ScreenName, SettingKey, UiActions } from './view.ts';
 
@@ -13,6 +19,7 @@ export type Ui = ReturnType<typeof createUi>;
 
 function build(name: ScreenName, data: ScreenData, actions: UiActions): HTMLElement | null {
   if (name === 'title') return titleScreen(data, actions);
+  if (name === 'discard') return discardScreen(data, actions);
   if (name === 'select') return selectScreen(data, actions);
   if (name === 'upgrade') return upgradeScreen(data, actions);
   if (name === 'settings') return settingsScreen(data, actions);

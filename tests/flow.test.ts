@@ -12,6 +12,7 @@ function harness() {
   const store = openStore({
     getItem: (key) => saved.get(key) ?? null,
     setItem: (key, value) => void saved.set(key, value),
+    removeItem: (key) => void saved.delete(key),
   });
   const renderer: RenderPort = {
     resize() {},

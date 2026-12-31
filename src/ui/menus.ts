@@ -5,7 +5,7 @@ import type { ModifierId } from '../data/schema.ts';
 import { weaponData } from '../data/weapons.ts';
 import { formatBonus } from './cards.ts';
 import { button, clock, h, primary } from './dom.ts';
-import type { ScreenData, SettingKey, UiActions, UpgradeRow } from './view.ts';
+import type { SavedView, ScreenData, SettingKey, UiActions, UpgradeRow } from './view.ts';
 
 function record({ records }: ScreenData): string {
   if (records.time === 0) return '아직 기록이 없습니다.';
@@ -15,6 +15,38 @@ function record({ records }: ScreenData): string {
 
 function unsaved({ persistent }: ScreenData): string[] {
   return persistent ? [] : ['저장할 수 없는 환경입니다. 창을 닫으면 기록이 사라집니다.'];
+}
+
+/** "12:34 · 서기 · Lv 23" */
+function runLabel({ time, character, level, tier }: SavedView): string {
+  const coat = tier > 0 ? ` · 덧칠 ${tier}` : '';
+  return `${clock(time)} · ${character} · Lv ${level}${coat}`;
+}
+
+function startButtons({ saved }: ScreenData, actions: UiActions): HTMLElement[] {
+  if (!saved) return [primary('시작 (Enter)', () => actions.openSelect())];
+  return [
+    primary(`이어하기 (${runLabel(saved)})`, () => actions.continueRun()),
+    button('새로 시작', () => actions.openSelect()),
+  ];
+}
+
+/** 저장된 판을 버리는 일은 한 번 확인한다. 초점은 잃을 것이 없는 쪽에 둔다. */
+export function discardScreen({ saved }: ScreenData, actions: UiActions): HTMLElement {
+  const [label, gold] = saved ? [runLabel(saved), saved.gold] : ['', 0];
+  return h(
+    'section',
+    { class: 'screen solid' },
+    h('h2', {}, '새로 시작할까요?'),
+    h('p', {}, `하던 판(${label})은 여기서 끝나고 골드 ${gold}을(를) 받습니다.`),
+    h(
+      'div',
+      { class: 'row' },
+      primary('하던 판 이어하기', () => actions.continueRun()),
+      button('접고 새로 시작', () => actions.discardRun()),
+      button('뒤로 (ESC)', () => actions.back()),
+    ),
+  );
 }
 
 export function titleScreen(data: ScreenData, actions: UiActions): HTMLElement {
@@ -31,10 +63,11 @@ export function titleScreen(data: ScreenData, actions: UiActions): HTMLElement {
       h('strong', {}, '선으로 고리를 만들면 안에 갇힌 것이 지워집니다.'),
     ),
     h('p', { class: 'dim' }, '무기는 저절로 나갑니다. WASD 또는 방향키로 움직이기만 하세요.'),
+    ...(data.notice ? [h('p', { class: 'small warn' }, data.notice)] : []),
     h(
       'div',
       { class: 'row' },
-      primary('시작 (Enter)', () => actions.openSelect()),
+      ...startButtons(data, actions),
       button('영구 강화', () => actions.openUpgrade()),
       button('설정', () => actions.openSettings()),
     ),

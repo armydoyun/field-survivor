@@ -103,6 +103,7 @@ function main(): void {
     game.pause();
   };
   window.addEventListener('blur', leave);
+  window.addEventListener('pagehide', leave);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) leave();
   });
