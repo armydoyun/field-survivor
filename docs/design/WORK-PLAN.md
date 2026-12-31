@@ -1,6 +1,6 @@
 # 여백 (MARGIN) — 1.1 작업 분할
 
-조율 세션은 설계와 검토만 한다. 구현은 하위 세션이 한다. 1.0의 분할은 커밋 `24d43bd` 이전에 남아 있다.
+조율 세션은 설계와 검토만 한다. 구현은 하위 세션이 한다. 1.0의 분할은 커밋 `24d43bd`에 남아 있다.
 모든 하위 세션은 [UPDATE-1.md](UPDATE-1.md) · [GAME.md](GAME.md) · [ARCHITECTURE.md](ARCHITECTURE.md)를 읽고 시작한다.
 **U2와 U3은 ARCHITECTURE.md 8절의 계약만 보고 동시에 작업한다.**
 
