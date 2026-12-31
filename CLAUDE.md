@@ -52,8 +52,9 @@
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
 - **화면 하나**: `src/ui/screens/`의 그 이름. 화면에 넘길 값은 `src/ui/view.ts` + `src/app/screen-data.ts`, 버튼의 동작은 `src/app/game.ts`
 - **키**: 메뉴와 단축키 `src/app/shortcuts.ts`, 이동 `src/app/keyboard.ts`
-- **휴대폰**: 크기 · 일시정지 버튼 `src/ui/touch.css` · `src/ui/hud.ts`, 해상도 상한 `src/app/touch-device.ts`, 키 안내를 빼는 글은 화면마다 `data.touch`, 점검 `tools/full/phone.mjs`
-- **마우스 이동**: 누르기 · 목적지 `src/app/pointer.ts`, 키보드와 합치기 `src/app/steering.ts`, 목적지 표시 `src/render/goal-mark.ts`
+- **휴대폰**: 크기 · 일시정지 버튼 `src/ui/touch.css` · `src/ui/hud.ts`, 해상도 상한 `src/app/touch-device.ts`, 키 안내를 빼는 글은 화면마다 `data.touch`, 점검 `tools/full/phone.mjs`(이동은 `joystick.mjs`)
+- **조이스틱(손가락 이동)**: 크기 · 따라오기 `src/app/joystick.ts`, 두 번 치기의 시간 · 거리 `src/app/double-tap.ts`, 모양 `src/render/stick-mark.ts` · `src/ui/hud.css`, 시작 안내 `src/ui/hud.ts`
+- **마우스 이동**: 누르기 `src/app/mouse-press.ts`, 목적지 `src/app/pointer.ts`, 키보드와 합치기 `src/app/steering.ts`, 목적지 표시 `src/render/goal-mark.ts`
 - **동그라미 선택지의 모양**: `src/ui/options.ts` · `src/ui/options.css`, 그림 `src/render/chrome/marks.ts`
 - **테 · 버튼의 칠 · 초점**: 무엇에 입히나 `src/ui/penned.ts`, 색 `src/ui/penned.css`, 그림 `src/render/chrome/frame.ts`
 - **설정 한 칸**: `src/data/settings.ts` → 읽기 `src/app/profile-parse.ts` → 바꾸기 `src/app/adjust-setting.ts` → `src/ui/screens/settings.ts`
@@ -113,7 +114,7 @@
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결
 - `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
-- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
+- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림
 - `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
@@ -145,7 +146,7 @@
 
 - `main.ts` 시작점 · `index.html` 바탕 문서 · `ports.ts` render · audio · ui에 기대하는 모양 · `viewport.ts` 창 크기
 - `game.ts` 화면 전환과 버튼의 동작 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내
-- `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `debug.ts` 주소 끝의 `#debug` · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기
+- `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `press.ts` 누른 것의 모양 · `mouse-press.ts` 누른 쪽으로 가기 · `finger-press.ts` 조이스틱과 두 번 치기 잇기 · `joystick.ts` 조이스틱의 셈 · `double-tap.ts` 두 번 톡 치기 알아보기 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `debug.ts` 주소 끝의 `#debug` · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기
 - 손가락 기기: `touch-device.ts` 알아보기 · 해상도 상한 · 브라우저의 끼어들기 막기 · `second-tap.ts` 둘째 손가락의 탭 · `orientation.ts` 세로 안내
 - `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산
 - `archive.ts` 저장을 바꾸는 유일한 길(두 탭) · `saved-run.ts` 하던 판의 글 · `storage.ts` localStorage · `loose-json.ts` 믿을 수 없는 값 꺼내기

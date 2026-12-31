@@ -1,18 +1,10 @@
 /** 휴대폰: 제목부터 도장첩까지 손가락만으로. 진짜 터치 이벤트를 보낸다. */
 import { createDriver } from './driver.mjs';
+import { createFingers } from './fingers.mjs';
+import { joystick } from './joystick.mjs';
 
 /** 손가락으로 누를 만한 크기(실제 px). 새로 만든 것 · 원래 있던 버튼 */
 const FINGER = { pause: 40, button: 34 };
-
-/** 여러 손가락을 대고 끌고 뗀다. points는 닿아 있는 것 전부, 뗄 때는 떼는 것(없으면 모두)이다. */
-async function createFingers(page) {
-  const session = await page.context().newCDPSession(page);
-  return (type, ...points) =>
-    session.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: points.map(([x, y, id], index) => ({ x, y, id: id ?? index })),
-    });
-}
 
 export async function phone(browser, shots, url, { width, height, density }) {
   const driver = await createDriver(browser, shots, {
@@ -85,11 +77,7 @@ export async function phone(browser, shots, url, { width, height, density }) {
     return { x: after.x - before.x, y: after.y - before.y };
   };
   await page.screenshot({ path: `${shots}/20-${width}-판.png` });
-  await fingers('touchStart', at(300, 0));
-  check('누르고 있으면 그쪽으로 간다', (await moved(30)).x > 60);
-  await fingers('touchMove', at(0, 200));
-  const down = await moved(30);
-  check('끌면 따라간다', down.y > 60 && Math.abs(down.x) < 1);
+  const thumb = await joystick({ width, height, fingers, moved, frames, page, shots, check });
 
   const pause = page.locator('.hud-pause');
   const box = await pause.boundingBox();
@@ -105,9 +93,10 @@ export async function phone(browser, shots, url, { width, height, density }) {
   });
   check('일시정지 버튼이 글을 가리지 않는다', covered.length === 0, covered.join(' '));
   const middle = [box.x + box.width / 2, box.y + box.height / 2];
-  await fingers('touchStart', at(0, 200), middle);
+  await fingers('touchStart', thumb, middle);
   await fingers('touchEnd', [...middle, 1]);
   await frames(2);
+  check('멈추면 조이스틱이 사라진다', !(await page.locator('#stick canvas').first().isVisible()));
   check('한 손가락을 댄 채 다른 손가락으로 멈춘다', (await screen()) === 'pause');
   await fingers('touchEnd');
   await look('일시정지');
@@ -140,6 +129,7 @@ export async function phone(browser, shots, url, { width, height, density }) {
   await run('(run.player.xp = run.player.xpNeed)');
   await run("run.pickups.push({ ...run.pickups[0], kind: 'xp', value: 1, ...run.player, px: 0 })");
   await fingers('touchStart', at(150, 100));
+  await fingers('touchMove', at(220, 140));
   await driver.play((await run('run.time')) + 90, "run.status === 'choosing'");
   await fingers('touchEnd');
   for (let count = 0; count < 60 && (await screen()) !== 'choice'; count += 1) await frames(1);
