@@ -131,7 +131,7 @@ function strokeStray(pen: Pen, spots: readonly Spot[], start: number, end: numbe
       drawing = false;
       continue;
     }
-    const side = Math.max(-1, Math.min(1, ripple(x, y, 0.045, 7) * 2.2)) * (width / 2 + 1.1);
+    const side = Math.max(-1, Math.min(1, ripple(x, y, 0.045, 7) * 2.2)) * (width / 2 + 1.5);
     if (drawing) pen.lineTo(x + nx * side, y + ny * side);
     else pen.moveTo(x + nx * side, y + ny * side);
     drawing = true;
