@@ -15,9 +15,12 @@ export type GameEvent =
     }
   | { type: 'hit'; target: number; source: DamageSource; x: number; y: number; amount: number }
   | ({ type: 'kill'; target: number; source: DamageSource; enemy: FoeId; rank: Rank } & Mark)
-  | { type: 'hurt'; amount: number }
+  /** foe는 때린 것(탄과 웅덩이는 그 주인) */
+  | { type: 'hurt'; amount: number; foe: FoeId }
   /** points는 닫힌 고리. absorbed는 흡수한 경험치 수(지운 적의 것 포함), erased는 지운 탄 수 */
   | { type: 'loop'; points: Point[]; kills: number; hits: number; absorbed: number; erased: number }
+  /** 쉼표가 그어 온 선을 끊었다. points는 버린 선, (x, y)는 플레이어 */
+  | { type: 'cut'; x: number; y: number; points: Point[] }
   | { type: 'pickup'; kind: PickupKind; x: number; y: number; value: number }
   | { type: 'levelup'; level: number }
   /** 상자는 자동으로 적용된다. 화면은 멈추지 않고 알림만 띄운다. */

@@ -17,6 +17,19 @@ export function line(report: Report): string {
   );
 }
 
+/** 모든 판을 합쳐 무엇에게 얼마나 맞았는가. 많은 것부터 */
+function hurtShares(reports: readonly Report[]): string {
+  const counts = new Map<string, number>();
+  for (const { hurtBy } of reports) {
+    for (const [foe, count] of Object.entries(hurtBy)) {
+      counts.set(foe, (counts.get(foe) ?? 0) + count);
+    }
+  }
+  const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  const shares = [...counts].sort((a, b) => b[1] - a[1]);
+  return shares.map(([foe, count]) => `${foe} ${percent(count / total)}`).join(' · ');
+}
+
 /** 무기마다 들고 있던 1분 동안 준 피해를, 같은 판의 무기 평균으로 나눈 값의 중앙값 */
 function weaponShares(reports: readonly Report[]): string {
   const rates = new Map<string, number[]>();
@@ -66,5 +79,8 @@ export function summarize(bot: BotKind, reports: readonly Report[]): void {
     (id) => `${id} ${reports.reduce((sum, report) => sum + (report.wraps[id] ?? 0), 0)}번`,
   );
   console.log(`  감싸기(모든 판 합): ${wraps.join(' · ')}`);
+  const cuts = reports.reduce((sum, report) => sum + report.cuts, 0);
+  const cutNote = cuts > 0 ? ` · 선이 끊김 ${cuts}번` : '';
+  console.log(`  맞은 것(모든 판 합): ${hurtShares(reports)}${cutNote}`);
   console.log(`  들고 있던 시간당 피해(그 판 평균 = 1): ${weaponShares(reports)}`);
 }

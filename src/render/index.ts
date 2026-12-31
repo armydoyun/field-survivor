@@ -25,6 +25,7 @@ import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { drawShots } from './shots.ts';
 import { createSprites, rescaleSprites } from './sprites.ts';
+import { drawStaffMarks } from './staff-marks.ts';
 import { drawSwings } from './swings.ts';
 import { drawTrail, drawTrailOver } from './trail.ts';
 import { drawWrapMarks } from './wrap-marks.ts';
@@ -45,6 +46,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawHazardFloor(scene);
   drawDashFloor(scene);
   drawTacks(scene);
+  drawStaffMarks(scene);
   drawEnemies(scene, fx.flashes);
   drawTrailOver(scene);
   drawSwings(scene, fx.swings);

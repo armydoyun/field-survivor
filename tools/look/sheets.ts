@@ -1,4 +1,5 @@
 /** 모든 모습을 한 장에 늘어놓는 장면들 */
+import { NOTE } from '../../src/data/enemies.ts';
 import { DEFAULT_SETTINGS } from '../../src/data/settings.ts';
 import type { Settings } from '../../src/data/settings.ts';
 import { createRenderer } from '../../src/render/index.ts';
@@ -9,6 +10,7 @@ import {
   fire,
   foe,
   hazard,
+  join,
   loopEvents,
   pickup,
   shot,
@@ -88,13 +90,37 @@ export function foeSheet(): HTMLCanvasElement {
   return annotate(render(state, [hit], 0.04), notes);
 }
 
-/** 오선지의 바탕 */
+/** 오선지의 바탕과 새 적 */
 export function staffSheet(): HTMLCanvasElement {
   const state = emptyState('staff');
+  for (let index = 0; index < 5; index += 1) {
+    state.enemies.push(foe('note', -520 + index * NOTE.gap, -190, { angle: 0 }));
+  }
+  state.enemies.push(
+    ...join(foe('pair', -250, -190), foe('pair', 0, 0)),
+    ...join(foe('pair', -90, -190, { marked: 1 }), foe('pair', 0, 0, { stun: 1 })),
+    foe('pair', 90, -190),
+    foe('rest', 260, -190),
+    foe('staccato', 430, -190),
+    foe('staccato', 480, -90, { landing: { x: 580, y: -130 } }),
+    elite('note', -520, 60),
+    ...join(elite('pair', -330, 60), foe('pair', 0, 0)),
+    elite('rest', -100, 60),
+    elite('staccato', 80, 60),
+  );
   ['dust', 'bug', 'blot'].forEach((id, index) => {
-    state.enemies.push(foe(id, -300 + index * 300, -120), foe(id, -250 + index * 300, 90));
+    state.enemies.push(foe(id, 200 + index * 80, 60));
   });
-  return render(state);
+  const points = Array.from({ length: 40 }, (_, index) => ({ x: 200 + index * 6, y: 220 }));
+  const cut: GameEvent = { type: 'cut', x: 440, y: 220, points };
+  return annotate(render(state, [cut], 0.12), [
+    ['음표 한 줄', -460, -140],
+    ['쌍음표 · 가두면 지워짐 · 멈칫 · 남은 하나', -100, -140],
+    ['쉼표', 260, -110],
+    ['스타카토 · 착지 자리', 480, -40],
+    ['정예', -230, 140],
+    ['끊긴 선', 320, 265],
+  ]);
 }
 
 export function bossSheet(): HTMLCanvasElement {

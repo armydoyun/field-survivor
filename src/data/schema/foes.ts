@@ -12,6 +12,10 @@ export interface EnemyData {
   radius: number;
   /** 밀리지 않는다. */
   heavy?: boolean;
+  /** 언제나 이만큼 함께 나온다(줄 · 짝). 없으면 하나 */
+  group?: number;
+  /** 동시에 이만큼까지만 있다. */
+  limit?: number;
 }
 
 export interface BossData extends EnemyData {

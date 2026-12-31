@@ -1,17 +1,20 @@
 /** 적의 위험의 틱과 플레이어 피격 · 패배. */
 import { PLAYER, TICK } from '../../data/rules.ts';
+import { enemyDef } from '../enemies/index.ts';
 import { announceHazard } from '../entities.ts';
 import { closestOnSegment, distance } from '../geometry.ts';
-import type { GameState, Hazard, Player } from '../types.ts';
+import type { FoeId, GameState, Hazard, Player } from '../types.ts';
 import { isHeld } from '../wrap-state.ts';
 
-function hurt(state: GameState, amount: number): void {
+/** foe는 때린 것. 몸이 아프지 않은 적(쉼표)은 때리지 않은 것이다. */
+function hurt(state: GameState, amount: number, foe: FoeId): void {
   const { player } = state;
+  if (amount <= 0) return;
   if (player.invulnerable > 0 || player.hp <= 0) return;
   player.hp = Math.max(0, player.hp - amount);
   player.invulnerable = PLAYER.invulnerable;
   state.stats.unhurt = 0;
-  state.events.push({ type: 'hurt', amount });
+  state.events.push({ type: 'hurt', amount, foe });
 }
 
 function reaches(hazard: Hazard, player: Player): boolean {
@@ -37,7 +40,7 @@ function updateHazard(state: GameState, hazard: Hazard): void {
   hazard.y += hazard.vy * TICK;
   hazard.life -= TICK;
   if (hazard.life <= 0 || !reaches(hazard, state.player)) return;
-  hurt(state, hazard.damage);
+  hurt(state, hazard.damage, hazard.owner);
   if (hazard.isBullet) hazard.life = 0;
 }
 
@@ -50,7 +53,10 @@ export function updateHazards(state: GameState): void {
   for (const enemy of state.enemies) {
     // 감싸기에 걸린 보스는 몸으로도 때리지 않는다.
     if (enemy.hp <= 0 || isHeld(enemy)) continue;
-    if (distance(enemy, player) <= enemy.radius + player.radius) hurt(state, enemy.damage);
+    const bumped = distance(enemy, player) <= enemy.radius + player.radius;
+    if (bumped || enemyDef(enemy.type).touches?.(state, enemy)) {
+      hurt(state, enemy.damage, enemy.type);
+    }
   }
   if (player.hp > 0) return;
   state.status = 'dead';

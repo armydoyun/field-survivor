@@ -20,6 +20,10 @@ export interface Enemy extends Body {
   phase: EnemyPhase;
   /** 특별한 자세. suck: 파쇄기가 빨아들이는 중 */
   pose?: 'suck';
+  /** 쌍음표의 짝의 id. 짝이 이미 지워졌을 수 있다. */
+  mate?: number;
+  /** 스타카토가 내릴 자리. 정해 두었거나 뛰는 중에만 있다. */
+  landing?: Point;
   /** 지금 phase의 남은 시간 */
   timer: number;
   /** 태어난 뒤 지난 시간 */

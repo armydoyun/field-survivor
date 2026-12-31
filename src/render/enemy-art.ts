@@ -1,9 +1,10 @@
-/** 일반 적의 그림. 종류마다 함수 하나이고 보스는 boss-art.ts에 있다. */
+/** 1지면의 일반 적 그림과 모든 적의 그림 찾기. 오선지의 적은 staff-art.ts, 보스는 boss-art.ts에 있다. */
 import type { FoeId } from '../sim/types.ts';
 import { bossPainter } from './boss-art.ts';
 import { COLOR } from './palette.ts';
 import { disc, jitter, line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
+import { STAFF_LOOKS } from './staff-art.ts';
 
 /** 오른쪽을 보는 모습을 원점에 그린다. frame은 손그림이 떨리는 장면 번호다. */
 export type FoePainter = (pen: Pen, radius: number, frame: number, ink: string) => void;
@@ -12,6 +13,10 @@ export interface FoeLook {
   paint: FoePainter;
   /** 바라보는 쪽과 관계없이 똑바로 선다. */
   upright: boolean;
+  /** 그림 칸의 크기(반지름의 배수). 없으면 보통 크기 */
+  sheet?: number;
+  /** 위로 긴 그림의 가운데가 몸에서 올라간 높이(반지름의 배수) */
+  rise?: number;
 }
 
 function eyes(pen: Pen, x: number, spread: number, size: number, ink: string): void {
@@ -170,6 +175,7 @@ const LOOKS: Partial<Record<FoeId, FoeLook>> = {
   clip: { paint: clip, upright: false },
   pin: { paint: pin, upright: false },
   smudge: { paint: smudge, upright: true },
+  ...STAFF_LOOKS,
 };
 
 export function foeLook(id: FoeId): FoeLook {

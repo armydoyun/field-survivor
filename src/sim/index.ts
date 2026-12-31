@@ -2,6 +2,7 @@
 export { findLoop } from './loop-geometry.ts';
 export { levelStats, weaponStats } from './weapon-stats.ts';
 export { createRun } from './create-run.ts';
+export { mateOf, stemTip } from './enemies/pair.ts';
 export { step } from './step.ts';
 export { walkStep } from './systems/movement.ts';
 export { magnetRadius } from './systems/pickups.ts';

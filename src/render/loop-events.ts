@@ -1,11 +1,11 @@
-/** 올가미의 이벤트 → 연출: 닫힌 고리 · 덧그린 고리 · 지워진 탄. */
+/** 올가미의 이벤트 → 연출: 닫힌 고리 · 덧그린 고리 · 지워진 탄 · 끊긴 선. */
 import type { DamageSource, GameEvent } from '../sim/types.ts';
 import type { Effects } from './effects.ts';
 import type { Ink } from './ink.ts';
 import { createLoopFx, splash } from './loop-effect.ts';
 import type { Ghost, LoopFx } from './loop-effect.ts';
 import { COLOR } from './palette.ts';
-import { burst } from './particles.ts';
+import { burst, burstCalm } from './particles.ts';
 
 type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
 
@@ -78,4 +78,18 @@ export function addErase(fx: Effects, event: EventOf<'erase'>, calm: boolean): v
   burst(fx.particles, event, { count: count / 2, speed: 90, color: COLOR.paperBright });
   const radius = event.radius * 3;
   fx.rings.push({ x: event.x, y: event.y, radius, color: COLOR.inkSoft, age: 0, total: 0.3 });
+}
+
+/** 끊긴 선에서 가루가 떨어지는 간격(점의 수) */
+const CUT_STEP = 4;
+
+/** 쉼표가 끊은 선: 그어 온 자리에서 바스러져 떨어지고, 끊긴 자리에 '툭'이 뜬다. */
+export function addCut(fx: Effects, event: EventOf<'cut'>, ink: Ink, calm: boolean): void {
+  const { x, y, points } = event;
+  for (let index = 0; index < points.length; index += CUT_STEP) {
+    const crumbs = { count: 2, speed: 45, color: ink.main, shape: 'dash' } as const;
+    burstCalm(fx.particles, points[index], crumbs, calm);
+  }
+  fx.rings.push({ x, y, radius: 34, color: COLOR.inkSoft, age: 0, total: 0.3 });
+  fx.labels.push({ x, y: y - 26, text: '툭', size: 17, color: COLOR.ink, age: 0, total: 0.7 });
 }

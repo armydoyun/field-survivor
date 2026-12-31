@@ -2,7 +2,9 @@
 import { SPAWN, TICK, VIEW } from '../../data/rules.ts';
 import type { EnemyId, StageId, WaveData, WaveEntry } from '../../data/schema.ts';
 import { tierRules } from '../../data/tiers.ts';
+import { enemyData } from '../../data/enemies.ts';
 import { stageData } from '../../data/stages/index.ts';
+import { enemyDef } from '../enemies/index.ts';
 import { spawnEnemy } from '../entities.ts';
 import { nextRandom } from '../rng.ts';
 import type { Enemy, GameState, Point, SimContext } from '../types.ts';
@@ -26,19 +28,38 @@ export function edgePoint(ctx: SimContext, extra: number): Point {
   return { x: player.x + side * halfWidth, y: player.y + along * halfHeight };
 }
 
+/** 한 번에 함께 나오는 마리 수 */
+function groupSize({ id, pack }: WaveEntry): number {
+  return pack?.size ?? enemyData(id).group ?? 1;
+}
+
+/** 이 적이 동시에 있을 수 있는 수를 채웠는가 */
+export function isFull(state: GameState, id: EnemyId): boolean {
+  const { limit } = enemyData(id);
+  return limit !== undefined && state.enemies.filter(({ type }) => type === id).length >= limit;
+}
+
+/** 줄 · 짝으로 나오는 적은 그 모양으로, 아니면 하나. 첫째가 앞장선다. */
+export function spawnGroup(state: GameState, id: EnemyId, at: Point, count: number): Enemy[] {
+  const { gather } = enemyDef(id);
+  if (gather) return gather(state, at, count);
+  return count > 0 ? [spawnEnemy(state, id, at.x, at.y)] : [];
+}
+
 /**
  * 다음에 나올 무리. 뭉치는 한 번에 여럿이 나오므로 그만큼 덜 뽑아야
  * 마리 수의 비율이 weight와 맞는다.
  */
 function pickEntry(ctx: SimContext, wave: WaveData): WaveEntry {
-  const chance = (entry: WaveEntry) => entry.weight / (entry.pack?.size ?? 1);
-  const total = wave.enemies.reduce((sum, entry) => sum + chance(entry), 0);
+  const chance = (entry: WaveEntry) => entry.weight / groupSize(entry);
+  const enemies = wave.enemies.filter(({ id }) => !isFull(ctx.state, id));
+  const total = enemies.reduce((sum, entry) => sum + chance(entry), 0);
   let roll = ctx.random() * total;
-  for (const entry of wave.enemies) {
+  for (const entry of enemies) {
     roll -= chance(entry);
     if (roll < 0) return entry;
   }
-  return wave.enemies[0];
+  return enemies[0];
 }
 
 /** 원 안에 고르게 흩어 놓는다. */
@@ -82,10 +103,12 @@ function recall(ctx: SimContext, enemy: Enemy): void {
     (halfWidth + SPAWN.margin) / Math.abs(dx),
     (halfHeight + SPAWN.margin) / Math.abs(dy),
   );
+  const from = { x: enemy.x, y: enemy.y };
   enemy.x = player.x - dx * scale;
   enemy.y = player.y - dy * scale;
   enemy.phase = 'move';
   enemy.warning = null;
+  enemyDef(enemy.type).recalled?.(ctx.state, enemy, from);
 }
 
 /** 뭉치는 등장량을 미리 당겨 쓴다. 빚을 갚을 때까지 다음 무리가 나오지 않아 평균은 같다. */
@@ -97,16 +120,13 @@ export function spawnWave(ctx: SimContext): void {
   const rate = wave.rate * (1 + tierRules(state.config.tier).spawnRate);
   state.director.debt += rate * (halved ? SPAWN.bossRate : 1) * TICK;
   while (state.director.debt >= 1) {
-    const { id, pack } = pickEntry(ctx, wave);
-    const size = pack?.size ?? 1;
+    const entry = pickEntry(ctx, wave);
+    const { id, pack } = entry;
+    const size = groupSize(entry);
     state.director.debt -= size;
-    const room = Math.max(0, wave.cap - state.enemies.length);
-    spawnPack(
-      state,
-      id,
-      edgePoint(ctx, pack?.radius ?? 0),
-      Math.min(size, room),
-      pack?.radius ?? 0,
-    );
+    const count = Math.min(size, Math.max(0, wave.cap - state.enemies.length));
+    const at = edgePoint(ctx, pack?.radius ?? 0);
+    if (enemyDef(id).gather) spawnGroup(state, id, at, count);
+    else spawnPack(state, id, at, count, pack?.radius ?? 0);
   }
 }

@@ -15,7 +15,7 @@ import type { Scene } from '../src/render/scene.ts';
 import { drawWrapMarks } from '../src/render/wrap-marks.ts';
 import type { Enemy, GameEvent } from '../src/sim/types.ts';
 import { attackEvent, ringPoints, wrapEvent } from '../tools/look/effect-sheets.ts';
-import { foe, hazard } from '../tools/look/state.ts';
+import { foe, hazard, join } from '../tools/look/state.ts';
 import { INKS } from '../src/data/inks.ts';
 import { bossSheetState, eventsFor, everyWeapon, wrapScene } from './render-scene.ts';
 import { installCanvas } from './canvas.ts';
@@ -176,6 +176,26 @@ test('새 상태와 덧그리기 · 감싸기에도 빨강은 쓰지 않는다',
     renderer.draw(state, 1, DEFAULT_SETTINGS);
     renderer.advance(0.05);
   }
+  for (const red of REDS) {
+    assert.ok(![...painted.colors].some((color) => color.startsWith(red)), red);
+  }
+});
+
+test('오선지의 적과 그 점선(쉼표 · 착지 자리), 끊긴 선에는 빨강을 쓰지 않는다', () => {
+  const state = emptyRun({ stage: 'staff' });
+  state.enemies.push(
+    ...join(foe('pair', -80, 60), foe('pair', 0, 0)),
+    foe('note', -200, 0),
+    foe('rest', 150, 0),
+    foe('staccato', 0, 150, { landing: { x: 90, y: 150 } }),
+  );
+  const { canvas, painted } = installCanvas();
+  const renderer = createRenderer(canvas);
+  renderer.resize(1);
+  const points = [{ x: -40, y: 0 }, state.player];
+  renderer.consume([{ type: 'cut', x: 0, y: 0, points }], state, DEFAULT_SETTINGS);
+  renderer.draw(state, 1, DEFAULT_SETTINGS);
+  assert.ok(painted.colors.has(COLOR.inkSoft));
   for (const red of REDS) {
     assert.ok(![...painted.colors].some((color) => color.startsWith(red)), red);
   }

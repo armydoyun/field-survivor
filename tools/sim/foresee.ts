@@ -4,10 +4,13 @@
  * 규칙을 그대로 돌려 보지 않는다. 사람이 '저것들은 나를 따라온다 · 저 줄은 곧 돌진한다'고 보는 만큼만
  * 안다: 적은 곧장 걸어오고, 예고선은 그 방향으로 튀어나오고, 빨간 바닥은 예고가 끝나면 아프다.
  */
+import { PAIR, REST } from '../../src/data/enemies.ts';
 import { LOOP, PLAYER } from '../../src/data/rules.ts';
+import { closestOnSegment } from '../../src/sim/geometry.ts';
+import { stemTip } from '../../src/sim/index.ts';
 import { findLoop, trimTrail } from '../../src/sim/loop-geometry.ts';
 import type { Enemy, GameState, Hazard, Input, Point } from '../../src/sim/types.ts';
-import { dashOf, isLimp, moodAt, pullAt } from './habits.ts';
+import { dashOf, goesStraight, isLimp, leapOf, moodAt, paceOf, pullAt } from './habits.ts';
 
 export interface Leg {
   input: Input;
@@ -64,15 +67,36 @@ export interface Forecast {
   ghosts: Ghost[];
 }
 
-function walk(ghost: Ghost, px: number, py: number, time: number): void {
+/** now는 판의 시각, time은 지금부터 지난 시간 */
+function walk(ghost: Ghost, px: number, py: number, time: number, now: number): void {
   const { enemy } = ghost;
+  const leap = leapOf(enemy, now);
+  if (leap && time < leap.until) {
+    if (time < leap.from) return;
+    const share = Math.min(1, DT / Math.max(DT, leap.until - time + DT));
+    ghost.x += (leap.to.x - ghost.x) * share;
+    ghost.y += (leap.to.y - ghost.y) * share;
+    return;
+  }
   const mood = moodAt(enemy, time);
   if (mood === 'still') return;
   const dashes = mood === 'dash';
-  const speed = dashes ? (dashOf(enemy)?.speed ?? 0) : enemy.speed;
-  const angle = dashes ? enemy.angle : Math.atan2(py - ghost.y, px - ghost.x);
+  const speed = dashes ? (dashOf(enemy)?.speed ?? 0) : paceOf(enemy);
+  const angle =
+    dashes || goesStraight(enemy) ? enemy.angle : Math.atan2(py - ghost.y, px - ghost.x);
   ghost.x += Math.cos(angle) * speed * DT;
   ghost.y += Math.sin(angle) * speed * DT;
+}
+
+/** 쌍음표의 보에 닿는가. 왼쪽 머리에서 한 번만 본다. */
+function hitsBar(ghosts: readonly Ghost[], ghost: Ghost, x: number, y: number): boolean {
+  const { enemy } = ghost;
+  if (enemy.type !== 'pair' || enemy.memory.side > 0) return false;
+  const mate = ghosts.find((other) => other.enemy.id === enemy.mate);
+  if (!mate) return false;
+  const bar = [stemTip(ghost, enemy.radius), stemTip(mate, mate.enemy.radius)];
+  const near = closestOnSegment({ x, y }, bar[0], bar[1]);
+  return Math.hypot(near.x - x, near.y - y) < PAIR.barWidth / 2 + PLAYER.radius;
 }
 
 /** 그 시각에 그 자리에 서 있으면 아픈가 */
@@ -137,12 +161,12 @@ export function foresee(
     }
     let pain = 0;
     for (const ghost of ghosts) {
-      walk(ghost, x, y, time);
+      walk(ghost, x, y, time, state.time);
       const dx = ghost.x - x;
       const dy = ghost.y - y;
       const gap = Math.sqrt(dx * dx + dy * dy) - ghost.enemy.radius - PLAYER.radius;
       if (gap <= 0 && isLimp(ghost.enemy, time)) continue;
-      if (gap <= 0) pain = Math.max(pain, ghost.enemy.damage);
+      if (gap <= 0 || hitsBar(ghosts, ghost, x, y)) pain = Math.max(pain, ghost.enemy.damage);
       else if (gap < CLOSE) close += 1 - gap / CLOSE;
     }
     for (const hazard of state.hazards) {
@@ -154,6 +178,8 @@ export function foresee(
     }
     if (cost > limit) return { cost, close, x, y, time, loop: null, ghosts };
     if (!trail) continue;
+    const quiet = (ghost: Ghost) => Math.hypot(ghost.x - x, ghost.y - y) <= REST.quiet;
+    if (ghosts.some((ghost) => ghost.enemy.type === 'rest' && quiet(ghost))) trail.length = 0;
     trail.push({ x, y });
     trimTrail(trail, state.trail.maxLength);
     if (time < state.trail.cooldown) continue;

@@ -5,6 +5,7 @@ import {
   fire,
   foe,
   hazard,
+  join,
   loopEvents,
   pickup,
   shot,
@@ -52,10 +53,23 @@ export function everyWeapon(evolution: Branch | null): GameState {
 /** 모든 적 · 보스 · 위험 · 아이템과 모르는 이름 */
 export function bossSheetState(): GameState {
   const state = everyWeapon('A');
-  const ids = ['dust', 'bug', 'blot', 'clip', 'pin', 'smudge', 'mystery'];
+  const ids = [
+    'dust',
+    'bug',
+    'blot',
+    'clip',
+    'pin',
+    'smudge',
+    'note',
+    'rest',
+    'staccato',
+    'mystery',
+  ];
   ids.forEach((id, index) => {
     state.enemies.push(foe(id, index * 60 - 200, -150, { stun: 1, marked: 1 }), elite(id, 0, 150));
   });
+  state.enemies.push(...join(foe('pair', -80, 60), foe('pair', 0, 0)), foe('pair', 90, 60));
+  state.enemies.push(foe('staccato', 120, 60, { landing: { x: 160, y: 60 } }));
   for (const id of ['crumple', 'spill', 'shredder']) {
     state.enemies.push(foe(id, 200, 100), foe(id, 3000, 0, { pose: 'suck' }));
   }

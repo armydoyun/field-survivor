@@ -44,11 +44,12 @@ for (const name of await page.evaluate(() => window.look.names)) {
   await page.evaluate((sheet) => window.look.show(sheet), name);
   await page.locator('canvas').screenshot({ path: join(out, `${name}.png`) });
 }
-await page.evaluate(() => window.look.crowd(1366, 768));
-await page.screenshot({ path: join(out, 'crowd.png') });
-
-const timing = await page.evaluate(() => window.look.measure(1366, 768, 240));
-console.log('그리기 시간(ms/프레임)', JSON.stringify(timing));
+for (const stage of ['grid', 'staff']) {
+  await page.evaluate((id) => window.look.crowd(1366, 768, id), stage);
+  await page.screenshot({ path: join(out, stage === 'grid' ? 'crowd.png' : `crowd-${stage}.png`) });
+  const timing = await page.evaluate((id) => window.look.measure(1366, 768, 240, id), stage);
+  console.log(`그리기 시간(ms/프레임) ${stage}`, JSON.stringify(timing));
+}
 console.log('소리 크기(가장 큰 0.1초 RMS ×1000)');
 console.table(await page.evaluate(() => window.look.measureSounds()));
 console.log(

@@ -1,4 +1,4 @@
-/** 올가미의 소리: 닫힘(가장 크고 또렷하다) · 덧그리기 · 탄 지우기. */
+/** 올가미의 소리: 닫힘(가장 크고 또렷하다) · 덧그리기 · 탄 지우기 · 선 끊김. */
 import { CHIME, notes } from './sound-shape.ts';
 import type { Sound } from './sound-shape.ts';
 import { noise, tone } from './synth.ts';
@@ -57,5 +57,15 @@ export const erase: Sound = {
   rule: { max: 2, gap: 0.06 },
   play(kit, at) {
     noise(kit, { at, length: 0.08, gain: 0.34, filter: 'bandpass', freq: 1100, to: 1900, q: 3 });
+  },
+};
+
+/** 선이 끊긴다: 실이 튕기듯 짧고 마른 '툭' */
+export const cut: Sound = {
+  length: 0.12,
+  rule: { max: 1, gap: 0.2 },
+  play(kit, at) {
+    noise(kit, { at, length: 0.03, gain: 0.2, filter: 'highpass', freq: 2400 });
+    tone(kit, { at, length: 0.1, gain: 0.2, wave: 'triangle', freq: 330, to: 120 });
   },
 };

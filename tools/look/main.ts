@@ -1,5 +1,5 @@
 /** 점검 장면의 입구. tools/look.mjs가 묶어서 브라우저에 띄운다. 게임 배포본에는 들어가지 않는다. */
-import type { WeaponId } from '../../src/sim/types.ts';
+import type { StageId, WeaponId } from '../../src/sim/types.ts';
 import { measure, showCrowd } from './crowd.ts';
 import { attackSheet, echoSheet, inkSheet, markSheet } from './effect-sheets.ts';
 import { iconSheet } from './icons.ts';
@@ -28,8 +28,8 @@ const look = {
   show(name: keyof typeof SHEETS): void {
     document.body.replaceChildren(SHEETS[name]());
   },
-  crowd(width: number, height: number): void {
-    const scene = showCrowd(width, height);
+  crowd(width: number, height: number, stage: StageId): void {
+    const scene = showCrowd(width, height, stage);
     for (let index = 0; index < 40; index += 1) scene.frame();
   },
   measure,
