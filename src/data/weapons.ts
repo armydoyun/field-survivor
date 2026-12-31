@@ -61,7 +61,7 @@ export const WEAPONS: readonly WeaponData[] = [
     name: '자',
     text: '가는 쪽으로 넓게 휘두른다.',
     levels: [
-      { damage: 14, interval: 1.3, count: 1, radius: 95, arc: 150, push: 24 },
+      { damage: 13, interval: 1.3, count: 1, radius: 95, arc: 150, push: 24 },
       { damage: 21 },
       { radius: 115 },
       { interval: 1.1 },
@@ -78,7 +78,7 @@ export const WEAPONS: readonly WeaponData[] = [
       B: {
         name: '삼각자',
         text: '세 방향을 한꺼번에 휘두른다.',
-        stats: { count: 3, arc: 120, damage: 34, radius: 130 },
+        stats: { count: 3, arc: 120, damage: 31, radius: 125 },
       },
     },
   },
@@ -113,7 +113,7 @@ export const WEAPONS: readonly WeaponData[] = [
       { damage: 30 },
       { limit: 9 },
       { radius: 55 },
-      { interval: 0.8 },
+      { interval: 0.7 },
     ],
     areaStats: ['radius', 'pull'],
     countStats: ['count', 'limit'],
@@ -126,7 +126,7 @@ export const WEAPONS: readonly WeaponData[] = [
       B: {
         name: '자석 압정',
         text: '둘레의 적을 당긴 뒤 터진다.',
-        stats: { pull: 110, radius: 60, damage: 20 },
+        stats: { pull: 110, radius: 60, damage: 18 },
       },
     },
   },
@@ -167,7 +167,7 @@ export const WEAPONS: readonly WeaponData[] = [
     text: '가까운 적에게 연달아 박아 멈칫하게 한다.',
     levels: [
       {
-        damage: 21,
+        damage: 19,
         interval: 1.3,
         burst: 3,
         stun: 0.4,
@@ -176,7 +176,7 @@ export const WEAPONS: readonly WeaponData[] = [
         radius: 8,
         pierce: 1,
       },
-      { damage: 34 },
+      { damage: 32 },
       { burst: 4 },
       { stun: 0.8 },
       { interval: 1 },
@@ -202,7 +202,7 @@ export const WEAPONS: readonly WeaponData[] = [
     text: '가까운 무리 쪽에 띠를 칠한다.',
     levels: [
       {
-        damage: 3,
+        damage: 4,
         interval: 3.4,
         count: 1,
         range: 320,
@@ -214,7 +214,7 @@ export const WEAPONS: readonly WeaponData[] = [
       { damage: 5 },
       { duration: 2.1 },
       { count: 2 },
-      { width: 42 },
+      { width: 42, damage: 6 },
     ],
     areaStats: ['length', 'width'],
     countStats: ['count'],
