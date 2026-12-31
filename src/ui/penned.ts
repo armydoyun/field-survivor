@@ -8,6 +8,7 @@ const SHAPES: readonly [string, PenShape][] = [
   ['.card.evolve', 'bold'],
   ['.seal.empty, .stamp-card:not(.stamped) .mark', 'blank'],
   ['.seal, .mark, .stamp-toast', 'stamp'],
+  ['.title h1', 'title'],
   ['.gauge', 'gauge'],
   ['.gauge-fill', 'hatch'],
   ['.owned.evolve', 'frame'],
@@ -18,6 +19,10 @@ const SHAPES: readonly [string, PenShape][] = [
   ['.option:not(.locked) .ink-dot, .ink-goal i', 'dot'],
   ['.bar i', 'bar'],
 ];
+
+/** 조금씩 다른 장을 번갈아 보여 주는 모양. 언제 움직이는지는 penned.css가 정한다. */
+const BOILING: readonly PenShape[] = ['focus', 'ring', 'title'];
+const FRAMES = 3;
 
 /**
  * 그림의 크기는 브라우저가 자리를 다 잡은 뒤에 재고, 크기가 바뀔 때마다 다시 그린다.
@@ -34,19 +39,30 @@ export function createPenned(draw: DrawPen) {
 
   function dress(element: HTMLElement, shape: PenShape, seed: number): void {
     let [width, height] = [0, 0];
-    const layer = (kind: PenShape) => {
-      const canvas = h('canvas', { class: kind === 'focus' ? 'pen pen-focus' : 'pen' });
-      canvas.setAttribute('aria-hidden', 'true');
-      element.append(canvas);
-      return canvas;
-    };
-    const base = layer(shape);
-    let focus: HTMLCanvasElement | null = null;
+    /** 겹쳐 놓은 그림. 흔들리는 모양은 여러 장이고 첫 장만 보인다. */
+    const layers = (kind: PenShape) =>
+      Array.from({ length: BOILING.includes(kind) ? FRAMES : 1 }, (_, frame) => {
+        const boil = BOILING.includes(kind) ? ` boil boil-${frame}` : '';
+        const canvas = h('canvas', { class: `pen${kind === 'focus' ? ' pen-focus' : ''}${boil}` });
+        canvas.setAttribute('aria-hidden', 'true');
+        return canvas;
+      });
+    const base = layers(shape);
+    let focus: HTMLCanvasElement[] = [];
+    const text = shape === 'title' ? (element.textContent ?? '') : '';
+    element.append(...base);
     const paint = () => {
       if (width === 0) return;
-      const color = (name: string) => getComputedStyle(element).getPropertyValue(name).trim();
-      draw(base, { shape, width, height, seed, color: color('--pen') });
-      if (focus) draw(focus, { shape: 'focus', width, height, seed, color: color('--mine') });
+      const style = getComputedStyle(element);
+      const color = (name: string) => style.getPropertyValue(name).trim();
+      const lettering = { text, font: style.font, spacing: parseFloat(style.letterSpacing) || 0 };
+      const size = { width, height, seed };
+      base.forEach((canvas, frame) =>
+        draw(canvas, { ...size, shape, color: color('--pen'), frame, lettering }),
+      );
+      focus.forEach((canvas, frame) =>
+        draw(canvas, { ...size, shape: 'focus', color: color('--mine'), frame }),
+      );
     };
     element.classList.add('penned');
     // 숨으면 크기가 0이 된다. 같은 크기로 돌아오면 그린 것을 그대로 쓴다.
@@ -58,8 +74,9 @@ export function createPenned(draw: DrawPen) {
     observer.observe(element);
     if (element.tagName !== 'BUTTON') return;
     element.addEventListener('focus', () => {
-      if (focus) return;
-      focus = layer('focus');
+      if (focus.length > 0) return;
+      focus = layers('focus');
+      element.append(...focus);
       paint();
     });
   }

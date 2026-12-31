@@ -1,8 +1,10 @@
 /** 돌고 있는 연출의 상태(가루 · 글자 · 흔들림 등)와 시간에 따른 진행. */
 import { advanceLabels } from './float-text.ts';
 import type { Label } from './float-text.ts';
-import { LOOP_FX_TIME, advanceLoopFx } from './loop-effect.ts';
+import { LOOP_ERASED, LOOP_FX_TIME, advanceLoopFx } from './loop-effect.ts';
 import type { LoopFx } from './loop-effect.ts';
+import { advanceResidues, createResidue } from './loop-residue.ts';
+import type { Residue } from './loop-residue.ts';
 import { advanceParticles } from './particles.ts';
 import type { Particle } from './particles.ts';
 import { SWING_TIME } from './swings.ts';
@@ -39,6 +41,8 @@ export interface Effects {
   particles: Particle[];
   labels: Label[];
   loops: LoopFx[];
+  /** 지운 자국. 오래된 것부터 */
+  residues: Residue[];
   swings: Swing[];
   rings: Ring[];
   slashes: Slash[];
@@ -56,6 +60,7 @@ export function createEffects(): Effects {
     particles: [],
     labels: [],
     loops: [],
+    residues: [],
     swings: [],
     rings: [],
     slashes: [],
@@ -65,12 +70,24 @@ export function createEffects(): Effects {
   };
 }
 
+/** 지우개가 다 지나간 고리는 자국을 남긴다. 아직 덮여 있는 흰 바탕이 걷히며 드러난다. */
+function advanceLoops(fx: Effects, dt: number): void {
+  fx.residues = advanceResidues(fx.residues, dt);
+  for (const loop of fx.loops) {
+    const before = loop.age;
+    advanceLoopFx(loop, dt, fx.particles);
+    if (before >= LOOP_ERASED || loop.age < LOOP_ERASED) continue;
+    if (loop.calm || loop.light || loop.kills === 0) continue;
+    fx.residues.push(createResidue(loop.points, loop.ghosts));
+  }
+  fx.loops = fx.loops.filter((loop) => loop.age < LOOP_FX_TIME);
+}
+
 export function advanceEffects(fx: Effects, dt: number): void {
   fx.clock += dt;
   fx.particles = advanceParticles(fx.particles, dt);
   fx.labels = advanceLabels(fx.labels, dt);
-  for (const loop of fx.loops) advanceLoopFx(loop, dt, fx.particles);
-  fx.loops = fx.loops.filter((loop) => loop.age < LOOP_FX_TIME);
+  advanceLoops(fx, dt);
   for (const swing of fx.swings) swing.age += dt;
   fx.swings = fx.swings.filter((swing) => swing.age < SWING_TIME);
   for (const ring of fx.rings) ring.age += dt;

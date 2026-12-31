@@ -33,12 +33,21 @@ export type PenShape =
   | 'stamp'
   | 'blank'
   | 'gauge'
-  | 'hatch';
+  | 'hatch'
+  | 'title';
 
 /** width × height(논리 px)인 요소에 맞는 그림을 canvas에 그리고, 요소의 한가운데에 오게 자리를 잡는다. */
 export type DrawPen = (
   canvas: HTMLCanvasElement,
-  drawing: { shape: PenShape; width: number; height: number; color: string; seed: number },
+  drawing: {
+    shape: PenShape;
+    width: number;
+    height: number;
+    color: string;
+    seed: number;
+    frame?: number;
+    lettering?: { text: string; font: string; spacing: number };
+  },
 ) => void;
 
 /** render가 그려 주는 그림. ui는 놓을 자리만 정한다. */

@@ -42,7 +42,7 @@ export function inkPools(points: readonly Point[]): number[] {
 }
 
 /** 앞뒤 몇 자리의 평균. 급히 꺾인 곳에서도 두 번째 획이 둥글게 돈다. 양 끝의 몇 자리는 없다. */
-function rounded(spots: readonly Spot[]): Spot[] {
+export function rounded(spots: readonly Spot[]): Spot[] {
   const list: Spot[] = [];
   for (let index = ROUND; index < spots.length - ROUND; index += 1) {
     const sum = { x: 0, y: 0, nx: 0, ny: 0 };
@@ -62,7 +62,7 @@ function rounded(spots: readonly Spot[]): Spot[] {
 }
 
 /** 가는 두 번째 획. 선의 한쪽에서 다른 쪽으로 넘나들어 가장자리 밖으로 군데군데 삐져나온다. */
-function strokeStray(pen: Pen, spots: readonly Spot[], start: number, end: number): void {
+export function strokeStray(pen: Pen, spots: readonly Spot[], start: number, end: number): void {
   pen.beginPath();
   let drawing = false;
   for (let index = start; index <= Math.min(end, spots.length - 1); index += 1) {

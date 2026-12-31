@@ -1,6 +1,6 @@
 /** 떠올랐다 사라지는 글자(피해 숫자 · '몇 지움'). */
 import { drawHighlight } from './highlighter.ts';
-import { COLOR, FONT } from './palette.ts';
+import { COLOR, FONT, HAND_FONT } from './palette.ts';
 import type { Scene } from './scene.ts';
 import { jitter } from './sketch.ts';
 import type { Pen } from './sketch.ts';
@@ -45,7 +45,14 @@ function drawMark(pen: Pen, label: Label): void {
 }
 
 /** 큰 글자는 한 자씩 조금 기울고 오르내려 손으로 쓴 것처럼 보인다. 작은 숫자는 읽기 쉽게 그대로 둔다. */
-const HAND_SIZE = 20;
+export const HAND_SIZE = 20;
+/** 손글씨는 글자가 작아 이만큼 크게 쓴다. */
+const HAND_GROW = 1.25;
+/** 손글씨의 넓은 글자 사이를 좁힌다. */
+const TIGHT = 0.86;
+
+const fontOf = (size: number): string =>
+  size < HAND_SIZE ? `800 ${size}px ${FONT}` : `700 ${size * HAND_GROW}px ${HAND_FONT}`;
 
 /** 바탕과 글자를 차례로 쓴다. 이웃한 글자를 바탕이 덮지 않게 바탕부터 모두 쓴다. */
 function write(pen: Pen, { text, size }: Label): void {
@@ -55,7 +62,7 @@ function write(pen: Pen, { text, size }: Label): void {
     return;
   }
   const letters = [...text];
-  const widths = letters.map((letter) => pen.measureText(letter).width);
+  const widths = letters.map((letter) => pen.measureText(letter).width * TIGHT);
   const start = -widths.reduce((sum, width) => sum + width, 0) / 2;
   for (const method of ['strokeText', 'fillText'] as const) {
     let x = start;
@@ -92,7 +99,7 @@ export function drawLabels(scene: Scene, labels: readonly Label[]): void {
     pen.save();
     pen.translate(label.x, label.y - rise);
     pen.globalAlpha = alpha;
-    pen.font = `800 ${label.size}px ${FONT}`;
+    pen.font = fontOf(label.size);
     if (label.badge) drawMark(pen, label);
     pen.strokeStyle = COLOR.paperBright;
     pen.lineWidth = Math.max(3, label.size / 5);

@@ -12,6 +12,7 @@ import { drawEnemies } from './enemies.ts';
 import { drawLabels } from './float-text.ts';
 import { drawDangerTop, drawHazardFloor } from './hazards.ts';
 import { drawLoopFloor, drawLoopTop } from './loop-effect.ts';
+import { drawResidue } from './loop-residue.ts';
 import { inkOf } from './ink.ts';
 import { drawHurt } from './overlays.ts';
 import { drawRings } from './rings.ts';
@@ -31,6 +32,9 @@ import { drawTacks, drawZoneFloor, drawZoneTop } from './zones.ts';
 /** 아래부터 쌓는다. 위험은 내 연출 위에, 내 자리는 맨 위에. */
 function drawLayers(scene: Scene, fx: Effects): void {
   drawPaper(scene);
+  if (!scene.settings.reducedEffects) {
+    for (const residue of fx.residues) drawResidue(scene.pen, residue);
+  }
   drawZoneFloor(scene);
   for (const loop of fx.loops) drawLoopFloor(scene, loop);
   drawEchoHints(scene);

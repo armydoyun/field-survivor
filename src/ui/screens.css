@@ -23,20 +23,6 @@
   gap: 14px;
 }
 
-h1 {
-  font-size: 76px;
-  letter-spacing: 0.2em;
-  text-indent: 0.2em;
-}
-
-h2 {
-  font-size: 36px;
-}
-
-.lead {
-  font-size: 20px;
-}
-
 .big {
   font-size: 44px;
   font-weight: 700;

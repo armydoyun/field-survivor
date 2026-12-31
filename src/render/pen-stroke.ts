@@ -79,16 +79,23 @@ export function penSpots(points: readonly Point[], taper: Taper): Spot[] {
   return spots;
 }
 
-/** 굵기가 달라지는 띠. 옆 띠와 한 자리를 겹쳐 틈이 없다. */
-export function fillRibbon(pen: Pen, spots: readonly Spot[], start: number, end: number): void {
+/** 굵기가 달라지는 띠. 옆 띠와 한 자리를 겹쳐 틈이 없다. grow는 굵기의 배수 */
+export function fillRibbon(
+  pen: Pen,
+  spots: readonly Spot[],
+  start: number,
+  end: number,
+  grow = 1,
+): void {
+  const half = grow / 2;
   pen.beginPath();
   for (let index = start; index <= end; index += 1) {
     const { x, y, nx, ny, width } = spots[index];
-    pen.lineTo(x + (nx * width) / 2, y + (ny * width) / 2);
+    pen.lineTo(x + nx * width * half, y + ny * width * half);
   }
   for (let index = end; index >= start; index -= 1) {
     const { x, y, nx, ny, width } = spots[index];
-    pen.lineTo(x - (nx * width) / 2, y - (ny * width) / 2);
+    pen.lineTo(x - nx * width * half, y - ny * width * half);
   }
   pen.fill();
 }

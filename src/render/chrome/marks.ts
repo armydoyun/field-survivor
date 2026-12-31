@@ -7,11 +7,11 @@ import type { Drawing } from './index.ts';
 const STEPS = 48;
 
 /** 한 획으로 그은 타원. 한 바퀴를 조금 넘겨 끝이 처음과 살짝 겹친다. */
-export function paintRing(pen: Pen, { width, height }: Drawing): void {
+export function paintRing(pen: Pen, { width, height, frame = 0 }: Drawing): void {
   const points = Array.from({ length: STEPS + 1 }, (_, index) => {
     const ratio = index / STEPS;
     const angle = -2.3 + ratio * (Math.PI * 2 + 0.55);
-    const reach = 0.8 + 0.24 * ratio + 0.025 * Math.sin(angle * 2 + 1);
+    const reach = 0.8 + 0.24 * ratio + 0.025 * Math.sin(angle * 2 + 1 + frame * 1.6);
     return {
       x: width / 2 + Math.cos(angle) * reach * (width / 2),
       y: height / 2 + Math.sin(angle) * reach * (height / 2),

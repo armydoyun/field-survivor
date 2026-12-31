@@ -234,7 +234,7 @@ export function loopSheet(): HTMLCanvasElement {
   sheet.width = 1280;
   sheet.height = 1080;
   const pen = sheet.getContext('2d')!;
-  const frames = [0.03, 0.2, 0.36, 0.5, 0.72, 0.2];
+  const frames = [0.03, 0.2, 0.36, 0.72, 1.8, 0.2];
   frames.forEach((time, index) => {
     const state = emptyState();
     const caught = Array.from({ length: 14 }, (_, order) => {

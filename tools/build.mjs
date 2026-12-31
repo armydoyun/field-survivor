@@ -1,6 +1,7 @@
 /** src → deploy/index.html 한 파일. file://로 바로 열린다. */
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { letteringCss } from './font-face.mjs';
 
 const { outputFiles } = await build({
   entryPoints: ['src/app/main.ts'],
@@ -30,10 +31,12 @@ const [template, ...styles] = await Promise.all(
   ),
 );
 
+const lettering = await letteringCss();
+
 /** 글 안의 $&나 </script>가 HTML을 깨지 않게 함수로 끼워 넣는다. */
 const script = outputFiles[0].text.replaceAll('</script', '<\\/script');
 const html = template
-  .replace('/*STYLE*/', () => styles.join('\n'))
+  .replace('/*STYLE*/', () => [...styles, lettering].join('\n'))
   .replace('/*SCRIPT*/', () => script);
 
 await mkdir('deploy', { recursive: true });

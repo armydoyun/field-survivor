@@ -150,5 +150,6 @@ export function paintFrame(pen: Pen, drawing: Drawing): void {
 
 /** 초점: 파란 펜 한 줄 */
 export function paintFocus(pen: Pen, drawing: Drawing): void {
-  strokeRim(pen, drawing, { ...whole(drawing.seed + 3, 2.7, FOCUS_OUT), alpha: 1, wobble: 0.7 });
+  const seed = drawing.seed + 3 + (drawing.frame ?? 0) * 1.9;
+  strokeRim(pen, drawing, { ...whole(seed, 2.7, FOCUS_OUT), alpha: 1, wobble: 0.7 });
 }

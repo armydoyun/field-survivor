@@ -30,6 +30,9 @@ export const COLOR = {
 
 export const FONT = "'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif";
 
+/** 큰 글자의 손글씨. 화면(ui/lettering.css)이 불러 둔 것을 쓴다. */
+export const HAND_FONT = `Gaegu, ${FONT}`;
+
 /** 두 #rrggbb 색을 ratio(0 ~ 1)만큼 섞는다. */
 export function blend(from: string, to: string, ratio: number): string {
   const part = Math.min(1, Math.max(0, ratio));

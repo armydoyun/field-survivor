@@ -1,0 +1,38 @@
+/* 손글씨: 제목과 화면 이름 같은 큰 글자에만 쓴다. 본문 · 수치 · 버튼은 base.css의 글꼴이다. */
+
+/* 빌드가 글꼴을 글 안에 넣고 고지(assets/fonts/OFL.txt)를 붙인다. 글자는 tools/font.mjs가 고른다. */
+@font-face {
+  font-family: Gaegu;
+  font-weight: 700;
+  src: url('../../assets/fonts/gaegu.woff2') format('woff2');
+}
+
+h1,
+h2,
+.title .lead {
+  font-family: Gaegu, Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  font-weight: 700;
+}
+
+/* 손글씨는 같은 크기에서 작아 보인다. 줄의 높이는 예전 글꼴과 같다. */
+h1 {
+  font-size: 104px;
+  line-height: 88px;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+}
+
+/* 글자는 읽을 수 있게 남겨 두고, 보이는 것은 펜 그림이다. */
+h1.penned {
+  color: transparent;
+}
+
+h2 {
+  font-size: 48px;
+  line-height: 42px;
+}
+
+.title .lead {
+  font-size: 28px;
+  line-height: 24px;
+}
