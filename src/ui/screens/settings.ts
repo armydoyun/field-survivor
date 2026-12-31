@@ -1,7 +1,8 @@
 /** 설정 화면. */
 import { INKS } from '../../data/inks.ts';
-import type { Settings } from '../../data/settings.ts';
 import { button, h } from '../dom.ts';
+import { onPick, optionRow, spoken } from '../options.ts';
+import type { Option } from '../options.ts';
 import type { ScreenData, SettingKey, UiActions } from '../view.ts';
 import { unsaved } from './notes.ts';
 
@@ -14,20 +15,44 @@ const SETTING_NAMES: readonly [SettingKey, string][] = [
   ['ink', '선 색'],
 ];
 
-function shown(settings: Readonly<Settings>, key: SettingKey): (Node | string)[] {
-  if (key === 'ink') {
-    const ink = INKS.find((item) => item.id === settings.ink) ?? INKS[0];
+const VOLUME_BARS = 10;
+const named = (...names: string[]): Option[] => names.map((name) => ({ face: name, name }));
+
+/** 점점 높아지는 막대. 누른 막대까지 찬다. */
+function volumeBars(volume: number, pick: (index: number) => void): HTMLElement {
+  const filled = Math.round(volume * VOLUME_BARS);
+  const bars = Array.from({ length: VOLUME_BARS }, (_, index) => {
+    const bar = h('i');
+    bar.style.height = `${(100 * (index + 3)) / (VOLUME_BARS + 2)}%`;
+    const slot = h('span', { class: index < filled ? 'bar on' : 'bar' }, bar);
+    return onPick(slot, () => pick(index + 1));
+  });
+  const percent = `${Math.round(volume * 100)}%`;
+  return spoken(h('span', { class: 'bars' }, ...bars, h('small', {}, percent)), percent);
+}
+
+function inkOptions(stamps: number): Option[] {
+  return INKS.map(({ name, color, stamps: needed }) => {
     const dot = h('i', { class: 'ink-dot' });
-    dot.style.background = ink.color;
-    return ['◀ ', dot, `${ink.name} ▶`];
+    const locked = needed > stamps;
+    if (!locked) dot.style.background = color;
+    return { face: dot, name: locked ? `${name} (잠김)` : name, locked };
+  });
+}
+
+/** 한 칸의 선택지. 차례는 app의 adjust-setting.ts와 같다. */
+function choices({ settings, stamps }: ScreenData, key: SettingKey, actions: UiActions) {
+  const pick = (index: number) => actions.setSetting(key, index);
+  if (key === 'volume') return volumeBars(settings.volume, pick);
+  if (key === 'ink') {
+    const chosen = INKS.findIndex((ink) => ink.id === settings.ink);
+    return optionRow(inkOptions(stamps.length), chosen, pick);
   }
   if (key === 'damageNumbers') {
-    const big = settings.damageNumbers && !settings.allNumbers;
-    return [`◀ ${big ? '큰 적만' : settings.damageNumbers ? '전부' : '끔'} ▶`];
+    const chosen = settings.damageNumbers ? (settings.allNumbers ? 2 : 1) : 0;
+    return optionRow(named('끔', '큰 적만', '전부'), chosen, pick);
   }
-  const value = settings[key];
-  const text = typeof value === 'number' ? `${Math.round(value * 100)}%` : value ? '켬' : '끔';
-  return [`◀ ${text} ▶`];
+  return optionRow(named('끔', '켬'), settings[key] ? 1 : 0, pick);
 }
 
 /** 다음 선 색이 풀리는 조건. 다 풀렸으면 빈 목록 */
@@ -44,7 +69,7 @@ export function settingsScreen(data: ScreenData, actions: UiActions): HTMLElemen
       'button',
       { class: 'line setting', onClick: () => actions.adjust(key, 0) },
       h('strong', {}, name),
-      h('span', { class: 'value' }, ...shown(data.settings, key)),
+      choices(data, key, actions),
     );
     entry.dataset.adjust = key;
     if (index === 0) entry.dataset.autofocus = 'true';

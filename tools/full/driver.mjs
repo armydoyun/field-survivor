@@ -60,6 +60,11 @@ export async function createDriver(browser, shots) {
     },
     screen: () => page.evaluate(() => window.drive.screen()),
     focused: () => page.evaluate(() => document.activeElement.textContent),
+    /** 초점이 있는 줄에서 동그라미를 친 것 */
+    circled: () =>
+      page.evaluate(
+        () => document.activeElement.querySelector('[aria-current]')?.firstChild.textContent ?? '',
+      ),
     saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('margin.v1') ?? 'null')),
     async press(...keys) {
       for (const key of keys) {

@@ -62,11 +62,6 @@
   font-weight: 700;
 }
 
-.value {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 .line:focus-visible {
   background: #eaf0fd;
 }
@@ -87,7 +82,7 @@
 }
 
 .line.character {
-  grid-template-columns: 110px 1fr 190px 76px;
+  grid-template-columns: 92px 1fr auto 62px;
   min-height: 92px;
 }
 
@@ -116,22 +111,19 @@
 }
 
 .coat {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--soft);
   white-space: nowrap;
 }
 
-.coat.none {
-  color: var(--soft);
-  font-size: 13px;
+.coat .option {
+  padding: 0 8px;
 }
 
-.coat .arrow {
-  padding: 4px 6px;
-  color: var(--mine);
-  cursor: pointer;
+.coat.none {
+  font-size: 13px;
 }
 
 /* 도장 모양: 빨강은 위험이므로 파랑으로 찍는다. */
@@ -220,16 +212,11 @@
   font-weight: 700;
 }
 
-.ink-goal i,
-.ink-dot {
+.ink-goal i {
   display: inline-block;
   width: 13px;
   height: 13px;
   border-radius: 50%;
-}
-
-.ink-dot {
-  margin-right: 6px;
 }
 
 /* 결과의 새 도장 */

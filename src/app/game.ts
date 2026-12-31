@@ -5,7 +5,7 @@ import { choose, reroll } from '../sim/index.ts';
 import type { GuideId } from '../data/schema.ts';
 import type { CharacterId, GameState, MetaId } from '../sim/types.ts';
 import type { ScreenName, SettingKey, UiActions } from '../ui/view.ts';
-import { adjustSetting } from './adjust-setting.ts';
+import { adjustSetting, setSetting } from './adjust-setting.ts';
 import { Archive } from './archive.ts';
 import { fieldGuide, markGuides } from './guides.ts';
 import { newRun } from './new-run.ts';
@@ -77,6 +77,12 @@ export class Game implements UiActions {
     this.applySettings();
   }
 
+  setSetting(key: SettingKey, index: number): void {
+    if (this.screen !== 'settings') return;
+    setSetting(this.profile, key, index);
+    this.applySettings();
+  }
+
   openTitle(notice: string | null = null): void {
     this.session.close();
     this.notice = notice;
@@ -122,12 +128,15 @@ export class Game implements UiActions {
 
   /** 캐릭터마다 열린 단계가 달라, 보이는 단계에서 한 칸 움직인 것을 기억한다. */
   pickTier(character: CharacterId, direction: -1 | 1): void {
+    this.setTier(character, allowedTier(this.profile, character, this.profile.tier) + direction);
+  }
+
+  setTier(character: CharacterId, tier: number): void {
     if (this.screen !== 'select') return;
     this.archive.update((profile) => {
       const shown = allowedTier(profile, character, profile.tier);
-      const next = allowedTier(profile, character, shown + direction);
-      // 끝에서 더 누른 것은 다른 캐릭터의 단계를 낮추지 않는다.
-      if (next !== shown) profile.tier = next;
+      // 끝에서 더 누르거나 이미 고른 것을 누르면 다른 캐릭터의 단계를 낮추지 않는다.
+      if (tier !== shown && tier === allowedTier(profile, character, tier)) profile.tier = tier;
     });
     this.show('select');
   }

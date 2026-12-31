@@ -1,0 +1,82 @@
+/* 한 줄에 모두 보이는 선택지와 동그라미, 음량 막대 */
+.options,
+.bars {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 26px;
+}
+
+/* 사이의 빈 곳을 눌러도 가까운 것이 골라지게 간격 대신 안쪽 여백을 쓴다. */
+.option {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 34px;
+  height: 100%;
+  padding: 0 12px;
+  color: #a5a99f;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.option[aria-current] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.option.locked {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  fill: none;
+  stroke: var(--mine);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ink-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.option.locked .ink-dot {
+  border: 1.5px dashed var(--soft);
+}
+
+.bar {
+  display: flex;
+  align-items: flex-end;
+  width: 11px;
+  height: 100%;
+  padding: 3px 1.5px;
+}
+
+.bar i {
+  width: 100%;
+  border-radius: 2px;
+  background: #ddd7c8;
+}
+
+.bar.on i {
+  background: var(--ink);
+}
+
+.bars small {
+  width: 50px;
+  color: var(--soft);
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

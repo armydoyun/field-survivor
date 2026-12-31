@@ -12,7 +12,7 @@ const { outputFiles } = await build({
   charset: 'utf8',
 });
 /** 뒤의 것이 앞의 것을 덮으므로 순서가 뜻이 있다. */
-const STYLES = ['base', 'hud', 'loadout', 'screens', 'cards', 'title', 'cover', 'menus'];
+const STYLES = ['base', 'hud', 'loadout', 'screens', 'cards', 'title', 'cover', 'menus', 'options'];
 const [template, ...styles] = await Promise.all(
   ['src/app/index.html', ...STYLES.map((name) => `src/ui/${name}.css`)].map((path) =>
     readFile(path, 'utf8'),

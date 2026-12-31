@@ -95,6 +95,35 @@ test('설정은 연 곳으로 돌아가고 바꾼 값이 저장된다', () => {
   assert.equal(game.screen, 'pause');
 });
 
+test('선택지를 바로 고르고, 잠긴 것과 없는 것은 바뀌지 않는다', () => {
+  const { game, store, latest } = harness();
+  game.setSetting('volume', 3);
+  assert.notEqual(game.settings.volume, 0.3, '설정 화면에서만 바뀐다');
+  game.openSettings();
+  game.setSetting('volume', 3);
+  game.setSetting('damageNumbers', 2);
+  game.setSetting('shake', 0);
+  game.setSetting('ink', INKS.length - 1);
+  game.setSetting('sound', 5);
+  const { volume, damageNumbers, allNumbers, shake, ink, sound } = store.load().settings;
+  assert.deepEqual([volume, damageNumbers, allNumbers, shake], [0.3, true, true, false]);
+  assert.deepEqual([ink, sound], [INKS[0].id, false]);
+  game.back();
+
+  game.profile.tiers = { clerk: 1 };
+  store.save(game.profile);
+  game.openSelect();
+  const shown = () => latest().characters.find((row) => row.data.id === 'clerk')?.tier;
+  game.setTier('clerk', 2);
+  assert.equal(shown(), 2);
+  game.setTier('clerk', 3);
+  assert.equal(shown(), 2);
+  assert.equal(game.screen, 'select');
+  // 덧칠이 없는 캐릭터에서 이미 고른 '없음'을 눌러도 서기의 단계는 남는다.
+  game.setTier('drafter', 0);
+  assert.equal(shown(), 2);
+});
+
 test('영구 강화 화면에서 산 것이 다음 판에 적용된다', () => {
   const { game, store } = harness();
   game.profile.gold = 150;
