@@ -9,6 +9,7 @@ import type {
   GameEvent,
   GameState,
   Input,
+  Point,
   RunConfig,
   WeaponId,
 } from '../src/sim/types.ts';
@@ -54,6 +55,32 @@ export function draw(state: GameState, path: readonly [Input, number][]): GameEv
 
 export function only<T extends GameEvent['type']>(events: readonly GameEvent[], type: T) {
   return events.filter((event): event is Extract<GameEvent, { type: T }> => event.type === type);
+}
+
+/**
+ * center를 둘러싼 네모(한 변 2×half)를 거의 다 그려 둔 뒤, 남은 끝을 실제로 걸어 닫는다.
+ * 닫는 판정과 그 뒤의 일은 규칙 그대로다.
+ */
+export function lasso(state: GameState, center: Point, half = 80): GameEvent[] {
+  const [left, top] = [center.x - half, center.y - half];
+  const [right, bottom] = [center.x + half, center.y + half];
+  const head = { x: left, y: top + 30 };
+  state.trail.points = [
+    { x: left, y: top },
+    { x: right, y: top },
+    { x: right, y: bottom },
+    { x: left, y: bottom },
+    { ...head },
+  ];
+  state.trail.cooldown = 0;
+  Object.assign(state.player, head);
+  return travel(state, UP, 12);
+}
+
+/** 조건이 될 때까지 가만히 둔다. */
+export function waitFor(state: GameState, ready: () => boolean, seconds = 30): void {
+  for (let tick = 0; tick < seconds / TICK && !ready(); tick += 1) step(state, STILL);
+  if (!ready()) throw new Error('기다리던 상태가 오지 않았다');
 }
 
 /** 그 무기 하나만 든 죽지 않는 판 */

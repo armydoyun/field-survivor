@@ -2,7 +2,7 @@
  * 무기와 적을 만드는 계약. types.ts가 다시 내보내므로 어느 쪽에서 import해도 된다.
  * 전투를 만드는 쪽(2A)만 알면 되는 것이라 파일을 나눴다.
  */
-import type { FoeId, WeaponId, WeaponStats } from '../../data/schema.ts';
+import type { FoeId, WeaponId, WeaponStats, WrapId } from '../../data/schema.ts';
 import type {
   DamageSource,
   Enemy,
@@ -70,4 +70,13 @@ export interface EnemyDef {
   update(ctx: SimContext, enemy: Enemy): void;
   /** 지워진 뒤 목록에서 빠질 때(분열 등) */
   onDeath?(ctx: SimContext, enemy: Enemy): void;
+  /** 몸을 감싸면 멈추는 보스만. 언제 통하는지는 update가 wrap.open으로 정한다. */
+  wrap?: BossWrap;
+}
+
+/** 감쌌을 때 일어나는 것. 닦기는 보스가 아니라 웅덩이의 것이라 여기 없다. */
+export interface BossWrap {
+  id: Exclude<WrapId, 'wipe'>;
+  /** 멈추기 전에 하던 공격을 끊는다. */
+  interrupt?(enemy: Enemy): void;
 }

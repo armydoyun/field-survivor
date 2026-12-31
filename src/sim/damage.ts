@@ -1,7 +1,10 @@
 /** 적에게 피해를 준다: 체력 · 통계 · 멈칫 · 밀어내기. */
+import { WRAP } from '../data/bosses.ts';
 import { CROWD } from '../data/rules.ts';
+import { enemyDef } from './enemies/index.ts';
 import { distance } from './geometry.ts';
 import type { DamageSource, Enemy, GameState, HitOptions } from './types.ts';
+import { isHeld } from './wrap-state.ts';
 
 /** 정해진 거리를 밀어내는 처음 속도. 속도는 CROWD.pushDecay로 줄어든다. */
 function pushAway(enemy: Enemy, from: { x: number; y: number }, reach: number): void {
@@ -10,14 +13,22 @@ function pushAway(enemy: Enemy, from: { x: number; y: number }, reach: number): 
   enemy.push = { x: ((enemy.x - from.x) / gap) * speed, y: ((enemy.y - from.y) / gap) * speed };
 }
 
+/** 감싸기에 걸려 멈춘 보스는 더 아프다. */
+function heldRate(enemy: Enemy): number {
+  if (!isHeld(enemy)) return 1;
+  const way = enemyDef(enemy.type).wrap;
+  return way ? WRAP[way.id].damageRate : 1;
+}
+
 export function damageEnemy(
   state: GameState,
   enemy: Enemy,
-  amount: number,
+  base: number,
   source: DamageSource,
   options: HitOptions = {},
 ): void {
   if (enemy.hp <= 0) return;
+  const amount = base * heldRate(enemy);
   // 남은 체력보다 큰 피해는 통계에 넣지 않는다. 무기끼리 비교할 때 과장되기 때문이다.
   const dealt = Math.min(amount, enemy.hp);
   state.stats.damage[source] = (state.stats.damage[source] ?? 0) + dealt;
