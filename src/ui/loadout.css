@@ -9,9 +9,8 @@
   justify-items: center;
   gap: 3px;
   width: 42px;
-  padding: 3px 0 4px;
-  border: 1.5px solid transparent;
-  border-radius: 7px;
+  padding: 4.5px 0 5.5px;
+  border-radius: 8px;
   background: rgb(255 253 248 / 80%);
 }
 
@@ -35,9 +34,8 @@
   background: var(--ink);
 }
 
-/* 완성형 무기: 파란 테두리와 파란 점 */
+/* 완성형 무기: 파란 테(penned.css)와 파란 점 */
 .owned.evolve {
-  border-color: var(--mine);
   background: var(--bright);
 }
 

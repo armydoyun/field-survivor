@@ -20,8 +20,7 @@ export function drawShots(scene: Scene): void {
       key: `shot:${look.name}`,
       size: look.size,
       angle,
-      // 가늘고 작아서 많이 휘면 꿈틀대 보인다.
-      bend: bendOf(look.size / 3) / 2,
+      bend: bendOf(look.size / 3) * (look.rough ? 1 : 0.5),
       paint: look.paint,
     });
   }

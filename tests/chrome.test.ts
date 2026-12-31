@@ -6,6 +6,7 @@ import { rimPoints } from '../src/render/chrome/frame.ts';
 import { createChrome } from '../src/render/chrome/index.ts';
 import type { Shape } from '../src/render/chrome/index.ts';
 import { COLOR } from '../src/render/palette.ts';
+import { createGauge } from '../src/ui/gauge.ts';
 import { installCanvas } from './canvas.ts';
 
 const LINE = { out: 5.5, width: 2.7, alpha: 1, wobble: 0.7, from: 0.02, length: 1.03 };
@@ -44,7 +45,8 @@ test('테는 요소의 가장자리를 따라가고 안쪽 글로 들어오지 �
 test('그림은 배율만큼 촘촘하고 언제나 요소의 한가운데에 놓인다', () => {
   installCanvas();
   const chrome = createChrome();
-  const shapes: Shape[] = ['frame', 'filled', 'bold', 'faint', 'focus', 'ring', 'dot', 'bar'];
+  const boxes: Shape[] = ['frame', 'filled', 'bold', 'faint', 'focus', 'ring', 'dot', 'bar'];
+  const shapes: Shape[] = [...boxes, 'stamp', 'blank', 'gauge', 'hatch'];
   for (const shape of shapes) {
     const canvas = document.createElement('canvas');
     chrome.resize(1);
@@ -63,8 +65,34 @@ test('그림은 배율만큼 촘촘하고 언제나 요소의 한가운데에 �
 test('ui가 아는 모양과 render가 그리는 모양이 같다', () => {
   const names = (path: string) => {
     const text = readFileSync(new URL(path, import.meta.url), 'utf8');
-    return /type (?:Pen)?Shape = ([^;]+);/.exec(text)?.[1].replace(/\s+/g, ' ');
+    return /type (?:Pen)?Shape =([^;]+);/.exec(text)?.[1].match(/'\w+'/g)?.join();
   };
   assert.ok(names('../src/ui/view.ts'));
   assert.equal(names('../src/ui/view.ts'), names('../src/render/chrome/index.ts'));
+});
+
+test('띠는 값만큼만 보인다. 0과 100%에서도 정확하고 넘치지 않는다', () => {
+  interface Fake {
+    style: { clipPath?: string };
+    children: Fake[];
+  }
+  const createElement = () => {
+    const children: Fake[] = [];
+    const append = (...items: Fake[]) => children.push(...items);
+    return { style: {}, children, append, setAttribute() {} };
+  };
+  Object.assign(globalThis, { document: { createElement } });
+  const gauge = createGauge('xp');
+  const { style } = (gauge.root as unknown as Fake).children[0];
+  for (const [ratio, hidden] of [
+    [0, 100],
+    [0.374, 62.6],
+    [1, 0],
+    [1.4, 0],
+    [-1, 100],
+  ]) {
+    gauge.set(ratio);
+    const cut = /^inset\(0 ([\d.]+)% 0 0\)$/.exec(style.clipPath ?? '')?.[1];
+    assert.equal(Number(cut), hidden, `${ratio}`);
+  }
 });

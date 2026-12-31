@@ -1,6 +1,7 @@
 /** 바닥에 놓인 압정의 그림. */
 import type { Branch, Zone } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
+import { bendOf } from './pen-sprite.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc, line } from './sketch.ts';
@@ -52,6 +53,7 @@ export function drawTack(scene: Scene, zone: Zone, evolution: Branch | null): vo
   blit(pen, sprites, at, {
     key: `tack:${evolution}`,
     size: 34,
+    bend: bendOf(12),
     paint: (brush) => paintTack(brush, evolution),
   });
 }

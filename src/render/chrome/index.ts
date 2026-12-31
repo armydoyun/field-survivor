@@ -3,13 +3,28 @@ import { GRAIN_TILE, grainUrl } from '../paper-grain.ts';
 import { createRedraws } from '../redraws.ts';
 import type { Pen } from '../sketch.ts';
 import { paintFocus, paintFrame } from './frame.ts';
+import { paintGauge, paintHatch } from './gauge.ts';
 import { paintBar, paintDot, paintRing } from './marks.ts';
+import { paintBlank, paintStamp } from './stamp.ts';
 
 /**
  * frame 두 번 덧그은 테 · filled 진하게 칠한 면과 테 · bold 굵은 겹테 · faint 잠긴 것의 흐린 테
  * focus 초점 · ring 고른 것의 동그라미 · dot 색 점 · bar 음량 막대
+ * stamp 찍힌 도장 · blank 아직 안 찍힌 자리 · gauge 띠의 테 · hatch 띠의 속
  */
-export type Shape = 'frame' | 'filled' | 'bold' | 'faint' | 'focus' | 'ring' | 'dot' | 'bar';
+export type Shape =
+  | 'frame'
+  | 'filled'
+  | 'bold'
+  | 'faint'
+  | 'focus'
+  | 'ring'
+  | 'dot'
+  | 'bar'
+  | 'stamp'
+  | 'blank'
+  | 'gauge'
+  | 'hatch';
 
 export interface Drawing {
   shape: Shape;
@@ -24,14 +39,22 @@ export interface Drawing {
 /** 요소 밖으로 삐져나온 획을 담는 둘레(px). 네 변이 같아 그림은 언제나 요소의 한가운데에 온다. */
 const MARGIN = 12;
 
+/** 여기 없는 모양은 모두 네모 테다. */
+const PAINTERS: Partial<Record<Shape, (pen: Pen, drawing: Drawing) => void>> = {
+  focus: paintFocus,
+  ring: paintRing,
+  dot: paintDot,
+  bar: paintBar,
+  stamp: paintStamp,
+  blank: paintBlank,
+  gauge: paintGauge,
+  hatch: paintHatch,
+};
+
 function paintShape(pen: Pen, drawing: Drawing): void {
   pen.fillStyle = drawing.color;
   pen.strokeStyle = drawing.color;
-  if (drawing.shape === 'ring') paintRing(pen, drawing);
-  else if (drawing.shape === 'dot') paintDot(pen, drawing);
-  else if (drawing.shape === 'bar') paintBar(pen, drawing);
-  else if (drawing.shape === 'focus') paintFocus(pen, drawing);
-  else paintFrame(pen, drawing);
+  (PAINTERS[drawing.shape] ?? paintFrame)(pen, drawing);
 }
 
 function paint(canvas: HTMLCanvasElement, drawing: Drawing, scale: number): void {

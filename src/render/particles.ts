@@ -86,8 +86,11 @@ export function advanceParticles(list: Particle[], dt: number): Particle[] {
 function outline(pen: Pen, particle: Particle): void {
   const { x, y, size, shape } = particle;
   if (shape === 'crumb') {
-    pen.moveTo(x + size, y);
-    pen.arc(x, y, size, 0, TURN);
+    // 말린 지우개 똥: 가늘고 길게 휜 조각
+    const [ux, uy] = [Math.cos(particle.spin) * size, Math.sin(particle.spin) * size];
+    pen.moveTo(x - ux * 1.7, y - uy * 1.7);
+    pen.quadraticCurveTo(x - uy * 1.9, y + ux * 1.9, x + ux * 1.7, y + uy * 1.7);
+    pen.quadraticCurveTo(x - uy * 0.3, y + ux * 0.3, x - ux * 1.7, y - uy * 1.7);
     return;
   }
   // 획은 날아가는 방향으로 길게 눕는다.

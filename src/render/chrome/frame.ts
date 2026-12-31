@@ -65,7 +65,7 @@ export function rimPoints(width: number, height: number, stroke: Stroke): Point[
   });
 }
 
-function strokeRim(pen: Pen, { width, height }: Drawing, stroke: Stroke): void {
+export function strokeRim(pen: Pen, { width, height }: Drawing, stroke: Stroke): void {
   // 필압과 낱알은 좌표로 정해지므로, 옮긴 자리에서 그어 테마다 결이 다르게 한다.
   const [shiftX, shiftY] = [stroke.seed * 97, stroke.seed * 61];
   const points = rimPoints(width, height, stroke).map(({ x, y }) => ({
@@ -85,7 +85,7 @@ function strokeRim(pen: Pen, { width, height }: Drawing, stroke: Stroke): void {
 }
 
 /** 첫 획: 둘레를 한 바퀴 돌고 처음과 살짝 겹친다. */
-const whole = (seed: number, width: number, out: number): Stroke => ({
+export const whole = (seed: number, width: number, out: number): Stroke => ({
   out,
   width,
   alpha: 0.82,

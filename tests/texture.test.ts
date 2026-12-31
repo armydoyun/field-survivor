@@ -2,11 +2,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DEFAULT_SETTINGS } from '../src/data/settings.ts';
+import { drawHighlight } from '../src/render/highlighter.ts';
 import { COLOR } from '../src/render/palette.ts';
 import { inkPools } from '../src/render/pen-line.ts';
 import { penSpots, pressureAt } from '../src/render/pen-stroke.ts';
 import { bendOf, roughen } from '../src/render/pen-sprite.ts';
+import { paintPuddle } from '../src/render/puddle.ts';
 import { createRenderer } from '../src/render/index.ts';
+import type { Pen } from '../src/render/sketch.ts';
 import type { Point } from '../src/sim/types.ts';
 import { installCanvas } from './canvas.ts';
 import { emptyRun } from './helpers.ts';
@@ -114,4 +117,42 @@ test('결은 윤곽을 1px 안에서만 휘고 색을 바꾸지 않는다', () =
 test('작은 낙서는 덜 휜다', () => {
   assert.ok(bendOf(9) < bendOf(14));
   assert.equal(bendOf(14), bendOf(64));
+});
+
+/** 그은 점의 자리만 모으는 붓. 옮기거나 돌리지 않는 그림에만 쓴다. */
+function tracingPen() {
+  const points: [number, number][] = [];
+  const note = (x: number, y: number) => points.push([x, y]);
+  const curve = (_cx: number, _cy: number, x: number, y: number) => note(x, y);
+  const known: Record<string, unknown> = {
+    globalAlpha: 1,
+    moveTo: note,
+    lineTo: note,
+    quadraticCurveTo: curve,
+  };
+  const pen = new Proxy(known, { get: (target, key: string) => target[key] ?? (() => {}) });
+  return { points, pen: pen as unknown as Pen };
+}
+
+test('형광펜은 판정 너비를 넘지 않고, 기운 양 끝의 한가운데가 판정의 끝이다', () => {
+  for (const drawn of [0.1, 0.5, 1]) {
+    const { points, pen } = tracingPen();
+    drawHighlight(pen, { length: 220, width: 52, drawn, alpha: 1, seed: 7 });
+    for (const [, y] of points) assert.ok(Math.abs(y) <= 26.001, `${y}`);
+    const xs = points.map(([x]) => x);
+    const reach = 220 * drawn;
+    assert.ok(Math.abs(Math.min(...xs) + Math.max(...xs) - reach) < 0.001, `${drawn}`);
+    assert.ok(Math.max(...xs) - reach < 26 * 0.3);
+  }
+});
+
+test('웅덩이의 번진 자국은 피해 범위 안에 있다', () => {
+  for (const radius of [30, 65, 120]) {
+    for (const frame of [0, 1, 2]) {
+      const { points, pen } = tracingPen();
+      paintPuddle(pen, radius, frame);
+      assert.ok(points.length > 0);
+      for (const [x, y] of points) assert.ok(Math.hypot(x, y) <= radius, `${radius}: ${x} ${y}`);
+    }
+  }
 });

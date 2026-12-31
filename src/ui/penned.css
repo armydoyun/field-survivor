@@ -36,7 +36,10 @@
 .coach,
 .coach-line,
 .card.evolve,
-.ring {
+.ring,
+.seal,
+.mark,
+.owned.evolve {
   --pen: var(--mine);
 }
 
@@ -44,6 +47,26 @@
 .line.locked,
 .stamp-card:not(.stamped) {
   --pen: #a89f8a;
+}
+
+.seal.empty,
+.stamp-card:not(.stamped) .mark,
+.owned:not(.evolve),
+.card .key {
+  --pen: #a89f8a;
+}
+
+/* 테가 칠한 속을 덮는다. */
+.gauge > .pen {
+  z-index: 1;
+}
+
+.xp-fill {
+  --pen: var(--xp);
+}
+
+.boss-bar .gauge-fill {
+  --pen: var(--danger);
 }
 
 .ink-dot,

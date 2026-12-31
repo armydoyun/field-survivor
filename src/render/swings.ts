@@ -1,9 +1,12 @@
 /** 휘두르는 무기(자 · 줄자 · 삼각자)의 그림. */
 import type { Branch, WeaponId } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
+import { bendOf } from './pen-sprite.ts';
+import { fillRibbon, penSpots } from './pen-stroke.ts';
 import type { Scene } from './scene.ts';
 import { disc, line } from './sketch.ts';
 import type { Pen } from './sketch.ts';
+import { stamp } from './sprites.ts';
 
 /** 자처럼 한 번 휘두르는 공격 */
 export interface Swing {
@@ -25,7 +28,7 @@ export function swingStyle(weapon: WeaponId, evolution: Branch | null): SwingSty
   return evolution === 'B' ? 'square' : 'ruler';
 }
 
-/** 지나간 부채꼴 */
+/** 지나간 부채꼴. 바깥 끝은 펜으로 그은 호다. */
 function sweep(pen: Pen, swing: Swing, start: number, now: number, alpha: number): void {
   pen.globalAlpha = alpha;
   pen.fillStyle = COLOR.mine;
@@ -34,6 +37,14 @@ function sweep(pen: Pen, swing: Swing, start: number, now: number, alpha: number
   pen.arc(0, 0, swing.radius, start, now);
   pen.closePath();
   pen.fill();
+  pen.globalAlpha = Math.min(1, alpha * 3.5);
+  const steps = Math.max(2, Math.ceil(((now - start) * swing.radius) / 12));
+  const rim = Array.from({ length: steps + 1 }, (_, index) => {
+    const angle = start + ((now - start) * index) / steps;
+    return { x: Math.cos(angle) * swing.radius, y: Math.sin(angle) * swing.radius };
+  });
+  const spots = penSpots(rim, { tail: 1, head: 3 });
+  fillRibbon(pen, spots, 0, spots.length - 1);
   pen.globalAlpha = 1;
 }
 
@@ -113,6 +124,23 @@ function tape(pen: Pen, swing: Swing, ratio: number): void {
   pen.stroke();
 }
 
+/** 결을 입혀 구운 자. 몸통의 한가운데가 그림의 한가운데다. */
+function stampRuler({ pen, sprites }: Scene, style: 'ruler' | 'square', radius: number): void {
+  const length = Math.round(radius);
+  const drop = style === 'square' ? length * 0.26 : 0;
+  pen.translate(length / 2, drop);
+  stamp(pen, sprites, {
+    key: `swing:${style}:${length}`,
+    size: length + 16,
+    bend: bendOf(length),
+    paint(brush) {
+      brush.translate(-length / 2, -drop);
+      if (style === 'square') square(brush, length);
+      else ruler(brush, length);
+    },
+  });
+}
+
 function drawSwing(scene: Scene, swing: Swing): void {
   const { pen } = scene;
   const ratio = Math.min(1, swing.age / (SWING_TIME * 0.7));
@@ -125,8 +153,7 @@ function drawSwing(scene: Scene, swing: Swing): void {
   pen.rotate(now);
   pen.globalAlpha = Math.min(1, left * 2.5);
   if (swing.style === 'tape') tape(pen, swing, ratio);
-  else if (swing.style === 'square') square(pen, swing.radius);
-  else if (swing.style === 'ruler') ruler(pen, swing.radius);
+  else if (swing.style !== 'plain') stampRuler(scene, swing.style, swing.radius);
   else {
     pen.strokeStyle = COLOR.mine;
     pen.lineWidth = 4;
