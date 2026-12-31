@@ -159,6 +159,7 @@ U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tool
 | --- | --- | --- |
 | `config.tier` · `config.stamps` | 덧칠 단계 · 이미 가진 도장 | U1(app이 넘긴다) |
 | `Enemy.wrap: WrapState \| null` | 보스에게만 있다. `open`: 지금 감싸면 통한다(파란 점선 테두리). `held` / `heldTotal`: 남은 / 처음 기절 · 멈춤 시간. `cooldown`: 10초 제한 | U2 |
+| `Enemy.pull: Pull \| null` | 무기(제본기)에 끌려 `(x, y)`까지 미끄러지는 중. `left`초 동안 `speed`(px/s)로 옮긴다 | U5 |
 | `echoes: Echo[]` | 덧그리기가 곧 다시 그을 고리와 남은 시간. 처음 값은 `LOOP.echoDelay` | U2 |
 | `Hazard.attack` | 이것을 만든 공격. `'puddle'`이면 감싸서 닦을 수 있다 | U1 |
 | `mods.inkSlow` · `echo` · `loopCooldown` | 풀 · 덧그리기 · 압지. 값은 이미 들어온다. 쓰는 곳이 U2 | U1 |

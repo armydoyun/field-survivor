@@ -1,8 +1,9 @@
 /** 스테이플러: 연발로 쏘고 멈칫하게 한다. */
 import { STAPLER } from '../../data/weapon-rules.ts';
 import { TICK } from '../../data/rules.ts';
-import type { Enemy, SimContext, WeaponDef, WeaponSlot, WeaponStats } from '../types.ts';
-import { drawTo, emitFire } from './common.ts';
+import { startPull } from '../pull.ts';
+import type { Enemy, Shot, SimContext, WeaponDef, WeaponSlot, WeaponStats } from '../types.ts';
+import { emitFire } from './common.ts';
 
 /** 가장 가까운 적 쪽의 각도. 사거리 안에 아무도 없으면 null */
 function aim(ctx: SimContext, range: number): number | null {
@@ -28,16 +29,23 @@ function staple(ctx: SimContext, slot: WeaponSlot, stats: Readonly<WeaponStats>)
     angle,
     speed: stats.speed,
   });
-  shot.memory.pull = stats.pull;
+  Object.assign(shot.memory, { pull: stats.pull, burst: slot.memory.burst });
   emitFire(ctx, 'stapler', player, angle);
 }
 
-/** 제본기: 맞은 적 둘레의 무리를 한데 모으고 함께 멈칫시킨다. */
+/** 이 연발에서 처음 맞은 것인가. 한 연발은 한 번만 묶는다. */
+function firstOfBurst(ctx: SimContext, shot: Shot): boolean {
+  const slot = ctx.state.weapons.find((item) => item.id === 'stapler');
+  if (!slot || shot.memory.burst <= (slot.memory.bound ?? 0)) return false;
+  slot.memory.bound = shot.memory.burst;
+  return true;
+}
+
+/** 제본기: 맞은 적 둘레의 무리가 그쪽으로 미끄러져 모이고 함께 멈칫한다. */
 function bind(ctx: SimContext, center: Enemy, radius: number, stun: number): void {
   for (const other of ctx.near(center.x, center.y, radius)) {
     if (other === center || other.rank === 'boss') continue;
-    const gap = Math.hypot(other.x - center.x, other.y - center.y);
-    drawTo(other, center, gap * STAPLER.bindRate);
+    startPull(other, center, STAPLER.bindRate, STAPLER.bindTime, ctx.state.player);
     other.stun = Math.max(other.stun, stun);
   }
 }
@@ -52,6 +60,7 @@ export const stapler: WeaponDef = {
       memory.angle = facing;
       slot.cooldown = stats.interval;
       memory.left = stats.burst;
+      memory.burst = (memory.burst ?? 0) + 1;
     }
     memory.gap = Math.max(0, (memory.gap ?? 0) - TICK);
     if (!(memory.left > 0) || memory.gap > 0) return;
@@ -61,6 +70,8 @@ export const stapler: WeaponDef = {
     memory.gap = Math.min(STAPLER.gap, stats.interval / stats.burst);
   },
   onHit(ctx, shot, enemy) {
-    if (shot.memory.pull > 0) bind(ctx, enemy, shot.memory.pull, shot.stun);
+    if (shot.memory.pull > 0 && firstOfBurst(ctx, shot)) {
+      bind(ctx, enemy, shot.memory.pull, shot.stun);
+    }
   },
 };

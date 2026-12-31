@@ -1,7 +1,7 @@
 /** 떠올랐다 사라지는 글자(피해 숫자 · '몇 지움'). */
 import { COLOR, FONT } from './palette.ts';
 import type { Scene } from './scene.ts';
-import { spikes } from './sketch.ts';
+import type { Pen } from './sketch.ts';
 
 /** 떠올랐다 사라지는 글자 */
 export interface Label {
@@ -12,13 +12,36 @@ export interface Label {
   color: string;
   age: number;
   total: number;
-  /** 글자 뒤에 별 모양 바탕을 깐다(크게 지웠을 때). */
+  /** 글자 아래쪽에 형광펜을 한 번 긋는다(크게 지웠거나 감싸기가 통했을 때). */
   badge?: boolean;
 }
+
+/** 형광펜이 왼쪽에서 오른쪽까지 그어지는 시간 */
+const MARK_TIME = 0.1;
 
 export function advanceLabels(labels: Label[], dt: number): Label[] {
   for (const label of labels) label.age += dt;
   return labels.filter((label) => label.age < label.total);
+}
+
+/** 글자 아래쪽에 깔리는 형광펜 한 획. 살짝 기울고 조금 휜다. */
+function drawMark(pen: Pen, label: Label): void {
+  const { size } = label;
+  const half = pen.measureText(label.text).width / 2 + size * 0.1;
+  const drawn = Math.min(1, label.age / MARK_TIME);
+  const reach = half * 2 * drawn;
+  pen.save();
+  pen.globalAlpha *= 0.75;
+  pen.translate(0, size * 0.3);
+  pen.rotate(-0.035);
+  pen.strokeStyle = COLOR.highlight;
+  pen.lineWidth = size * 0.5;
+  pen.lineCap = 'round';
+  pen.beginPath();
+  pen.moveTo(-half, 0);
+  pen.quadraticCurveTo(-half + reach / 2, -size * 0.08 * drawn, -half + reach, 0);
+  pen.stroke();
+  pen.restore();
 }
 
 export function drawLabels(scene: Scene, labels: readonly Label[]): void {
@@ -34,19 +57,8 @@ export function drawLabels(scene: Scene, labels: readonly Label[]): void {
     pen.translate(label.x, label.y - 26 * ratio);
     pen.scale(pop, pop);
     pen.globalAlpha = Math.min(1, (1 - ratio) * 3);
-    if (label.badge) {
-      pen.fillStyle = COLOR.highlight;
-      pen.strokeStyle = COLOR.ink;
-      pen.lineWidth = 2;
-      pen.save();
-      // 긴 글('종이 걸림!')은 바탕을 옆으로 더 늘린다.
-      pen.scale(1.6 + Math.max(0, label.text.length - 4) * 0.35, 0.85);
-      spikes(pen, label.size * 1.25, 0.72, 12, 3, 0.08);
-      pen.restore();
-      pen.fill();
-      pen.stroke();
-    }
     pen.font = `800 ${label.size}px ${FONT}`;
+    if (label.badge) drawMark(pen, label);
     pen.strokeStyle = COLOR.paperBright;
     pen.lineWidth = Math.max(3, label.size / 5);
     pen.strokeText(label.text, 0, 0);

@@ -3,36 +3,49 @@ import type { Branch, Point, Zone } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { bandPath, disc, spikes } from './sketch.ts';
-import { stamp } from './sprites.ts';
+import { TURN, bandPath, disc, jitter } from './sketch.ts';
 import { drawNeedle, drawOrbits } from './zone-compass.ts';
 import { drawStripe } from './zone-stripe.ts';
 import { drawTack } from './zone-tack.ts';
 
-/** 터지는 고리. 수명에 맞춰 커지며 옅어진다. */
+/** 폭발에서 튀는 작은 점의 수 */
+const BLAST_DOTS = 7;
+
+/** 폭발: 피해 범위만큼 옅게 물들고, 고리 하나가 그 끝까지 퍼지며 가늘어진다. */
 function drawBlast(scene: Scene, zone: Zone): void {
-  const { pen, sprites } = scene;
+  const { pen } = scene;
   const { shape } = zone;
   if (shape.type !== 'circle') return;
+  const { radius } = shape;
   const at = between(zone, scene.alpha);
   const progress = Math.min(1, Math.max(0, 1 - zone.life / zone.lifeTotal));
-  const grow = 0.45 + 0.55 * Math.sqrt(progress);
-  const radius = Math.round(shape.radius);
-  pen.globalAlpha = (1 - progress) * (scene.settings.reducedEffects ? 0.5 : 0.95);
-  pen.save();
-  pen.translate(at.x, at.y);
-  pen.scale(grow, grow);
-  stamp(pen, sprites, `blast:${radius}`, radius * 2 + 12, (brush) => {
-    brush.fillStyle = COLOR.mineWash;
-    brush.strokeStyle = COLOR.mine;
-    brush.lineWidth = 3;
-    spikes(brush, radius, 0.72, 11, 13, 0.08);
-    brush.globalAlpha = 0.6;
-    brush.fill();
-    brush.globalAlpha = 1;
-    brush.stroke();
-  });
-  pen.restore();
+  const calm = scene.settings.reducedEffects;
+  const strength = (1 - progress) * (calm ? 0.5 : 1);
+  pen.globalAlpha = 0.6 * strength;
+  pen.fillStyle = COLOR.mineWash;
+  disc(pen, at.x, at.y, radius);
+  pen.fill();
+  const spread = 0.4 + 0.6 * Math.sqrt(progress);
+  const thick = 1.5 + Math.min(8, radius * 0.12) * (1 - progress);
+  pen.globalAlpha = 0.95 * strength;
+  pen.strokeStyle = COLOR.mine;
+  pen.lineWidth = thick;
+  // 선의 바깥 끝이 피해 반지름을 넘지 않는다.
+  disc(pen, at.x, at.y, Math.max(0, radius * spread - thick / 2));
+  pen.stroke();
+  if (!calm) {
+    pen.fillStyle = COLOR.mine;
+    pen.beginPath();
+    for (let dot = 0; dot < BLAST_DOTS; dot += 1) {
+      const angle = ((dot + jitter(zone.id + dot) * 0.3) / BLAST_DOTS) * TURN;
+      const reach = radius * spread * (0.72 + jitter(dot + 5) * 0.08);
+      const size = 1.5 + Math.min(4, radius * 0.045) * (1 - progress);
+      const [x, y] = [at.x + Math.cos(angle) * reach, at.y + Math.sin(angle) * reach];
+      pen.moveTo(x + size, y);
+      pen.arc(x, y, size, 0, TURN);
+    }
+    pen.fill();
+  }
   pen.globalAlpha = 1;
 }
 
