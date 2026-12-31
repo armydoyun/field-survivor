@@ -60,7 +60,7 @@ export async function evolutions(driver) {
     ];
   });
   await press('Escape');
-  check('완성형 카드', (await page.locator('.card.evolve canvas').count()) === 2);
+  check('완성형 카드', (await page.locator('.card.evolve canvas:not(.pen)').count()) === 2);
   await shootBoth('13-four-cards');
   await press('3');
 }

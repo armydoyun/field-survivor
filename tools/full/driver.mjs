@@ -39,15 +39,19 @@ export async function createDriver(browser, shots) {
       await page.setViewportSize(SMALL);
       await driver.frames(2);
     },
-    /** 화면의 요소가 창을 벗어나면 실패다. */
+    /** 화면의 요소가 창을 벗어나면 실패다. 펜 그림의 빈 둘레는 빼고, 버튼은 초점 선(7px)까지 본다. */
     async whole(name) {
       const cut = await page.evaluate(
         () =>
-          [...document.querySelectorAll('.screen, .screen *')].filter((item) => {
+          [...document.querySelectorAll('.screen, .screen :not(.pen)')].filter((item) => {
+            const more = item.tagName === 'BUTTON' ? 6 : -1;
             const { top, left, right, bottom, width } = item.getBoundingClientRect();
             return (
               width > 0 &&
-              (top < -1 || left < -1 || right > innerWidth + 1 || bottom > innerHeight + 1)
+              (top < more ||
+                left < more ||
+                right > innerWidth - more ||
+                bottom > innerHeight - more)
             );
           }).length,
       );

@@ -1,0 +1,58 @@
+/* 펜으로 그은 테 · 칠 · 표시가 놓이는 자리와 색. 그림은 penned.ts가 입힌다. */
+
+/* 이미 자리를 정한 것(absolute)은 그대로 둔다. */
+:where(.penned) {
+  position: relative;
+}
+
+.penned {
+  --pen: var(--ink);
+  isolation: isolate;
+}
+
+/* 글 뒤, 바탕색 앞 */
+.pen {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.pen-focus {
+  display: none;
+}
+
+.penned:focus-visible > .pen-focus {
+  display: block;
+}
+
+/* 초점은 펜으로 긋는다. 색을 바꿔 보는 환경(고대비)에서만 이 테가 보인다. */
+.penned:focus-visible {
+  outline-color: transparent;
+}
+
+.stamp-toast,
+.coach,
+.coach-line,
+.card.evolve,
+.ring {
+  --pen: var(--mine);
+}
+
+.line.off,
+.line.locked,
+.stamp-card:not(.stamped) {
+  --pen: #a89f8a;
+}
+
+.ink-dot,
+.ink-goal i {
+  --pen: var(--dot);
+}
+
+.bar i {
+  --pen: #ddd7c8;
+}
+
+.bar.on i {
+  --pen: var(--ink);
+}

@@ -235,5 +235,7 @@ U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tool
 | --- | --- |
 | `MakeIcon` (`ui/view.ts`) | `(choice, size) => HTMLElement`. `createUi`가 받는 `Art`의 `icon`. 가진 것도 선택지 모양으로 부른다(완성형은 `evolve`) |
 | `createIcons()` (`render/icons/index.ts`) | `make`가 `MakeIcon`이다. `resize(scale)`은 `renderer.resize`와 같은 값을 받아 이미 띄운 아이콘도 다시 그린다 |
+| `Art.pen` (`ui/view.ts`) | `(canvas, { shape, width, height, color, seed }) => void`. `render/chrome/`의 `draw`다. `ui/penned.ts`가 요소의 크기가 정해지거나 바뀔 때 부른다. `resize(scale)`은 아이콘과 같다 |
+| `Art.grain` (`ui/view.ts`) | 종이 결 그림의 주소와 한 장의 크기. CSS의 `--grain`이 된다 |
 | `Art.title` (`ui/view.ts`) | `(settings) => HTMLElement`. `render/title-demo.ts`의 `open`이다. 부를 때마다 처음부터 다시 시작한다. `advance(dt)`는 `main.ts`가 `game.titleShown`이고 창이 보일 때만 부른다 |
 | 그림 | 48×48 칸(가운데가 0)의 SVG 경로를 겹친 자료. 선 굵기는 `index.ts`가 크기에 맞춰 하나로 정한다. 빨강(위험)과 초록(경험치)은 쓰지 않는다 |

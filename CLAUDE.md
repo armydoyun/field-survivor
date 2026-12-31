@@ -48,7 +48,8 @@
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
 - **화면 하나**: `src/ui/screens/`의 그 이름. 화면에 넘길 값은 `src/ui/view.ts` + `src/app/screen-data.ts`, 버튼의 동작은 `src/app/game.ts`
 - **키**: 메뉴와 단축키 `src/app/shortcuts.ts`, 이동 `src/app/keyboard.ts`
-- **동그라미 선택지의 모양**: `src/ui/options.ts` · `src/ui/options.css`
+- **동그라미 선택지의 모양**: `src/ui/options.ts` · `src/ui/options.css`, 그림 `src/render/chrome/marks.ts`
+- **테 · 버튼의 칠 · 초점**: 무엇에 입히나 `src/ui/penned.ts`, 색 `src/ui/penned.css`, 그림 `src/render/chrome/frame.ts`
 - **설정 한 칸**: `src/data/settings.ts` → 읽기 `src/app/profile-parse.ts` → 바꾸기 `src/app/adjust-setting.ts` → `src/ui/screens/settings.ts`
 - **저장되는 기록의 새 칸**: `src/app/profile.ts` → `src/app/profile-parse.ts`. 정산 `src/app/payout.ts`, 이어하기 `src/app/saved-run.ts` · `src/app/archive.ts`
 
@@ -105,23 +106,27 @@
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결
 - `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표
 - `hazards.ts` 적의 위험(예고 · 웅덩이 · 칼날) · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
-- `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕
+- `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 모눈을 한 장 구워 잇는다) · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림
 - `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
-- `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관
+- `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
 
 ### `src/render/icons/` — 카드와 HUD의 아이콘
 
 - `index.ts` 선택지 → 그림, 해상도 · `layers.ts` 겹과 칠하는 도구 · `weapons.ts` 무기 · `evolutions.ts` 완성형 · `passives.ts` 도구 · `rests.ts` 회복 · 골드
 
+### `src/render/chrome/` — 화면의 버튼 · 카드 · 선택지에 입히는 펜 그림
+
+- `index.ts` 입구와 둘레 여유 · `frame.ts` 두 번 덧그은 테 · 칠한 면 · 초점 · `marks.ts` 동그라미 · 색 점 · 음량 막대
+
 ### `src/ui/` — DOM 화면
 
-- `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `cards.ts` 레벨업 선택지를 글로 · `options.ts` 동그라미 치는 선택지(설정 · 덧칠)
+- `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `cards.ts` 레벨업 선택지를 글로 · `options.ts` 동그라미 치는 선택지(설정 · 덧칠) · `penned.ts` 무엇에 어떤 펜 그림을 입히나
 - `hud.ts` 판 도중의 정보 · `loadout.ts` 왼쪽 위의 가진 것(그림과 레벨 점) · `boss-bars.ts` 보스 체력 띠 · `toast.ts` 알림
 - `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 캐릭터 · 덧칠 · `screens/upgrade.ts` 영구 강화
 - `screens/settings.ts` · `screens/stamps.ts` 도장첩
 - `screens/choice.ts` 레벨업 · `screens/pause.ts` · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구
-- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조 · `options.css` 동그라미 · 음량 막대
+- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조 · `options.css` 동그라미 · 음량 막대 · `penned.css` 펜 그림의 자리와 색
 
 ### `src/audio/` — 이벤트를 소리로
 

@@ -86,8 +86,6 @@
   gap: 4px;
   min-width: 170px;
   padding: 10px 16px;
-  border: var(--edge);
-  box-shadow: var(--lift);
   border-radius: 8px;
   background: var(--bright);
   font-size: 15px;
@@ -97,10 +95,6 @@
 .toast small {
   color: var(--soft);
   font-size: 13px;
-}
-
-.stamp-toast {
-  border-color: var(--mine);
 }
 
 .keys {
@@ -117,7 +111,6 @@
   bottom: 60px;
   transform: translateX(-50%);
   padding: 10px 18px;
-  border: 1.5px solid var(--mine);
   border-radius: 8px;
   background: var(--bright);
   font-size: 17px;

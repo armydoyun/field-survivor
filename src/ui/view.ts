@@ -20,9 +20,21 @@ export type ScreenName =
 /** 선택지의 그림을 size(논리 px) 크기로 만들어 준다. app이 render의 것을 넘긴다. */
 export type MakeIcon = (choice: Choice, size: number) => HTMLElement;
 
+/** 요소에 입히는 펜 그림의 모양. render/chrome/이 그린다. */
+export type PenShape = 'frame' | 'filled' | 'bold' | 'faint' | 'focus' | 'ring' | 'dot' | 'bar';
+
+/** width × height(논리 px)인 요소에 맞는 그림을 canvas에 그리고, 요소의 한가운데에 오게 자리를 잡는다. */
+export type DrawPen = (
+  canvas: HTMLCanvasElement,
+  drawing: { shape: PenShape; width: number; height: number; color: string; seed: number },
+) => void;
+
 /** render가 그려 주는 그림. ui는 놓을 자리만 정한다. */
 export interface Art {
   icon: MakeIcon;
+  pen: DrawPen;
+  /** 이어 붙이는 종이 결 그림의 주소와 한 장의 크기(px) */
+  grain: { url: string; size: number };
   /** 제목 화면의 그림을 처음부터 다시 시작해 돌려준다. */
   title(settings: Readonly<Settings>): HTMLElement;
 }

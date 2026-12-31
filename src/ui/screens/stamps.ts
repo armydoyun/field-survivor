@@ -19,7 +19,7 @@ function stampCard({ name, text }: (typeof STAMPS)[number], stamped: boolean): H
 function inkLine(count: number): HTMLElement {
   const items = INKS.filter((ink) => ink.stamps > 0).map((ink) => {
     const dot = h('i');
-    dot.style.background = ink.color;
+    dot.style.setProperty('--dot', ink.color);
     const open = count >= ink.stamps;
     const label = open
       ? `${ink.name} 선 (설정에서 고르기)`

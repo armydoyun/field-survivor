@@ -3,6 +3,7 @@ import type { Settings } from '../data/settings.ts';
 import type { CharacterId, GuideId } from '../data/schema.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { createHud } from './hud.ts';
+import { createPenned } from './penned.ts';
 import { discardScreen } from './screens/discard.ts';
 import { selectScreen } from './screens/select.ts';
 import { settingsScreen } from './screens/settings.ts';
@@ -49,7 +50,12 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art)
   let screen: HTMLElement | null = null;
   let current: ScreenName | null = null;
 
+  const pen = createPenned(art.pen);
+
+  stage.style.setProperty('--grain', `url(${art.grain.url})`);
+  stage.style.setProperty('--grain-size', `${art.grain.size}px`);
   stage.append(hud.root);
+  pen(hud.root);
   return {
     show(name: ScreenName, data: ScreenData): void {
       // 같은 화면을 다시 그릴 때(구매, 설정 변경)는 초점이 있던 자리를 지킨다.
@@ -67,6 +73,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art)
       // 새로 온 화면만 서서히 나타난다. 새로고침처럼 같은 화면을 다시 그릴 때는 바탕이 깜빡이지 않는다.
       screen.classList.toggle('arriving', arriving);
       screen.classList.toggle('calm', data.settings.reducedEffects);
+      pen(screen);
       stage.append(screen);
       const target = buttons(screen)[focused] ?? screen.querySelector('[data-autofocus]');
       (target as HTMLElement | null)?.focus();
@@ -94,6 +101,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art)
     },
     notify(events: readonly GameEvent[], state: Readonly<GameState>): void {
       hud.notify(events, state);
+      if (events.length > 0) pen(hud.root);
     },
     update(
       state: Readonly<GameState>,

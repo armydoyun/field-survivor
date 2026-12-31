@@ -1,5 +1,6 @@
 /** 시작점. 화면 · 소리 · 입력 · 저장을 만들어 Game에 잇고 프레임을 돌린다. */
 import { createAudio } from '../audio/index.ts';
+import { createChrome } from '../render/chrome/index.ts';
 import { createIcons } from '../render/icons/index.ts';
 import { createRenderer } from '../render/index.ts';
 import { createTitleDemo } from '../render/title-demo.ts';
@@ -26,10 +27,16 @@ function main(): void {
   const stage = byId('stage');
   const renderer = createRenderer(canvas);
   const icons = createIcons();
+  const chrome = createChrome();
   const titleDemo = createTitleDemo();
   const audio: AudioPort = createAudio();
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
-  const ui: Ui = createUi(stage, () => game, { icon: icons.make, title: titleDemo.open });
+  const ui: Ui = createUi(stage, () => game, {
+    icon: icons.make,
+    pen: chrome.draw,
+    grain: chrome.grain,
+    title: titleDemo.open,
+  });
   const game: Game = new Game({
     renderer,
     audio,
@@ -63,6 +70,7 @@ function main(): void {
   fitStage(canvas, stage, (scale) => {
     renderer.resize(scale);
     icons.resize(scale);
+    chrome.resize(scale);
     titleDemo.resize(scale);
   });
   game.openTitle();

@@ -35,7 +35,7 @@ function inkOptions(stamps: number): Option[] {
   return INKS.map(({ name, color, stamps: needed }) => {
     const dot = h('i', { class: 'ink-dot' });
     const locked = needed > stamps;
-    if (!locked) dot.style.background = color;
+    if (!locked) dot.style.setProperty('--dot', color);
     return { face: dot, name: locked ? `${name} (잠김)` : name, locked };
   });
 }

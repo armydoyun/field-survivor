@@ -82,6 +82,25 @@ function sheetFor(
   return keep(cache, key, () => bake({ key, size, paint }, cache.scale));
 }
 
+/** 이어 붙이는 불투명한 바탕 한 장. (0, 0)이 왼쪽 위다. 픽셀이 모자라 틈이 생기지 않게 1px 넉넉하다. */
+export function tileOf(
+  cache: SpriteCache,
+  key: string,
+  size: number,
+  paint: (pen: Pen) => void,
+): HTMLCanvasElement | undefined {
+  return keep(cache, key, () => {
+    const image = document.createElement('canvas');
+    image.width = Math.ceil(size * cache.scale) + 1;
+    image.height = image.width;
+    const brush = image.getContext('2d', { alpha: false });
+    if (!brush) return undefined;
+    brush.scale(cache.scale, cache.scale);
+    paint(brush);
+    return { image, size };
+  })?.image;
+}
+
 /** 구울 그림 하나 */
 export interface Drawn {
   key: string;
