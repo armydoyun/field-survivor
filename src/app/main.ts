@@ -6,6 +6,7 @@ import { createRenderer } from '../render/index.ts';
 import { createTitleDemo } from '../render/title-demo.ts';
 import { createUi } from '../ui/index.ts';
 import type { Ui } from '../ui/index.ts';
+import { readDebug } from './debug.ts';
 import { createDisguise } from './disguise.ts';
 import { Game } from './game.ts';
 import { createKeyboard } from './keyboard.ts';
@@ -59,6 +60,7 @@ function runFrames(game: Game, ui: Ui, titleDemo: TitleDemo): void {
 }
 
 function main(): void {
+  const debug = readDebug(location.hash);
   const touch = isTouchDevice();
   if (touch) prepareTouch();
   const canvas = byId<HTMLCanvasElement>('paper');
@@ -93,6 +95,7 @@ function main(): void {
     pointer,
     store: openStore(browserStorage()),
     touch,
+    stage: debug.stage,
   });
   const disguise = createDisguise(byId('cover'), byId('game'));
 
@@ -117,7 +120,7 @@ function main(): void {
   if (touch) watchPortrait(byId('rotate'), leave);
 
   // 자동 점검 도구가 상태를 읽는 창구. 주소 끝에 #debug를 붙였을 때만 연다.
-  if (location.hash === '#debug') Object.assign(window, { marginRun: () => game.run });
+  if (debug.open) Object.assign(window, { marginRun: () => game.run });
 
   runFrames(game, ui, titleDemo);
 }

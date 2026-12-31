@@ -36,12 +36,14 @@ npm run check   # 타입 + lint + 형식 + 테스트 + 빌드
 | 도구                                 | 하는 일                                                                                                    |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | `npm run sim -- 12 20`               | 봇 자동 플레이(판 수, 최대 분). `loop` · `kite` · `god` · `meta`                                           |
+| `npm run sim -- stage=staff`         | 2지면 '오선지'에서. 다른 인자와 함께 쓴다                                                                  |
 | `npm run sim -- weapons`             | 무기를 하나만 들었을 때의 힘                                                                               |
 | `npm run sim -- wraps`               | 보스마다 감싸기가 얼마나 되는지(손의 솜씨 셋)                                                              |
 | `npm run play -- 180 test-results/p` | 빌드한 파일을 Chromium에서 실제 키로 진행. Playwright 필요                                                 |
 | `npm run first -- 6`                 | 첫 올가미 처치와 첫 레벨업까지 걸리는 시간. Playwright 필요                                                |
 | `npm run full`                       | 처음 한 판(보스 셋 · 구매) → 완성형 16 → 덧칠 · 감싸기 · 도장 · 이어하기를 빨리 돌려 점검. Playwright 필요 |
 | `node tools/look.mjs`                | 모든 그림 · 소리 점검과 그리기 시간. Playwright 필요                                                       |
+| `deploy/index.html#debug=staff`      | 새 판이 2지면 '오선지'에서 시작한다(아직 공개 전). 그 밖에는 `#debug`와 같다                               |
 | `deploy/index.html#debug`            | 콘솔에서 `marginRun()`으로 지금 판의 상태를 읽는다                                                         |
 
 ## 문서

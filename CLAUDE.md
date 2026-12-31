@@ -17,7 +17,7 @@
 - `npm run check` — 타입 + lint + 형식 + 시험 + 빌드. 커밋 전에 돌린다. CI도 이것이다.
 - `npm test` — 시험만. 하나만: `node --experimental-strip-types --test tests/loop.test.ts`
 - `npm run full` — 빌드한 파일로 한 판 전체를 Chromium에서 점검(Playwright 필요).
-- `npm run sim -- 4 15` — 봇 자동 플레이(`tier=3`처럼 덧칠 단계도 준다). 균형을 보거나 동작이 그대로인지 비교할 때. 무기 하나씩은 `weapons`, 감싸기 성공률은 `wraps`, 도구 하나의 힘은 `with=echo`. 나머지는 `README.md`.
+- `npm run sim -- 4 15` — 봇 자동 플레이(`tier=3`처럼 덧칠 단계도, `stage=staff`처럼 지면도 준다). 균형을 보거나 동작이 그대로인지 비교할 때. 무기 하나씩은 `weapons`, 감싸기 성공률은 `wraps`, 도구 하나의 힘은 `with=echo`. 나머지는 `README.md`.
 
 ## 지킬 것
 
@@ -46,6 +46,7 @@
 - **큰 글자의 글을 바꿀 때**: 새 글자가 있으면 `tools/font.mjs`에 더하고 `node tools/font.mjs`(글꼴 다시 받기). 어디에 쓰나 `src/ui/lettering.css` · 전장은 `src/render/float-text.ts`
 - **흔들리는 그림(라인 보일)**: 화면 `src/ui/penned.ts` · `src/ui/penned.css`, 내 점 `src/render/player.ts`, 적 `src/render/enemies.ts`
 - **선 색**: 색 `src/data/inks.ts` → 농도 `src/render/ink.ts`, 고르기 `src/ui/screens/settings.ts`
+- **지면**: 웨이브 · 사건 · 바탕 · 최종 보스는 `src/data/stages/`의 그 지면 파일 하나. 새 지면은 id(`src/data/schema/ids.ts`) + 파일 + `stages/index.ts` 한 줄, 새 바탕은 `src/render/paper-staff.ts`처럼 파일 하나 + `src/render/paper.ts` 한 줄. 공개 전에는 주소 끝의 `#debug=staff`로 들어간다(`src/app/debug.ts`)
 - **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts`, 예고 그림 `src/render/hazards.ts` · `src/render/dash-warning.ts`
 - **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts`(갈래별 파일) → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
@@ -64,10 +65,10 @@
 
 ### `src/data/` — 수치와 글. 로직 없음
 
-- `schema.ts` 표 모양의 입구(다른 곳은 이것만 import) · `schema/ids.ts` 모든 id · `schema/weapons.ts` · `schema/growth.ts` 배율 · 도구 · 캐릭터 · 강화 · `schema/foes.ts` · `schema/waves.ts` · `schema/tiers.ts` · `schema/stamps.ts`
+- `schema.ts` 표 모양의 입구(다른 곳은 이것만 import) · `schema/ids.ts` 모든 id · `schema/weapons.ts` · `schema/growth.ts` 배율 · 도구 · 캐릭터 · 강화 · `schema/foes.ts` · `schema/waves.ts` · `schema/stages.ts` 지면 · `schema/tiers.ts` · `schema/stamps.ts`
 - `weapons.ts` 무기의 레벨별 · 완성형 수치 · `weapon-rules.ts` 카드에 안 보이는 무기 상수
 - `enemies.ts` · `bosses.ts`(감싸기 수치 포함)
-- `stages/grid.ts` 1지면 '모눈': 언제 무엇이 나오는가
+- 지면(언제 무엇이 나오는가 · 바탕 · 최종 보스): `stages/index.ts` 목록 · `stages/grid.ts` 1지면 '모눈' · `stages/staff.ts` 2지면 '오선지'
 - `passives.ts` 도구 · `characters.ts` · `meta.ts` 영구 강화 · `tiers.ts` 덧칠 · `stamps.ts` 도장 · `inks.ts` 선 색
 - `rules.ts` 플레이어 · 올가미 · 레벨업 · 등장 · 골드의 공통 수치, `RULES_VERSION`
 - `settings.ts` 설정의 칸과 초기값 · `stat-labels.ts` 수치의 화면 이름과 단위
@@ -112,7 +113,7 @@
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결
 - `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
-- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-grain.ts` 종이 결
+- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림
 - `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
@@ -144,7 +145,7 @@
 
 - `main.ts` 시작점 · `index.html` 바탕 문서 · `ports.ts` render · audio · ui에 기대하는 모양 · `viewport.ts` 창 크기
 - `game.ts` 화면 전환과 버튼의 동작 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내
-- `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기
+- `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `debug.ts` 주소 끝의 `#debug` · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기
 - 손가락 기기: `touch-device.ts` 알아보기 · 해상도 상한 · 브라우저의 끼어들기 막기 · `second-tap.ts` 둘째 손가락의 탭 · `orientation.ts` 세로 안내
 - `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산
 - `archive.ts` 저장을 바꾸는 유일한 길(두 탭) · `saved-run.ts` 하던 판의 글 · `storage.ts` localStorage · `loose-json.ts` 믿을 수 없는 값 꺼내기

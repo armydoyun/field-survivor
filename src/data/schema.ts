@@ -7,6 +7,7 @@
 export type * from './schema/foes.ts';
 export type * from './schema/growth.ts';
 export type * from './schema/ids.ts';
+export type * from './schema/stages.ts';
 export type * from './schema/stamps.ts';
 export type * from './schema/tiers.ts';
 export type * from './schema/waves.ts';

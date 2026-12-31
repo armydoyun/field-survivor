@@ -12,6 +12,7 @@ import type {
   PickupKind,
   Shape,
   Shot,
+  StageId,
   WeaponId,
   Zone,
 } from '../../src/sim/types.ts';
@@ -27,8 +28,8 @@ const RADIUS: Record<string, number> = {
   smudge: 22,
 };
 
-export function emptyState(): GameState {
-  const state = createRun({ seed: 1, characterId: 'clerk', meta: {} });
+export function emptyState(stage: StageId = 'grid'): GameState {
+  const state = createRun({ seed: 1, characterId: 'clerk', meta: {}, stage });
   state.enemies = [];
   state.weapons = [];
   state.pickups = [];

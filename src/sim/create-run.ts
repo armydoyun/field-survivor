@@ -59,7 +59,7 @@ function createStats(): RunStats {
 export function createRun(config: RunConfig): GameState {
   const mods = computeMods(config, []);
   const state: GameState = {
-    config: { tier: 0, stamps: [], ...config },
+    config: { tier: 0, stage: 'grid', stamps: [], ...config },
     time: 0,
     status: 'running',
     rng: config.seed >>> 0,

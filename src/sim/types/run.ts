@@ -4,6 +4,7 @@ import type {
   CharacterId,
   MetaId,
   Modifiers,
+  StageId,
   StampId,
   WeaponId,
   WrapId,
@@ -27,6 +28,8 @@ export interface RunConfig {
   meta: Partial<Record<MetaId, number>>;
   /** 덧칠 단계. 0(적지 않음)은 덧칠 없음 */
   tier?: number;
+  /** 지면. 적지 않으면 1지면 '모눈' */
+  stage?: StageId;
   /** 이미 가진 도장. 이 판에서 다시 알리지 않는다. */
   stamps?: readonly StampId[];
 }
@@ -67,7 +70,7 @@ export interface GameState {
 export interface Director {
   /** 쌓인 등장량. 1이 넘을 때마다 하나 나온다. */
   debt: number;
-  /** 다음에 일어날 WaveEventData의 순번 */
+  /** 이 지면의 사건 가운데 다음에 일어날 것의 순번 */
   nextEvent: number;
 }
 

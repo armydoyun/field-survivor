@@ -1,5 +1,6 @@
 /** app이 render · audio · ui에 기대하는 모양. 시험은 이 모양의 가짜를 끼운다. */
 import type { Settings } from '../data/settings.ts';
+import type { StageId } from '../data/schema.ts';
 import type { GameEvent, GameState, Input, Point } from '../sim/types.ts';
 import type { ScreenData, ScreenName } from '../ui/view.ts';
 import type { PointerControl } from './pointer.ts';
@@ -47,4 +48,6 @@ export interface GameDeps {
   store: SaveStore;
   /** 손가락 기기인가. 키 안내를 뺀다. */
   touch?: boolean;
+  /** 새 판의 지면. 고르는 화면이 생기기 전까지 #debug만 바꾼다. */
+  stage?: StageId;
 }

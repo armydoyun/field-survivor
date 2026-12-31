@@ -1,5 +1,5 @@
 /** 끝난 판 정산: 골드 · 최고 기록 · 새 도장을 기록에 더한다. 같은 판은 한 번만 받는다. */
-import type { BossId, CharacterId, StampId } from '../data/schema.ts';
+import type { BossId, CharacterId, StageId, StampId } from '../data/schema.ts';
 import { STAMP_GOLD } from '../data/stamps.ts';
 import type { Profile } from './profile.ts';
 
@@ -16,6 +16,7 @@ export interface RunSummary {
   level: number;
   character: CharacterId;
   tier: number;
+  stage: StageId;
   kills: number;
   loopBest: number;
   /** 지금 끝나면 받는 골드. 도장 몫은 들어 있지 않다. */
@@ -48,8 +49,9 @@ export function recordRun(
   records.kills = Math.max(records.kills, run.kills);
   records.loopBest = Math.max(records.loopBest, run.loopBest);
   for (const boss of run.bosses) recordBoss(profile, boss);
-  if (won) {
-    records.wins += 1;
+  if (won) records.wins += 1;
+  // 덧칠은 지면마다 따로 센다. tiers는 1지면의 것이다.
+  if (won && run.stage === 'grid') {
     profile.tiers[run.character] = Math.max(profile.tiers[run.character] ?? 0, run.tier);
   }
   return { gold: run.gold, stamps };

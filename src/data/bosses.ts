@@ -35,7 +35,6 @@ export const BOSSES: readonly BossData[] = [
     radius: 64,
     heavy: true,
     gold: 200,
-    final: true,
   },
 ];
 

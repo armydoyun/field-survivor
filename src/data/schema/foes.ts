@@ -17,6 +17,4 @@ export interface EnemyData {
 export interface BossData extends EnemyData {
   id: BossId;
   gold: number;
-  /** 이 보스를 잡으면 승리 */
-  final?: boolean;
 }

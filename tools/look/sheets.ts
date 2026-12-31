@@ -88,6 +88,15 @@ export function foeSheet(): HTMLCanvasElement {
   return annotate(render(state, [hit], 0.04), notes);
 }
 
+/** 오선지의 바탕 */
+export function staffSheet(): HTMLCanvasElement {
+  const state = emptyState('staff');
+  ['dust', 'bug', 'blot'].forEach((id, index) => {
+    state.enemies.push(foe(id, -300 + index * 300, -120), foe(id, -250 + index * 300, 90));
+  });
+  return render(state);
+}
+
 export function bossSheet(): HTMLCanvasElement {
   const state = emptyState();
   const circle = (radius: number) => ({ type: 'circle' as const, radius });
