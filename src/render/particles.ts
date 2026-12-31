@@ -9,8 +9,8 @@ export const PARTICLE_LIMIT = 600;
 /** 투명도를 이만큼의 단계로 묶어 한 번에 칠한다. */
 const SHADES = 4;
 
-/** chip 종이 조각 · crumb 지우개 똥 · spark 튀는 획 */
-export type ParticleShape = 'chip' | 'crumb' | 'spark';
+/** chip 종이 조각 · crumb 둥근 점(지우개 똥 · 튀는 잉크) */
+export type ParticleShape = 'chip' | 'crumb';
 
 export interface Particle {
   shape: ParticleShape;
@@ -91,11 +91,9 @@ function outline(pen: Pen, particle: Particle): void {
     return;
   }
   // 양 끝이 둥근 짧은 획. 많이 그리므로 호 대신 곡선 하나로 끝을 둥글린다.
-  // 튀는 획은 날아가는 방향으로 길게 눕는다.
-  const angle = shape === 'spark' ? Math.atan2(particle.vy, particle.vx) : particle.spin;
-  const long = shape === 'spark' ? size * 2.2 : size * 0.4;
-  const thick = shape === 'spark' ? size * 0.32 : size * 0.42;
-  const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
+  const long = size * 0.4;
+  const thick = size * 0.42;
+  const [ux, uy] = [Math.cos(particle.spin), Math.sin(particle.spin)];
   const [ax, ay] = [ux * long, uy * long];
   const [bx, by] = [-uy * thick, ux * thick];
   const [tipX, tipY] = [ux * (long + thick * 2), uy * (long + thick * 2)];
