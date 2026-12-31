@@ -1,5 +1,6 @@
 /** 시작점. 화면 · 소리 · 입력 · 저장을 만들어 Game에 잇고 프레임을 돌린다. */
 import { createAudio } from '../audio/index.ts';
+import { createIcons } from '../render/icons/index.ts';
 import { createRenderer } from '../render/index.ts';
 import { createUi } from '../ui/index.ts';
 import type { Ui } from '../ui/index.ts';
@@ -22,9 +23,10 @@ function main(): void {
   const canvas = byId<HTMLCanvasElement>('paper');
   const stage = byId('stage');
   const renderer = createRenderer(canvas);
+  const icons = createIcons();
   const audio: AudioPort = createAudio();
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
-  const ui: Ui = createUi(stage, () => game);
+  const ui: Ui = createUi(stage, () => game, icons.make);
   const game: Game = new Game({
     renderer,
     audio,
@@ -55,7 +57,10 @@ function main(): void {
   });
 
   unlockOnce(audio);
-  fitStage(canvas, stage, renderer.resize);
+  fitStage(canvas, stage, (scale) => {
+    renderer.resize(scale);
+    icons.resize(scale);
+  });
   game.openTitle();
 
   // 자동 점검 도구가 상태를 읽는 창구. 주소 끝에 #debug를 붙였을 때만 연다.

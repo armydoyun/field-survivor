@@ -33,7 +33,7 @@ export async function firstRun(driver) {
   await play(999, "run.status === 'choosing' && run.player.level >= 4");
   await frames(60);
   check('레벨업 카드', (await screen()) === 'choice');
-  await shoot('03-choice');
+  await shootBoth('03-choice');
   const motion = await page.evaluate(() => {
     const screen = document.querySelector('.choice');
     const names = () =>
@@ -94,7 +94,7 @@ export async function firstRun(driver) {
   await page.keyboard.press('F9');
   await frames(2);
   check('F9를 다시 누르면 일시정지로 돌아온다', (await screen()) === 'pause');
-  await shoot('06-pause');
+  await shootBoth('06-pause');
 
   await press('Escape');
   await play((await run('run.time')) + 0.5);

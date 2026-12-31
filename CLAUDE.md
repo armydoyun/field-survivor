@@ -30,7 +30,10 @@
 ## 무엇을 고치려면
 
 - 무기 · 적 · 보스 · 도구의 **수치**: `src/data/`의 `weapons.ts` · `enemies.ts` · `bosses.ts` · `passives.ts`. 공통 규칙 수치는 `rules.ts`
-- **무기 추가**: `src/data/schema/ids.ts` → `src/data/weapons.ts` → `src/sim/weapons/` 파일 + `src/sim/weapons/index.ts` → 그림 `src/render/shot-art.ts`(발사체) · `src/render/zones.ts`(범위) · `src/render/swings.ts`(휘두르기) → 소리 `src/audio/cues.ts` · `src/audio/weapon-sounds.ts`
+- **무기 추가**: `src/data/schema/ids.ts` → `src/data/weapons.ts` → `src/sim/weapons/` 파일 + `src/sim/weapons/index.ts` → 그림 `src/render/shot-art.ts`(발사체) · `src/render/zones.ts`(범위) · `src/render/swings.ts`(휘두르기) → 아이콘 `src/render/icons/weapons.ts` · 완성형 `src/render/icons/evolutions.ts` → 소리 `src/audio/cues.ts` · `src/audio/weapon-sounds.ts`
+- **도구 추가**: `src/data/schema/ids.ts` → `src/data/passives.ts` → 아이콘 `src/render/icons/passives.ts` → 새 규칙이면 쓰는 곳(아래 '올가미 도구')
+- **아이콘 모양**: `src/render/icons/`. 고친 뒤 `node tools/look.mjs`의 `icons.png`에서 카드 크기와 HUD 크기를 함께 본다
+- **레벨업 카드**: 글 `src/ui/cards.ts`, 배치 `src/ui/screens/choice.ts` · `src/ui/cards.css`
 - **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/waves.ts` → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`(피해 `loop-damage.ts`, 덤 `loop-spoils.ts`), 선 `src/sim/systems/trail.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`
 - **도장 판정**: `src/sim/systems/stamps.ts`, 이름 · 조건의 수 · 골드 `src/data/stamps.ts`
@@ -102,14 +105,18 @@
 - `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관
 
+### `src/render/icons/` — 카드와 HUD의 아이콘
+
+- `index.ts` 선택지 → 그림, 해상도 · `layers.ts` 겹과 칠하는 도구 · `weapons.ts` 무기 · `evolutions.ts` 완성형 · `passives.ts` 도구 · `rests.ts` 회복 · 골드
+
 ### `src/ui/` — DOM 화면
 
 - `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `cards.ts` 선택지를 글로
-- `hud.ts` 판 도중의 정보 · `boss-bars.ts` 보스 체력 띠 · `toast.ts` 알림
+- `hud.ts` 판 도중의 정보 · `loadout.ts` 왼쪽 위의 가진 것(그림과 레벨 점) · `boss-bars.ts` 보스 체력 띠 · `toast.ts` 알림
 - `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 캐릭터 · 덧칠 · `screens/upgrade.ts` 영구 강화
 - `screens/settings.ts` · `screens/stamps.ts` 도장첩
 - `screens/choice.ts` 레벨업 · `screens/pause.ts` · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구
-- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조
+- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조
 
 ### `src/audio/` — 이벤트를 소리로
 

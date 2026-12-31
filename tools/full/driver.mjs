@@ -28,12 +28,19 @@ export async function createDriver(browser, shots) {
       }, count),
     /** 나타나는 움직임은 끝난 모습으로 찍는다. */
     shoot: (name) => page.screenshot({ path: `${shots}/${name}.png`, animations: 'disabled' }),
-    /** 메뉴는 큰 창에서도 본다. 글자가 화면을 벗어나면 실패다. */
+    /** 메뉴와 카드는 큰 창에서도 본다. */
     async shootBoth(name) {
       await driver.shoot(name);
+      await driver.whole(name);
       await page.setViewportSize(WIDE);
       await driver.frames(2);
       await driver.shoot(`${name}-1080`);
+      await driver.whole(name);
+      await page.setViewportSize(SMALL);
+      await driver.frames(2);
+    },
+    /** 화면의 요소가 창을 벗어나면 실패다. */
+    async whole(name) {
       const cut = await page.evaluate(
         () =>
           [...document.querySelectorAll('.screen, .screen *')].filter((item) => {
@@ -44,9 +51,12 @@ export async function createDriver(browser, shots) {
             );
           }).length,
       );
-      driver.check(`1920×1080에서 잘리지 않는다: ${name}`, cut === 0, cut ? `${cut}곳` : '');
-      await page.setViewportSize(SMALL);
-      await driver.frames(2);
+      const { width, height } = page.viewportSize();
+      driver.check(
+        `${width}×${height}에서 잘리지 않는다: ${name}`,
+        cut === 0,
+        cut ? `${cut}곳` : '',
+      );
     },
     screen: () => page.evaluate(() => window.drive.screen()),
     focused: () => page.evaluate(() => document.activeElement.textContent),
