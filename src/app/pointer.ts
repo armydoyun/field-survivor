@@ -1,11 +1,11 @@
 /** 마우스 · 손가락 읽기: 누르고 있으면 그쪽으로, 짧게 누르면 그 자리까지 가는 방향을 만든다. */
-import { VIEW } from '../data/rules.ts';
 import { walkStep } from '../sim/index.ts';
 import type { GameState, Input, Point } from '../sim/types.ts';
+import { pressMouse } from './mouse-press.ts';
+import { still } from './press.ts';
+import type { Press } from './press.ts';
 import type { ToView } from './viewport.ts';
 
-/** 이보다 짧게(ms) 눌렀다 떼면 그 자리까지 걸어간다. 길게 눌렀다 떼면 그 자리에서 멈춘다. */
-const TAP = 250;
 /** 몸에서 이만큼(px)까지는 캐릭터를 누른 것이다. 손가락은 더 두껍다. */
 const BODY_MARGIN = { mouse: 8, touch: 24 } as const;
 const LEFT = 1;
@@ -28,29 +28,6 @@ export interface PointerControl {
   release(): void;
 }
 
-interface Press {
-  id: number;
-  since: number;
-  touch: boolean;
-  /** 플레이어(화면 가운데)에서 누른 곳까지 */
-  offset: Point;
-  /** 마지막으로 누르거나 끌었을 때 그 아래에 있던 세계의 자리 */
-  spot: Point;
-}
-
-const still = (): Input => ({ x: 0, y: 0 });
-
-/** 카메라는 플레이어를 따라가므로 화면 가운데가 플레이어의 자리다. 흔들림은 무시한다. */
-function aim(at: Point, { x, y }: Point): Pick<Press, 'offset' | 'spot'> {
-  const offset = { x: at.x - VIEW.width / 2, y: at.y - VIEW.height / 2 };
-  return { offset, spot: { x: x + offset.x, y: y + offset.y } };
-}
-
-function onBody({ offset, touch }: Press, run: Readonly<GameState>): boolean {
-  const margin = touch ? BODY_MARGIN.touch : BODY_MARGIN.mouse;
-  return Math.hypot(offset.x, offset.y) <= run.player.radius + margin;
-}
-
 function listen(target: EventTarget, on: Record<string, (event: PointerEvent) => void>): void {
   for (const [type, react] of Object.entries(on)) {
     target.addEventListener(type, (event) => react(event as PointerEvent));
@@ -58,9 +35,9 @@ function listen(target: EventTarget, on: Record<string, (event: PointerEvent) =>
 }
 
 export function createPointer(target: EventTarget, deps: PointerDeps): PointerControl {
-  let press: Press | null = null;
+  let press: (Press & { id: number }) | null = null;
   let goal: Point | null = null;
-  const at = ({ clientX, clientY }: PointerEvent) => deps.toView(clientX, clientY);
+  const at = ({ clientX, clientY }: PointerEvent): Point => ({ x: clientX, y: clientY });
 
   function release(): void {
     press = null;
@@ -69,9 +46,7 @@ export function createPointer(target: EventTarget, deps: PointerDeps): PointerCo
 
   function lift(): void {
     const run = deps.playing();
-    if (press && run && deps.now() - press.since < TAP && !onBody(press, run)) {
-      goal = press.spot;
-    }
+    if (press && run) goal = press.lift(run);
     press = null;
   }
 
@@ -80,8 +55,8 @@ export function createPointer(target: EventTarget, deps: PointerDeps): PointerCo
     const onButton = (event.target as Partial<Element> | null)?.closest?.('button');
     if (press || !run || event.button !== 0 || onButton) return;
     goal = null;
-    const touch = event.pointerType === 'touch';
-    press = { id: event.pointerId, since: deps.now(), touch, ...aim(at(event), run.player) };
+    const margin = event.pointerType === 'touch' ? BODY_MARGIN.touch : BODY_MARGIN.mouse;
+    press = { id: event.pointerId, ...pressMouse({ ...deps, margin }, at(event), run) };
   }
 
   function move(event: PointerEvent): void {
@@ -89,7 +64,7 @@ export function createPointer(target: EventTarget, deps: PointerDeps): PointerCo
     if (!press || !run || event.pointerId !== press.id) return;
     // 창 밖에서 떼었거나 다른 버튼을 함께 누른 채 왼쪽만 떼면 pointerup이 오지 않는다.
     if ((event.buttons & LEFT) === 0) lift();
-    else Object.assign(press, aim(at(event), run.player));
+    else press.drag(at(event), run);
   }
 
   listen(target, {
@@ -107,7 +82,7 @@ export function createPointer(target: EventTarget, deps: PointerDeps): PointerCo
     read() {
       const run = deps.playing();
       if (!run) return still();
-      if (press) return onBody(press, run) ? still() : { ...press.offset };
+      if (press) return press.read(run);
       if (!goal) return still();
       const gap = { x: goal.x - run.player.x, y: goal.y - run.player.y };
       // 한 걸음 안이면 다 온 것이다. 지나쳤다 돌아오며 떨지 않는다.
