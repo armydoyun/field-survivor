@@ -59,6 +59,20 @@ export async function firstRun(driver) {
   const cover = await page.evaluate(() => [document.title, document.getElementById('game').hidden]);
   await shoot('05-cover');
   check('F9: 화면과 탭 제목이 바뀐다', cover[1] === true && !cover[0].includes('여백'), cover[0]);
+  const blank = await page.evaluate(() => {
+    const cover = document.getElementById('cover');
+    const box = cover.getBoundingClientRect();
+    const page = document.documentElement;
+    return (
+      document.body.innerText.trim() === '' &&
+      cover.childNodes.length === 0 &&
+      getComputedStyle(cover).backgroundColor === 'rgb(255, 255, 255)' &&
+      box.width === window.innerWidth &&
+      box.height === window.innerHeight &&
+      page.scrollHeight <= window.innerHeight
+    );
+  });
+  check('F9: 글자도 스크롤도 없는 흰 화면이다', blank);
   check('F9: 시간이 멈춘다', (await run('run.time')) === before);
   await page.keyboard.press('F9');
   await frames(2);
