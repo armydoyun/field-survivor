@@ -17,6 +17,9 @@ import {
   zone,
 } from './state.ts';
 
+/** 가장 많이 그리는 설정으로 잰다. */
+const SETTINGS = { ...DEFAULT_SETTINGS, allNumbers: true };
+
 const IDS = ['dust', 'dust', 'dust', 'bug', 'clip', 'blot', 'pin', 'smudge'];
 /** 정예 둘 · 보스 둘을 뺀 일반 적의 수 */
 const NORMAL = SPAWN.eventCap - 4;
@@ -124,9 +127,9 @@ export function showCrowd(width: number, height: number) {
   let tick = 0;
   const frame = () => {
     tick += 1;
-    renderer.consume(busyEvents(state, tick), state, DEFAULT_SETTINGS);
+    renderer.consume(busyEvents(state, tick), state, SETTINGS);
     renderer.advance(1 / 60);
-    renderer.draw(state, 1, DEFAULT_SETTINGS);
+    renderer.draw(state, 1, SETTINGS);
   };
   return { canvas, renderer, state, frame };
 }

@@ -34,6 +34,7 @@
 - **도구 추가**: `src/data/schema/ids.ts` → `src/data/passives.ts` → 아이콘 `src/render/icons/passives.ts` → 새 규칙이면 쓰는 곳(아래 '올가미 도구')
 - **아이콘 모양**: `src/render/icons/`. 고친 뒤 `node tools/look.mjs`의 `icons.png`에서 카드 크기와 HUD 크기를 함께 본다
 - **레벨업 카드**: 글 `src/ui/cards.ts`, 배치 `src/ui/screens/choice.ts` · `src/ui/cards.css`
+- **제목 화면의 그림**: `src/render/title-demo.ts`, 자리와 글 `src/ui/screens/title.ts`
 - **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/waves.ts` → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`(피해 `loop-damage.ts`, 덤 `loop-spoils.ts`), 선 `src/sim/systems/trail.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`
 - **도장 판정**: `src/sim/systems/stamps.ts`, 이름 · 조건의 수 · 골드 `src/data/stamps.ts`
@@ -102,6 +103,7 @@
 - `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표
 - `hazards.ts` 적의 위험(예고 · 웅덩이 · 칼날) · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
 - `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕
+- `title-demo.ts` 제목 화면의 반복 그림
 - `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관
 

@@ -8,7 +8,10 @@ export interface Settings {
   /** 0 ~ 1 */
   volume: number;
   shake: boolean;
+  /** 피해 숫자를 띄운다. allNumbers가 꺼져 있으면 정예와 보스에게만 */
   damageNumbers: boolean;
+  /** 모든 적에게 띄운다(1.2에서 더한 칸). */
+  allNumbers: boolean;
   reducedEffects: boolean;
   /** 내 선의 색. 도장을 모으면 풀린다(data/inks.ts). */
   ink: InkId;
@@ -19,6 +22,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   volume: 0.6,
   shake: true,
   damageNumbers: true,
+  allNumbers: false,
   reducedEffects: false,
   ink: 'blue',
 };

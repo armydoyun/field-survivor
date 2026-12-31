@@ -59,12 +59,14 @@ h2 {
 .primary,
 .plain {
   padding: 12px 28px;
-  border: 2px solid var(--ink);
+  border: var(--edge);
+  box-shadow: var(--lift);
   border-radius: 8px;
   font-weight: 700;
 }
 
 .primary {
+  border-color: var(--ink);
   background: var(--ink);
   color: var(--bright);
 }
@@ -83,7 +85,8 @@ h2 {
   grid-template-columns: auto auto;
   gap: 8px 28px;
   padding: 18px 28px;
-  border: 1.5px solid var(--line);
+  border: var(--edge);
+  box-shadow: var(--lift);
   border-radius: 8px;
   background: var(--bright);
   text-align: left;

@@ -3,7 +3,7 @@ import { MODIFIER_LABELS, STAT_LABELS } from '../data/stat-labels.ts';
 import type { Label } from '../data/stat-labels.ts';
 import { passiveBonus, passiveData } from '../data/passives.ts';
 import type { ModifierId, StatId } from '../data/schema.ts';
-import { weaponData } from '../data/weapons.ts';
+import { THROUGH, weaponData } from '../data/weapons.ts';
 import { levelStats } from '../sim/index.ts';
 import type { Choice, PassiveId, WeaponId, WeaponStats } from '../sim/types.ts';
 
@@ -19,6 +19,8 @@ export interface CardText {
 
 /** 처음 얻는 무기의 카드에 보이는 칸 */
 const FIRST_STATS: readonly StatId[] = ['damage', 'interval', 'radius'];
+/** 완성형의 카드에 적는 수치의 수. 나머지 특징은 설명이 말한다. */
+const EVOLVE_STATS = 3;
 
 function round(value: number): string {
   return String(Math.round(value * 100) / 100);
@@ -38,15 +40,20 @@ export function formatBonus(value: number, unit: Label['unit']): string {
     : `+${formatValue(value, unit)}`;
 }
 
-function statChanges(before: WeaponStats, after: WeaponStats): string {
+function statText(key: StatId, value: number, unit: Label['unit']): string {
+  return key === 'pierce' && value >= THROUGH ? '끝까지' : formatValue(value, unit);
+}
+
+/** 바뀌는 칸을 STAT_LABELS의 순서(중요한 것부터)로 limit개까지 적는다. */
+function statChanges(before: WeaponStats, after: WeaponStats, limit = Infinity): string {
   const parts: string[] = [];
   for (const key of Object.keys(STAT_LABELS) as StatId[]) {
     const label = STAT_LABELS[key];
     if (!label || before[key] === after[key]) continue;
-    const from = formatValue(before[key], label.unit);
-    parts.push(`${label.name} ${from} → ${formatValue(after[key], label.unit)}`);
+    const from = statText(key, before[key], label.unit);
+    parts.push(`${label.name} ${from} → ${statText(key, after[key], label.unit)}`);
   }
-  return parts.join(' · ');
+  return parts.slice(0, limit).join(' · ');
 }
 
 function weaponCard(id: WeaponId, level: number): CardText {
@@ -84,7 +91,7 @@ function evolveCard(id: WeaponId, branch: 'A' | 'B'): CardText {
   const evolution = data.evolutions?.[branch];
   if (!evolution) throw new Error(`완성형 데이터가 없다: ${id} ${branch}`);
   const before = levelStats(data, data.levels.length);
-  const change = statChanges(before, { ...before, ...evolution.stats });
+  const change = statChanges(before, { ...before, ...evolution.stats }, EVOLVE_STATS);
   return { badge: `${data.name} 완성형`, title: evolution.name, change, text: evolution.text };
 }
 

@@ -2,7 +2,7 @@
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { addAttack } from './attack-events.ts';
-import { addFire, addHit, addKill, isLoopDamage } from './combat-events.ts';
+import { addFire, addHit, addKill, bigFoes, isLoopDamage, showsNumber } from './combat-events.ts';
 import type { Effects } from './effects.ts';
 import { inkOf } from './ink.ts';
 import { addEcho, addErase, addLoop } from './loop-events.ts';
@@ -23,6 +23,7 @@ export function consumeEvents(
   for (const event of events) {
     if (event.type === 'kill' && isLoopDamage(event.source)) erased.add(event.target);
   }
+  const big = bigFoes(events, state);
   for (const event of events) {
     if (event.type === 'loop') addLoop(fx, event, events, ink, calm);
     else if (event.type === 'echo') addEcho(fx, event, events, ink, calm);
@@ -32,7 +33,8 @@ export function consumeEvents(
     else if (event.type === 'hit') {
       fx.flashes.set(event.target, FLASH_TIME);
       // 올가미로 지운 적은 '몇 지움'이 대신 말한다. 버틴 적의 숫자만 띄운다.
-      if (!erased.has(event.target)) addHit(fx, event, settings, ink);
+      const shown = !erased.has(event.target) && showsNumber(settings, big.has(event.target));
+      if (shown) addHit(fx, event, ink);
     } else if (event.type === 'kill') addKill(fx, event, calm);
     else if (event.type === 'fire') addFire(fx, event, state);
     else addMoment(fx, event, state);

@@ -1,6 +1,7 @@
 /** 기록의 읽기 · 구매 · 해금 · 정산. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { adjustSetting } from '../src/app/adjust-setting.ts';
 import { allowedTier, isUnlocked, maxTier, unlockedInks } from '../src/app/unlocks.ts';
 import { buy, priceOf } from '../src/app/shop.ts';
 import { defaultProfile } from '../src/app/profile.ts';
@@ -164,7 +165,7 @@ test('1.0의 저장을 그대로 읽고, 새 칸은 이미 해 본 사람에 맞
   const { gold, upgrades, bosses, records, character, settings } = profile;
   assert.deepEqual(
     { version: 1, gold, upgrades, bosses, records, character, settings },
-    { ...FIRST_SAVE, settings: { ...FIRST_SAVE.settings, ink: INKS[0].id } },
+    { ...FIRST_SAVE, settings: { ...FIRST_SAVE.settings, allNumbers: false, ink: INKS[0].id } },
   );
   // 1.0은 누구로 이겼는지 적지 않았다. 풀린 캐릭터는 모두 다음 단계를 고를 수 있다.
   assert.deepEqual(profile.tiers, { clerk: 0, drafter: 0 });
@@ -173,6 +174,23 @@ test('1.0의 저장을 그대로 읽고, 새 칸은 이미 해 본 사람에 맞
   assert.equal(profile.guides.length, 3);
   store.save(profile);
   assert.deepEqual(openStore(storage).load(), profile);
+});
+
+test('피해 숫자를 켜 둔 예전 저장은 큰 적만이 되고, 전부는 저장된다', () => {
+  const settings = { ...FIRST_SAVE.settings, damageNumbers: true };
+  const { storage } = memory({ [SAVE_KEY]: JSON.stringify({ ...FIRST_SAVE, settings }) });
+  const store = openStore(storage);
+  const profile = store.load();
+  const numbers = () => [profile.settings.damageNumbers, profile.settings.allNumbers];
+  assert.deepEqual(numbers(), [true, false]);
+  adjustSetting(profile, 'damageNumbers', 1);
+  assert.deepEqual(numbers(), [true, true]);
+  store.save(profile);
+  assert.equal(openStore(storage).load().settings.allNumbers, true);
+  adjustSetting(profile, 'damageNumbers', 0);
+  assert.deepEqual(numbers(), [false, false]);
+  adjustSetting(profile, 'damageNumbers', -1);
+  assert.deepEqual(numbers(), [false, false]);
 });
 
 test('이긴 적 없는 1.0의 저장은 덧칠을 열지 않고, 처음이면 안내를 본다', () => {

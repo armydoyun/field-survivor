@@ -79,14 +79,35 @@ test('파티클은 상한을 넘지 않고, 이펙트를 줄이면 적게 뿌린
   assert.ok(count(true, 1) < count(false, 1));
 });
 
-test('피해 숫자를 끄면 숫자를 띄우지 않는다', () => {
+test('피해 숫자는 끔 · 큰 적만 · 전부를 따른다', () => {
   const state = emptyRun();
-  const fx = createEffects();
-  const hit = { type: 'hit', target: 1, source: 'pencil', x: 0, y: 0, amount: 10 } as const;
-  consumeEvents(fx, [hit], state, { ...DEFAULT_SETTINGS, damageNumbers: false });
-  assert.equal(fx.labels.length, 0);
-  consumeEvents(fx, [hit], state, DEFAULT_SETTINGS);
-  assert.equal(fx.labels.length, 1);
+  const elite = foe('dust', 0, 0, { rank: 'elite' });
+  const small = foe('dust', 40, 0);
+  state.enemies.push(elite, small);
+  const hit = (target: number) =>
+    ({ type: 'hit', target, source: 'pencil', x: 0, y: 0, amount: 10 }) as const;
+  // 보스는 이 틱에 쓰러져 상태에 없다.
+  const down = {
+    type: 'kill',
+    target: 999,
+    source: 'pencil',
+    enemy: 'crumple',
+    rank: 'boss',
+  } as const;
+  const events: GameEvent[] = [
+    hit(elite.id),
+    hit(small.id),
+    hit(999),
+    { ...down, x: 0, y: 0, radius: 40, angle: 0 },
+  ];
+  const shown = (damageNumbers: boolean, allNumbers: boolean) => {
+    const fx = createEffects();
+    consumeEvents(fx, events, state, { ...DEFAULT_SETTINGS, damageNumbers, allNumbers });
+    return fx.labels.filter((label) => label.text === '10').length;
+  };
+  assert.equal(shown(false, false), 0);
+  assert.equal(shown(true, false), 2);
+  assert.equal(shown(true, true), 3);
 });
 
 test('화면 밖 보스 표시는 어느 방향이든 화면 안에 있다', () => {

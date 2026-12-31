@@ -20,7 +20,15 @@ export type ScreenName =
 /** 선택지의 그림을 size(논리 px) 크기로 만들어 준다. app이 render의 것을 넘긴다. */
 export type MakeIcon = (choice: Choice, size: number) => HTMLElement;
 
-export type SettingKey = keyof Settings;
+/** render가 그려 주는 그림. ui는 놓을 자리만 정한다. */
+export interface Art {
+  icon: MakeIcon;
+  /** 제목 화면의 그림을 처음부터 다시 시작해 돌려준다. */
+  title(settings: Readonly<Settings>): HTMLElement;
+}
+
+/** 설정 화면의 한 줄. allNumbers는 damageNumbers 줄이 함께 바꾼다. */
+export type SettingKey = Exclude<keyof Settings, 'allNumbers'>;
 
 export interface UpgradeRow {
   item: MetaData;

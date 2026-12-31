@@ -21,6 +21,10 @@ function shown(settings: Readonly<Settings>, key: SettingKey): (Node | string)[]
     dot.style.background = ink.color;
     return ['◀ ', dot, `${ink.name} ▶`];
   }
+  if (key === 'damageNumbers') {
+    const big = settings.damageNumbers && !settings.allNumbers;
+    return [`◀ ${big ? '큰 적만' : settings.damageNumbers ? '전부' : '끔'} ▶`];
+  }
   const value = settings[key];
   const text = typeof value === 'number' ? `${Math.round(value * 100)}%` : value ? '켬' : '끔';
   return [`◀ ${text} ▶`];

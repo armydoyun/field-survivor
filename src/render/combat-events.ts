@@ -17,8 +17,23 @@ export function isLoopDamage(source: DamageSource): boolean {
   return source === 'loop' || source === 'echo';
 }
 
-export function addHit(fx: Effects, event: EventOf<'hit'>, settings: Settings, ink: Ink): void {
-  if (!settings.damageNumbers || fx.labels.length >= NUMBER_LIMIT) return;
+/** 정예와 보스의 id. 같은 틱에 쓰러져 상태에서 빠진 것도 든다. */
+export function bigFoes(events: readonly GameEvent[], state: Readonly<GameState>): Set<number> {
+  const big = new Set<number>();
+  for (const { id, rank } of state.enemies) if (rank !== 'normal') big.add(id);
+  for (const event of events) {
+    if (event.type === 'kill' && event.rank !== 'normal') big.add(event.target);
+  }
+  return big;
+}
+
+/** 피해 숫자를 띄울 적인가. 설정은 끔 · 큰 적만 · 전부이다. */
+export function showsNumber(settings: Settings, big: boolean): boolean {
+  return settings.damageNumbers && (settings.allNumbers || big);
+}
+
+export function addHit(fx: Effects, event: EventOf<'hit'>, ink: Ink): void {
+  if (fx.labels.length >= NUMBER_LIMIT) return;
   fx.labels.push({
     x: event.x + (Math.random() - 0.5) * 14,
     y: event.y - 16,

@@ -86,7 +86,8 @@
   gap: 4px;
   min-width: 170px;
   padding: 10px 16px;
-  border: 2px solid var(--ink);
+  border: var(--edge);
+  box-shadow: var(--lift);
   border-radius: 8px;
   background: var(--bright);
   font-size: 15px;

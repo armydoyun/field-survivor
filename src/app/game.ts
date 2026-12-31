@@ -61,6 +61,11 @@ export class Game implements UiActions {
     return this.run ? fieldGuide(this.profile, this.run) : null;
   }
 
+  /** 제목 화면이 보인다. 그 그림은 이때만 움직인다. */
+  get titleShown(): boolean {
+    return this.screen === 'title' && !this.covered;
+  }
+
   toggleSound(): void {
     this.settings.sound = !this.settings.sound;
     this.applySettings();

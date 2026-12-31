@@ -215,6 +215,7 @@ U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tool
 | `stamps` | 찍은 도장. 선 색은 `unlockedInks()` |
 | `guides` | 이미 본 첫 판 안내(`loop` · `choice` · `chest`) |
 | `settled` | 골드를 준 판의 id, 최근 20개 |
+| `settings.allNumbers` | 피해 숫자를 모든 적에게(1.2). 없으면 false. `damageNumbers`만 켜져 있으면 정예와 보스에게만 띄운다 |
 | `settings.ink` | 선 색. 풀리지 않은 색이면 처음 색으로 읽는다 |
 
 `margin.v1.run`은 `{ rules, id, owner, summary, state }`다. `summary`(시각 · 레벨 · 골드 등)는 `state`를 못 읽어도
@@ -226,12 +227,13 @@ U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tool
 - **두 탭:** 마지막에 이어받은 탭이 `owner`다. 먼저 하던 탭은 다음 저장 · 계속 · 정산 때 알아채고 제목으로 돌아간다.
 - **기록:** `Archive.update()`는 바꾸기 전에 다시 읽어 다른 탭이 번 골드를 덮지 않는다. 설정만 탭마다 지킨다.
 
-### 아이콘 (1.2)
+### 아이콘과 제목 그림 (1.2)
 
 `ui`는 `render`를 모르므로 그림을 만드는 함수만 받는다. `app/main.ts`가 둘을 잇는다.
 
 | 약속 | 내용 |
 | --- | --- |
-| `MakeIcon` (`ui/view.ts`) | `(choice, size) => HTMLElement`. `createUi`의 세 번째 인자. 가진 것도 선택지 모양으로 부른다(완성형은 `evolve`) |
+| `MakeIcon` (`ui/view.ts`) | `(choice, size) => HTMLElement`. `createUi`가 받는 `Art`의 `icon`. 가진 것도 선택지 모양으로 부른다(완성형은 `evolve`) |
 | `createIcons()` (`render/icons/index.ts`) | `make`가 `MakeIcon`이다. `resize(scale)`은 `renderer.resize`와 같은 값을 받아 이미 띄운 아이콘도 다시 그린다 |
+| `Art.title` (`ui/view.ts`) | `(settings) => HTMLElement`. `render/title-demo.ts`의 `open`이다. 부를 때마다 처음부터 다시 시작한다. `advance(dt)`는 `main.ts`가 `game.titleShown`이고 창이 보일 때만 부른다 |
 | 그림 | 48×48 칸(가운데가 0)의 SVG 경로를 겹친 자료. 선 굵기는 `index.ts`가 크기에 맞춰 하나로 정한다. 빨강(위험)과 초록(경험치)은 쓰지 않는다 |
