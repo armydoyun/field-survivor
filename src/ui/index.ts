@@ -36,7 +36,7 @@ function build(
   const { state } = data;
   if (!state || name === 'play') return null;
   if (name === 'choice') return choiceScreen(state, data, actions, art.icon);
-  if (name === 'pause') return pauseScreen(state, actions);
+  if (name === 'pause') return pauseScreen(state, data, actions);
   return resultScreen(state, data, actions);
 }
 
@@ -45,8 +45,8 @@ function buttons(screen: HTMLElement): HTMLButtonElement[] {
 }
 
 /** 1280×720 논리 크기의 stage 위에 화면을 하나씩 띄운다. */
-export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art) {
-  const hud = createHud(art.icon);
+export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art, touch = false) {
+  const hud = createHud(art.icon, touch ? () => actions().pause() : null);
   let screen: HTMLElement | null = null;
   let current: ScreenName | null = null;
 

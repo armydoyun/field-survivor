@@ -16,13 +16,16 @@ const SPACE = 5;
 const MARGIN = 25;
 const HEIGHT = 30;
 
+/** 손가락 기기에서는 글과 함께 커진다(touch.css의 --option). */
+const scaled = (size: number) => `calc(${size}px * var(--option, 1))`;
+
 /** 동그라미의 자리. 그림은 penned.ts가 입힌다. */
 function ring(face: Option['face']): HTMLElement {
   const letters = typeof face === 'string' ? [...face] : ['점'];
   const text = letters.reduce((sum, letter) => sum + (letter === ' ' ? SPACE : LETTER), 0);
   const root = h('span', { class: 'ring' });
-  root.style.width = `${Math.max(HEIGHT + 2, text + MARGIN)}px`;
-  root.style.height = `${HEIGHT}px`;
+  root.style.width = scaled(Math.max(HEIGHT + 2, text + MARGIN));
+  root.style.height = scaled(HEIGHT);
   return root;
 }
 

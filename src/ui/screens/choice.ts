@@ -3,6 +3,7 @@ import { WEAPONS } from '../../data/weapons.ts';
 import type { GameState } from '../../sim/types.ts';
 import { cardText } from '../cards.ts';
 import { button, h } from '../dom.ts';
+import { withKey } from '../key-hints.ts';
 import type { MakeIcon, ScreenData, UiActions } from '../view.ts';
 
 const ICON_SIZE = 96;
@@ -16,7 +17,7 @@ function firstHint(): HTMLElement {
 
 export function choiceScreen(
   state: Readonly<GameState>,
-  { firstChoice }: ScreenData,
+  { firstChoice, touch }: ScreenData,
   actions: UiActions,
   makeIcon: MakeIcon,
 ): HTMLElement {
@@ -37,13 +38,19 @@ export function choiceScreen(
     );
   });
   const { rerolls, level } = state.player;
-  const again = button(`새로고침 (R) · ${rerolls}번 남음`, () => actions.reroll());
+  const again = button(`${withKey('새로고침', 'R', touch)} · ${rerolls}번 남음`, () =>
+    actions.reroll(),
+  );
   again.disabled = rerolls <= 0;
   return h(
     'section',
     { class: 'screen veil choice' },
     h('h2', {}, `레벨 ${level}`),
-    h('p', { class: 'dim' }, '하나를 고르세요. 숫자 키로도 고를 수 있습니다.'),
+    h(
+      'p',
+      { class: 'dim' },
+      touch ? '하나를 고르세요.' : '하나를 고르세요. 숫자 키로도 고를 수 있습니다.',
+    ),
     h('div', { class: 'cards' }, ...cards),
     again,
     ...(firstChoice ? [firstHint()] : []),

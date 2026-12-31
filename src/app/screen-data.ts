@@ -21,7 +21,7 @@ export function savedView(run: SavedRun | null): SavedView | null {
   return { time, level, tier, gold, character: characterData(character).name };
 }
 
-type FromGame = Pick<ScreenData, 'saved' | 'notice'>;
+type FromGame = Pick<ScreenData, 'saved' | 'notice' | 'touch'>;
 
 export function screenData(
   { profile, persistent }: Archive,

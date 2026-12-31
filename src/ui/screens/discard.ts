@@ -1,5 +1,6 @@
 /** 하던 판을 접을지 묻는 화면. */
 import { button, clock, h, primary } from '../dom.ts';
+import { withKey } from '../key-hints.ts';
 import type { SavedView, ScreenData, UiActions } from '../view.ts';
 import { facts } from './facts.ts';
 
@@ -15,7 +16,7 @@ function savedRows({ time, character, level, tier, gold }: SavedView): [string, 
 }
 
 /** 저장된 판을 버리는 일은 한 번 확인한다. 초점은 잃을 것이 없는 쪽에 둔다. */
-export function discardScreen({ saved }: ScreenData, actions: UiActions): HTMLElement {
+export function discardScreen({ saved, touch }: ScreenData, actions: UiActions): HTMLElement {
   return h(
     'section',
     { class: 'screen solid' },
@@ -27,7 +28,7 @@ export function discardScreen({ saved }: ScreenData, actions: UiActions): HTMLEl
       { class: 'row' },
       primary('하던 판 이어하기', () => actions.continueRun()),
       button('접고 새로 시작', () => actions.discardRun()),
-      button('뒤로 (ESC)', () => actions.back()),
+      button(withKey('뒤로', 'ESC', touch), () => actions.back()),
     ),
   );
 }

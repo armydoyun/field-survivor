@@ -125,6 +125,8 @@ export interface ScreenData {
   saved: SavedView | null;
   /** 제목 화면에 한 번 보일 알림(규칙이 바뀐 판, 다른 탭이 이어받은 판) */
   notice: string | null;
+  /** 손가락 기기인가. 키 안내를 빼거나 터치 말로 바꾼다. */
+  touch: boolean;
   /** 저장할 수 없는 환경이면 false */
   persistent: boolean;
 }
@@ -154,6 +156,8 @@ export interface UiActions {
   setSetting(key: SettingKey, index: number): void;
   choose(index: number): void;
   reroll(): void;
+  /** 화면의 일시정지 버튼(손가락 기기) */
+  pause(): void;
   resume(): void;
   quit(): void;
 }

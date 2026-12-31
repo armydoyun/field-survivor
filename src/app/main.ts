@@ -9,13 +9,17 @@ import type { Ui } from '../ui/index.ts';
 import { createDisguise } from './disguise.ts';
 import { Game } from './game.ts';
 import { createKeyboard } from './keyboard.ts';
+import { watchPortrait } from './orientation.ts';
 import { createPointer } from './pointer.ts';
 import type { AudioPort } from './ports.ts';
 import { handleKey } from './shortcuts.ts';
+import { clickSecondTaps } from './second-tap.ts';
 import { createSteering } from './steering.ts';
 import { browserStorage, openStore } from './storage.ts';
 import { MAX_FRAME } from './ticker.ts';
+import { guardGestures, isTouchDevice, touchPixels } from './touch-device.ts';
 import { unlockOnce } from './unlock-audio.ts';
+import { ignoreStrayPresses } from './stray-press.ts';
 import { fitStage } from './viewport.ts';
 
 function byId<T extends HTMLElement>(id: string): T {
@@ -33,7 +37,30 @@ function onLeave(leave: () => void): void {
   });
 }
 
+function prepareTouch(): void {
+  guardGestures(document.documentElement);
+  clickSecondTaps(window, () => performance.now());
+}
+
+type TitleDemo = ReturnType<typeof createTitleDemo>;
+
+/** 화면이 갱신될 때마다 판과 정보, 제목의 그림을 진행한다. */
+function runFrames(game: Game, ui: Ui, titleDemo: TitleDemo): void {
+  let before = performance.now();
+  const frame = (now: number) => {
+    const elapsed = Math.max(0, now - before) / 1000;
+    before = now;
+    game.frame(elapsed);
+    if (game.run && !game.covered) ui.update(game.run, game.settings, game.waiting, game.guide);
+    if (game.titleShown && !document.hidden) titleDemo.advance(Math.min(elapsed, MAX_FRAME));
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
 function main(): void {
+  const touch = isTouchDevice();
+  if (touch) prepareTouch();
   const canvas = byId<HTMLCanvasElement>('paper');
   const stage = byId('stage');
   const renderer = createRenderer(canvas);
@@ -41,32 +68,31 @@ function main(): void {
   const chrome = createChrome();
   const titleDemo = createTitleDemo();
   const audio: AudioPort = createAudio();
-  const toView = fitStage(canvas, stage, (scale) => {
-    renderer.resize(scale);
-    icons.resize(scale);
-    chrome.resize(scale);
-    titleDemo.resize(scale);
-  });
+  const resize = (scale: number) => {
+    for (const item of [renderer, icons, chrome, titleDemo]) item.resize(scale);
+  };
+  const toView = fitStage(canvas, stage, resize, touch ? touchPixels : undefined);
   const pointer = createPointer(window, {
     toView,
     playing: () => (game.screen === 'play' && !game.covered ? game.run : null),
     now: () => performance.now(),
   });
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
-  const ui: Ui = createUi(stage, () => game, {
-    icon: icons.make,
-    pen: chrome.draw,
-    grain: chrome.grain,
-    title: titleDemo.open,
-  });
+  const art = { icon: icons.make, pen: chrome.draw, grain: chrome.grain, title: titleDemo.open };
+  const ui: Ui = createUi(stage, () => game, art, touch);
+  const arrived = ignoreStrayPresses(window, () => performance.now());
   const game: Game = new Game({
     renderer,
     audio,
-    show: ui.show,
+    show(name, data) {
+      ui.show(name, data);
+      arrived(name);
+    },
     notify: ui.notify,
     readInput: () => steering.read(),
     pointer,
     store: openStore(browserStorage()),
+    touch,
   });
   const disguise = createDisguise(byId('cover'), byId('game'));
 
@@ -80,27 +106,20 @@ function main(): void {
   });
   const steering = createSteering(keyboard, pointer);
 
-  onLeave(() => {
+  const leave = () => {
     steering.release();
     game.pause();
-  });
+  };
+  onLeave(leave);
 
   unlockOnce(audio);
   game.openTitle();
+  if (touch) watchPortrait(byId('rotate'), leave);
 
   // 자동 점검 도구가 상태를 읽는 창구. 주소 끝에 #debug를 붙였을 때만 연다.
   if (location.hash === '#debug') Object.assign(window, { marginRun: () => game.run });
 
-  let before = performance.now();
-  const frame = (now: number) => {
-    const elapsed = Math.max(0, now - before) / 1000;
-    before = now;
-    game.frame(elapsed);
-    if (game.run && !game.covered) ui.update(game.run, game.settings, game.waiting, game.guide);
-    if (game.titleShown && !document.hidden) titleDemo.advance(Math.min(elapsed, MAX_FRAME));
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
+  runFrames(game, ui, titleDemo);
 }
 
 main();

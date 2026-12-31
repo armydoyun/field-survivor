@@ -5,6 +5,7 @@ import { STAMP_GOLD, stampData } from '../../data/stamps.ts';
 import { WEAPONS, weaponData } from '../../data/weapons.ts';
 import type { DamageSource, GameState } from '../../sim/types.ts';
 import { button, clock, h, primary } from '../dom.ts';
+import { withKey } from '../key-hints.ts';
 import type { ScreenData, Settlement, UiActions } from '../view.ts';
 import { facts } from './facts.ts';
 
@@ -85,7 +86,7 @@ export function resultScreen(
     h(
       'div',
       { class: 'row' },
-      primary('다시 시작 (Enter)', () => actions.start()),
+      primary(withKey('다시 시작', 'Enter', data.touch), () => actions.start()),
       button('캐릭터 선택', () => actions.openSelect()),
       button('영구 강화', () => actions.openUpgrade()),
       button('제목으로', () => actions.openTitle()),

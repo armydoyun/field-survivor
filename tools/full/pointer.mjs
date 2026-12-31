@@ -44,9 +44,19 @@ export async function pointerMoves(driver) {
   check('일시정지 뒤에 혼자 걷지 않는다', (await screen()) === 'play' && still(await moved(20)));
 
   await play((await run('run.time')) + 60, "run.status === 'choosing'");
-  await frames(60);
+  for (let count = 0; count < 60 && (await screen()) !== 'choice'; count += 1) await frames(1);
   check('레벨업 카드가 떴다', (await screen()) === 'choice');
+  await page.locator('.card').first().click();
+  await page.locator('.choice .plain').click();
+  const same = (await screen()) === 'choice' && (await run('run.player.rerolls')) > 0;
+  check('카드가 뜬 직후의 클릭은 무시한다', same);
+  await frames(25);
   await page.locator('.card').first().click();
   await frames(2);
   check('카드를 누른 것은 이동이 아니다', (await screen()) === 'play' && still(await moved(20)));
+  await run("(run.status = 'choosing', run.choices = [{ kind: 'heal', amount: 1 }])");
+  for (let count = 0; count < 60 && (await screen()) !== 'choice'; count += 1) await frames(1);
+  await page.locator('.card').first().focus();
+  await page.keyboard.press('Enter');
+  check('키보드로는 바로 고른다', (await screen()) === 'play');
 }

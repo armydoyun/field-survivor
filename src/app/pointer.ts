@@ -1,4 +1,4 @@
-/** 마우스 읽기: 누르고 있으면 그쪽으로, 짧게 누르면 그 자리까지 가는 방향을 만든다. */
+/** 마우스 · 손가락 읽기: 누르고 있으면 그쪽으로, 짧게 누르면 그 자리까지 가는 방향을 만든다. */
 import { VIEW } from '../data/rules.ts';
 import { walkStep } from '../sim/index.ts';
 import type { GameState, Input, Point } from '../sim/types.ts';
@@ -6,8 +6,8 @@ import type { ToView } from './viewport.ts';
 
 /** 이보다 짧게(ms) 눌렀다 떼면 그 자리까지 걸어간다. 길게 눌렀다 떼면 그 자리에서 멈춘다. */
 const TAP = 250;
-/** 몸에서 이만큼(px)까지는 캐릭터를 누른 것이다. */
-const BODY_MARGIN = 8;
+/** 몸에서 이만큼(px)까지는 캐릭터를 누른 것이다. 손가락은 더 두껍다. */
+const BODY_MARGIN = { mouse: 8, touch: 24 } as const;
 const LEFT = 1;
 
 export interface PointerDeps {
@@ -31,6 +31,7 @@ export interface PointerControl {
 interface Press {
   id: number;
   since: number;
+  touch: boolean;
   /** 플레이어(화면 가운데)에서 누른 곳까지 */
   offset: Point;
   /** 마지막으로 누르거나 끌었을 때 그 아래에 있던 세계의 자리 */
@@ -45,8 +46,9 @@ function aim(at: Point, { x, y }: Point): Pick<Press, 'offset' | 'spot'> {
   return { offset, spot: { x: x + offset.x, y: y + offset.y } };
 }
 
-function onBody(gap: Point, run: Readonly<GameState>): boolean {
-  return Math.hypot(gap.x, gap.y) <= run.player.radius + BODY_MARGIN;
+function onBody({ offset, touch }: Press, run: Readonly<GameState>): boolean {
+  const margin = touch ? BODY_MARGIN.touch : BODY_MARGIN.mouse;
+  return Math.hypot(offset.x, offset.y) <= run.player.radius + margin;
 }
 
 function listen(target: EventTarget, on: Record<string, (event: PointerEvent) => void>): void {
@@ -67,7 +69,7 @@ export function createPointer(target: EventTarget, deps: PointerDeps): PointerCo
 
   function lift(): void {
     const run = deps.playing();
-    if (press && run && deps.now() - press.since < TAP && !onBody(press.offset, run)) {
+    if (press && run && deps.now() - press.since < TAP && !onBody(press, run)) {
       goal = press.spot;
     }
     press = null;
@@ -78,7 +80,8 @@ export function createPointer(target: EventTarget, deps: PointerDeps): PointerCo
     const onButton = (event.target as Partial<Element> | null)?.closest?.('button');
     if (press || !run || event.button !== 0 || onButton) return;
     goal = null;
-    press = { id: event.pointerId, since: deps.now(), ...aim(at(event), run.player) };
+    const touch = event.pointerType === 'touch';
+    press = { id: event.pointerId, since: deps.now(), touch, ...aim(at(event), run.player) };
   }
 
   function move(event: PointerEvent): void {
@@ -104,7 +107,7 @@ export function createPointer(target: EventTarget, deps: PointerDeps): PointerCo
     read() {
       const run = deps.playing();
       if (!run) return still();
-      if (press) return onBody(press.offset, run) ? still() : { ...press.offset };
+      if (press) return onBody(press, run) ? still() : { ...press.offset };
       if (!goal) return still();
       const gap = { x: goal.x - run.player.x, y: goal.y - run.player.y };
       // 한 걸음 안이면 다 온 것이다. 지나쳤다 돌아오며 떨지 않는다.
