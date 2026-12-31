@@ -120,10 +120,10 @@ export const METRONOME = {
   /** 이어서 치는 부채의 수와 사이(초) */
   strikes: 3,
   strikeGap: 0.8,
-  fanRadius: 210,
-  /** 부채의 반각과, 가운데를 플레이어에게서 비키는 각 */
-  fanHalf: (35 * Math.PI) / 180,
-  fanAside: (25 * Math.PI) / 180,
+  fanRadius: 280,
+  /** 부채의 반각과, 가운데를 플레이어에게서 비키는 각. 둘의 차이만큼 반대편으로 옮기거나 반경 밖으로 물러나면 피한다. */
+  fanHalf: (40 * Math.PI) / 180,
+  fanAside: (20 * Math.PI) / 180,
   fanWarn: 1.2,
   fanLife: 0.2,
   fanDamage: 16,

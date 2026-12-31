@@ -54,6 +54,12 @@ export function metronomeSheet(): HTMLCanvasElement {
   state.enemies.push(
     boss(-440, -140, -0.8),
     boss(-60, -140, 0.8),
+    ...[
+      { x: 290, timer: METRONOME.holdWarn * 0.75, tilt: 0.3 },
+      { x: 490, timer: METRONOME.holdWarn * 0.05, tilt: 0.95 },
+    ].map(({ x, timer, tilt }) =>
+      boss(x, -140, tilt, { phase: 'windup', timer, wrap: { ...wrap, open: false } }),
+    ),
     boss(-440, 210, 0.1),
     boss(-60, 210, 1, { wrap }),
     boss(300, 210, 1, { wrap: { ...wrap, open: false, held: 2.5, heldTotal: 4 } }),
@@ -70,6 +76,8 @@ export function metronomeSheet(): HTMLCanvasElement {
   return annotate(render(state, [wrapEvent('halt', 300, 210, 56)], 0.15), [
     ['박자 부채의 예고', -440, -50],
     ['침', -60, -50],
+    ['늘임표의 예고: 처음', 290, -40],
+    ['거의 다 왔을 때', 490, -40],
     ['행진', -440, 330],
     ['늘임표', -60, 310],
     ['멈춤', 300, 310],
