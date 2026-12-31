@@ -1,4 +1,4 @@
-/** 감싸기가 통한 소리: 펴기 · 닦기 · 종이 걸림. */
+/** 감싸기가 통한 소리: 펴기 · 닦기 · 종이 걸림 · 멈춤. */
 import { notes, tap } from './sound-shape.ts';
 import type { Sound } from './sound-shape.ts';
 import { noise, tone } from './synth.ts';
@@ -43,4 +43,20 @@ const jam: Sound = {
   },
 };
 
-export const WRAP_SOUNDS = { unfold, wipe, jam } satisfies Record<string, Sound>;
+/** 똑, 딱, 하던 박자가 턱 멎는다. */
+const halt: Sound = {
+  length: 0.8,
+  rule: { max: 1, gap: 0.3, vital: true },
+  play(kit, at) {
+    for (const [delay, freq] of [
+      [0, 1180],
+      [0.12, 880],
+    ]) {
+      tone(kit, { at: at + delay, length: 0.06, gain: 0.3, wave: 'triangle', freq });
+    }
+    tone(kit, { at: at + 0.26, length: 0.35, gain: 0.44, wave: 'sine', freq: 150, to: 60 });
+    notes(kit, at + 0.34, [587.33, 783.99], 0.08, { gain: 0.18, length: 0.3 });
+  },
+};
+
+export const WRAP_SOUNDS = { unfold, wipe, jam, halt } satisfies Record<string, Sound>;

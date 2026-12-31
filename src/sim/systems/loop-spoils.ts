@@ -32,7 +32,7 @@ export function eraseBullets(state: GameState, loop: readonly Point[]): number {
   if (caught.length === 0) return 0;
   state.hazards = state.hazards.filter((hazard) => !caught.includes(hazard));
   for (const { owner, x, y, vx, vy, shape } of caught) {
-    const radius = shape.type === 'circle' ? shape.radius : shape.width / 2;
+    const radius = shape.type === 'band' ? shape.width / 2 : shape.radius;
     state.events.push({ type: 'erase', owner, x, y, radius, angle: Math.atan2(vy, vx) });
   }
   return caught.length;

@@ -55,6 +55,12 @@ function act(fx: Effects, event: AttackEvent, state: Readonly<GameState>, calm: 
   } else if (attack === 'summon') {
     burstCalm(fx.particles, event, { count: 18, speed: 210, color: COLOR.ink }, calm);
     ring(110, COLOR.ink);
+  } else if (attack === 'beat') {
+    burstCalm(fx.particles, event, { count: 14, speed: 300, color: COLOR.inkSoft }, calm);
+    fx.shake = Math.max(fx.shake, 4);
+  } else if (attack === 'hold') {
+    // 감쌀 기회다. 위험이 아니므로 빨강을 쓰지 않는다. 파란 점선은 wrap-marks.ts가 그린다.
+    ring(100, COLOR.inkSoft);
   } else if (attack === 'suck') {
     // 빨아들이는 그림은 적의 자세(pose)가 그린다. 여기서는 덜컥 한 번 흔든다.
     fx.shake = Math.max(fx.shake, 5);

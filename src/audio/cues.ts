@@ -30,6 +30,8 @@ const ATTACKS: Record<FoeAttack, { warn: SoundName | null; act: SoundName | null
   summon: { warn: null, act: 'summon' },
   suck: { warn: 'suckWarn', act: 'suck' },
   shot: { warn: null, act: 'shot' },
+  beat: { warn: 'beatWarn', act: 'beat' },
+  hold: { warn: 'holdWarn', act: 'hold' },
 };
 
 export interface Streak {

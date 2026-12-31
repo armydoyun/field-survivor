@@ -1,8 +1,5 @@
 /** 2지면 '오선지': 웨이브 줄 · 정예 · 보스 등장 시각(UPDATE-5.md 3절). 아직 #debug로만 들어간다. */
-import type { BossId, PackData, StageData, WaveData, WaveEntry } from '../schema.ts';
-
-/** 아직 없는 메트로놈의 자리. 1.5-3에서 새 id로 바꾼다. */
-const METRONOME: BossId = 'shredder';
+import type { PackData, StageData, WaveData, WaveEntry } from '../schema.ts';
 
 const DUST_PACK: PackData = { size: 6, radius: 40 };
 
@@ -43,7 +40,7 @@ export const STAFF: StageData = {
     { at: 780, type: 'ring', enemy: 'bug', count: 36 },
     { at: 840, type: 'elite', enemy: 'rest', count: 1 },
     { at: 840, type: 'elite', enemy: 'pair', count: 1 },
-    { at: 900, type: 'boss', boss: METRONOME },
+    { at: 900, type: 'boss', boss: 'metronome' },
   ],
-  finalBoss: METRONOME,
+  finalBoss: 'metronome',
 };

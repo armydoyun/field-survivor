@@ -19,7 +19,7 @@ function facing(id: BossId, x: number, time = 0): { state: GameState; boss: Enem
 
 const seconds = (value: number) => Math.round(value * 60);
 
-test('보스 셋은 데이터와 동작이 짝을 이루고 시간 배율을 받지 않는다', () => {
+test('보스마다 데이터와 동작이 짝을 이루고 시간 배율을 받지 않는다', () => {
   assert.deepEqual(BOSSES.map((boss) => boss.id).sort(), BOSS_DEFS.map((def) => def.id).sort());
   for (const data of BOSSES) {
     const { boss } = facing(data.id, 500, 900);

@@ -36,6 +36,18 @@ export const BOSSES: readonly BossData[] = [
     heavy: true,
     gold: 200,
   },
+  {
+    id: 'metronome',
+    name: '메트로놈',
+    hp: 4500,
+    // 끌어당기지 못하므로 파쇄기보다 빨리 따라온다. 느리면 멀리서 피하기만 하는 싸움이 된다.
+    speed: 60,
+    damage: 20,
+    xp: 0,
+    radius: 56,
+    heavy: true,
+    gold: 200,
+  },
 ];
 
 /** 화면 밖으로 이만큼 멀어지면 서둘러 따라온다. */
@@ -101,6 +113,41 @@ export const SHREDDER = {
   rageBlades: 3,
 } as const;
 
+/** 메트로놈: 박자에 맞춰 부채꼴로 치고, 음표 줄을 내보내고, 늘임표에서 멈춘다. */
+export const METRONOME = {
+  strikeFirst: 2,
+  strikeEvery: 4.5,
+  /** 이어서 치는 부채의 수와 사이(초) */
+  strikes: 3,
+  strikeGap: 0.8,
+  fanRadius: 210,
+  /** 부채의 반각과, 가운데를 플레이어에게서 비키는 각 */
+  fanHalf: (35 * Math.PI) / 180,
+  fanAside: (25 * Math.PI) / 180,
+  fanWarn: 1.2,
+  fanLife: 0.2,
+  fanDamage: 16,
+  marchFirst: 6,
+  marchEvery: 12,
+  rowLength: 5,
+  /** 줄이 지나는 자리와 몸 사이의 틈 */
+  rowGap: 30,
+  /** 부른 음표가 이만큼 살아 있으면 더 부르지 않는다. */
+  marchLimit: 15,
+  holdFirst: 12,
+  holdEvery: 12,
+  /** 추를 천천히 끝까지 기울이는 시간과, 기울인 채 멈춘 시간. 화가 나도 줄지 않는다. 둘을 합쳐야 한 바퀴를 돌 수 있다. */
+  holdWarn: 1.8,
+  holdTime: 2,
+  /** 체력이 이 비율 아래면 박자가 빨라진다. */
+  rageAt: 0.5,
+  rageHaste: 1.4,
+  /** 추의 기울기(1이 끝까지): 칠 때, 쉴 때. 한 틱에 따라가는 비율 */
+  strikeTilt: 0.8,
+  idleTilt: 0.35,
+  tiltEase: 0.16,
+} as const;
+
 /**
  * 보스를 감싸기(UPDATE-1.md 2절). 몸 전체가 고리 안에 들어와야 한다.
  * hold는 기절 · 멈춤 시간이고, 그동안 받는 피해에 damageRate를 곱한다.
@@ -110,6 +157,7 @@ export const WRAP = {
   cooldown: 10,
   unfold: { hold: 3, damageRate: 1.5 },
   jam: { hold: 4, damageRate: 1.5 },
+  halt: { hold: 4, damageRate: 1.5 },
   /** 웅덩이 하나를 지울 때 보스가 잃는 최대 체력의 비율 */
   wipe: { bossHp: 0.05 },
 } as const;

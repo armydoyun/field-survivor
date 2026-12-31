@@ -1,6 +1,7 @@
-/** 보스 셋의 그림. */
+/** 1지면 보스 셋의 그림과 보스 그림 찾기. 메트로놈은 metronome-art.ts에 있다. */
 import type { FoeId } from '../sim/types.ts';
 import type { FoePainter } from './enemy-art.ts';
+import { metronome } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { disc, jitter, line, spikes, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
@@ -131,7 +132,12 @@ const shredder: FoePainter = (pen, radius, frame, ink) => {
   line(pen, -radius * 0.45, radius * 0.3, radius * 0.45, radius * 0.3);
 };
 
-const BOSS_PAINTERS: Partial<Record<FoeId, FoePainter>> = { crumple, spill, shredder };
+const BOSS_PAINTERS: Partial<Record<FoeId, FoePainter>> = {
+  crumple,
+  spill,
+  shredder,
+  metronome,
+};
 
 export function bossPainter(id: FoeId): FoePainter | undefined {
   return BOSS_PAINTERS[id];

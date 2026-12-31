@@ -5,6 +5,7 @@ import { createRun } from '../../src/sim/index.ts';
 import type {
   Branch,
   Enemy,
+  Fan,
   FoeId,
   GameEvent,
   GameState,
@@ -144,7 +145,7 @@ export function hazard(
   owner: string,
   x: number,
   y: number,
-  shape: Shape,
+  shape: Shape | Fan,
   extra: Partial<Hazard> = {},
 ): Hazard {
   nextId += 1;

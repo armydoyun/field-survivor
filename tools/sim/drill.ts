@@ -34,7 +34,7 @@ export function drill(spec: DrillSpec): DrillResult {
   for (let tick = 0; tick < spec.seconds / TICK; tick += 1) {
     boss.hp = boss.maxHp;
     state.player.hp = state.player.maxHp;
-    // 부른 방울은 치운다. 보스의 무늬만 본다.
+    // 부른 방울과 음표는 치운다. 보스의 무늬만 본다.
     state.enemies = state.enemies.filter((enemy) => enemy.rank === 'boss');
     step(state, bot.move(state));
     if (boss.wrap?.open && !open) result.open += 1;

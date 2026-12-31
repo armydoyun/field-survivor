@@ -75,3 +75,20 @@ export function angleBetween(a: number, b: number): number {
   const difference = Math.abs(a - b) % turn;
   return Math.min(difference, turn - difference);
 }
+
+/** 반지름 radius인 원 p가 apex에서 펼친 부채꼴에 닿는가. half는 직각보다 작다. */
+export function touchesFan(
+  p: Point,
+  radius: number,
+  apex: Point,
+  fan: { angle: number; half: number; radius: number },
+): boolean {
+  const gap = distance(p, apex);
+  if (gap > fan.radius + radius) return false;
+  if (angleBetween(Math.atan2(p.y - apex.y, p.x - apex.x), fan.angle) <= fan.half) return true;
+  return [fan.angle - fan.half, fan.angle + fan.half].some((angle) => {
+    const x = apex.x + Math.cos(angle) * fan.radius;
+    const y = apex.y + Math.sin(angle) * fan.radius;
+    return distance(p, closestOnSegment(p, apex, { x, y })) <= radius;
+  });
+}

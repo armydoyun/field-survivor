@@ -140,11 +140,12 @@ test('새 이벤트마다 소리가 있다: 감싸기 · 덧그리기 · 탄 지
     wrapEvent('unfold', 0, 0, 40),
     wrapEvent('wipe', 0, 0, 40),
     wrapEvent('jam', 0, 0, 40),
+    wrapEvent('halt', 0, 0, 40),
     { type: 'echo', points: [], kills: 2, hits: 0 },
     { type: 'erase', owner: 'pin', x: 0, y: 0, radius: 6, angle: 0 },
     { type: 'stamp', stamp: 'won' },
     { type: 'cut', x: 0, y: 0, points: [] },
-    ...(['dash', 'puddle', 'blade', 'suck'] as const).flatMap((attack) =>
+    ...(['dash', 'puddle', 'blade', 'suck', 'beat', 'hold'] as const).flatMap((attack) =>
       (['warn', 'act'] as const).map((phase) => attackEvent(attack, phase, 0, 0)),
     ),
     ...(['scatter', 'summon', 'shot'] as const).map((attack) => attackEvent(attack, 'act', 0, 0)),

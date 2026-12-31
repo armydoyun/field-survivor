@@ -104,7 +104,7 @@ export function announceHazard(state: GameState, hazard: Hazard, phase: 'warn' |
     target: hazard.id,
     x: hazard.x,
     y: hazard.y,
-    angle: hazard.shape.type === 'band' ? hazard.shape.angle : 0,
+    angle: hazard.shape.type === 'circle' ? 0 : hazard.shape.angle,
     duration: phase === 'warn' ? hazard.warnTotal : hazard.life,
   });
 }

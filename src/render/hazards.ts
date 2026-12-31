@@ -1,4 +1,4 @@
-/** 적의 위험을 빨갛게 그린다: 예고 · 웅덩이 · 칼날 띠, 그리고 모든 위험의 테두리. */
+/** 적의 위험을 빨갛게 그린다: 예고 · 웅덩이 · 칼날 띠 · 부채, 그리고 모든 위험의 테두리. */
 import type { Hazard, Point } from '../sim/types.ts';
 import { drawBullet } from './bullets.ts';
 import { outlineDash } from './dash-warning.ts';
@@ -6,16 +6,17 @@ import { COLOR } from './palette.ts';
 import { drawPuddle } from './puddle.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { bandPath, disc, line } from './sketch.ts';
+import { bandPath, disc, fanPath, line } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
 function shapeReach(hazard: Hazard): number {
-  return hazard.shape.type === 'circle' ? hazard.shape.radius : hazard.shape.length;
+  return hazard.shape.type === 'band' ? hazard.shape.length : hazard.shape.radius;
 }
 
 function shapePath(pen: Pen, at: Point, hazard: Hazard, scale = 1): void {
   const { shape } = hazard;
   if (shape.type === 'circle') disc(pen, at.x, at.y, shape.radius * scale);
+  else if (shape.type === 'fan') fanPath(pen, at, shape, scale);
   else bandPath(pen, at, shape.angle, shape.length * scale, shape.width);
 }
 
