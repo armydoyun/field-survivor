@@ -4,6 +4,7 @@ import { step } from '../sim/index.ts';
 import type { GameState } from '../sim/types.ts';
 import type { Settlement } from '../ui/view.ts';
 import type { Archive } from './archive.ts';
+import { learned, markGuides } from './guides.ts';
 import { recordBoss } from './payout.ts';
 import type { GameDeps } from './ports.ts';
 import { Ticker } from './ticker.ts';
@@ -69,6 +70,7 @@ export class RunSession {
     this.deps.audio.consume(state.events, state);
     this.deps.renderer.consume(state.events, state, this.archive.profile.settings);
     this.deps.notify?.(state.events, state);
+    markGuides(this.archive, learned(state.events));
     for (const event of state.events) {
       // 해금은 판이 끝나기를 기다리지 않고 바로 남긴다.
       if (event.type === 'boss' && event.phase === 'down') {

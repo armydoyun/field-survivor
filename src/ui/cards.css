@@ -69,3 +69,11 @@
 .card.locked .change {
   color: var(--soft);
 }
+
+/* 첫 판 안내 한 줄 */
+.coach-line {
+  padding: 8px 16px;
+  border: 1.5px solid var(--mine);
+  border-radius: 8px;
+  background: var(--bright);
+}

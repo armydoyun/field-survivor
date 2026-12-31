@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../src/app/game.ts';
 import type { AudioPort, RenderPort } from '../src/app/ports.ts';
+import { Archive } from '../src/app/archive.ts';
+import { learned, markGuides } from '../src/app/guides.ts';
 import { maxTier } from '../src/app/unlocks.ts';
 import { INKS } from '../src/data/inks.ts';
 import { STAMPS, STAMP_GOLD } from '../src/data/stamps.ts';
-import { foe } from '../tools/look/state.ts';
+import { foe, pickup } from '../tools/look/state.ts';
 import { openStore } from '../src/app/storage.ts';
 import { TICK } from '../src/data/rules.ts';
 import { earnedGold } from '../src/sim/index.ts';
@@ -155,4 +157,41 @@ test('도장첩은 제목에서 열고 ESC로 돌아온다', () => {
   assert.deepEqual(latest().stamps, ['won']);
   game.back();
   assert.equal(game.screen, 'title');
+});
+
+test('첫 판 안내는 고리 → 카드 → 상자 순서로 한 번씩만 뜨고 저장된다', () => {
+  const { game, store, latest } = harness();
+  game.start();
+  assert.ok(game.run);
+  assert.equal(game.guide, 'loop');
+  // 상자가 있어도 고리를 먼저 알린다.
+  game.run.pickups.push(pickup('chest', 500, 500));
+  assert.equal(game.guide, 'loop');
+
+  game.run.player.xp = game.run.player.xpNeed;
+  game.frame(TICK);
+  game.frame(TICK);
+  assert.equal(game.screen, 'choice');
+  assert.equal(latest().firstChoice, true);
+  game.choose(0);
+  assert.ok(store.load().guides.includes('choice'));
+
+  markGuides(new Archive(store), ['loop']);
+  game.profile.guides.push('loop');
+  assert.equal(game.guide, 'chest');
+  markGuides(new Archive(store), ['chest']);
+  game.profile.guides.push('chest');
+  assert.equal(game.guide, null);
+  assert.deepEqual([...store.load().guides].sort(), ['chest', 'choice', 'loop']);
+});
+
+test('고리를 닫거나 상자를 주우면 본 것으로 적는다', () => {
+  assert.deepEqual(
+    learned([
+      { type: 'loop', points: [], kills: 0, hits: 0, absorbed: 0, erased: 0 },
+      { type: 'chest', gains: [] },
+      { type: 'levelup', level: 2 },
+    ]),
+    ['loop', 'chest'],
+  );
 });

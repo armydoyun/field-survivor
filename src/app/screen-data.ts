@@ -46,6 +46,7 @@ export function screenData(
       cleared: profile.tiers[data.id] ?? null,
     })),
     stamps: profile.stamps,
+    firstChoice: !profile.guides.includes('choice'),
     upgrades: META.map((item) => ({
       item,
       level: profile.upgrades[item.id] ?? 0,

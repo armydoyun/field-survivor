@@ -1,6 +1,6 @@
 /** ui의 입구. 화면을 하나씩 띄우고 초점을 옮긴다. */
 import type { Settings } from '../data/settings.ts';
-import type { CharacterId } from '../data/schema.ts';
+import type { CharacterId, GuideId } from '../data/schema.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { createHud } from './hud.ts';
 import { discardScreen } from './screens/discard.ts';
@@ -29,7 +29,7 @@ function build(name: ScreenName, data: ScreenData, actions: UiActions): HTMLElem
   if (name === 'stamps') return stampsScreen(data, actions);
   const { state } = data;
   if (!state || name === 'play') return null;
-  if (name === 'choice') return choiceScreen(state, actions);
+  if (name === 'choice') return choiceScreen(state, data, actions);
   if (name === 'pause') return pauseScreen(state, actions);
   return resultScreen(state, data, actions);
 }
@@ -86,8 +86,13 @@ export function createUi(stage: HTMLElement, actions: () => UiActions) {
     notify(events: readonly GameEvent[], state: Readonly<GameState>): void {
       hud.notify(events, state);
     },
-    update(state: Readonly<GameState>, settings: Readonly<Settings>, waiting: boolean): void {
-      hud.update(state, settings, waiting);
+    update(
+      state: Readonly<GameState>,
+      settings: Readonly<Settings>,
+      waiting: boolean,
+      guide: GuideId | null,
+    ): void {
+      hud.update(state, settings, waiting, guide);
     },
   };
 }

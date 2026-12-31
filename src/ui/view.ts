@@ -72,6 +72,8 @@ export interface ScreenData {
   characters: CharacterRow[];
   /** 찍은 도장 */
   stamps: readonly StampId[];
+  /** 아직 카드를 골라 본 적이 없다(첫 판 안내). */
+  firstChoice: boolean;
   upgrades: UpgradeRow[];
   settings: Readonly<Settings>;
   settlement: Settlement | null;

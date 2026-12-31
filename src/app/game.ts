@@ -2,10 +2,12 @@
 import { CHARACTERS } from '../data/characters.ts';
 import type { Settings } from '../data/settings.ts';
 import { choose, reroll } from '../sim/index.ts';
+import type { GuideId } from '../data/schema.ts';
 import type { CharacterId, GameState, MetaId } from '../sim/types.ts';
 import type { ScreenName, SettingKey, UiActions } from '../ui/view.ts';
 import { adjustSetting } from './adjust-setting.ts';
 import { Archive } from './archive.ts';
+import { fieldGuide, markGuides } from './guides.ts';
 import { newRun } from './new-run.ts';
 import type { GameDeps } from './ports.ts';
 import { RunSession } from './run-session.ts';
@@ -52,6 +54,11 @@ export class Game implements UiActions {
   /** 새 판에서 처음 움직이기를 기다리는 중 */
   get waiting(): boolean {
     return this.session.waiting;
+  }
+
+  /** 전투 화면에 지금 띄울 첫 판 안내 */
+  get guide(): GuideId | null {
+    return this.run ? fieldGuide(this.profile, this.run) : null;
   }
 
   toggleSound(): void {
@@ -163,6 +170,7 @@ export class Game implements UiActions {
   choose(index: number): void {
     if (!this.run || this.screen !== 'choice' || !this.run.choices?.[index]) return;
     choose(this.run, index);
+    markGuides(this.archive, ['choice']);
     this.afterChoice(this.run);
   }
 
