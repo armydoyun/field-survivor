@@ -108,6 +108,8 @@ export interface UiActions {
   openStamps(): void;
   /** 캐릭터 선택에서 덧칠 단계를 한 칸 바꾼다. */
   pickTier(character: CharacterId, direction: -1 | 1): void;
+  /** 그 단계로 바로 바꾼다. 안 열린 단계면 그대로다. */
+  setTier(character: CharacterId, tier: number): void;
   openSettings(): void;
   back(): void;
   /** 적지 않은 것은 마지막에 고른 대로 */
@@ -115,6 +117,8 @@ export interface UiActions {
   buy(id: MetaId): void;
   /** direction 0은 Enter · 클릭: 켜고 끄거나 음량을 한 칸 돌린다. */
   adjust(key: SettingKey, direction: -1 | 0 | 1): void;
+  /** index번째 선택지로 바로 바꾼다(음량은 0 ~ 10칸). 잠긴 것이면 그대로다. */
+  setSetting(key: SettingKey, index: number): void;
   choose(index: number): void;
   reroll(): void;
   resume(): void;

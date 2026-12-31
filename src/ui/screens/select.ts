@@ -1,29 +1,25 @@
 /** 캐릭터 선택 화면: 위아래로 캐릭터, 좌우로 덧칠 단계를 고른다. */
 import { bossData } from '../../data/bosses.ts';
+import { TIERS } from '../../data/tiers.ts';
 import { weaponData } from '../../data/weapons.ts';
 import { button, h } from '../dom.ts';
+import { optionRow } from '../options.ts';
 import type { CharacterRow, ScreenData, UiActions } from '../view.ts';
 import { coatText } from './notes.ts';
 
-/** 마우스로 누르는 ◀ ▶. 줄을 누른 것(시작)으로 번지지 않게 막는다. 키보드는 좌우 키를 쓴다. */
-function arrow(label: string, turn: () => void): HTMLElement {
-  const element = h('span', { class: 'arrow' }, label);
-  element.addEventListener('click', (event) => {
-    event.stopPropagation();
-    turn();
-  });
-  return element;
-}
-
+/** 덧칠 단계. 아직 안 열린 단계도 흐리게 보인다. */
 function coatPicker({ data, tier, maxTier }: CharacterRow, actions: UiActions): HTMLElement {
   if (maxTier === 0) return h('span', { class: 'coat none' }, '덧칠: 이기면 열립니다');
-  const turn = (direction: -1 | 1) => () => actions.pickTier(data.id, direction);
+  const tiers = TIERS.map((_, index) => {
+    const number = index + 1;
+    return { face: String(number), name: `덧칠 ${number}`, locked: number > maxTier };
+  });
+  const options = [{ face: '없음', name: '덧칠 없음' }, ...tiers];
   return h(
     'span',
     { class: 'coat' },
-    arrow('◀', turn(-1)),
-    h('b', {}, tier === 0 ? '덧칠 없음' : `덧칠 ${tier}`),
-    arrow('▶', turn(1)),
+    h('small', {}, '덧칠'),
+    optionRow(options, tier, (picked) => actions.setTier(data.id, picked)),
   );
 }
 

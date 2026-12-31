@@ -23,7 +23,7 @@ const WRAPS = [
 ];
 
 export async function coatRun(driver) {
-  const { page, check, frames, shoot, shootBoth, screen, focused, saved } = driver;
+  const { page, check, frames, shoot, shootBoth, screen, focused, circled, saved } = driver;
   const { press, wrap, settle, run, snapshot, reload, play } = driver;
 
   /** 다른 적 없이 그 시각의 보스만 불러낸다. 무기를 내려놓아 감싸기 전에 죽지 않게 한다. */
@@ -46,7 +46,7 @@ export async function coatRun(driver) {
     await press('w');
   }
   await press('d');
-  check('서기로 덧칠 1을 고른다', (await focused()).includes('덧칠 1'), await focused());
+  check('서기로 덧칠 1을 고른다', (await circled()) === '1', await circled());
   await press('Enter');
   check('덧칠 1로 시작한다', (await run('run.config.tier')) === 1);
   check('가진 도장을 판이 안다', (await run('run.config.stamps.length')) === before.stamps.length);

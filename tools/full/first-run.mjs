@@ -11,6 +11,7 @@ export async function firstRun(driver) {
     shootBoth,
     screen,
     focused,
+    circled,
     saved,
     press,
     play,
@@ -172,14 +173,34 @@ export async function firstRun(driver) {
   await press('d', 'd', 'd', 'Enter', 's', 's', 's', 's', 's');
   await shootBoth('12-settings');
   check('설정에 선 색 줄이 있다', (await focused()).includes('선 색'), await focused());
+  const row = (key) => page.locator(`[data-adjust="${key}"]`);
+  const clicked = async (target) => {
+    await target.click();
+    await frames(2);
+    return (await saved()).settings;
+  };
+  const numbers = await clicked(row('damageNumbers').getByText('전부'));
+  check('누른 선택지가 바로 골라진다', numbers.damageNumbers && numbers.allNumbers);
+  check(
+    '누른 막대까지 음량이 찬다',
+    (await clicked(row('volume').locator('.bar').nth(2))).volume === 0.3,
+  );
+  const locked = row('ink').locator('.option.locked');
+  if ((await locked.count()) > 0) {
+    check('잠긴 선 색은 눌러도 그대로다', (await clicked(locked.first())).ink === 'blue');
+  }
   await press('Escape', 'Enter');
   await press('d');
-  check(
-    '이긴 캐릭터는 좌우로 덧칠을 고른다',
-    (await focused()).includes('덧칠 1'),
-    await focused(),
-  );
-  await shoot('12-unlocked');
+  check('이긴 캐릭터는 좌우로 덧칠을 고른다', (await circled()) === '1', await circled());
+  await shootBoth('12-unlocked');
+  const tier = (text) => page.locator('.line.character').first().getByText(text, { exact: true });
+  await tier('3').click();
+  await tier('없음').click();
+  await frames(2);
+  check('덧칠을 눌러도 판이 시작되지 않는다', (await screen()) === 'select');
+  check('누른 단계가 골라지고 잠긴 단계는 그대로다', (await saved()).tier === 0);
+  await tier('1').click();
+  await frames(2);
   await press('a', 's', 'Enter');
   check(
     '새로고침 뒤에도 풀린 제도사로 시작한다',
