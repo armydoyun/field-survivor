@@ -3,11 +3,13 @@ import { createAudio } from '../audio/index.ts';
 import { createChrome } from '../render/chrome/index.ts';
 import { createIcons } from '../render/icons/index.ts';
 import { createRenderer } from '../render/index.ts';
+import { createStickMark } from '../render/stick-mark.ts';
 import { createTitleDemo } from '../render/title-demo.ts';
 import { createUi } from '../ui/index.ts';
 import type { Ui } from '../ui/index.ts';
 import { createDisguise } from './disguise.ts';
 import { Game } from './game.ts';
+import { STICK } from './joystick.ts';
 import { createKeyboard } from './keyboard.ts';
 import { watchPortrait } from './orientation.ts';
 import { createPointer } from './pointer.ts';
@@ -45,12 +47,13 @@ function prepareTouch(): void {
 type TitleDemo = ReturnType<typeof createTitleDemo>;
 
 /** 화면이 갱신될 때마다 판과 정보, 제목의 그림을 진행한다. */
-function runFrames(game: Game, ui: Ui, titleDemo: TitleDemo): void {
+function runFrames(game: Game, ui: Ui, titleDemo: TitleDemo, drawStick: () => void): void {
   let before = performance.now();
   const frame = (now: number) => {
     const elapsed = Math.max(0, now - before) / 1000;
     before = now;
     game.frame(elapsed);
+    drawStick();
     if (game.run && !game.covered) ui.update(game.run, game.settings, game.waiting, game.guide);
     if (game.titleShown && !document.hidden) titleDemo.advance(Math.min(elapsed, MAX_FRAME));
     requestAnimationFrame(frame);
@@ -119,7 +122,8 @@ function main(): void {
   // 자동 점검 도구가 상태를 읽는 창구. 주소 끝에 #debug를 붙였을 때만 연다.
   if (location.hash === '#debug') Object.assign(window, { marginRun: () => game.run });
 
-  runFrames(game, ui, titleDemo);
+  const stickMark = createStickMark(byId('stick'), STICK.radius);
+  runFrames(game, ui, titleDemo, () => stickMark(pointer.stick, game.settings.ink));
 }
 
 main();

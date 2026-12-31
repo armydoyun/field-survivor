@@ -7,16 +7,16 @@ import type { ToView } from './viewport.ts';
 
 /** 이보다 짧게(ms) 눌렀다 떼면 그 자리까지 걸어간다. 길게 눌렀다 떼면 그 자리에서 멈춘다. */
 const TAP = 250;
+/** 몸에서 이만큼(px)까지는 캐릭터를 누른 것이다. */
+const BODY_MARGIN = 8;
 
 export interface MousePressDeps {
   toView: ToView;
   now(): number;
-  /** 몸에서 이만큼(px)까지는 캐릭터를 누른 것이다. */
-  margin: number;
 }
 
 export function pressMouse(
-  { toView, now, margin }: MousePressDeps,
+  { toView, now }: MousePressDeps,
   at: Point,
   run: Readonly<GameState>,
 ): Press {
@@ -25,7 +25,7 @@ export function pressMouse(
   let offset = fromPlayer(toView(at.x, at.y));
   let spot = spotAt(offset, run.player);
   const onBody = ({ player }: Readonly<GameState>) =>
-    Math.hypot(offset.x, offset.y) <= player.radius + margin;
+    Math.hypot(offset.x, offset.y) <= player.radius + BODY_MARGIN;
   return {
     drag(to, { player }) {
       offset = fromPlayer(toView(to.x, to.y));
