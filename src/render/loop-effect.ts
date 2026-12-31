@@ -7,8 +7,7 @@ import { COLOR } from './palette.ts';
 import { burst } from './particles.ts';
 import type { Particle } from './particles.ts';
 import type { Scene } from './scene.ts';
-import { jitter, polygonPath } from './sketch.ts';
-import type { Pen } from './sketch.ts';
+import { closedPath, driftRing, thinRing } from './sketch.ts';
 
 /** 닫힘(번쩍) → 문지름(지우개가 왼쪽에서 오른쪽으로) → 사라짐 */
 const SNAP = 0.14;
@@ -17,6 +16,10 @@ const FADE = 0.4;
 export const LOOP_FX_TIME = SNAP + SCRUB + FADE;
 /** 닫힐 때 바깥으로 퍼지는 테두리의 시간 */
 const RIPPLE_TIME = 0.42;
+/** 테두리를 매끄럽게 그리려고 점을 솎는 간격(px) */
+const OUTLINE_GAP = 22;
+/** 덧그은 획이 어긋나는 거리(px) */
+const DRIFT = 3;
 
 export interface Ghost extends Mark {
   enemy: FoeId;
@@ -25,7 +28,10 @@ export interface Ghost extends Mark {
 }
 
 export interface LoopFx {
+  /** 매끄럽게 솎은 테두리 */
   points: Point[];
+  /** 손으로 두 번 그은 것처럼 천천히 어긋난 두 번째 획 */
+  second: Point[];
   left: number;
   right: number;
   top: number;
@@ -44,15 +50,17 @@ export interface LoopFx {
 }
 
 export function createLoopFx(
-  points: Point[],
+  trail: readonly Point[],
   ghosts: Ghost[],
   ink: Ink,
   { calm = false, light = false } = {},
 ): LoopFx {
+  const points = thinRing(trail, OUTLINE_GAP);
   const xs = points.map((point) => point.x);
   const ys = points.map((point) => point.y);
   return {
     points,
+    second: driftRing(points, DRIFT, trail.length),
     left: Math.min(...xs),
     right: Math.max(...xs),
     top: Math.min(...ys),
@@ -112,24 +120,13 @@ export function advanceLoopFx(fx: LoopFx, dt: number, particles: Particle[]): vo
   });
 }
 
-/** 살짝 어긋난 두 번째 획. 손으로 두 번 덧그은 것처럼 보인다. */
-function sketchPath(pen: Pen, points: readonly Point[], seed: number, spread: number): void {
-  pen.beginPath();
-  points.forEach((point, index) => {
-    const x = point.x + jitter(seed + index) * spread;
-    const y = point.y + jitter(seed + index + 97) * spread;
-    pen.lineTo(x, y);
-  });
-  pen.closePath();
-}
-
 /** 고리의 바탕. 적과 아이템보다 아래에 그린다. */
 export function drawLoopFloor(scene: Scene, fx: LoopFx): void {
   const { pen } = scene;
   const ratio = scrubRatio(fx);
   const fade = Math.max(0, (fx.age - SNAP - SCRUB) / FADE);
   pen.globalAlpha = 1 - fade;
-  polygonPath(pen, fx.points);
+  closedPath(pen, fx.points);
   pen.fillStyle = fx.age < SNAP ? fx.ink.main : fx.ink.soft;
   pen.save();
   pen.globalAlpha *= (fx.age < SNAP ? 0.45 : 0.62) * (fx.light ? 0.5 : 1);
@@ -160,7 +157,7 @@ function drawRipple(scene: Scene, fx: LoopFx): void {
   pen.globalAlpha = 1 - progress;
   pen.strokeStyle = fx.ink.main;
   pen.lineWidth = 6 * (1 - progress) + 1;
-  polygonPath(pen, fx.points);
+  closedPath(pen, fx.points);
   pen.stroke();
   pen.restore();
 }
@@ -172,7 +169,7 @@ function drawSecondStroke(scene: Scene, fx: LoopFx, snap: number, fade: number):
   pen.strokeStyle = fx.ink.main;
   pen.lineWidth = 9 - 5 * snap;
   pen.setLineDash([22, 9]);
-  sketchPath(pen, fx.points, 41, 5);
+  closedPath(pen, fx.second);
   pen.stroke();
   pen.setLineDash([]);
   pen.globalAlpha = 1;
@@ -195,14 +192,14 @@ export function drawLoopTop(scene: Scene, fx: LoopFx): void {
   pen.globalAlpha = 1 - fade;
   pen.strokeStyle = fx.ink.main;
   pen.lineWidth = 20 - 12 * snap;
-  polygonPath(pen, fx.points);
+  closedPath(pen, fx.points);
   pen.stroke();
-  pen.lineWidth = 2.5;
-  sketchPath(pen, fx.points, 5, 9);
+  pen.lineWidth = 3.5;
+  closedPath(pen, fx.second);
   pen.stroke();
   pen.strokeStyle = COLOR.paperBright;
   pen.lineWidth = 2;
-  polygonPath(pen, fx.points);
+  closedPath(pen, fx.points);
   pen.stroke();
   pen.globalAlpha = 1;
   if (ratio > 0 && ratio < 1) drawEraser(scene, fx, ratio);

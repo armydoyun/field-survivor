@@ -11,9 +11,10 @@ import { COLOR } from '../src/render/palette.ts';
 import { PARTICLE_LIMIT } from '../src/render/particles.ts';
 import type { Scene } from '../src/render/scene.ts';
 import { drawWrapMarks } from '../src/render/wrap-marks.ts';
+import { driftRing, thinRing } from '../src/render/sketch.ts';
 import type { Enemy } from '../src/sim/types.ts';
-import { attackEvent, ringPoints, wrapEvent } from '../tools/look/effect-sheets.ts';
-import { foe, hazard } from '../tools/look/state.ts';
+import { attackEvent, wrapEvent } from '../tools/look/effect-sheets.ts';
+import { foe, hazard, ringPoints } from '../tools/look/state.ts';
 import { INKS } from '../src/data/inks.ts';
 import { bossSheetState, eventsFor, everyWeapon, wrapScene } from './render-scene.ts';
 import { installCanvas } from './canvas.ts';
@@ -182,4 +183,32 @@ test('예고 중인 것까지, 웅덩이는 쏟아진 잉크가 살아 있을 �
   };
   assert.ok(marked([foe('spill', 200, 0)]));
   assert.ok(!marked([]));
+});
+
+test('올가미 테두리는 고르게 솎이고, 두 번째 획은 천천히 3px 안에서만 어긋난다', () => {
+  // 점마다 2px씩 떨리는 고리
+  const rough = ringPoints(0, 0, 160).map((point, index) => ({
+    x: point.x + (index % 2 ? 2 : -2),
+    y: point.y,
+  }));
+  const ring = thinRing(rough, 22);
+  assert.ok(ring.length >= 12 && ring.length < rough.length / 2);
+  const second = driftRing(ring, 3, 1);
+  const shifts = second.map((point, index) => ({
+    x: point.x - ring[index].x,
+    y: point.y - ring[index].y,
+  }));
+  shifts.forEach((shift, index) => {
+    const next = shifts[(index + 1) % shifts.length];
+    assert.ok(Math.hypot(shift.x, shift.y) <= 3 + 1e-9);
+    assert.ok(Math.hypot(next.x - shift.x, next.y - shift.y) < 2, '이웃한 점은 비슷하게 어긋난다');
+  });
+});
+
+test('점이 아주 적거나 겹친 고리도 솎을 수 있다', () => {
+  const same = { x: 3, y: 4 };
+  assert.deepEqual(thinRing([same, same], 22), [same, same]);
+  assert.deepEqual(thinRing([], 22), []);
+  const line = thinRing([same, same, { x: 40, y: 4 }], 22);
+  assert.ok(line.every((point) => Number.isFinite(point.x) && point.y === 4));
 });

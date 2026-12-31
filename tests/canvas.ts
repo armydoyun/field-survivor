@@ -19,6 +19,7 @@ function fakePen(painted: Painted) {
     stroke,
     strokeRect: stroke,
     strokeText: stroke,
+    measureText: (text: string) => ({ width: text.length * 10 }),
     createRadialGradient: () => gradient,
     translate: (x: number, y: number) => painted.moves.push([x, y]),
   });
