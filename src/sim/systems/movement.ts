@@ -14,12 +14,17 @@ export function movePlayer(state: GameState, input: Input): void {
   drag(state);
 }
 
+/** 한 틱에 걷는 거리(px) */
+export function walkStep({ mods }: Readonly<GameState>): number {
+  return PLAYER.speed * (1 + mods.speed) * TICK;
+}
+
 function walk(state: GameState, input: Input): void {
-  const { player, mods } = state;
+  const { player } = state;
   // 대각선으로도 같은 빠르기
   const length = Math.hypot(input.x, input.y);
   player.facing = { x: input.x / length, y: input.y / length };
-  const step = PLAYER.speed * (1 + mods.speed) * TICK;
+  const step = walkStep(state);
   player.x += player.facing.x * step;
   player.y += player.facing.y * step;
 }
