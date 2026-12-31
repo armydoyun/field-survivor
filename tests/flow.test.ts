@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../src/app/game.ts';
 import type { AudioPort, RenderPort } from '../src/app/ports.ts';
+import { maxTier } from '../src/app/unlocks.ts';
+import { INKS } from '../src/data/inks.ts';
+import { STAMPS, STAMP_GOLD } from '../src/data/stamps.ts';
+import { foe } from '../tools/look/state.ts';
 import { openStore } from '../src/app/storage.ts';
 import { TICK } from '../src/data/rules.ts';
 import { earnedGold } from '../src/sim/index.ts';
@@ -104,4 +108,51 @@ test('잠긴 캐릭터로는 시작하지 않는다', () => {
   game.start('drafter');
   assert.equal(game.screen, 'select');
   assert.equal(game.run, null);
+});
+
+test('덧칠은 열린 데까지만 고르고, 고른 단계로 시작한다', () => {
+  const { game, store, latest } = harness();
+  game.profile.bosses.push('crumple');
+  game.profile.tiers.clerk = 1;
+  store.save(game.profile);
+  game.openSelect();
+  const tierOf = (id: string) => latest().characters.find((row) => row.data.id === id)?.tier;
+  for (let press = 0; press < 5; press += 1) game.pickTier('clerk', 1);
+  assert.equal(tierOf('clerk'), maxTier(game.profile, 'clerk'));
+  // 아직 못 이긴 캐릭터는 0이고, 거기서 눌러도 고른 단계가 내려가지 않는다.
+  assert.equal(tierOf('drafter'), 0);
+  game.pickTier('drafter', 1);
+  game.pickTier('drafter', -1);
+  assert.equal(tierOf('clerk'), maxTier(game.profile, 'clerk'));
+  game.start('clerk', tierOf('clerk'));
+  assert.equal(game.run?.config.tier, maxTier(game.profile, 'clerk'));
+});
+
+test('이기면 새로 열린 덧칠 단계와 도장으로 풀린 선 색을 알린다', () => {
+  const { game, latest } = harness();
+  game.start();
+  assert.ok(game.run);
+  const need = INKS[1].stamps;
+  game.run.stats.stamps.push(...STAMPS.slice(0, need).map((stamp) => stamp.id));
+  game.run.enemies.push(foe('shredder', 400, 0, { hp: 0 }));
+  game.frame(TICK);
+  assert.equal(game.run.status, 'won');
+  for (let frame = 0; frame < 120; frame += 1) game.frame(TICK);
+  assert.equal(game.screen, 'result');
+  const { settlement, gold } = latest();
+  assert.equal(settlement?.openedTier, 1);
+  assert.deepEqual(settlement?.inks, [INKS[1].name]);
+  assert.equal(settlement?.stamps.length, need);
+  assert.equal(gold, (settlement?.earned ?? 0) + need * STAMP_GOLD);
+});
+
+test('도장첩은 제목에서 열고 ESC로 돌아온다', () => {
+  const { game, latest } = harness();
+  game.profile.stamps.push('won');
+  game.openTitle();
+  game.openStamps();
+  assert.equal(game.screen, 'stamps');
+  assert.deepEqual(latest().stamps, ['won']);
+  game.back();
+  assert.equal(game.screen, 'title');
 });

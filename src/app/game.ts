@@ -10,7 +10,7 @@ import { newRun } from './new-run.ts';
 import type { GameDeps } from './ports.ts';
 import { RunSession } from './run-session.ts';
 import { buy } from './shop.ts';
-import { isUnlocked } from './unlocks.ts';
+import { allowedTier, isUnlocked } from './unlocks.ts';
 import type { Profile } from './profile.ts';
 import { MAX_FRAME } from './ticker.ts';
 import { NOTICES, savedView, screenData } from './screen-data.ts';
@@ -101,6 +101,23 @@ export class Game implements UiActions {
   openUpgrade(): void {
     this.session.close();
     this.show('upgrade');
+  }
+
+  openStamps(): void {
+    this.session.close();
+    this.show('stamps');
+  }
+
+  /** 캐릭터마다 열린 단계가 달라, 보이는 단계에서 한 칸 움직인 것을 기억한다. */
+  pickTier(character: CharacterId, direction: -1 | 1): void {
+    if (this.screen !== 'select') return;
+    this.archive.update((profile) => {
+      const shown = allowedTier(profile, character, profile.tier);
+      const next = allowedTier(profile, character, shown + direction);
+      // 끝에서 더 누른 것은 다른 캐릭터의 단계를 낮추지 않는다.
+      if (next !== shown) profile.tier = next;
+    });
+    this.show('select');
   }
 
   openSettings(): void {

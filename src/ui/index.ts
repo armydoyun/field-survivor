@@ -1,10 +1,12 @@
 /** ui의 입구. 화면을 하나씩 띄우고 초점을 옮긴다. */
 import type { Settings } from '../data/settings.ts';
+import type { CharacterId } from '../data/schema.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { createHud } from './hud.ts';
 import { discardScreen } from './screens/discard.ts';
 import { selectScreen } from './screens/select.ts';
 import { settingsScreen } from './screens/settings.ts';
+import { stampsScreen } from './screens/stamps.ts';
 import { titleScreen } from './screens/title.ts';
 import { upgradeScreen } from './screens/upgrade.ts';
 import { choiceScreen } from './screens/choice.ts';
@@ -24,6 +26,7 @@ function build(name: ScreenName, data: ScreenData, actions: UiActions): HTMLElem
   if (name === 'select') return selectScreen(data, actions);
   if (name === 'upgrade') return upgradeScreen(data, actions);
   if (name === 'settings') return settingsScreen(data, actions);
+  if (name === 'stamps') return stampsScreen(data, actions);
   const { state } = data;
   if (!state || name === 'play') return null;
   if (name === 'choice') return choiceScreen(state, actions);
@@ -59,15 +62,21 @@ export function createUi(stage: HTMLElement, actions: () => UiActions) {
       const target = buttons(screen)[focused] ?? screen.querySelector('[data-autofocus]');
       (target as HTMLElement | null)?.focus();
     },
-    /** WASD · 방향키. 설정 줄에서 좌우는 값을 바꾼다. */
+    /** WASD · 방향키. 설정 줄과 캐릭터 줄에서 좌우는 값(덧칠 단계)을 바꾼다. */
     navigate(direction: Direction): void {
       if (!screen) return;
       const list = buttons(screen);
       const index = list.indexOf(document.activeElement as HTMLButtonElement);
       const sideways = direction === 'left' || direction === 'right';
       const key = list[index]?.dataset.adjust as SettingKey | undefined;
+      const character = list[index]?.dataset.tierOf as CharacterId | undefined;
+      const turn = direction === 'left' ? -1 : 1;
       if (sideways && key) {
-        actions().adjust(key, direction === 'left' ? -1 : 1);
+        actions().adjust(key, turn);
+        return;
+      }
+      if (sideways && character) {
+        actions().pickTier(character, turn);
         return;
       }
       const step = direction === 'up' || direction === 'left' ? -1 : 1;

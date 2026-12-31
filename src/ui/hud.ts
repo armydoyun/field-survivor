@@ -62,7 +62,8 @@ export function createHud(): Hud {
       const { player, stats } = state;
       xp.style.width = `${Math.min(100, (100 * player.xp) / player.xpNeed).toFixed(1)}%`;
       setText(time, clock(state.time));
-      setText(level, `Lv ${player.level}`);
+      const { tier } = state.config;
+      setText(level, tier > 0 ? `Lv ${player.level} · 덧칠 ${tier}` : `Lv ${player.level}`);
       setText(kills, `처치 ${stats.kills} · 올가미 ${stats.loops}`);
       weapons.fill(
         state.weapons.map((slot) => {

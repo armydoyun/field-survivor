@@ -101,10 +101,16 @@
   background: var(--danger);
 }
 
-.toast {
+.toasts {
   position: absolute;
   top: 54px;
   right: 20px;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.toast {
   display: grid;
   gap: 4px;
   min-width: 170px;
@@ -115,9 +121,14 @@
   font-size: 15px;
 }
 
-.toast span {
+.toast span,
+.toast small {
   color: var(--soft);
   font-size: 13px;
+}
+
+.stamp-toast {
+  border-color: var(--mine);
 }
 
 .keys {

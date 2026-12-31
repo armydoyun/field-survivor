@@ -78,3 +78,173 @@
 .build .facts {
   font-size: 15px;
 }
+
+/* 캐릭터 줄과 덧칠 고르기 */
+.lines.characters {
+  width: 860px;
+}
+
+.line.character {
+  grid-template-columns: 110px 1fr 190px 76px;
+  min-height: 92px;
+}
+
+.line.character strong {
+  font-size: 24px;
+}
+
+.line.character .about {
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+}
+
+.line.character .rules {
+  color: var(--mine);
+  font-size: 13px;
+}
+
+.line.character.locked {
+  grid-template-columns: 180px 1fr;
+  border-style: dashed;
+  background: none;
+  color: var(--soft);
+  cursor: default;
+}
+
+.coat {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.coat.none {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.coat .arrow {
+  padding: 4px 6px;
+  color: var(--mine);
+  cursor: pointer;
+}
+
+/* 도장 모양: 빨강은 위험이므로 파랑으로 찍는다. */
+.seal,
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border: 3px double var(--mine);
+  border-radius: 50%;
+  color: var(--mine);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transform: rotate(-9deg);
+}
+
+.seal.empty {
+  border: 1.5px dashed var(--line);
+}
+
+/* 도장첩 */
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(4, 268px);
+  gap: 12px;
+}
+
+.stamp-card {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  gap: 2px 12px;
+  min-height: 126px;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: 10px;
+  text-align: left;
+}
+
+.stamp-card .mark {
+  grid-row: 1 / 4;
+  align-self: center;
+  border: 1.5px dashed var(--line);
+  color: var(--soft);
+}
+
+.stamp-card.stamped {
+  border: 2px solid var(--ink);
+  background: var(--bright);
+}
+
+.stamp-card.stamped .mark {
+  border: 3px double var(--mine);
+  color: var(--mine);
+}
+
+.stamp-card .reward {
+  color: var(--soft);
+  font-weight: 700;
+}
+
+.stamp-card.stamped .reward {
+  color: var(--mine);
+}
+
+.ink-goals {
+  display: flex;
+  gap: 24px;
+  color: var(--soft);
+}
+
+.ink-goal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ink-goal.open {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ink-goal i,
+.ink-dot {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+
+.ink-dot {
+  margin-right: 6px;
+}
+
+/* 결과의 새 도장 */
+.new-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.new-stamps p {
+  width: 100%;
+  font-weight: 700;
+  color: var(--mine);
+}
+
+.primary.resume {
+  min-width: 420px;
+  padding: 14px 28px;
+  font-size: 19px;
+}
