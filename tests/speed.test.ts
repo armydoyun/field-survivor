@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SPAWN } from '../src/data/rules.ts';
-import { EVENTS } from '../src/data/waves.ts';
+import { EVENTS } from '../src/data/stages/grid.ts';
 import { shoot, spawnEnemy } from '../src/sim/entities.ts';
 import { step } from '../src/sim/index.ts';
 import { newWeapon } from '../src/sim/create-run.ts';

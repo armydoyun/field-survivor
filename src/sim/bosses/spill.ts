@@ -1,8 +1,9 @@
 /** 쏟아진 잉크: 웅덩이를 깔고 방울을 부른다. */
 import { SPILL } from '../../data/bosses.ts';
 import { TICK } from '../../data/rules.ts';
-import type { Enemy, EnemyDef, SimContext } from '../types.ts';
+import type { Enemy, EnemyDef, GameState, Mark, Point, SimContext } from '../types.ts';
 import { announce } from '../enemies/steer.ts';
+import { containsCircle } from '../geometry.ts';
 import { chase } from './chase.ts';
 import { every } from './pace.ts';
 
@@ -37,9 +38,22 @@ function summon(ctx: SimContext, enemy: Enemy): void {
   announce(ctx, enemy, 'summon', 'act');
 }
 
+/** 통째로 고리 안에 든 웅덩이를 지운다. 예고 중인 것도 지워진다. */
+function wipePuddles(state: GameState, loop: readonly Point[]): Mark[] {
+  const wiped: Mark[] = [];
+  state.hazards = state.hazards.filter(({ attack, shape, x, y }) => {
+    if (attack !== 'puddle' || shape.type !== 'circle') return true;
+    if (!containsCircle({ x, y }, shape.radius, loop)) return true;
+    wiped.push({ x, y, radius: shape.radius, angle: 0 });
+    return false;
+  });
+  return wiped;
+}
+
 /** 쏟아진 잉크: 천천히 다가오며 웅덩이를 만들고 방울을 부른다. */
 export const spill: EnemyDef = {
   id: 'spill',
+  wipe: wipePuddles,
   update(ctx, enemy) {
     const { memory } = enemy;
     memory.puddle = (memory.puddle ?? SPILL.puddleFirst) - TICK;

@@ -3,7 +3,7 @@
  * 도구도 레벨업도 없고 죽지 않는다. 넘치는 피해는 세지 않으므로 화력이 남으면 덜 나온다.
  */
 import { TICK } from '../../src/data/rules.ts';
-import { EVENTS } from '../../src/data/waves.ts';
+import { EVENTS } from '../../src/data/stages/grid.ts';
 import { createRun, step } from '../../src/sim/index.ts';
 import { newWeapon } from '../../src/sim/create-run.ts';
 import type { Branch, WeaponId } from '../../src/sim/types.ts';

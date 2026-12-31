@@ -5,7 +5,7 @@ import { CHARACTERS } from '../src/data/characters.ts';
 import { ELITE, PIN } from '../src/data/enemies.ts';
 import { PASSIVES, passiveData } from '../src/data/passives.ts';
 import { SPAWN } from '../src/data/rules.ts';
-import { EVENTS } from '../src/data/waves.ts';
+import { EVENTS } from '../src/data/stages/grid.ts';
 import { weaponData } from '../src/data/weapons.ts';
 import { damageEnemy } from '../src/sim/damage.ts';
 import { spawnEnemy } from '../src/sim/entities.ts';

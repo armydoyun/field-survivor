@@ -9,6 +9,7 @@ import type {
   GameEvent,
   GameState,
   Hazard,
+  Mark,
   Point,
   Shot,
   WeaponSlot,
@@ -72,9 +73,11 @@ export interface EnemyDef {
   onDeath?(ctx: SimContext, enemy: Enemy): void;
   /** 몸을 감싸면 멈추는 보스만. 언제 통하는지는 update가 wrap.open으로 정한다. */
   wrap?: BossWrap;
+  /** 바닥에 깔아 둔 것을 닦을 수 있는 보스만. 고리 안의 것을 지우고 돌려주면 하나마다 보스가 다친다. */
+  wipe?(state: GameState, loop: readonly Point[]): Mark[];
 }
 
-/** 감쌌을 때 일어나는 것. 닦기는 보스가 아니라 웅덩이의 것이라 여기 없다. */
+/** 몸을 감쌌을 때 일어나는 것 */
 export interface BossWrap {
   id: Exclude<WrapId, 'wipe'>;
   /** 멈추기 전에 하던 공격을 끊는다. */

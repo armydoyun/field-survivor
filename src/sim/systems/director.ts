@@ -3,7 +3,7 @@ import { bossData } from '../../data/bosses.ts';
 import { ELITE } from '../../data/enemies.ts';
 import { SPAWN } from '../../data/rules.ts';
 import type { WaveEventData } from '../../data/schema.ts';
-import { EVENTS } from '../../data/waves.ts';
+import { EVENTS } from '../../data/stages/grid.ts';
 import type { Enemy, SimContext } from '../types.ts';
 import { edgePoint, spawnPack } from './spawn.ts';
 

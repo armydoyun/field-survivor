@@ -1,31 +1,14 @@
-/** 바탕 종이: 결 · 모눈 · 티끌. 한 장을 구워 세계에 이어 붙인다. */
+/** 바탕 종이: 결 · 줄 · 티끌. 한 장을 구워 세계에 이어 붙인다. 줄은 paper-*.ts가 긋는다. */
 import { VIEW } from '../data/rules.ts';
 import { COLOR } from './palette.ts';
 import { GRAIN_TILE, paintGrain } from './paper-grain.ts';
+import { paintGrid } from './paper-grid.ts';
 import type { Scene } from './scene.ts';
 import { jitter } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { tileOf } from './sprites.ts';
 
-/** 종이 한 장(GRAIN_TILE)은 굵은 모눈 간격(200px)의 배수라 이어 붙여도 모눈이 맞는다. */
-const GRID = 40;
-const BOLD_EVERY = 5;
 const SPECKS = 40;
-
-function gridLines(pen: Pen, bold: boolean): void {
-  pen.strokeStyle = bold ? COLOR.gridBold : COLOR.grid;
-  pen.lineWidth = 1;
-  pen.beginPath();
-  // 끝의 선은 반씩 나뉘어 옆 장과 이어진다.
-  for (let index = 0; index * GRID <= GRAIN_TILE; index += 1) {
-    if ((index % BOLD_EVERY === 0) !== bold) continue;
-    pen.moveTo(index * GRID, 0);
-    pen.lineTo(index * GRID, GRAIN_TILE);
-    pen.moveTo(0, index * GRID);
-    pen.lineTo(GRAIN_TILE, index * GRID);
-  }
-  pen.stroke();
-}
 
 function specks(pen: Pen): void {
   pen.fillStyle = COLOR.speck;
@@ -41,8 +24,7 @@ function paintSheet(pen: Pen): void {
   pen.fillStyle = COLOR.paper;
   pen.fillRect(-1, -1, GRAIN_TILE + 3, GRAIN_TILE + 3);
   paintGrain(pen);
-  gridLines(pen, false);
-  gridLines(pen, true);
+  paintGrid(pen);
   specks(pen);
 }
 

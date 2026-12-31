@@ -54,5 +54,5 @@ npm run check   # 타입 + lint + 형식 + 테스트 + 빌드
 ## 늘리는 법
 
 - 무기: `src/sim/weapons/이름.ts` + `weapons/index.ts` 한 줄 + `src/data/weapons.ts` 수치
-- 적: `src/sim/enemies/이름.ts` + `enemies/index.ts` 한 줄 + `src/data/enemies.ts` 수치 + `src/data/waves.ts`
+- 적: `src/sim/enemies/이름.ts` + `enemies/index.ts` 한 줄 + `src/data/enemies.ts` 수치 + `src/data/stages/`의 지면
 - 도구 · 영구 강화 · 캐릭터: 데이터 한 줄. `Modifiers`에 있는 칸이면 코드 없이 적용된다

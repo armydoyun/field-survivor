@@ -2,7 +2,7 @@
 import { SPAWN, TICK, VIEW } from '../../data/rules.ts';
 import type { EnemyId, WaveData, WaveEntry } from '../../data/schema.ts';
 import { tierRules } from '../../data/tiers.ts';
-import { OPENING, WAVES } from '../../data/waves.ts';
+import { OPENING, WAVES } from '../../data/stages/grid.ts';
 import { spawnEnemy } from '../entities.ts';
 import { nextRandom } from '../rng.ts';
 import type { Enemy, GameState, Point, SimContext } from '../types.ts';
