@@ -1,0 +1,38 @@
+/** 고리가 닫힐 때의 덤: 별 · 경험치 흡수 · 적 탄 지우기. */
+import { LOOP } from '../../data/rules.ts';
+import { addPickup } from '../drops.ts';
+import { isInside, touchesPolygon } from '../geometry.ts';
+import type { GameState, Point } from '../types.ts';
+
+export function dropStar(state: GameState, loop: readonly Point[]): void {
+  let x = 0;
+  let y = 0;
+  for (const point of loop) {
+    x += point.x / loop.length;
+    y += point.y / loop.length;
+  }
+  addPickup(state, 'star', x, y, LOOP.starXp);
+}
+
+/** 안의 경험치를 이 틱에 먹게 표시한다. 표시한 수를 돌려준다. */
+export function absorbPickups(state: GameState, loop: readonly Point[]): number {
+  let absorbed = 0;
+  for (const pickup of state.pickups) {
+    if (pickup.kind === 'chest' || !touchesPolygon(pickup, pickup.radius, loop)) continue;
+    pickup.absorbed = true;
+    absorbed += 1;
+  }
+  return absorbed;
+}
+
+/** 안의 적 탄을 없앤다. 자리는 이벤트에 남겨 화면이 지워지는 것을 보여 주게 한다. */
+export function eraseBullets(state: GameState, loop: readonly Point[]): number {
+  const caught = state.hazards.filter((hazard) => hazard.isBullet && isInside(hazard, loop));
+  if (caught.length === 0) return 0;
+  state.hazards = state.hazards.filter((hazard) => !caught.includes(hazard));
+  for (const { owner, x, y, vx, vy, shape } of caught) {
+    const radius = shape.type === 'circle' ? shape.radius : shape.width / 2;
+    state.events.push({ type: 'erase', owner, x, y, radius, angle: Math.atan2(vy, vx) });
+  }
+  return caught.length;
+}
