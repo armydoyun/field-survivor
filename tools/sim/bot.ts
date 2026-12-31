@@ -102,8 +102,8 @@ function angleTo(state: GameState, target: Point): number {
 const BOSS_GAP = 190;
 
 /** 몸 가까이나 가는 쪽만 때리는 무기. 도망만 다니면 허공을 친다. */
-const FRONTAL: ReadonlySet<string> = new Set(['ruler', 'compass', 'stapler']);
-const AIMED: ReadonlySet<string> = new Set(['ruler', 'stapler']);
+const FRONTAL: ReadonlySet<string> = new Set(['ruler', 'compass']);
+const AIMED: ReadonlySet<string> = new Set(['ruler']);
 /** 이런 무기를 들었으면 이 거리 안의 적에게 다가간다. 부딪히기 전에 steer가 비켜 준다. */
 const HUNT = 420;
 /** 다가가다 이만큼 가까워지면 옆으로 비켜 돈다. */

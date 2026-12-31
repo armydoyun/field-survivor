@@ -4,10 +4,18 @@ import { TICK } from '../../data/rules.ts';
 import type { Enemy, SimContext, WeaponDef, WeaponSlot, WeaponStats } from '../types.ts';
 import { drawTo, emitFire } from './common.ts';
 
-/** 이동 방향으로 한 발. 총구를 좌우로 번갈아 옮긴다. */
+/** 가장 가까운 적 쪽의 각도. 사거리 안에 아무도 없으면 null */
+function aim(ctx: SimContext, range: number): number | null {
+  const { player } = ctx.state;
+  const [enemy] = ctx.nearest(player.x, player.y, range, 1);
+  return enemy ? Math.atan2(enemy.y - player.y, enemy.x - player.x) : null;
+}
+
+/** 가장 가까운 적에게 한 발. 총구를 좌우로 번갈아 옮긴다. 연발 중에 다 쓰러졌으면 쏘던 쪽으로 */
 function staple(ctx: SimContext, slot: WeaponSlot, stats: Readonly<WeaponStats>): void {
   const { player } = ctx.state;
-  const angle = Math.atan2(player.facing.y, player.facing.x);
+  slot.memory.angle = aim(ctx, stats.range) ?? slot.memory.angle;
+  const { angle } = slot.memory;
   const side = slot.memory.left % 2 === 0 ? STAPLER.offset : -STAPLER.offset;
   const shot = ctx.shoot({
     weapon: 'stapler',
@@ -38,7 +46,10 @@ export const stapler: WeaponDef = {
   id: 'stapler',
   update(ctx, slot, stats) {
     const { memory } = slot;
-    if (slot.cooldown <= 0) {
+    // 겨눌 적이 생길 때까지 연발을 시작하지 않는다.
+    const facing = slot.cooldown <= 0 ? aim(ctx, stats.range) : null;
+    if (facing !== null) {
+      memory.angle = facing;
       slot.cooldown = stats.interval;
       memory.left = stats.burst;
     }

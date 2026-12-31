@@ -35,7 +35,8 @@ function bury(ctx: SimContext, enemy: Enemy): void {
   if (enemy.xp > 0) {
     // 올가미로 지웠으면 더 많이, 주우러 갈 것 없이 이 틱에 바로 먹는다.
     const looped = enemy.killer === 'loop';
-    const value = enemy.xp * (looped ? LOOP.xpRate : 1);
+    const marked = looped && enemy.marked > 0 ? LOOP.markedXpRate : 1;
+    const value = enemy.xp * (looped ? LOOP.xpRate * marked : 1);
     addPickup(state, 'xp', enemy.x, enemy.y, value).absorbed = looped;
   }
   if (enemy.rank === 'elite') addPickup(state, 'chest', enemy.x, enemy.y, 0);

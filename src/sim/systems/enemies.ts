@@ -50,8 +50,9 @@ export function updateEnemies(ctx: SimContext): void {
     enemy.px = enemy.x;
     enemy.py = enemy.y;
     enemy.age += TICK;
-    enemy.marked = Math.max(0, enemy.marked - TICK);
+    // 지워진 적의 '표시'는 죽음 정리가 경험치를 셀 때까지 남겨 둔다.
     if (enemy.hp <= 0) continue;
+    enemy.marked = Math.max(0, enemy.marked - TICK);
     applyPush(enemy);
     // 멈칫했거나 감싸기에 걸린 동안에는 움직이지도 공격하지도 않는다.
     const held = tickWrap(enemy);

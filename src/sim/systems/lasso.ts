@@ -17,9 +17,12 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   const { hits, kills } = eraseEnemies(state, loop);
   wrapLoop(state, loop);
   // 지운 적의 경험치는 죽음 정리에서 떨어지자마자 흡수된다.
-  const absorbed = kills + absorbPickups(state, loop);
+  let absorbed = kills + absorbPickups(state, loop);
   const erased = eraseBullets(state, loop);
-  if (kills >= LOOP.starKills) dropStar(state, loop);
+  if (kills >= LOOP.starKills) {
+    dropStar(state, loop);
+    absorbed += 1;
+  }
 
   player.invulnerable = Math.max(player.invulnerable, LOOP.invulnerable);
   stats.loops += 1;
