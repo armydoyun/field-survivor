@@ -1,0 +1,116 @@
+/**
+ * 적의 버릇. 몇 번 겪은 사람이 아는 만큼만 안다: 예고 뒤에 어디까지 굴러가 얼마나 쉬는가,
+ * 언제부터 언제까지 빨아들이는가. 감쌀 수 있는 순간도 여기서 어림한다.
+ */
+import { CRUMPLE, SHREDDER } from '../../src/data/bosses.ts';
+import { CLIP } from '../../src/data/enemies.ts';
+import type { Enemy, GameState, Point } from '../../src/sim/types.ts';
+
+/** t초 뒤의 모습 */
+export type Mood = 'walk' | 'still' | 'dash';
+
+interface Dash {
+  speed: number;
+  /** 구르기 시작 · 멈춤 · 다시 걷기까지(초) */
+  from: number;
+  until: number;
+  up: number;
+}
+
+export function dashOf(enemy: Enemy): Dash | null {
+  if (enemy.type !== 'crumple' && enemy.type !== 'clip') return null;
+  const { dashSpeed, dashTime } = enemy.type === 'crumple' ? CRUMPLE : CLIP;
+  const rest = enemy.type === 'crumple' ? CRUMPLE.rest : 0;
+  if (enemy.phase !== 'windup' && enemy.phase !== 'act') return null;
+  const from = enemy.phase === 'windup' ? enemy.timer : 0;
+  const until = enemy.phase === 'windup' ? from + dashTime : enemy.timer;
+  return { speed: dashSpeed, from, until, up: until + rest };
+}
+
+/** 빨아들이기의 시작과 끝(초). 걷는 동안에는 언제 시작할지 모른다. */
+function suckOf(enemy: Enemy): { from: number; until: number } | null {
+  if (enemy.type !== 'shredder') return null;
+  const haste = enemy.hp < enemy.maxHp * SHREDDER.rageAt ? SHREDDER.rageHaste : 1;
+  if (enemy.phase === 'act') return { from: 0, until: enemy.timer / haste };
+  if (enemy.phase !== 'windup') return null;
+  const from = enemy.timer / haste;
+  return { from, until: from + SHREDDER.suckTime / haste };
+}
+
+/** 감싸기에 걸려 있는 동안에는 몸에 닿아도 아프지 않다. */
+export function isLimp(enemy: Enemy, time: number): boolean {
+  return (enemy.wrap?.held ?? 0) > time;
+}
+
+export function moodAt(enemy: Enemy, time: number): Mood {
+  if (Math.max(enemy.stun, enemy.wrap?.held ?? 0) > time) return 'still';
+  const dash = dashOf(enemy);
+  if (dash) {
+    if (time < dash.from) return 'still';
+    if (time < dash.until) return 'dash';
+    return time < dash.up ? 'still' : 'walk';
+  }
+  const suck = suckOf(enemy);
+  if (suck) return time < suck.until + SHREDDER.rest ? 'still' : 'walk';
+  return enemy.phase === 'rest' && time < enemy.timer ? 'still' : 'walk';
+}
+
+/** t초 뒤에 플레이어가 끌려가는 빠르기 */
+export function pullAt(enemy: Enemy, time: number): number {
+  const suck = suckOf(enemy);
+  if (!suck || (enemy.wrap?.held ?? 0) > 0) return 0;
+  return time >= suck.from && time < suck.until ? SHREDDER.pull : 0;
+}
+
+/** 감쌀 만한 것. center 둘레를 from ~ until(초) 사이에 닫으면 통한다. */
+export interface Chance {
+  key: string;
+  center: Point;
+  radius: number;
+  from: number;
+  until: number;
+}
+
+/** 보스가 멈출 자리와 그동안 */
+function bossChance(enemy: Enemy): Chance | null {
+  const { wrap, x, y, radius } = enemy;
+  if (!wrap || wrap.held > 0) return null;
+  const at = (center: Point, from: number, until: number): Chance | null => {
+    const open = Math.max(from, wrap.cooldown);
+    return open < until ? { key: `boss${enemy.id}`, center, radius, from: open, until } : null;
+  };
+  const suck = suckOf(enemy);
+  if (suck) return at({ x, y }, suck.from, suck.until);
+  // 걷는 동안에도 둘레를 돌고 있으면 빨아들이기 시작할 때 돌던 길이 그대로 고리가 된다.
+  if (enemy.type === 'shredder') return at({ x, y }, 0, Infinity);
+  if (enemy.type !== 'crumple') return null;
+  if (enemy.phase === 'rest') return at({ x, y }, 0, enemy.timer);
+  const dash = dashOf(enemy);
+  if (!dash) return null;
+  const reach = dash.speed * (dash.until - dash.from);
+  const land = { x: x + Math.cos(enemy.angle) * reach, y: y + Math.sin(enemy.angle) * reach };
+  return at(land, dash.until, dash.up);
+}
+
+export function chances(state: GameState): Chance[] {
+  const found = state.enemies.flatMap((enemy) => bossChance(enemy) ?? []);
+  if (!state.enemies.some((enemy) => enemy.type === 'spill')) return found;
+  for (const { attack, shape, id, x, y, warn, life } of state.hazards) {
+    if (attack !== 'puddle' || shape.type !== 'circle') continue;
+    const until = warn + life;
+    found.push({ key: `puddle${id}`, center: { x, y }, radius: shape.radius, from: 0, until });
+  }
+  return found;
+}
+
+/** 구겨진 뭉치의 돌진이 코앞에서 끝나는 거리(예고선의 길이보다 조금 짧게) */
+const BAIT_GAP = 430;
+/** 파쇄기 곁을 바짝 도는 거리. 빨아들이기 시작하면 돌던 길이 그대로 고리가 된다. */
+const HUG_GAP = 110;
+
+/** 곧 감쌀 수 있는 보스를 기다리기 좋은 거리. 기다릴 것이 없으면 null */
+export function waitingGap(enemy: Enemy): number | null {
+  if ((enemy.wrap?.cooldown ?? Infinity) > 0) return null;
+  if (enemy.type === 'crumple') return BAIT_GAP;
+  return enemy.type === 'shredder' ? HUG_GAP : null;
+}

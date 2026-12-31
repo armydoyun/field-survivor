@@ -4,16 +4,34 @@
  * 규칙을 그대로 돌려 보지 않는다. 사람이 '저것들은 나를 따라온다 · 저 줄은 곧 돌진한다'고 보는 만큼만
  * 안다: 적은 곧장 걸어오고, 예고선은 그 방향으로 튀어나오고, 빨간 바닥은 예고가 끝나면 아프다.
  */
-import { CRUMPLE } from '../../src/data/bosses.ts';
-import { CLIP } from '../../src/data/enemies.ts';
 import { LOOP, PLAYER } from '../../src/data/rules.ts';
 import { findLoop, trimTrail } from '../../src/sim/loop-geometry.ts';
 import type { Enemy, GameState, Hazard, Input, Point } from '../../src/sim/types.ts';
+import { dashOf, isLimp, moodAt, pullAt } from './habits.ts';
 
 export interface Leg {
   input: Input;
   /** 초 */
   time: number;
+}
+
+/** 어디로 걸을지 그때그때 정하는 길. null이면 끝난 것 */
+export type Route = (x: number, y: number, time: number) => Leg | null;
+
+/** 정해 둔 변을 차례로 걷는 길 */
+export function along(legs: readonly Leg[]): Route {
+  let index = 0;
+  let left = legs[0]?.time ?? 0;
+  return () => {
+    while (left <= 1e-6) {
+      index += 1;
+      if (index >= legs.length) return null;
+      left = legs[index].time;
+    }
+    const time = Math.min(DT, left);
+    left -= DT;
+    return { input: legs[index].input, time };
+  };
 }
 
 /** 어림하는 간격(초) */
@@ -39,25 +57,20 @@ export interface Forecast {
   close: number;
   x: number;
   y: number;
+  /** 여기까지 걸린 시간 */
+  time: number;
   /** 처음 닫히는 고리. 이미 남아 있는 선에 먼저 닿으면 거기서 닫힌다. 안 닫히면 null */
   loop: Point[] | null;
   ghosts: Ghost[];
 }
 
-function dashSpeed(enemy: Enemy): number {
-  return enemy.type === 'crumple' ? CRUMPLE.dashSpeed : CLIP.dashSpeed;
-}
-
 function walk(ghost: Ghost, px: number, py: number, time: number): void {
   const { enemy } = ghost;
-  if (enemy.stun > time) return;
-  if (enemy.phase === 'windup' && enemy.type !== 'shredder' && time < enemy.timer) return;
-  let speed = enemy.speed;
-  let angle = Math.atan2(py - ghost.y, px - ghost.x);
-  if (enemy.phase === 'windup' || (enemy.phase === 'act' && enemy.type !== 'shredder')) {
-    angle = enemy.angle;
-    speed = dashSpeed(enemy);
-  } else if (enemy.phase === 'rest') return;
+  const mood = moodAt(enemy, time);
+  if (mood === 'still') return;
+  const dashes = mood === 'dash';
+  const speed = dashes ? (dashOf(enemy)?.speed ?? 0) : enemy.speed;
+  const angle = dashes ? enemy.angle : Math.atan2(py - ghost.y, px - ghost.x);
   ghost.x += Math.cos(angle) * speed * DT;
   ghost.y += Math.sin(angle) * speed * DT;
 }
@@ -92,13 +105,13 @@ export function watch(state: GameState): Enemy[] {
 }
 
 /**
- * legs를 차례로 걸었을 때. cost가 limit를 넘으면 더 보지 않는다.
+ * route대로 걸었을 때. cost가 limit를 넘으면 더 보지 않는다.
  * trail을 주면 선도 함께 그려 보고, 고리가 닫히는 순간 멈춘다.
  */
 export function foresee(
   state: GameState,
   seen: readonly Enemy[],
-  legs: readonly Leg[],
+  route: Route,
   limit = Infinity,
   trail: Point[] | null = null,
 ): Forecast {
@@ -109,36 +122,43 @@ export function foresee(
   let cost = 0;
   let close = 0;
   let safeUntil = state.player.invulnerable;
-  for (const { input, time: length } of legs) {
+  const pullers = seen.filter((enemy) => enemy.type === 'shredder');
+  for (let leg = route(x, y, time); leg; leg = route(x, y, time)) {
+    const { input, time: dt } = leg;
     const size = Math.hypot(input.x, input.y) || 1;
-    for (let left = length; left > 1e-6; left -= DT) {
-      const dt = Math.min(DT, left);
-      time += dt;
-      x += (input.x / size) * speed * dt;
-      y += (input.y / size) * speed * dt;
-      let pain = 0;
-      for (const ghost of ghosts) {
-        walk(ghost, x, y, time);
-        const dx = ghost.x - x;
-        const dy = ghost.y - y;
-        const gap = Math.sqrt(dx * dx + dy * dy) - ghost.enemy.radius - PLAYER.radius;
-        if (gap <= 0) pain = Math.max(pain, ghost.enemy.damage);
-        else if (gap < CLOSE) close += 1 - gap / CLOSE;
-      }
-      for (const hazard of state.hazards) {
-        if (burns(hazard, x, y, time)) pain = Math.max(pain, hazard.damage);
-      }
-      if (pain > 0 && time > safeUntil) {
-        cost += Math.max(HIT_COST, pain);
-        safeUntil = time + PLAYER.invulnerable;
-      }
-      if (cost > limit) return { cost, close, x, y, loop: null, ghosts };
-      if (!trail) continue;
-      trail.push({ x, y });
-      trimTrail(trail, state.trail.maxLength);
-      const found = findLoop(trail, LOOP.reach);
-      if (found) return { cost, close, x, y, loop: found.points, ghosts };
+    time += dt;
+    x += (input.x / size) * speed * dt;
+    y += (input.y / size) * speed * dt;
+    for (const enemy of pullers) {
+      const gap = Math.hypot(enemy.x - x, enemy.y - y) || 1;
+      const pull = Math.min(gap, pullAt(enemy, time) * dt) / gap;
+      x += (enemy.x - x) * pull;
+      y += (enemy.y - y) * pull;
     }
+    let pain = 0;
+    for (const ghost of ghosts) {
+      walk(ghost, x, y, time);
+      const dx = ghost.x - x;
+      const dy = ghost.y - y;
+      const gap = Math.sqrt(dx * dx + dy * dy) - ghost.enemy.radius - PLAYER.radius;
+      if (gap <= 0 && isLimp(ghost.enemy, time)) continue;
+      if (gap <= 0) pain = Math.max(pain, ghost.enemy.damage);
+      else if (gap < CLOSE) close += 1 - gap / CLOSE;
+    }
+    for (const hazard of state.hazards) {
+      if (burns(hazard, x, y, time)) pain = Math.max(pain, hazard.damage);
+    }
+    if (pain > 0 && time > safeUntil) {
+      cost += Math.max(HIT_COST, pain);
+      safeUntil = time + PLAYER.invulnerable;
+    }
+    if (cost > limit) return { cost, close, x, y, time, loop: null, ghosts };
+    if (!trail) continue;
+    trail.push({ x, y });
+    trimTrail(trail, state.trail.maxLength);
+    if (time < state.trail.cooldown) continue;
+    const found = findLoop(trail, LOOP.reach);
+    if (found) return { cost, close, x, y, time, loop: found.points, ghosts };
   }
-  return { cost, close, x, y, loop: null, ghosts };
+  return { cost, close, x, y, time, loop: null, ghosts };
 }

@@ -1,6 +1,6 @@
 /**
  * 사람 흉내를 내는 봇 둘.
- *   loop  무리를 네모나 마름모로 둘러쌀 수 있어 보이면 올가미를 그린다.
+ *   loop  무리를 네모나 마름모로 둘러쌀 수 있어 보이면 올가미를 그린다. 보스가 멈추면 감싼다(wrapping.ts).
  *   kite  똑같이 피하고 줍지만 올가미는 쓰지 않는다(판정을 막아 둔다).
  * 둘의 차이는 올가미뿐이다. 피하는 눈, 줍는 순서, 카드 고르는 법은 같은 코드를 쓴다.
  *
@@ -8,14 +8,16 @@
  *   - REACT(0.15초)마다 한 번만 판단하고, 걷는 방향은 그다음 판단 때에야 바뀐다.
  *     고리를 그리기 시작하는 것만은 바로 한다. 여기는 사람보다 빠르다.
  *   - 그리는 변의 길이가 ±SLIP만큼 어긋난다.
- *   - 앞일은 foresee.ts의 어림으로만 안다.
+ *   - 앞일은 foresee.ts의 어림과 habits.ts의 버릇으로만 안다. 감쌀 때의 손은 wrapping.ts의 Hand
  */
 import { PLAYER, TICK } from '../../src/data/rules.ts';
 import type { Choice, GameState, Input } from '../../src/sim/types.ts';
-import { foresee, watch } from './foresee.ts';
+import { along, foresee, watch } from './foresee.ts';
 import type { Leg } from './foresee.ts';
 import { shapes, soon } from './paths.ts';
 import { DIRECTIONS, REACT, aim, catchValue, steer, wish } from './stroll.ts';
+import { HANDS, createWrapper } from './wrapping.ts';
+import type { Hand } from './wrapping.ts';
 
 export type BotKind = 'loop' | 'kite';
 
@@ -54,8 +56,9 @@ function weigh(state: GameState, choice: Choice): number {
   return choice.kind === 'weapon' ? 5 : 3;
 }
 
-export function createBot(kind: BotKind, seed: number): Bot {
+export function createBot(kind: BotKind, seed: number, hand: Hand = HANDS.usual): Bot {
   const dice = createDice(seed);
+  const wrapper = createWrapper(dice, hand);
   const slip = () => 1 - SLIP + dice() * SLIP * 2;
   let input: Input = DIRECTIONS[0];
   /** 아직 손에 닿지 않은 판단 */
@@ -71,7 +74,7 @@ export function createBot(kind: BotKind, seed: number): Bot {
     let best: Leg[] = [];
     let bestScore = 0;
     for (const path of shapes(speed, state.trail.maxLength)) {
-      const forecast = foresee(state, seen, path, RISK, [...state.trail.points]);
+      const forecast = foresee(state, seen, along(path), RISK, [...state.trail.points]);
       if (forecast.cost > RISK) continue;
       const value = catchValue(state, forecast);
       const score = value - forecast.close / 5;
@@ -91,7 +94,7 @@ export function createBot(kind: BotKind, seed: number): Bot {
     if (plan.length === 0) return null;
     const left = plan.reduce((sum, leg) => sum + leg.time, 0);
     if (tick % REACT === 0 && left > 0.4) {
-      if (foresee(state, watch(state), soon(plan), BAIL).cost > BAIL) plan = [];
+      if (foresee(state, watch(state), along(soon(plan)), BAIL).cost > BAIL) plan = [];
     }
     const leg = plan[0];
     if (!leg) return null;
@@ -112,11 +115,18 @@ export function createBot(kind: BotKind, seed: number): Bot {
       }
       if (tick % REACT !== 0) return input;
       input = pending;
+      const turn = kind === 'loop' ? wrapper.decide(state, pending) : null;
+      if (turn) {
+        pending = turn;
+        return input;
+      }
       const ready = kind === 'loop' && state.trail.cooldown === 0;
-      if (ready && tick % (REACT * PLAN_EVERY) === 0) plan = design(state);
+      if (ready && !wrapper.waiting(state) && tick % (REACT * PLAN_EVERY) === 0) {
+        plan = design(state);
+      }
       if (plan.length > 0) return input;
       const target = aim(state);
-      pending = steer(state, target ?? wish(state), ready, target !== null);
+      pending = steer(state, target ?? wish(state, kind === 'loop'), ready, target !== null);
       return input;
     },
     pick(state) {

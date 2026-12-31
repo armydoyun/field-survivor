@@ -3,7 +3,8 @@ import { TICK } from '../../src/data/rules.ts';
 import { touchesPolygon } from '../../src/sim/geometry.ts';
 import { loopDamage, magnetRadius } from '../../src/sim/index.ts';
 import type { GameState, Input, Point } from '../../src/sim/types.ts';
-import { foresee, watch } from './foresee.ts';
+import { along, foresee, watch } from './foresee.ts';
+import { waitingGap } from './habits.ts';
 import type { Forecast } from './foresee.ts';
 
 /** 판단하는 간격(틱). 0.15초 */
@@ -50,10 +51,10 @@ export function steer(state: GameState, goal: number, draws: boolean, eager = fa
   for (const input of DIRECTIONS) {
     const off = 1 - Math.cos(Math.atan2(input.y, input.x) - goal);
     const legs = [{ input, time: eager ? 0.35 : AHEAD }];
-    const ahead = foresee(state, seen, legs);
+    const ahead = foresee(state, seen, along(legs));
     let score = ahead.cost + ahead.close * CAUTION + off * (eager ? 6 : 1.5);
     if (draws) {
-      const closed = foresee(state, seen, legs, Infinity, [...state.trail.points]);
+      const closed = foresee(state, seen, along(legs), Infinity, [...state.trail.points]);
       if (closed.loop) score += WASTE * (1 - catchValue(state, closed));
     }
     if (score >= bestScore) continue;
@@ -88,7 +89,7 @@ function prey(state: GameState): Point | undefined {
 }
 
 /** 가고 싶은 쪽. 상자 → 값에 비해 가까운 경험치 → 보스 둘레 */
-export function wish(state: GameState): number {
+export function wish(state: GameState, baits = false): number {
   const { player } = state;
   const gap = (item: Point) => Math.hypot(item.x - player.x, item.y - player.y);
   const boss = state.enemies.find((enemy) => enemy.rank === 'boss');
@@ -105,7 +106,10 @@ export function wish(state: GameState): number {
   }
   if (boss) {
     const toward = angleTo(state, boss);
-    if (gap(boss) > BOSS_GAP + 90) return toward;
+    const room = (baits && waitingGap(boss)) || BOSS_GAP;
+    if (gap(boss) > room + (room > BOSS_GAP ? 30 : 90)) return toward;
+    if (room > BOSS_GAP && gap(boss) < room - 30) return toward + Math.PI;
+    if (room < BOSS_GAP && gap(boss) > room + 20) return toward + Math.PI / 4;
     if (!target || gap(target) > 200) return toward + Math.PI / 2;
   }
   const hunted = prey(state);
