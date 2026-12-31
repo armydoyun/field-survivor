@@ -1,6 +1,7 @@
 /** 적 · 발사체 · 범위 · 위험을 만들어 상태에 넣는다. 떨어지는 것은 drops.ts */
 import { BOSSES } from '../data/bosses.ts';
 import { enemyData } from '../data/enemies.ts';
+import { tierRules } from '../data/tiers.ts';
 import { damageScale, hpScale } from './scaling.ts';
 import type {
   Enemy,
@@ -23,8 +24,9 @@ function takeId(state: GameState): number {
 export function spawnEnemy(state: GameState, type: FoeId, x: number, y: number): Enemy {
   const boss = BOSSES.find((data) => data.id === type);
   const data = boss ?? enemyData(type);
-  // 보스의 체력과 피해는 표의 값 그대로다.
-  const hp = data.hp * (boss ? 1 : hpScale(state.time));
+  // 보스의 체력과 피해는 표의 값 그대로다. 시간 배율도 덧칠의 체력도 붙지 않는다.
+  const hp =
+    data.hp * (boss ? 1 : hpScale(state.time) * (1 + tierRules(state.config.tier).enemyHp));
   const enemy: Enemy = {
     id: takeId(state),
     type,

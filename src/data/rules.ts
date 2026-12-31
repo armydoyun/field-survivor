@@ -52,6 +52,8 @@ export const LOOP = {
   starXp: 5,
   /** 선을 이루는 점 사이의 거리 */
   spacing: 6,
+  /** 적의 몸이 선에서 이만큼 안이면 닿은 것(풀) */
+  inkReach: 4,
 } as const;
 
 export const LEVELING = {

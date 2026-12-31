@@ -11,6 +11,8 @@ export interface PlaySpec {
   minutes: number;
   god: boolean;
   meta: Partial<Record<MetaId, number>>;
+  /** 덧칠 단계 */
+  tier: number;
 }
 
 export interface Report {
@@ -31,6 +33,8 @@ export interface Report {
   build: string;
   /** 보스마다 나타난 뒤 잡기까지(초). 못 잡았으면 없다. */
   bosses: Partial<Record<BossId, number>>;
+  /** 감싸기가 통한 횟수 */
+  wraps: GameState['stats']['wraps'];
   /** 무엇에 맞았는지 모르므로 맞은 횟수만 센다. */
   hurts: number;
 }
@@ -47,7 +51,7 @@ function verify(state: GameState): void {
 
 export function play(spec: PlaySpec): Report {
   const characterId = CHARACTER_ORDER[(spec.seed - 1) % CHARACTER_ORDER.length];
-  const state = createRun({ seed: spec.seed, characterId, meta: spec.meta });
+  const state = createRun({ seed: spec.seed, characterId, meta: spec.meta, tier: spec.tier });
   const bot = createBot(spec.bot, spec.seed);
   const levels = [1];
   const spawned: Partial<Record<BossId, number>> = {};
@@ -86,6 +90,7 @@ export function play(spec: PlaySpec): Report {
     held,
     build: state.weapons.map((slot) => `${slot.id}${slot.evolution ?? slot.level}`).join(' '),
     bosses,
+    wraps: stats.wraps,
     hurts,
   };
 }

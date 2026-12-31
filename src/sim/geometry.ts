@@ -58,6 +58,17 @@ export function touchesPolygon(p: Point, radius: number, polygon: readonly Point
   return false;
 }
 
+/** 원 전체가 다각형 안에 있는가. 테두리를 넘으면 아니다. */
+export function containsCircle(p: Point, radius: number, polygon: readonly Point[]): boolean {
+  if (!isInside(p, polygon)) return false;
+  let a = polygon[polygon.length - 1];
+  for (const b of polygon) {
+    if (distance(p, closestOnSegment(p, a, b)) < radius) return false;
+    a = b;
+  }
+  return true;
+}
+
 /** 두 각도의 차이(0 ~ π) */
 export function angleBetween(a: number, b: number): number {
   const turn = Math.PI * 2;

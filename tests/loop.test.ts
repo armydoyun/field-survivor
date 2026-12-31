@@ -217,6 +217,17 @@ test('한 번에 5마리를 지워야 별이 나온다', () => {
   }
 });
 
+test('보상 별은 바닥에 남지 않고 그 자리에서 먹는다', () => {
+  const state = emptyRun();
+  for (let index = 0; index < LOOP.starKills; index += 1) pin(state, 45 + index * 9, 62);
+  state.player.xpNeed = Infinity;
+  const events = draw(state, square(125));
+  const star = only(events, 'pickup').find((event) => event.kind === 'star');
+  assert.equal(star?.value, LOOP.starXp);
+  assert.equal(only(events, 'loop')[0].absorbed, LOOP.starKills + 1);
+  assert.equal(state.pickups.length, 0);
+});
+
 test('발동하면 선이 비고, 재사용 대기 중에는 닫혀도 발동하지 않는다', () => {
   const state = emptyRun();
   draw(state, [

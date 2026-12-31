@@ -1,10 +1,11 @@
 /**
  * 봇 자동 플레이. 화면 없이 규칙만 돌려 균형을 본다. 판마다 일꾼을 나눠 동시에 돌린다.
- *   npm run sim -- [판 수=12] [최대 분=20] [loop|kite|both] [god] [meta]
+ *   npm run sim -- [판 수=12] [최대 분=20] [loop|kite|both] [god] [meta] [tier=0]
  *   npm run sim -- weapons      무기마다 하나만 들었을 때의 힘(레벨 1 · 3 · 5 · 완성형)
  *
  * god   점검용 무적. 최종 보스까지 오류 없이 가는지, 레벨 곡선이 어떤지 본다.
  * meta  영구 강화를 모두 끝까지 올리고 시작한다.
+ * tier  덧칠 단계(예: tier=3).
  */
 import { META } from '../src/data/meta.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
@@ -77,6 +78,10 @@ function summarize(bot: BotKind, reports: readonly Report[]): void {
     return `${id} ${times.length}판 ${times.length > 0 ? median(times).toFixed(0) : '-'}초`;
   });
   console.log(`  보스 처치: ${bosses.join(' · ')}`);
+  const wraps = (['unfold', 'wipe', 'jam'] as const).map(
+    (id) => `${id} ${reports.reduce((sum, report) => sum + (report.wraps[id] ?? 0), 0)}번`,
+  );
+  console.log(`  감싸기(모든 판 합): ${wraps.join(' · ')}`);
   console.log(`  들고 있던 시간당 피해(그 판 평균 = 1): ${weaponShares(reports)}`);
 }
 
@@ -142,6 +147,7 @@ async function runs(args: readonly string[]): Promise<void> {
       minutes,
       god: args.includes('god'),
       meta: args.includes('meta') ? full : {},
+      tier: Number(args.find((arg) => arg.startsWith('tier='))?.slice('tier='.length) ?? 0),
     })),
   );
   const reports = await playAll(specs);
