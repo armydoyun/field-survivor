@@ -30,11 +30,11 @@
 ## 무엇을 고치려면
 
 - 무기 · 적 · 보스 · 도구의 **수치**: `src/data/`의 `weapons.ts` · `enemies.ts` · `bosses.ts` · `passives.ts`. 공통 규칙 수치는 `rules.ts`
-- **무기 추가**: `src/data/schema/ids.ts` → `src/data/weapons.ts` → `src/sim/weapons/` 파일 + `src/sim/weapons/index.ts` → 그림 `src/render/shot-art.ts`(발사체) · `src/render/zones.ts`(범위) · `src/render/swings.ts`(휘두르기) → 소리 `src/audio/cues.ts`
+- **무기 추가**: `src/data/schema/ids.ts` → `src/data/weapons.ts` → `src/sim/weapons/` 파일 + `src/sim/weapons/index.ts` → 그림 `src/render/shot-art.ts`(발사체) · `src/render/zones.ts`(범위) · `src/render/swings.ts`(휘두르기) → 소리 `src/audio/cues.ts` · `src/audio/weapon-sounds.ts`
 - **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/waves.ts` → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`, 선 `src/sim/systems/trail.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`
-- **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts`, 예고 그림 `src/render/hazards.ts`
-- **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts` → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
+- **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts`, 예고 그림 `src/render/hazards.ts` · `src/render/dash-warning.ts`
+- **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts`(갈래별 파일) → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
 - **화면 하나**: `src/ui/screens/`의 그 이름. 화면에 넘길 값은 `src/ui/view.ts` + `src/app/screen-data.ts`, 버튼의 동작은 `src/app/game.ts`
 - **키**: 메뉴와 단축키 `src/app/shortcuts.ts`, 이동 `src/app/keyboard.ts`
@@ -86,10 +86,13 @@
 ### `src/render/` — 상태를 읽어 캔버스에 그린다
 
 - `index.ts` 입구와 겹치는 순서 · `scene.ts` 함께 들고 다니는 것 · `palette.ts` 색
-- `effects.ts` 연출의 상태와 진행 · `effect-events.ts` 이벤트 → 연출 · `particles.ts` 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
+- `effects.ts` 연출의 상태와 진행 · `particles.ts` 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
+- 이벤트 → 연출: `effect-events.ts` 입구 · `loop-events.ts` 올가미 · `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스
 - `loop-effect.ts` 올가미가 닫힌 연출 · `eraser.ts` 그 지우개 · `trail.ts` 잉크 선
-- `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표 · `hazards.ts` 적의 위험
-- `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `zones.ts` 내 범위 · `pickups.ts` 주울 것 · `paper.ts` 바탕
+- `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표
+- `hazards.ts` 적의 위험(예고 · 웅덩이 · 칼날) · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
+- `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕
+- `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관
 
 ### `src/ui/` — DOM 화면
@@ -102,7 +105,8 @@
 
 ### `src/audio/` — 이벤트를 소리로
 
-- `index.ts` 입구와 음량 · `cues.ts` 이벤트 → 소리 · `sounds.ts` 소리의 모양 · `synth.ts` 파형 도구 · `voices.ts` 겹침 제한
+- `index.ts` 입구와 음량 · `cues.ts` 이벤트 → 소리 · `synth.ts` 파형 도구 · `voices.ts` 겹침 제한
+- `sounds.ts` 소리 목록 · `sound-shape.ts` 소리의 모양 · `loop-sounds.ts` 올가미 · `weapon-sounds.ts` 무기 · 타격 · `moment-sounds.ts` 피격 · 줍기 · 보스 · 끝
 
 ### `src/app/` — 모두 잇는 곳
 
