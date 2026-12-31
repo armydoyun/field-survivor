@@ -1,9 +1,15 @@
 /** 올가미가 닫힌 순간에 일어나는 일의 순서. */
 import { LOOP } from '../../data/rules.ts';
 import type { GameState, Point } from '../types.ts';
+import { queueEcho } from './echo.ts';
 import { eraseEnemies } from './loop-damage.ts';
 import { absorbPickups, dropStar, eraseBullets } from './loop-spoils.ts';
 import { wrapLoop } from './wrap.ts';
+
+/** 이 판에서 올가미를 다시 쓰기까지. 화면이 남은 비율을 그릴 때도 쓴다. */
+export function loopCooldown(state: GameState): number {
+  return LOOP.cooldown + state.mods.loopCooldown;
+}
 
 export function closeLoop(state: GameState, loop: Point[]): void {
   const { stats, trail, player } = state;
@@ -20,6 +26,7 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   stats.loopBest = Math.max(stats.loopBest, kills);
   trail.points = [{ x: player.x, y: player.y }];
   trail.length = 0;
-  trail.cooldown = LOOP.cooldown;
+  trail.cooldown = loopCooldown(state);
+  queueEcho(state, loop);
   state.events.push({ type: 'loop', points: loop, kills, hits, absorbed, erased });
 }

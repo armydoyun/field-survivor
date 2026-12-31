@@ -4,6 +4,7 @@ import { createContext } from './context.ts';
 import { buildGrid } from './grid.ts';
 import { clearDead } from './systems/deaths.ts';
 import { runEvents } from './systems/director.ts';
+import { updateEchoes } from './systems/echo.ts';
 import { updateEnemies } from './systems/enemies.ts';
 import { updateHazards } from './systems/hazards.ts';
 import { movePlayer } from './systems/movement.ts';
@@ -22,6 +23,8 @@ export function step(state: GameState, input: Input): void {
   state.time += TICK;
 
   movePlayer(state, input);
+  // 이 틱에 닫히는 고리의 덧그리기가 바로 줄지 않게 선보다 먼저 본다.
+  updateEchoes(state);
   updateTrail(state);
 
   const before = createContext(state, buildGrid(state.enemies));
