@@ -63,7 +63,7 @@
 
 - `index.ts` 바깥이 부르는 함수 전부 · `create-run.ts` 새 판 · `step.ts` 한 틱의 순서
 - `types.ts` 계약의 입구 · `types/run.ts` `GameState`와 통계 · `types/player.ts` · `types/body.ts` · `types/foes.ts` 적 · `types/attacks.ts` 발사체 · 위험 · 범위 · `types/growth.ts` 칸과 선택지 · `types/events.ts` · `types/defs.ts` 무기 · 적을 만드는 모양
-- `context.ts` 무기와 적이 받는 도구 · `entities.ts` 적 · 발사체 · 범위 · 위험 만들기 · `drops.ts` 주울 것 떨어뜨리기 · `damage.ts` 피해 주기 · `wrap-state.ts` 보스의 감싸기 상태 · `healing.ts` 회복 배율
+- `context.ts` 무기와 적이 받는 도구 · `entities.ts` 적 · 발사체 · 범위 · 위험 만들기 · `drops.ts` 주울 것 떨어뜨리기 · `damage.ts` 피해 주기 · `wrap-state.ts` 보스의 감싸기 상태 · `healing.ts` 회복 배율 · `pull.ts` 끌려가 미끄러지는 적
 - `mods.ts` 배율 합계 · `weapon-stats.ts` 무기의 최종 수치 · `scaling.ts` 시간에 따른 적의 강해짐 · `gold.ts` 판에서 번 골드
 - `geometry.ts` 거리 · 다각형 · `loop-geometry.ts` 선 자르기와 고리 찾기 · `grid.ts` 가까운 적 찾기 · `rng.ts` 시드 난수
 

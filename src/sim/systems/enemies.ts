@@ -1,6 +1,7 @@
-/** 적의 틱: 멈칫 · 멈춤 · 밀림 · 행동 · 서로 비켜서기. */
+/** 적의 틱: 멈칫 · 멈춤 · 밀림 · 끌림 · 행동 · 서로 비켜서기. */
 import { CROWD, TICK } from '../../data/rules.ts';
 import { enemyDef } from '../enemies/index.ts';
+import { tickPull } from '../pull.ts';
 import type { Enemy, SimContext } from '../types.ts';
 import { tickWrap } from '../wrap-state.ts';
 import { holdBack, inked } from './ink-slow.ts';
@@ -54,6 +55,7 @@ export function updateEnemies(ctx: SimContext): void {
     if (enemy.hp <= 0) continue;
     enemy.marked = Math.max(0, enemy.marked - TICK);
     applyPush(enemy);
+    tickPull(enemy, ctx.state.player);
     // 멈칫했거나 감싸기에 걸린 동안에는 움직이지도 공격하지도 않는다.
     const held = tickWrap(enemy);
     if (enemy.stun > 0) enemy.stun = Math.max(0, enemy.stun - TICK);
