@@ -2,7 +2,7 @@
 import type { FoeId } from '../sim/types.ts';
 import type { FoePainter } from './enemy-art.ts';
 import { COLOR } from './palette.ts';
-import { disc, jitter, line, spikes, wobblyCircle } from './sketch.ts';
+import { disc, jitter, line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
 /** 화난 눈: 흰자 위에 비스듬한 눈썹 */
@@ -21,25 +21,32 @@ function glare(pen: Pen, radius: number, ink: string): void {
   }
 }
 
-/** 구겨진 뭉치: 뾰족하게 접힌 종이 공에 구김선 */
+/** 구김선의 시작 · 휘는 곳 · 끝(반지름의 배수). 얼굴을 비켜 간다. */
+const CREASES = [
+  [-0.9, -0.28, -0.6, -0.36, -0.5, -0.62],
+  [-0.5, -0.62, -0.3, -0.5, -0.02, -0.62],
+  [-0.5, -0.62, -0.5, -0.76, -0.36, -0.86],
+  [0.9, 0.04, 0.62, 0.14, 0.52, 0.42],
+  [0.52, 0.42, 0.6, 0.6, 0.5, 0.78],
+  [-0.62, 0.3, -0.44, 0.62, -0.1, 0.74],
+];
+
+/** 구겨진 뭉치: 울퉁불퉁하지만 둥근 종이 공에 구김선 몇 개 */
 const crumple: FoePainter = (pen, radius, frame, ink) => {
   pen.fillStyle = COLOR.paperBright;
   pen.strokeStyle = ink;
   pen.lineWidth = 3.5;
-  spikes(pen, radius * 1.05, 0.86, 9, frame * 17 + 5, 0.07);
+  wobblyCircle(pen, radius * 1.05, 0.13, frame * 17 + 5, 13);
   pen.fill();
   pen.stroke();
-  pen.lineWidth = 1.6;
+  pen.lineWidth = 1.8;
   pen.strokeStyle = COLOR.inkSoft;
-  for (let fold = 0; fold < 7; fold += 1) {
-    const angle = fold * 0.9 + jitter(fold) * 0.4;
-    const bend = angle + jitter(fold + 3) * 0.8;
-    pen.beginPath();
-    pen.moveTo(Math.cos(angle) * radius * 0.9, Math.sin(angle) * radius * 0.9);
-    pen.lineTo(Math.cos(bend) * radius * 0.45, Math.sin(bend) * radius * 0.45);
-    pen.lineTo(jitter(fold + 9) * radius * 0.3, jitter(fold + 11) * radius * 0.3);
-    pen.stroke();
+  pen.beginPath();
+  for (const [x1, y1, bendX, bendY, x2, y2] of CREASES) {
+    pen.moveTo(x1 * radius, y1 * radius);
+    pen.quadraticCurveTo(bendX * radius, bendY * radius, x2 * radius, y2 * radius);
   }
+  pen.stroke();
   glare(pen, radius, ink);
   pen.strokeStyle = ink;
   pen.lineWidth = 3;

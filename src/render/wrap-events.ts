@@ -56,6 +56,6 @@ export function addWrap(fx: Effects, event: WrapEvent, calm: boolean): void {
     color: COLOR.mine,
     age: 0,
     total: 1.3,
-    badge: !calm,
+    marked: !calm,
   });
 }

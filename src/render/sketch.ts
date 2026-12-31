@@ -30,6 +30,58 @@ export function polygonPath(pen: Pen, points: readonly Point[]): void {
   pen.closePath();
 }
 
+/** 닫힌 고리를 부드럽게 잇는다. 점은 지나지 않고 그 곁을 둥글게 돈다. */
+export function closedPath(pen: Pen, ring: readonly Point[]): void {
+  pen.beginPath();
+  if (ring.length === 0) return;
+  const first = ring[0];
+  const last = ring[ring.length - 1];
+  pen.moveTo((last.x + first.x) / 2, (last.y + first.y) / 2);
+  ring.forEach((point, index) => {
+    const next = ring[(index + 1) % ring.length];
+    pen.quadraticCurveTo(point.x, point.y, (point.x + next.x) / 2, (point.y + next.y) / 2);
+  });
+  pen.closePath();
+}
+
+/** 닫힌 고리의 점을 gap(px)쯤의 고른 간격으로 솎는다. 잔 떨림이 사라진다. */
+export function thinRing(points: readonly Point[], gap: number): Point[] {
+  const sides = points.map((point, index) => {
+    const next = points[(index + 1) % points.length];
+    return Math.hypot(next.x - point.x, next.y - point.y);
+  });
+  const around = sides.reduce((sum, side) => sum + side, 0);
+  if (around === 0) return [...points];
+  const count = Math.max(12, Math.round(around / gap));
+  const ring: Point[] = [];
+  let side = 0;
+  let passed = 0;
+  for (let index = 0; index < count; index += 1) {
+    const goal = (index / count) * around;
+    while (side < sides.length - 1 && passed + sides[side] <= goal) {
+      passed += sides[side];
+      side += 1;
+    }
+    const from = points[side];
+    const to = points[(side + 1) % points.length];
+    const part = sides[side] > 0 ? (goal - passed) / sides[side] : 0;
+    ring.push({ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part });
+  }
+  return ring;
+}
+
+/** 고리를 한 바퀴에 두세 번만 천천히 어긋나게 한다(reach px 이하). 덧그은 획에 쓴다. */
+export function driftRing(ring: readonly Point[], reach: number, seed: number): Point[] {
+  const each = reach / Math.SQRT2;
+  return ring.map((point, index) => {
+    const turn = (index / ring.length) * TURN;
+    return {
+      x: point.x + Math.sin(turn * 3 + seed) * each,
+      y: point.y + Math.cos(turn * 2 + seed) * each,
+    };
+  });
+}
+
 /** 살짝 찌그러진 원 */
 export function wobblyCircle(
   pen: Pen,
@@ -43,33 +95,7 @@ export function wobblyCircle(
     const reach = radius * (1 + jitter(seed + index) * rough);
     return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
   });
-  pen.beginPath();
-  const first = ring[0];
-  const last = ring[steps - 1];
-  pen.moveTo((last.x + first.x) / 2, (last.y + first.y) / 2);
-  ring.forEach((point, index) => {
-    const next = ring[(index + 1) % steps];
-    pen.quadraticCurveTo(point.x, point.y, (point.x + next.x) / 2, (point.y + next.y) / 2);
-  });
-  pen.closePath();
-}
-
-/** 반지름이 번갈아 바뀌는 뾰족한 다각형(구겨진 종이, 폭발, 별) */
-export function spikes(
-  pen: Pen,
-  radius: number,
-  inner: number,
-  tips: number,
-  seed: number,
-  rough = 0,
-): void {
-  pen.beginPath();
-  for (let index = 0; index < tips * 2; index += 1) {
-    const reach = (index % 2 === 0 ? radius : radius * inner) * (1 + jitter(seed + index) * rough);
-    const angle = (index / (tips * 2)) * TURN - Math.PI / 2;
-    pen.lineTo(Math.cos(angle) * reach, Math.sin(angle) * reach);
-  }
-  pen.closePath();
+  closedPath(pen, ring);
 }
 
 export function disc(pen: Pen, x: number, y: number, radius: number): void {
@@ -77,8 +103,22 @@ export function disc(pen: Pen, x: number, y: number, radius: number): void {
   pen.arc(x, y, radius, 0, TURN);
 }
 
+/** 모서리를 둥글린 작은 별 */
 export function star(pen: Pen, radius: number): void {
-  spikes(pen, radius, 0.5, 5, 0);
+  const corner = (index: number): Point => {
+    const reach = index % 2 === 0 ? radius : radius * 0.55;
+    const angle = (index / 10) * TURN - Math.PI / 2;
+    return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
+  };
+  const [tip, dent] = [corner(0), corner(1)];
+  pen.beginPath();
+  pen.moveTo((tip.x + dent.x) / 2, (tip.y + dent.y) / 2);
+  for (let index = 1; index <= 10; index += 1) {
+    const at = corner(index);
+    const next = corner(index + 1);
+    pen.arcTo(at.x, at.y, next.x, next.y, radius * 0.14);
+  }
+  pen.closePath();
 }
 
 export function line(pen: Pen, x1: number, y1: number, x2: number, y2: number): void {

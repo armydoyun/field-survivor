@@ -1,5 +1,6 @@
 /** 점검 장면의 재료. ARCHITECTURE.md 7절의 약속대로 상태를 손으로 채운다. */
 import { BOSSES } from '../../src/data/bosses.ts';
+import { LOOP } from '../../src/data/rules.ts';
 import { createRun } from '../../src/sim/index.ts';
 import type {
   Branch,
@@ -10,6 +11,7 @@ import type {
   Hazard,
   Pickup,
   PickupKind,
+  Point,
   Shape,
   Shot,
   WeaponId,
@@ -180,13 +182,19 @@ export function fire(angle: number, radius: number, arc: number): GameEvent {
   return { type: 'fire', weapon: 'ruler', x: 0, y: 0, angle, radius, arc };
 }
 
+/** 손으로 돈 고리. 게임의 선처럼 점이 촘촘하고 천천히 찌그러진다. */
+export function ringPoints(x: number, y: number, radius: number): Point[] {
+  const count = Math.round((radius * 5.6) / LOOP.spacing);
+  return Array.from({ length: count }, (_, index) => {
+    const angle = (index / count) * Math.PI * 2;
+    const reach = radius * (1 + Math.sin(angle * 3 + 1) * 0.05);
+    return { x: x + Math.cos(angle) * reach, y: y + Math.sin(angle) * reach * 0.8 };
+  });
+}
+
 /** 적 몇이 들어 있는 고리를 닫는 이벤트 묶음 */
 export function loopEvents(enemies: readonly Enemy[], radius: number): GameEvent[] {
-  const points = Array.from({ length: 40 }, (_, index) => {
-    const angle = (index / 40) * Math.PI * 2;
-    const reach = radius * (1 + Math.sin(index * 3) * 0.06);
-    return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach * 0.8 };
-  });
+  const points = ringPoints(0, 0, radius);
   const kills: GameEvent[] = enemies.map((item) => ({
     type: 'kill',
     target: item.id,

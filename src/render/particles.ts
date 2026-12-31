@@ -90,15 +90,19 @@ function outline(pen: Pen, particle: Particle): void {
     pen.arc(x, y, size, 0, TURN);
     return;
   }
-  // 획은 날아가는 방향으로 길게 눕는다.
+  // 양 끝이 둥근 짧은 획. 많이 그리므로 호 대신 곡선 하나로 끝을 둥글린다.
+  // 튀는 획은 날아가는 방향으로 길게 눕는다.
   const angle = shape === 'spark' ? Math.atan2(particle.vy, particle.vx) : particle.spin;
-  const long = shape === 'spark' ? size * 3 : size;
-  const [ax, ay] = [Math.cos(angle) * long, Math.sin(angle) * long];
-  const [bx, by] = [-Math.sin(angle) * size * 0.45, Math.cos(angle) * size * 0.45];
-  pen.moveTo(x + ax, y + ay);
-  pen.lineTo(x + bx, y + by);
-  pen.lineTo(x - ax, y - ay);
-  pen.lineTo(x - bx, y - by);
+  const long = shape === 'spark' ? size * 2.2 : size * 0.4;
+  const thick = shape === 'spark' ? size * 0.32 : size * 0.42;
+  const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
+  const [ax, ay] = [ux * long, uy * long];
+  const [bx, by] = [-uy * thick, ux * thick];
+  const [tipX, tipY] = [ux * (long + thick * 2), uy * (long + thick * 2)];
+  pen.moveTo(x + ax + bx, y + ay + by);
+  pen.quadraticCurveTo(x + tipX, y + tipY, x + ax - bx, y + ay - by);
+  pen.lineTo(x - ax - bx, y - ay - by);
+  pen.quadraticCurveTo(x - tipX, y - tipY, x - ax + bx, y - ay + by);
   pen.closePath();
 }
 
