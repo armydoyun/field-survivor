@@ -39,7 +39,7 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'metronome',
     name: '메트로놈',
-    hp: 6000,
+    hp: 4500,
     // 끌어당기지 못하므로 파쇄기보다 빨리 따라온다. 느리면 멀리서 피하기만 하는 싸움이 된다.
     speed: 60,
     damage: 20,
