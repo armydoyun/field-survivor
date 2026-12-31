@@ -1,6 +1,7 @@
 /** 웨이브 표대로 일반 적을 내보낸다. */
 import { SPAWN, TICK, VIEW } from '../../data/rules.ts';
 import type { EnemyId, WaveData, WaveEntry } from '../../data/schema.ts';
+import { tierRules } from '../../data/tiers.ts';
 import { OPENING, WAVES } from '../../data/waves.ts';
 import { spawnEnemy } from '../entities.ts';
 import { nextRandom } from '../rng.ts';
@@ -92,7 +93,8 @@ export function spawnWave(ctx: SimContext): void {
   for (const enemy of state.enemies) recall(ctx, enemy);
   const wave = currentWave(state.time);
   const halved = !wave.fixedRate && state.enemies.some((enemy) => enemy.rank === 'boss');
-  state.director.debt += wave.rate * (halved ? SPAWN.bossRate : 1) * TICK;
+  const rate = wave.rate * (1 + tierRules(state.config.tier).spawnRate);
+  state.director.debt += rate * (halved ? SPAWN.bossRate : 1) * TICK;
   while (state.director.debt >= 1) {
     const { id, pack } = pickEntry(ctx, wave);
     const size = pack?.size ?? 1;

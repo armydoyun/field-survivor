@@ -5,6 +5,7 @@ import type { Enemy, EnemyDef, SimContext } from '../types.ts';
 import { openWrap } from '../wrap-state.ts';
 import { announce } from '../enemies/steer.ts';
 import { chase } from './chase.ts';
+import { every } from './pace.ts';
 
 /** 화면을 가로지르는 띠. 첫 띠는 지금 자리를 지나고, 나머지는 비켜서 놓인다. */
 function blades(ctx: SimContext, count: number): void {
@@ -56,7 +57,7 @@ function cycle(ctx: SimContext, enemy: Enemy, haste: number): void {
     stopSuck(enemy);
   } else {
     enemy.phase = 'move';
-    enemy.timer = SHREDDER.walk;
+    enemy.timer = every(ctx.state, SHREDDER.walk);
   }
 }
 
@@ -68,7 +69,7 @@ export const shredder: EnemyDef = {
     const { memory } = enemy;
     if (!memory.started) {
       memory.started = 1;
-      enemy.timer = SHREDDER.walk;
+      enemy.timer = every(ctx.state, SHREDDER.walk);
     }
     const angry = enemy.hp < enemy.maxHp * SHREDDER.rageAt;
     const haste = angry ? SHREDDER.rageHaste : 1;
@@ -76,7 +77,7 @@ export const shredder: EnemyDef = {
     openWrap(enemy, enemy.pose === 'suck');
     memory.blade = (memory.blade ?? SHREDDER.bladeFirst) - TICK * haste;
     if (memory.blade > 0) return;
-    memory.blade = SHREDDER.bladeEvery;
+    memory.blade = every(ctx.state, SHREDDER.bladeEvery);
     blades(ctx, angry ? SHREDDER.rageBlades : SHREDDER.blades);
   },
 };

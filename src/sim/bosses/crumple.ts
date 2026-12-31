@@ -6,6 +6,7 @@ import { distance } from '../geometry.ts';
 import type { Enemy, EnemyDef, SimContext } from '../types.ts';
 import { openWrap } from '../wrap-state.ts';
 import { chase } from './chase.ts';
+import { every } from './pace.ts';
 
 function next(enemy: Enemy, phase: Enemy['phase'], time: number): void {
   enemy.phase = phase;
@@ -51,7 +52,7 @@ function cycle(ctx: SimContext, enemy: Enemy): void {
   // 나타나자마자 돌진하지 않고 먼저 걷는다.
   if (!enemy.memory.started) {
     enemy.memory.started = 1;
-    next(enemy, 'move', CRUMPLE.walk);
+    next(enemy, 'move', every(ctx.state, CRUMPLE.walk));
   }
   enemy.timer = Math.max(0, enemy.timer - TICK);
   if (enemy.phase === 'windup') {
@@ -66,7 +67,7 @@ function cycle(ctx: SimContext, enemy: Enemy): void {
     scatter(ctx, enemy);
     next(enemy, 'rest', CRUMPLE.rest);
   } else if (enemy.phase === 'rest') {
-    if (enemy.timer === 0) next(enemy, 'move', CRUMPLE.walk);
+    if (enemy.timer === 0) next(enemy, 'move', every(ctx.state, CRUMPLE.walk));
   } else walk(ctx, enemy);
 }
 

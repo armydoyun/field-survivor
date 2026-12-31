@@ -2,6 +2,7 @@
 import { PASSIVES } from '../../data/passives.ts';
 import { LEVELING } from '../../data/rules.ts';
 import { WEAPONS, weaponData } from '../../data/weapons.ts';
+import { healRate } from '../healing.ts';
 import { nextRandom } from '../rng.ts';
 import type { Choice, GameState } from '../types.ts';
 
@@ -44,7 +45,8 @@ export function rollChoices(state: GameState): Choice[] {
     picked.push(...pool.splice(index, 1));
   }
   const spare: Choice[] = [
-    { kind: 'heal', amount: LEVELING.heal },
+    // 카드에 보이는 수가 실제로 찬다.
+    { kind: 'heal', amount: LEVELING.heal * healRate(state) },
     { kind: 'gold', amount: LEVELING.gold },
   ];
   return [...picked, ...spare.slice(0, LEVELING.choices - picked.length)];

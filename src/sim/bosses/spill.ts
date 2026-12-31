@@ -4,6 +4,7 @@ import { TICK } from '../../data/rules.ts';
 import type { Enemy, EnemyDef, SimContext } from '../types.ts';
 import { announce } from '../enemies/steer.ts';
 import { chase } from './chase.ts';
+import { every } from './pace.ts';
 
 /** 첫 웅덩이는 발밑에 생겨 서 있는 사람을 쫓아낸다. */
 function pour(ctx: SimContext): void {
@@ -45,11 +46,11 @@ export const spill: EnemyDef = {
     memory.summon = (memory.summon ?? SPILL.summonFirst) - TICK;
     chase(ctx, enemy);
     if (memory.puddle <= 0) {
-      memory.puddle = SPILL.puddleEvery;
+      memory.puddle = every(ctx.state, SPILL.puddleEvery);
       pour(ctx);
     }
     if (memory.summon <= 0) {
-      memory.summon = SPILL.summonEvery;
+      memory.summon = every(ctx.state, SPILL.summonEvery);
       summon(ctx, enemy);
     }
   },
