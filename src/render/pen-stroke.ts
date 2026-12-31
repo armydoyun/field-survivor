@@ -1,11 +1,16 @@
 /** 필압이 있는 획 하나: 선을 잘게 나눈 자리와 그 굵기. 내 선과 화면의 테가 함께 쓴다. */
 import type { Point } from '../sim/types.ts';
+import { jitter } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
 /** 선을 이만큼의 간격으로 잘게 나눈다(px). */
 const STEP = 3;
 /** 필압: 굵기가 달라지는 폭 */
-const PRESSURE = 0.4;
+const PRESSURE = 0.4; /** 자리마다 정해진 난수(-1 ~ 1)가 이 값을 넘으면 잉크가 덜 묻는다. */
+const FLECK_FROM = 0.72;
+/** 낱알의 길이(px) */
+const FLECK = 1.1;
+
 /** 잘게 나눈 선의 한 자리. nx, ny는 선의 왼쪽을 보는 길이 1의 방향 */
 export interface Spot extends Point {
   nx: number;
@@ -86,4 +91,18 @@ export function fillRibbon(pen: Pen, spots: readonly Spot[], start: number, end:
     pen.lineTo(x - (nx * width) / 2, y - (ny * width) / 2);
   }
   pen.fill();
+}
+
+/** 덜 묻은 낱알. 줄무늬로 이어지지 않게 자리마다 따로 흩어진 짧은 점이다. */
+export function strokeFlecks(pen: Pen, spots: readonly Spot[]): void {
+  pen.beginPath();
+  for (const { x, y, nx, ny, width } of spots) {
+    const chance = jitter(x * 0.37 + y * 1.13);
+    if (chance < FLECK_FROM) continue;
+    const side = jitter(x * 0.71 + y * 0.29) * width * 0.38;
+    const [left, top] = [x + nx * side, y + ny * side];
+    pen.moveTo(left, top);
+    pen.lineTo(left + ny * FLECK, top - nx * FLECK);
+  }
+  pen.stroke();
 }
