@@ -1,5 +1,6 @@
 /** 점검 장면의 재료. ARCHITECTURE.md 7절의 약속대로 상태를 손으로 채운다. */
 import { BOSSES } from '../../src/data/bosses.ts';
+import { PAIR } from '../../src/data/enemies.ts';
 import { createRun } from '../../src/sim/index.ts';
 import type {
   Branch,
@@ -26,6 +27,10 @@ const RADIUS: Record<string, number> = {
   clip: 14,
   pin: 12,
   smudge: 22,
+  note: 11,
+  pair: 11,
+  rest: 15,
+  staccato: 13,
 };
 
 export function emptyState(stage: StageId = 'grid'): GameState {
@@ -216,4 +221,14 @@ export function spread(index: number, inner: number, outer: number): { x: number
   const angle = index * 2.399963;
   const reach = Math.sqrt(((index * 0.754878) % 1) * (outer ** 2 - inner ** 2) + inner ** 2);
   return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
+}
+
+/** 쌍음표의 두 머리를 짝짓고, 둘째를 보의 길이만큼 옆에 둔다. */
+export function join(left: Enemy, right: Enemy): Enemy[] {
+  Object.assign(left, { mate: right.id, angle: 0 });
+  Object.assign(right, { mate: left.id, angle: 0, x: left.x + PAIR.span, y: left.y - PAIR.rise });
+  Object.assign(right, { px: right.x, py: right.y });
+  left.memory.side = -1;
+  right.memory.side = 1;
+  return [left, right];
 }

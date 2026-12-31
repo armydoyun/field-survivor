@@ -6,6 +6,7 @@ import { computeMods } from '../../src/sim/mods.ts';
 import type {
   BossId,
   DamageSource,
+  FoeId,
   GameState,
   MetaId,
   PassiveId,
@@ -49,8 +50,12 @@ export interface Report {
   bosses: Partial<Record<BossId, number>>;
   /** 감싸기가 통한 횟수 */
   wraps: GameState['stats']['wraps'];
-  /** 무엇에 맞았는지 모르므로 맞은 횟수만 센다. */
+  /** 맞은 횟수 */
   hurts: number;
+  /** 무엇에게 맞았는가 */
+  hurtBy: Partial<Record<FoeId, number>>;
+  /** 쉼표가 선을 끊은 횟수 */
+  cuts: number;
 }
 
 const CHARACTER_ORDER = ['clerk', 'drafter', 'librarian'] as const;
@@ -82,7 +87,9 @@ export function play(spec: PlaySpec): Report {
   const spawned: Partial<Record<BossId, number>> = {};
   const bosses: Report['bosses'] = {};
   const held: Report['held'] = {};
+  const hurtBy: Report['hurtBy'] = {};
   let hurts = 0;
+  let cuts = 0;
   let peak = 0;
   const over = () => state.status === 'dead' || state.status === 'won';
   for (let tick = 1; tick <= spec.minutes * TICKS_PER_MINUTE && !over(); tick += 1) {
@@ -90,7 +97,11 @@ export function play(spec: PlaySpec): Report {
     step(state, bot.move(state));
     peak = Math.max(peak, state.enemies.length);
     for (const event of state.events) {
-      if (event.type === 'hurt') hurts += 1;
+      if (event.type === 'hurt') {
+        hurts += 1;
+        hurtBy[event.foe] = (hurtBy[event.foe] ?? 0) + 1;
+      }
+      if (event.type === 'cut') cuts += 1;
       if (event.type !== 'boss') continue;
       if (event.phase === 'spawn') spawned[event.boss] = state.time;
       else bosses[event.boss] = state.time - (spawned[event.boss] ?? 0);
@@ -120,5 +131,7 @@ export function play(spec: PlaySpec): Report {
     bosses,
     wraps: stats.wraps,
     hurts,
+    hurtBy,
+    cuts,
   };
 }

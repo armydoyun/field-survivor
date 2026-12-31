@@ -18,8 +18,9 @@ function fellBoss(state: GameState, id: BossId): void {
   state.events.push({ type: 'end', result: 'won' });
 }
 
-function bury(ctx: SimContext, enemy: Enemy): void {
+function bury(ctx: SimContext, enemy: Enemy, dead: readonly Enemy[]): void {
   const { state } = ctx;
+  const def = enemyDef(enemy.type);
   state.stats.kills += 1;
   ctx.emit({
     type: 'kill',
@@ -36,17 +37,18 @@ function bury(ctx: SimContext, enemy: Enemy): void {
     // 올가미로 지웠으면 더 많이, 주우러 갈 것 없이 이 틱에 바로 먹는다.
     const looped = enemy.killer === 'loop';
     const marked = looped && enemy.marked > 0 ? LOOP.markedXpRate : 1;
-    const value = enemy.xp * (looped ? LOOP.xpRate * marked : 1);
+    const together = def.xpRate?.(enemy, dead) ?? 1;
+    const value = enemy.xp * together * (looped ? LOOP.xpRate * marked : 1);
     addPickup(state, 'xp', enemy.x, enemy.y, value).absorbed = looped;
   }
   if (enemy.rank === 'elite') addPickup(state, 'chest', enemy.x, enemy.y, 0);
   if (enemy.rank === 'boss') fellBoss(state, enemy.type as BossId);
-  enemyDef(enemy.type).onDeath?.(ctx, enemy);
+  def.onDeath?.(ctx, enemy);
 }
 
 export function clearDead(ctx: SimContext): void {
   const dead = ctx.state.enemies.filter((enemy) => enemy.hp <= 0);
   if (dead.length === 0) return;
   ctx.state.enemies = ctx.state.enemies.filter((enemy) => enemy.hp > 0);
-  for (const enemy of dead) bury(ctx, enemy);
+  for (const enemy of dead) bury(ctx, enemy, dead);
 }

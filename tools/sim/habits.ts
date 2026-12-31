@@ -3,7 +3,8 @@
  * 언제부터 언제까지 빨아들이는가. 감쌀 수 있는 순간도 여기서 어림한다.
  */
 import { CRUMPLE, SHREDDER } from '../../src/data/bosses.ts';
-import { CLIP } from '../../src/data/enemies.ts';
+import { CLIP, STACCATO } from '../../src/data/enemies.ts';
+import { BEAT } from '../../src/data/rules.ts';
 import type { Enemy, GameState, Point } from '../../src/sim/types.ts';
 
 /** t초 뒤의 모습 */
@@ -35,6 +36,27 @@ function suckOf(enemy: Enemy): { from: number; until: number } | null {
   if (enemy.phase !== 'windup') return null;
   const from = enemy.timer / haste;
   return { from, until: from + SHREDDER.suckTime / haste };
+}
+
+/** 곧게 지나가는 줄은 방향을 바꾸지 않는다. */
+export function goesStraight(enemy: Enemy): boolean {
+  return enemy.type === 'note';
+}
+
+/** 스타카토의 뜀. 동그라미를 보고 now(판의 시각)부터 언제 뛰어 언제 내리는지 안다. */
+export function leapOf(
+  enemy: Enemy,
+  now: number,
+): { to: Point; from: number; until: number } | null {
+  if (enemy.type !== 'staccato' || !enemy.landing) return null;
+  const from = enemy.memory.leapBeat * BEAT - now;
+  return { to: enemy.landing, from, until: from + BEAT };
+}
+
+/** 표시가 없을 때의 걸음. 박자마다 뛰는 것은 평균 빠르기로 어림한다. */
+export function paceOf(enemy: Enemy): number {
+  if (enemy.type !== 'staccato') return enemy.speed;
+  return STACCATO.leap / (STACCATO.cycle * BEAT);
 }
 
 /** 감싸기에 걸려 있는 동안에는 몸에 닿아도 아프지 않다. */

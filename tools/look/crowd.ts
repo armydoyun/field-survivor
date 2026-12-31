@@ -2,13 +2,14 @@
 import { SPAWN } from '../../src/data/rules.ts';
 import { DEFAULT_SETTINGS } from '../../src/data/settings.ts';
 import { createRenderer } from '../../src/render/index.ts';
-import type { GameEvent, GameState } from '../../src/sim/types.ts';
+import type { GameEvent, GameState, StageId } from '../../src/sim/types.ts';
 import {
   elite,
   emptyState,
   fire,
   foe,
   hazard,
+  join,
   loopEvents,
   pickup,
   shot,
@@ -20,17 +21,36 @@ import {
 /** 가장 많이 그리는 설정으로 잰다. */
 const SETTINGS = { ...DEFAULT_SETTINGS, allNumbers: true };
 
-const IDS = ['dust', 'dust', 'dust', 'bug', 'clip', 'blot', 'pin', 'smudge'];
+const IDS: Record<StageId, readonly string[]> = {
+  grid: ['dust', 'dust', 'dust', 'bug', 'clip', 'blot', 'pin', 'smudge'],
+  staff: ['dust', 'note', 'dust', 'bug', 'pair', 'pair', 'staccato', 'blot'],
+};
 /** 정예 둘 · 보스 둘을 뺀 일반 적의 수 */
 const NORMAL = SPAWN.eventCap - 4;
 const circle = (radius: number) => ({ type: 'circle' as const, radius });
 
+/** 이웃한 쌍음표 둘을 보로 잇고, 쉼표 셋과 착지 표시를 더한다. */
+function joinPairs(state: GameState): void {
+  const heads = state.enemies.filter(({ type }) => type === 'pair');
+  for (let index = 0; index + 1 < heads.length; index += 2) join(heads[index], heads[index + 1]);
+  for (const enemy of state.enemies) {
+    if (enemy.type === 'staccato') enemy.landing = { x: enemy.x * 0.8, y: enemy.y * 0.8 };
+  }
+  [0, 1, 2].forEach((index) => {
+    const at = spread(index + 30, 90, 380);
+    state.enemies[index * 8] = foe('rest', at.x, at.y * 0.62);
+  });
+}
+
 function addFoes(state: GameState): void {
+  const ids = IDS[state.config.stage];
   for (let index = 0; index < NORMAL; index += 1) {
     const at = spread(index + 1, 55, 700);
-    state.enemies.push(foe(IDS[index % IDS.length], at.x, at.y * 0.62));
+    state.enemies.push(foe(ids[index % ids.length], at.x, at.y * 0.62));
   }
-  state.enemies.push(elite('clip', -250, -140), elite('smudge', 300, 160));
+  if (state.config.stage === 'staff') joinPairs(state);
+  const elites = state.config.stage === 'staff' ? ['note', 'staccato'] : ['clip', 'smudge'];
+  state.enemies.push(elite(elites[0], -250, -140), elite(elites[1], 300, 160));
   state.enemies.push(foe('spill', 250, -170), foe('shredder', 1200, 500));
   state.enemies[9].warning = { angle: 0.4, length: 300, width: 34, progress: 0.7 };
 }
@@ -74,8 +94,8 @@ function addDanger(state: GameState): void {
   state.hazards.push(hazard('shredder', -600, 230, band, { warn: 0.3 }));
 }
 
-export function crowdState(): GameState {
-  const state = emptyState();
+function crowdState(stage: StageId): GameState {
+  const state = emptyState(stage);
   weapon(state, 'compass', null);
   weapon(state, 'tack', 'A');
   weapon(state, 'marker', null);
@@ -115,10 +135,10 @@ function busyEvents(state: GameState, tick: number): GameEvent[] {
 }
 
 /** 게임과 같은 방식으로 창에 맞춰 띄운다. */
-export function showCrowd(width: number, height: number) {
+export function showCrowd(width: number, height: number, stage: StageId) {
   const canvas = document.createElement('canvas');
   const renderer = createRenderer(canvas);
-  const state = crowdState();
+  const state = crowdState(stage);
   const scale = Math.min(width / 1280, height / 720);
   renderer.resize(scale);
   canvas.style.width = `${1280 * scale}px`;
@@ -156,8 +176,8 @@ function summarize(times: number[]): Timing {
  * 프레임당 시간(ms). record는 그리기 명령을 만드는 시간,
  * flush는 1px을 읽어 래스터까지 끝낸 시간이다.
  */
-export function measure(width: number, height: number, frames: number) {
-  const scene = showCrowd(width, height);
+export function measure(width: number, height: number, frames: number, stage: StageId) {
+  const scene = showCrowd(width, height, stage);
   // 게임 캔버스는 건드리지 않고, 1px을 다른 캔버스로 옮겨 읽어 래스터를 끝낸다.
   const probe = document.createElement('canvas');
   const pen = probe.getContext('2d', { willReadFrequently: true })!;

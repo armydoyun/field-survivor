@@ -67,8 +67,19 @@ export interface WeaponDef {
 /** 적 하나 = 파일 하나. sim/enemies/index.ts의 목록에 한 줄 더하면 등록된다. */
 export interface EnemyDef {
   id: FoeId;
+  /**
+   * 혼자 나오지 않는 적(EnemyData.group). at에 count마리까지 짓고 돌려준다. 첫째가 정예가 될 수 있다.
+   * count가 모자라면 덜 짓거나 짓지 않는다.
+   */
+  gather?(state: GameState, at: Point, count: number): Enemy[];
+  /** 뒤처져 from에서 맞은편으로 옮겨진 직후 */
+  recalled?(state: GameState, enemy: Enemy, from: Point): void;
   /** 매 틱. 멈칫한 동안에는 불리지 않는다. */
   update(ctx: SimContext, enemy: Enemy): void;
+  /** 몸 말고도 플레이어에게 닿아 접촉 피해를 주는가 */
+  touches?(state: GameState, enemy: Enemy): boolean;
+  /** 경험치의 배율. dead는 같은 틱에 지워진 것 전부 */
+  xpRate?(enemy: Enemy, dead: readonly Enemy[]): number;
   /** 지워진 뒤 목록에서 빠질 때(분열 등) */
   onDeath?(ctx: SimContext, enemy: Enemy): void;
   /** 몸을 감싸면 멈추는 보스만. 언제 통하는지는 update가 wrap.open으로 정한다. */

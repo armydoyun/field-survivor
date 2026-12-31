@@ -247,6 +247,15 @@ U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tool
 | `config.stage` | 이 판의 지면(`'grid'` 모눈 · `'staff'` 오선지). 규칙과 그림은 `stageData(state.config.stage)`로 읽는다 |
 | `StageData` (`data/stages/`) | 지면마다 달라지는 것: 웨이브 · 사건 · 처음 무리 · 바탕(`paper`) · 최종 보스(`finalBoss`) |
 | `EnemyDef.wipe` | 바닥에 깔아 둔 것을 닦을 수 있는 보스. `systems/wrap.ts`는 보스 이름을 모른다 |
+| `EnemyData.group` · `limit` | 한 번에 함께 나오는 마리 수 · 동시에 있을 수 있는 수 |
+| `EnemyDef.gather` | 줄 · 짝을 지어 나오는 적이 자기 무리를 만든다. 자리가 모자라면 빈 배열도 된다 |
+| `EnemyDef.recalled` | 뒤처졌다가 화면 밖에서 다시 들어온 직후 |
+| `EnemyDef.touches` | 몸 말고도 닿으면 아픈 곳(쌍음표의 보) |
+| `EnemyDef.xpRate` | 같은 틱에 죽은 것들을 보고 정하는 경험치의 배율 |
+| `Enemy.mate` · `Enemy.landing` | 짝의 id · 뛰어내릴 자리. 1지면의 적에는 없다 |
+| 이벤트 `cut` | 선이 끊겼다: 끊긴 자리와 버려진 점들 |
+| 이벤트 `hurt`의 `foe` | 누구에게 맞았는가 |
+| 박자 (`sim/beat.ts`) | `BEAT`와 `state.time`에서 셈한다. 새 전역 상태는 없다 |
 | `RunSummary.stage` | 정산이 지면을 안다. `Profile.tiers`에는 1지면의 승리만 적는다 |
 
 하던 판에 `stage`가 없으면(1.4까지) 1지면으로 읽는다. 1지면의 규칙은 같으므로 `RULES_VERSION`은 그대로다.

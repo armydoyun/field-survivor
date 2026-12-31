@@ -17,7 +17,18 @@ export type PassiveId =
   | 'echo'
   | 'blotter';
 
-export type EnemyId = 'dust' | 'bug' | 'blot' | 'clip' | 'pin' | 'smudge';
+export type EnemyId =
+  | 'dust'
+  | 'bug'
+  | 'blot'
+  | 'clip'
+  | 'pin'
+  | 'smudge'
+  // 오선지: 음표 · 쌍음표 · 쉼표 · 스타카토
+  | 'note'
+  | 'pair'
+  | 'rest'
+  | 'staccato';
 
 /** 구겨진 뭉치 · 쏟아진 잉크 · 파쇄기 */
 export type BossId = 'crumple' | 'spill' | 'shredder';

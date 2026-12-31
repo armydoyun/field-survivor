@@ -9,6 +9,9 @@ export const RULES_VERSION = 3;
 /** 한 틱 */
 export const TICK = 1 / 60;
 
+/** 한 박(초). 오선지의 적과 보스가 맞춰 움직인다. */
+export const BEAT = 0.8;
+
 /** 논리 화면. 창 크기와 관계없이 언제나 이만큼 보인다. */
 export const VIEW = { width: 1280, height: 720 } as const;
 

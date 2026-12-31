@@ -67,6 +67,8 @@ export function cueFor(event: GameEvent, streak: Streak, now: number): Cue | nul
       return { name: event.kills > 0 || event.hits > 0 ? 'loop' : 'swish', amount: event.kills };
     case 'echo':
       return { name: 'echo', amount: event.kills };
+    case 'cut':
+      return { name: 'cut', amount: 0 };
     case 'erase':
       return { name: 'erase', amount: 0 };
     case 'wrap':

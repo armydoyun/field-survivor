@@ -26,15 +26,25 @@ export function drawFoe(
   const frame = Math.floor(scene.clock * FRAMES_PER_SECOND + seed) % FRAMES;
   const look = foeLook(id);
   const angle = look.upright ? 0 : at.angle;
-  blit(scene.pen, scene.sprites, at, {
-    key: `foe:${id}:${at.radius}:${frame}:${ink}`,
-    size: at.radius * (at.radius > 30 ? BOSS_SHEET : FOE_SHEET) + 8,
-    angle,
-    // 왼쪽을 볼 때 뒤집힌 그림이 되지 않게 한다.
-    flip: Math.cos(angle) < 0,
-    bend: bendOf(at.radius),
-    paint: (brush) => look.paint(brush, at.radius, frame, ink),
-  });
+  const rise = (look.rise ?? 0) * at.radius;
+  const sheet = look.sheet ?? (at.radius > 30 ? BOSS_SHEET : FOE_SHEET);
+  blit(
+    scene.pen,
+    scene.sprites,
+    { x: at.x, y: at.y - rise },
+    {
+      key: `foe:${id}:${at.radius}:${frame}:${ink}`,
+      size: at.radius * sheet + 8,
+      angle,
+      // 왼쪽을 볼 때 뒤집힌 그림이 되지 않게 한다.
+      flip: Math.cos(angle) < 0,
+      bend: bendOf(at.radius),
+      paint(brush) {
+        brush.translate(0, rise);
+        look.paint(brush, at.radius, frame, ink);
+      },
+    },
+  );
 }
 
 /** 정예: 몸을 두른 테 하나 */
@@ -136,7 +146,7 @@ function drawSuction(scene: Scene, enemy: Enemy, at: Point): void {
 function drawEnemy(scene: Scene, enemy: Enemy, flashes: ReadonlyMap<number, number>): void {
   const at = between(enemy, scene.alpha);
   const boss = enemy.rank === 'boss';
-  const reach = boss ? enemy.radius * 2.2 : enemy.radius * 2;
+  const reach = enemy.radius * (boss ? 2.2 : (foeLook(enemy.type).sheet ?? 2));
   if (!isVisible(scene, at, reach)) return;
   if (enemy.marked > 0) drawMarked(scene, enemy, at);
   const ink = flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;

@@ -8,6 +8,10 @@ export const ENEMIES: readonly EnemyData[] = [
   { id: 'clip', name: '클립', hp: 34, speed: 55, damage: 4, xp: 3, radius: 14 },
   { id: 'pin', name: '압정병', hp: 26, speed: 45, damage: 4, xp: 3, radius: 12 },
   { id: 'smudge', name: '얼룩', hp: 110, speed: 35, damage: 9, xp: 5, radius: 22, heavy: true },
+  { id: 'note', name: '음표', hp: 24, speed: 80, damage: 3, xp: 1, radius: 11, group: 5 },
+  { id: 'pair', name: '쌍음표', hp: 34, speed: 55, damage: 4, xp: 3, radius: 11, group: 2 },
+  { id: 'rest', name: '쉼표', hp: 80, speed: 20, damage: 0, xp: 5, radius: 15, limit: 3 },
+  { id: 'staccato', name: '스타카토', hp: 30, speed: 0, damage: 5, xp: 3, radius: 13 },
 ];
 
 /** 책벌레: 플레이어 쪽을 기준으로 좌우로 꺾으며 온다. */
@@ -51,6 +55,44 @@ export const PIN = {
   bulletSpeed: 150,
   bulletRadius: 6,
   bulletLife: 4,
+} as const;
+
+/** 음표와 쌍음표의 기둥 끝: 머리 가운데에서 반지름의 몇 배인가 */
+export const STEM = { x: 1, y: -3 } as const;
+
+/** 음표: 한 줄로 곧게 지나간다. */
+export const NOTE = {
+  /** 앞뒤 간격 */
+  gap: 32,
+} as const;
+
+/** 쌍음표: 두 머리의 기둥 끝을 보가 잇는다. */
+export const PAIR = {
+  /** 왼쪽 머리에서 오른쪽 머리까지의 가로 거리와, 오른쪽이 높은 정도. 보의 길이가 80px이 된다. */
+  span: 78.8,
+  rise: 14,
+  /** 한 틱에 제자리로 돌아가는 비율 */
+  stiffness: 0.1,
+  barWidth: 6,
+  /** 둘을 한 고리에 가뒀을 때의 경험치 배율 */
+  togetherXp: 2,
+} as const;
+
+/** 쉼표: 이 둘레 안에 플레이어가 들어오면 선이 끊긴다. */
+export const REST = {
+  quiet: 62,
+  /** 이보다 짧은 선이 끊긴 것은 알리지 않는다. */
+  notice: 40,
+} as const;
+
+/** 스타카토: 세 박을 되풀이한다. 서기 → 서서 겨누기 → 뛰기 */
+export const STACCATO = {
+  cycle: 3,
+  /** 내릴 자리를 정하는 박(0부터). 그다음 박에 뛴다. */
+  aimBeat: 1,
+  leap: 110,
+  /** 늦게 뛰기 시작했을 때 이 배까지만 서두른다. */
+  hurry: 2,
 } as const;
 
 /** 정예: 같은 적의 체력 8배 · 크기 1.6배. 죽으면 도장 상자 */
