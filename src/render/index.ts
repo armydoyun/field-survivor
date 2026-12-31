@@ -13,7 +13,7 @@ import { drawLabels } from './float-text.ts';
 import { drawDangerTop, drawHazardFloor } from './hazards.ts';
 import { drawLoopFloor, drawLoopTop } from './loop-effect.ts';
 import { inkOf } from './ink.ts';
-import { drawHurt, drawTint } from './overlays.ts';
+import { drawHurt } from './overlays.ts';
 import { drawRings } from './rings.ts';
 import { COLOR } from './palette.ts';
 import { drawPaper } from './paper.ts';
@@ -107,7 +107,6 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       pen.fillStyle = COLOR.paper;
       pen.fillRect(0, 0, VIEW.width, VIEW.height);
       drawWorld(scene, fx);
-      drawTint(scene, fx.tint);
       drawHurt(scene, fx.hurt);
       drawBossArrows(scene);
     },

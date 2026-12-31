@@ -26,7 +26,8 @@ export async function createDriver(browser, shots) {
       page.evaluate((n) => {
         for (let index = 0; index < n; index += 1) window.drive.frame();
       }, count),
-    shoot: (name) => page.screenshot({ path: `${shots}/${name}.png` }),
+    /** 나타나는 움직임은 끝난 모습으로 찍는다. */
+    shoot: (name) => page.screenshot({ path: `${shots}/${name}.png`, animations: 'disabled' }),
     /** 메뉴는 큰 창에서도 본다. 글자가 화면을 벗어나면 실패다. */
     async shootBoth(name) {
       await driver.shoot(name);

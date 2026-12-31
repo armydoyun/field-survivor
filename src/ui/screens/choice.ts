@@ -34,7 +34,7 @@ export function choiceScreen(
   again.disabled = rerolls <= 0;
   return h(
     'section',
-    { class: 'screen veil' },
+    { class: 'screen veil choice' },
     h('h2', {}, `레벨 ${level}`),
     h('p', { class: 'dim' }, '하나를 고르세요. 숫자 키로도 고를 수 있습니다.'),
     h('div', { class: 'cards' }, ...cards),
