@@ -64,7 +64,7 @@ function drawChest(scene: Scene, chest: Pickup): void {
   disc(pen, 0, 0, 18 + pulse * 22);
   pen.stroke();
   pen.globalAlpha = 1;
-  stamp(pen, sprites, `chest:${chest.radius}`, 42, paintChest);
+  stamp(pen, sprites, { key: `chest:${chest.radius}`, size: 42, paint: paintChest });
 }
 
 export function drawPickups(scene: Scene): void {

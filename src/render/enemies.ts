@@ -2,6 +2,7 @@
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { COLOR } from './palette.ts';
+import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc, line, wobblyCircle } from './sketch.ts';
@@ -30,6 +31,7 @@ export function drawFoe(
     angle,
     // 왼쪽을 볼 때 뒤집힌 그림이 되지 않게 한다.
     flip: Math.cos(angle) < 0,
+    bend: bendOf(at.radius),
     paint: (brush) => look.paint(brush, at.radius, frame, ink),
   });
 }
@@ -41,6 +43,7 @@ function drawEliteRing(scene: Scene, enemy: Enemy, at: Point): void {
     key: `elite:${reach}`,
     size: reach * 2 + 12,
     angle: scene.clock * 0.6 + enemy.id,
+    bend: bendOf(reach),
     paint(brush) {
       brush.strokeStyle = COLOR.ink;
       brush.lineWidth = 2.5;
