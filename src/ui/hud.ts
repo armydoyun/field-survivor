@@ -1,13 +1,12 @@
-/** 판 도중의 정보: 경험치 · 시각 · 처치 · 무기와 도구 칸 · 도움말. */
-import { passiveData } from '../data/passives.ts';
-import { LEVELING } from '../data/rules.ts';
+/** 판 도중의 정보: 경험치 · 시각 · 처치 · 가진 것 · 도움말. */
 import type { GuideId } from '../data/schema.ts';
 import type { Settings } from '../data/settings.ts';
-import { weaponData } from '../data/weapons.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { createBossBars } from './boss-bars.ts';
 import { clock, h, setText } from './dom.ts';
+import { createLoadout } from './loadout.ts';
 import { createToast } from './toast.ts';
+import type { MakeIcon } from './view.ts';
 
 /** 첫 판 안내. 무엇을 언제 띄울지는 app/guides.ts가 정한다. */
 const GUIDES: Partial<Record<GuideId, string>> = {
@@ -29,26 +28,7 @@ export interface Hud {
   ): void;
 }
 
-function createSlots(count: number): { root: HTMLElement; fill(items: string[][]): void } {
-  const slots = Array.from({ length: count }, () => {
-    const name = h('span');
-    const level = h('b');
-    return { root: h('div', { class: 'slot empty' }, name, level), name, level };
-  });
-  return {
-    root: h('div', { class: 'slots' }, ...slots.map((slot) => slot.root)),
-    fill(items) {
-      slots.forEach((slot, index) => {
-        const [name = '', level = ''] = items[index] ?? [];
-        slot.root.classList.toggle('empty', name === '');
-        setText(slot.name, name);
-        setText(slot.level, level);
-      });
-    },
-  };
-}
-
-export function createHud(): Hud {
+export function createHud(makeIcon: MakeIcon): Hud {
   const xp = h('div', { class: 'xp-fill' });
   const time = h('div', { class: 'time' });
   const level = h('span', { class: 'level' });
@@ -56,9 +36,8 @@ export function createHud(): Hud {
   const coach = h('div', { class: 'coach' });
   const ready = h('div', { class: 'ready' }, READY);
   const keys = h('div', { class: 'keys' });
-  const weapons = createSlots(LEVELING.weaponSlots);
-  const passives = createSlots(LEVELING.passiveSlots);
-  const left = h('div', { class: 'hud-left' }, level, weapons.root, passives.root);
+  const loadout = createLoadout(makeIcon);
+  const left = h('div', { class: 'hud-left' }, level, ...loadout.rows);
   const bar = h('div', { class: 'xp' }, xp);
   const bosses = createBossBars();
   const toast = createToast();
@@ -74,16 +53,9 @@ export function createHud(): Hud {
       const { tier } = state.config;
       setText(level, tier > 0 ? `Lv ${player.level} · 덧칠 ${tier}` : `Lv ${player.level}`);
       setText(kills, `처치 ${stats.kills} · 올가미 ${stats.loops}`);
-      weapons.fill(
-        state.weapons.map((slot) => {
-          const data = weaponData(slot.id);
-          const evolved = slot.evolution ? data.evolutions?.[slot.evolution].name : undefined;
-          return [evolved ?? data.name, `${slot.level}`];
-        }),
-      );
+      loadout.update(state);
       bosses.update(state);
       toast.update(state);
-      passives.fill(state.passives.map((slot) => [passiveData(slot.id).name, `${slot.level}`]));
       ready.hidden = !waiting;
       const hint = guide ? (GUIDES[guide] ?? '') : '';
       setText(coach, hint);

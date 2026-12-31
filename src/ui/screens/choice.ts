@@ -3,7 +3,9 @@ import { WEAPONS } from '../../data/weapons.ts';
 import type { GameState } from '../../sim/types.ts';
 import { cardText } from '../cards.ts';
 import { button, h } from '../dom.ts';
-import type { ScreenData, UiActions } from '../view.ts';
+import type { MakeIcon, ScreenData, UiActions } from '../view.ts';
+
+const ICON_SIZE = 96;
 
 /** 처음 카드를 받은 사람에게 완성형까지 알려 준다. */
 function firstHint(): HTMLElement {
@@ -16,17 +18,22 @@ export function choiceScreen(
   state: Readonly<GameState>,
   { firstChoice }: ScreenData,
   actions: UiActions,
+  makeIcon: MakeIcon,
 ): HTMLElement {
   const cards = (state.choices ?? []).map((choice, index) => {
     const { badge, title, change, text } = cardText(choice);
     return h(
       'button',
-      { class: `card ${choice.kind}`, onClick: () => actions.choose(index) },
+      {
+        class: choice.kind === 'evolve' ? 'card evolve' : 'card',
+        onClick: () => actions.choose(index),
+      },
       h('span', { class: 'key' }, String(index + 1)),
       h('span', { class: 'badge' }, badge),
+      makeIcon(choice, ICON_SIZE),
       h('strong', {}, title),
       h('span', { class: 'change' }, change),
-      h('span', { class: 'text' }, text),
+      ...(text ? [h('span', { class: 'text' }, text)] : []),
     );
   });
   const { rerolls, level } = state.player;

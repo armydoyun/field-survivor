@@ -43,35 +43,6 @@
   font-weight: 700;
 }
 
-.slots {
-  display: flex;
-  gap: 5px;
-}
-
-.slot {
-  position: relative;
-  width: 84px;
-  height: 28px;
-  padding: 4px 6px;
-  border: 1.5px solid var(--ink);
-  border-radius: 5px;
-  background: var(--bright);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.slot b {
-  position: absolute;
-  right: 5px;
-  bottom: 3px;
-  color: var(--mine);
-}
-
-.slot.empty {
-  border: 1.5px dashed #c6bfae;
-  background: none;
-}
-
 .boss-bars {
   position: absolute;
   top: 54px;

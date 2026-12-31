@@ -1,0 +1,47 @@
+/* 왼쪽 위의 가진 것: 그림과 레벨 점 */
+.owned-row {
+  display: flex;
+  gap: 4px;
+}
+
+.owned {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 42px;
+  padding: 3px 0 4px;
+  border: 1.5px solid transparent;
+  border-radius: 7px;
+  background: rgb(255 253 248 / 80%);
+}
+
+.owned canvas {
+  display: block;
+}
+
+.dots {
+  display: flex;
+  gap: 2px;
+}
+
+.dots i {
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+}
+
+.dots .on {
+  background: var(--ink);
+}
+
+/* 완성형 무기: 파란 테두리와 파란 점 */
+.owned.evolve {
+  border-color: var(--mine);
+  background: var(--bright);
+}
+
+.owned.evolve .dots i {
+  border-color: var(--mine);
+  background: var(--mine);
+}

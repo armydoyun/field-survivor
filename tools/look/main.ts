@@ -2,6 +2,7 @@
 import type { WeaponId } from '../../src/sim/types.ts';
 import { measure, showCrowd } from './crowd.ts';
 import { attackSheet, echoSheet, inkSheet, markSheet } from './effect-sheets.ts';
+import { iconSheet } from './icons.ts';
 import { bossSheet, foeSheet, loopSheet, weaponSheet } from './sheets.ts';
 import { measureSounds } from './sound.ts';
 
@@ -18,6 +19,7 @@ const SHEETS = {
   attacks: attackSheet,
   echo: echoSheet,
   inks: inkSheet,
+  icons: iconSheet,
 };
 
 const look = {

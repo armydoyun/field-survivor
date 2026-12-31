@@ -1,7 +1,7 @@
 /** 화면에 필요한 것과 화면이 바깥에 부탁하는 일. app이 채우고 ui는 그리기만 한다. */
 import type { CharacterData, MetaData, MetaId } from '../data/schema.ts';
 import type { Settings } from '../data/settings.ts';
-import type { CharacterId, GameState, StampId } from '../sim/types.ts';
+import type { CharacterId, Choice, GameState, StampId } from '../sim/types.ts';
 
 export type ScreenName =
   | 'title'
@@ -16,6 +16,9 @@ export type ScreenName =
   | 'stamps'
   /** 저장된 판을 접고 새로 시작할지 묻는다. */
   | 'discard';
+
+/** 선택지의 그림을 size(논리 px) 크기로 만들어 준다. app이 render의 것을 넘긴다. */
+export type MakeIcon = (choice: Choice, size: number) => HTMLElement;
 
 export type SettingKey = keyof Settings;
 

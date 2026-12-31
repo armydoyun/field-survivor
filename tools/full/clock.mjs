@@ -5,12 +5,12 @@ export function takeClock() {
   let waiting = [];
   performance.now = () => now;
   window.requestAnimationFrame = (callback) => waiting.push(callback);
-  // 빨리 넘길 때는 칠하는 것만 건너뛴다. 그리는 코드는 그대로 돌아 오류가 나면 드러난다.
+  // 빨리 넘길 때는 전장을 칠하는 것만 건너뛴다(한 번만 그리는 아이콘은 그대로). 그리는 코드는 그대로 돌아 오류가 나면 드러난다.
   let blind = false;
   for (const name of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) {
     const paint = CanvasRenderingContext2D.prototype[name];
     CanvasRenderingContext2D.prototype[name] = function (...args) {
-      if (!blind) paint.apply(this, args);
+      if (!blind || this.canvas.id !== 'paper') paint.apply(this, args);
     };
   }
   const press = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code }));

@@ -13,6 +13,7 @@ export interface CardText {
   title: string;
   /** "지금 → 다음" 한 줄 */
   change: string;
+  /** 처음 얻는 것과 완성형에만 있는 설명. 없으면 빈 글 */
   text: string;
 }
 
@@ -54,7 +55,7 @@ function weaponCard(id: WeaponId, level: number): CardText {
   const after = levelStats(data, level);
   if (level > 1) {
     const change = statChanges(levelStats(data, level - 1), after);
-    return { badge: `무기 Lv${level}`, title: name, change, text };
+    return { badge: `무기 Lv${level}`, title: name, change, text: '' };
   }
   const parts: string[] = [];
   for (const key of FIRST_STATS) {
@@ -93,8 +94,9 @@ export function cardText(choice: Choice): CardText {
       return weaponCard(choice.id, choice.level);
     case 'passive': {
       const { name, text } = passiveData(choice.id);
-      const badge = choice.level === 1 ? '새 도구' : `도구 Lv${choice.level}`;
-      return { badge, title: name, change: passiveChange(choice.id, choice.level), text };
+      const change = passiveChange(choice.id, choice.level);
+      if (choice.level === 1) return { badge: '새 도구', title: name, change, text };
+      return { badge: `도구 Lv${choice.level}`, title: name, change, text: '' };
     }
     case 'evolve':
       return evolveCard(choice.id, choice.branch);
@@ -103,14 +105,14 @@ export function cardText(choice: Choice): CardText {
         badge: '쉬어 가기',
         title: '숨 고르기',
         change: `체력 +${choice.amount}`,
-        text: '잃은 체력을 되찾는다.',
+        text: '',
       };
     case 'gold':
       return {
         badge: '쉬어 가기',
         title: '잔돈',
         change: `골드 +${choice.amount}`,
-        text: '판이 끝나면 받는다.',
+        text: '',
       };
   }
 }
