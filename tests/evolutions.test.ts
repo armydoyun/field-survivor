@@ -1,9 +1,23 @@
 /** 완성형 무기. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { LOOP, TICK } from '../src/data/rules.ts';
+import { spawnEnemy } from '../src/sim/entities.ts';
 import { weaponStats } from '../src/sim/index.ts';
 import type { Branch } from '../src/sim/types.ts';
-import { RIGHT, STILL, armed, hold, hurt, light, only, target, travel } from './helpers.ts';
+import {
+  RIGHT,
+  STILL,
+  armed,
+  emptyRun,
+  hold,
+  hurt,
+  lasso,
+  light,
+  only,
+  target,
+  travel,
+} from './helpers.ts';
 
 test('연필 A 샤프는 훨씬 자주 쏜다', () => {
   const shots = (branch: Branch | null) => {
@@ -117,6 +131,7 @@ test('고무줄 B 뭉치는 튕길 때 둘로 갈라지되 끝없이 늘지 않�
 test('스테이플러 A 타카는 쉬지 않고 박는다', () => {
   const fired = (branch: Branch | null) => {
     const state = armed('stapler', branch);
+    target(state, 120, 0);
     return only(hold(state, STILL, 240), 'fire').length;
   };
   assert.ok(fired('A') >= 40 && fired(null) <= 25, `${fired('A')} / ${fired(null)}`);
@@ -161,6 +176,21 @@ test('형광펜 B 표시는 칠해진 적에게 올가미 피해를 두 배로 �
     return hit.amount;
   };
   assert.equal(loopHit('B'), loopHit(null) * 2);
+});
+
+test('표시된 적을 올가미로 지우면 경험치를 두 배 더 준다', () => {
+  const worth = (marked: number) => {
+    const state = emptyRun();
+    const enemy = spawnEnemy(state, 'dust', 0, 0);
+    Object.assign(enemy, { stun: Infinity, marked });
+    state.player.xpNeed = Infinity;
+    lasso(state, { x: 0, y: 0 });
+    return state.player.xp / enemy.xp;
+  };
+  assert.equal(worth(0), LOOP.xpRate);
+  assert.equal(worth(4), LOOP.xpRate * LOOP.markedXpRate);
+  // 올가미가 닫힌 틱에 표시가 끝나도 칠해진 채로 지워진 것이다.
+  assert.equal(worth(TICK * 2.5), LOOP.xpRate * LOOP.markedXpRate);
 });
 
 test('종이비행기 A 편대는 다섯 대씩, B 폭격기는 크게 한 대', () => {

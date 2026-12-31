@@ -14,7 +14,7 @@ import { TICK } from '../src/data/rules.ts';
 import { earnedGold } from '../src/sim/index.ts';
 import type { ScreenData } from '../src/ui/view.ts';
 
-function harness() {
+function harness(extra: { heard?: string[]; notified?: string[] } = {}) {
   const saved = new Map<string, string>();
   const store = openStore({
     getItem: (key) => saved.get(key) ?? null,
@@ -29,7 +29,11 @@ function harness() {
     isBusy: () => false,
     draw() {},
   };
-  const audio: AudioPort = { unlock() {}, consume() {}, configure() {} };
+  const audio: AudioPort = {
+    unlock() {},
+    consume: (events) => void extra.heard?.push(...events.map((event) => event.type)),
+    configure() {},
+  };
   const shown: ScreenData[] = [];
   const game = new Game({
     renderer,
@@ -37,6 +41,7 @@ function harness() {
     store,
     show: (_, data) => void shown.push(data),
     readInput: () => ({ x: 1, y: 0 }),
+    notify: (events) => void extra.notified?.push(...events.map((event) => event.type)),
   });
   return { game, store, latest: () => shown[shown.length - 1] };
 }
@@ -135,7 +140,8 @@ test('이기면 새로 열린 덧칠 단계와 도장으로 풀린 선 색을 �
   game.start();
   assert.ok(game.run);
   const need = INKS[1].stamps;
-  game.run.stats.stamps.push(...STAMPS.slice(0, need).map((stamp) => stamp.id));
+  // 마지막 하나는 이 승리가 찍는 '승리' 도장이다.
+  game.run.stats.stamps.push(...STAMPS.slice(0, need - 1).map((stamp) => stamp.id));
   game.run.enemies.push(foe('shredder', 400, 0, { hp: 0 }));
   game.frame(TICK);
   assert.equal(game.run.status, 'won');
@@ -145,6 +151,7 @@ test('이기면 새로 열린 덧칠 단계와 도장으로 풀린 선 색을 �
   assert.equal(settlement?.openedTier, 1);
   assert.deepEqual(settlement?.inks, [INKS[1].name]);
   assert.equal(settlement?.stamps.length, need);
+  assert.ok(settlement?.stamps.includes('won'));
   assert.equal(gold, (settlement?.earned ?? 0) + need * STAMP_GOLD);
 });
 
@@ -183,6 +190,23 @@ test('첫 판 안내는 고리 → 카드 → 상자 순서로 한 번씩만 뜨
   game.profile.guides.push('chest');
   assert.equal(game.guide, null);
   assert.deepEqual([...store.load().guides].sort(), ['chest', 'choice', 'loop']);
+});
+
+test('카드로 완성형을 고른 순간의 도장도 소리와 알림에 닿는다', () => {
+  const heard: string[] = [];
+  const notified: string[] = [];
+  const { game } = harness({ heard, notified });
+  game.start();
+  assert.ok(game.run);
+  game.run.player.xp = game.run.player.xpNeed;
+  game.frame(TICK);
+  game.frame(TICK);
+  assert.equal(game.screen, 'choice');
+  game.run.choices = [{ kind: 'evolve', id: 'pencil', branch: 'A' }];
+  game.choose(0);
+  assert.ok(game.run.stats.stamps.includes('evolved'));
+  assert.ok(heard.includes('stamp'));
+  assert.ok(notified.includes('stamp'));
 });
 
 test('고리를 닫거나 상자를 주우면 본 것으로 적는다', () => {

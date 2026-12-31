@@ -164,7 +164,7 @@ export const WEAPONS: readonly WeaponData[] = [
   {
     id: 'stapler',
     name: '스테이플러',
-    text: '가는 쪽으로 연달아 박아 멈칫하게 한다.',
+    text: '가까운 적에게 연달아 박아 멈칫하게 한다.',
     levels: [
       {
         damage: 24,

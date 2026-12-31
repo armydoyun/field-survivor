@@ -102,7 +102,26 @@ test('고무줄은 적 사이를 튕긴다', () => {
   assert.ok(chain.every(hurt));
 });
 
-test('스테이플러는 가는 쪽으로 연발하고 멈칫하게 한다', () => {
+test('스테이플러는 가는 쪽과 상관없이 가장 가까운 적에게 쏜다', () => {
+  const state = armed('stapler', null, 1);
+  // 처음 바라보는 쪽은 오른쪽이다.
+  const behind = target(state, -100, 0);
+  const ahead = target(state, 200, 0);
+  hold(state, STILL, 60);
+  assert.ok(hurt(behind));
+  assert.ok(!hurt(ahead));
+});
+
+test('스테이플러는 사거리 안에 적이 없으면 아끼고 있다가 쏜다', () => {
+  const state = armed('stapler', null, 1);
+  const { range } = levelStats(weaponData('stapler'), 1);
+  const enemy = target(state, 0, range + 100);
+  assert.equal(only(hold(state, STILL, 60), 'fire').length, 0);
+  enemy.y = enemy.py = 100;
+  assert.equal(only(hold(state, STILL, 1), 'fire').length, 1);
+});
+
+test('스테이플러는 연발하고 멈칫하게 한다', () => {
   const state = armed('stapler', null, 1);
   const enemy = Object.assign(target(state, 120, 0), { stun: 0 });
   const events = hold(state, STILL, 60);

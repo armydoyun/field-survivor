@@ -4,6 +4,7 @@ import { createContext } from './context.ts';
 import { buildGrid } from './grid.ts';
 import { clearDead } from './systems/deaths.ts';
 import { runEvents } from './systems/director.ts';
+import { updateEchoes } from './systems/echo.ts';
 import { updateEnemies } from './systems/enemies.ts';
 import { updateHazards } from './systems/hazards.ts';
 import { movePlayer } from './systems/movement.ts';
@@ -11,6 +12,7 @@ import { collectPickups } from './systems/pickups.ts';
 import { checkLevelUp } from './systems/progression.ts';
 import { updateShots, updateZones } from './systems/projectiles.ts';
 import { spawnWave } from './systems/spawn.ts';
+import { checkStamps } from './systems/stamps.ts';
 import { updateTrail } from './systems/trail.ts';
 import { updateWeapons } from './systems/weapons.ts';
 import type { GameState, Input } from './types.ts';
@@ -22,6 +24,8 @@ export function step(state: GameState, input: Input): void {
   state.time += TICK;
 
   movePlayer(state, input);
+  // 이 틱에 닫히는 고리의 덧그리기가 바로 줄지 않게 선보다 먼저 본다.
+  updateEchoes(state);
   updateTrail(state);
 
   const before = createContext(state, buildGrid(state.enemies));
@@ -36,6 +40,8 @@ export function step(state: GameState, input: Input): void {
   updateZones(after);
   updateHazards(state);
   clearDead(after);
+  // 이긴 틱에도 승리 도장이 찍혀야 하므로 아래의 return보다 먼저다.
+  checkStamps(state);
 
   // 같은 틱에 죽었으면 그 틱의 경험치로 되살아나지 않는다.
   if (state.status !== 'running') return;

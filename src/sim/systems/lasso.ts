@@ -1,74 +1,28 @@
-/** 올가미가 닫힌 순간: 피해 · 탄 지우기 · 별 · 흡수. */
+/** 올가미가 닫힌 순간에 일어나는 일의 순서. */
 import { LOOP } from '../../data/rules.ts';
-import { damageEnemy } from '../damage.ts';
-import { addPickup } from '../drops.ts';
-import { isInside, touchesPolygon } from '../geometry.ts';
-import { hpScale } from '../scaling.ts';
+import { tierRules } from '../../data/tiers.ts';
 import type { GameState, Point } from '../types.ts';
+import { queueEcho } from './echo.ts';
+import { eraseEnemies } from './loop-damage.ts';
+import { absorbPickups, dropStar, eraseBullets } from './loop-spoils.ts';
+import { wrapLoop } from './wrap.ts';
 
-function baseDamage(state: GameState): number {
-  const base = LOOP.damage + LOOP.damagePerLevel * state.player.level;
-  return base * (1 + state.mods.loopDamage);
-}
-
-/** 일반 적과 정예가 받는 피해. 적 체력과 같은 시간 배율로 커져 끝까지 한 번에 지운다. */
-export function loopDamage(state: GameState): number {
-  return baseDamage(state) * hpScale(state.time);
-}
-
-/** 보스의 체력에는 시간 배율이 없으므로 올가미도 배율 없이 들어간다. */
-export function loopBossDamage(state: GameState): number {
-  return baseDamage(state) * LOOP.bossRate;
-}
-
-function eraseEnemies(state: GameState, loop: readonly Point[]): { hits: number; kills: number } {
-  const [normal, boss] = [loopDamage(state), loopBossDamage(state)];
-  let hits = 0;
-  let kills = 0;
-  for (const enemy of state.enemies) {
-    if (enemy.hp <= 0 || !touchesPolygon(enemy, enemy.radius, loop)) continue;
-    const amount = enemy.rank === 'boss' ? boss : normal;
-    damageEnemy(state, enemy, amount * (enemy.marked > 0 ? LOOP.markedRate : 1), 'loop');
-    hits += 1;
-    if (enemy.hp <= 0) kills += 1;
-  }
-  return { hits, kills };
-}
-
-function dropStar(state: GameState, loop: readonly Point[]): void {
-  let x = 0;
-  let y = 0;
-  for (const point of loop) {
-    x += point.x / loop.length;
-    y += point.y / loop.length;
-  }
-  addPickup(state, 'star', x, y, LOOP.starXp);
-}
-
-/** 안의 적 탄을 없앤다. 자리는 이벤트에 남겨 화면이 지워지는 것을 보여 주게 한다. */
-function eraseBullets(state: GameState, loop: readonly Point[]): number {
-  const caught = state.hazards.filter((hazard) => hazard.isBullet && isInside(hazard, loop));
-  if (caught.length === 0) return 0;
-  state.hazards = state.hazards.filter((hazard) => !caught.includes(hazard));
-  for (const { owner, x, y, vx, vy, shape } of caught) {
-    const radius = shape.type === 'circle' ? shape.radius : shape.width / 2;
-    state.events.push({ type: 'erase', owner, x, y, radius, angle: Math.atan2(vy, vx) });
-  }
-  return caught.length;
+/** 이 판에서 올가미를 다시 쓰기까지. 화면이 남은 비율을 그릴 때도 쓴다. */
+export function loopCooldown(state: GameState): number {
+  return LOOP.cooldown + state.mods.loopCooldown + tierRules(state.config.tier).loopCooldown;
 }
 
 export function closeLoop(state: GameState, loop: Point[]): void {
   const { stats, trail, player } = state;
   const { hits, kills } = eraseEnemies(state, loop);
+  wrapLoop(state, loop);
   // 지운 적의 경험치는 죽음 정리에서 떨어지자마자 흡수된다.
-  let absorbed = kills;
-  for (const pickup of state.pickups) {
-    if (pickup.kind === 'chest' || !touchesPolygon(pickup, pickup.radius, loop)) continue;
-    pickup.absorbed = true;
+  let absorbed = kills + absorbPickups(state, loop);
+  const erased = eraseBullets(state, loop);
+  if (kills >= LOOP.starKills) {
+    dropStar(state, loop);
     absorbed += 1;
   }
-  const erased = eraseBullets(state, loop);
-  if (kills >= LOOP.starKills) dropStar(state, loop);
 
   player.invulnerable = Math.max(player.invulnerable, LOOP.invulnerable);
   stats.loops += 1;
@@ -76,6 +30,7 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   stats.loopBest = Math.max(stats.loopBest, kills);
   trail.points = [{ x: player.x, y: player.y }];
   trail.length = 0;
-  trail.cooldown = LOOP.cooldown;
+  trail.cooldown = loopCooldown(state);
+  queueEcho(state, loop);
   state.events.push({ type: 'loop', points: loop, kills, hits, absorbed, erased });
 }

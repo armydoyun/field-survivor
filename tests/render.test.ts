@@ -9,7 +9,11 @@ import { createRenderer } from '../src/render/index.ts';
 import { edgePoint } from '../src/render/boss-arrows.ts';
 import { COLOR } from '../src/render/palette.ts';
 import { PARTICLE_LIMIT } from '../src/render/particles.ts';
+import type { Scene } from '../src/render/scene.ts';
+import { drawWrapMarks } from '../src/render/wrap-marks.ts';
+import type { Enemy } from '../src/sim/types.ts';
 import { attackEvent, ringPoints, wrapEvent } from '../tools/look/effect-sheets.ts';
+import { foe, hazard } from '../tools/look/state.ts';
 import { INKS } from '../src/data/inks.ts';
 import { bossSheetState, eventsFor, everyWeapon, wrapScene } from './render-scene.ts';
 import { installCanvas } from './canvas.ts';
@@ -162,4 +166,20 @@ test('고른 선 색으로 선과 올가미 연출을 그린다. 어느 색도 �
       assert.ok(![...colors].some((color) => color.startsWith(red)), `${ink.id}: ${red}`);
     }
   }
+});
+
+test('예고 중인 것까지, 웅덩이는 쏟아진 잉크가 살아 있을 때만 닦을 수 있다고 두른다', () => {
+  const marked = (bosses: Enemy[]) => {
+    const state = emptyRun();
+    const circle = { type: 'circle', radius: 40 } as const;
+    state.hazards = [hazard('spill', 0, 0, circle, { attack: 'puddle', warn: 0.5 })];
+    state.enemies = bosses;
+    const { canvas, painted } = installCanvas();
+    const pen = canvas.getContext('2d')!;
+    const at = { pen, state, alpha: 1, clock: 0, camera: { x: 0, y: 0 } };
+    drawWrapMarks(at as unknown as Scene);
+    return painted.colors.has(COLOR.mine);
+  };
+  assert.ok(marked([foe('spill', 200, 0)]));
+  assert.ok(!marked([]));
 });

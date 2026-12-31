@@ -1,7 +1,7 @@
 /** 플레이어: 몸 · 체력 · 무적 · 올가미 재사용 고리. */
 import { LOOP } from '../data/rules.ts';
-import { tierRules } from '../data/tiers.ts';
-import type { GameState, Point } from '../sim/types.ts';
+import { loopCooldown } from '../sim/index.ts';
+import type { Point } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -21,12 +21,6 @@ function drawHealth(scene: Scene, at: Point): void {
   pen.strokeStyle = COLOR.ink;
   pen.lineWidth = 1;
   pen.strokeRect(left, top, width, 5);
-}
-
-/** 이 판의 올가미 재사용 시간(도구 '압지'와 덧칠이 바꾼다) */
-function loopCooldown(state: Readonly<GameState>): number {
-  const { tier } = state.config;
-  return LOOP.cooldown + state.mods.loopCooldown + tierRules(tier).loopCooldown;
 }
 
 /** 올가미를 다시 쓸 때까지 차오르는 고리 */
