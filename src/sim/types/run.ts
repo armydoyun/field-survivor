@@ -1,0 +1,92 @@
+/** 계약: 판 전체의 상태(GameState) · 판의 설정 · 통계. */
+import type {
+  BossId,
+  CharacterId,
+  MetaId,
+  Modifiers,
+  StampId,
+  WeaponId,
+  WrapId,
+} from '../../data/schema.ts';
+import type { Hazard, Shot, Zone } from './attacks.ts';
+import type { GameEvent } from './events.ts';
+import type { Enemy } from './foes.ts';
+import type { Choice, PassiveSlot, Pickup, WeaponSlot } from './growth.ts';
+import type { Echo, Player, Trail } from './player.ts';
+
+export interface Input {
+  x: -1 | 0 | 1;
+  y: -1 | 0 | 1;
+}
+
+export interface RunConfig {
+  seed: number;
+  characterId: CharacterId;
+  /** 영구 강화 레벨. 적지 않은 것은 0이다. */
+  meta: Partial<Record<MetaId, number>>;
+  /** 덧칠 단계. 0(적지 않음)은 덧칠 없음 */
+  tier?: number;
+  /** 이미 가진 도장. 이 판에서 다시 알리지 않는다. */
+  stamps?: readonly StampId[];
+}
+
+export type Status = 'running' | 'choosing' | 'dead' | 'won';
+
+export interface GameState {
+  readonly config: Readonly<Required<RunConfig>>;
+  /** 초 */
+  time: number;
+  status: Status;
+  /** 난수 상태. sim/rng.ts만 바꾼다. */
+  rng: number;
+  /** 다음에 만들 것의 id. 한 판 안에서 겹치지 않는다. */
+  nextId: number;
+  player: Player;
+  trail: Trail;
+  /** 덧그리기가 곧 다시 그을 고리. 화면은 옅게 미리 보여 준다. */
+  echoes: Echo[];
+  /** 일반 적 · 정예 · 보스가 함께 들어 있다. */
+  enemies: Enemy[];
+  shots: Shot[];
+  hazards: Hazard[];
+  zones: Zone[];
+  pickups: Pickup[];
+  weapons: WeaponSlot[];
+  passives: PassiveSlot[];
+  /** 캐릭터 · 도구 · 영구 강화를 더한 값. 성장할 때 다시 계산한다. */
+  mods: Modifiers;
+  /** status === 'choosing'일 때만 있다. */
+  choices: Choice[] | null;
+  director: Director;
+  stats: RunStats;
+  /** step · choose · reroll이 시작할 때 비운다. 부른 쪽은 돌아온 직후에 읽는다. */
+  events: GameEvent[];
+}
+
+export interface Director {
+  /** 쌓인 등장량. 1이 넘을 때마다 하나 나온다. */
+  debt: number;
+  /** 다음에 일어날 WaveEventData의 순번 */
+  nextEvent: number;
+}
+
+/** 피해를 준 것. loop 올가미(닦기 포함) · echo 덧그린 고리. echo로 지운 것은 흡수되지 않는다. */
+export type DamageSource = WeaponId | 'loop' | 'echo';
+
+export interface RunStats {
+  kills: number;
+  loops: number;
+  /** 올가미 한 번에 가장 많이 지운 수 */
+  loopBest: number;
+  loopKills: number;
+  damage: Partial<Record<DamageSource, number>>;
+  bosses: BossId[];
+  /** 선택지 · 보스에서 얻은 골드. 처치와 시간 몫은 earnedGold()가 더한다. */
+  bonusGold: number;
+  /** 감싸기가 통한 횟수 */
+  wraps: Partial<Record<WrapId, number>>;
+  /** 마지막으로 맞은 뒤(또는 시작한 뒤) 지난 시간 */
+  unhurt: number;
+  /** 이 판에서 새로 찍은 도장. 골드는 판이 끝날 때 app이 준다. */
+  stamps: StampId[];
+}

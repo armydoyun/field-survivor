@@ -1,3 +1,4 @@
+/** 주울 것이 끌려오고 먹히는 것. */
 import { PICKUP, PLAYER, TICK } from '../../data/rules.ts';
 import { distance } from '../geometry.ts';
 import type { GameState, Pickup } from '../types.ts';

@@ -1,5 +1,11 @@
 /** 게임 전체에 걸친 수치. 거리는 px, 시간은 초, 각도는 라디안. */
 
+/**
+ * 규칙 판 번호. 저장된 판(margin.v1.run)과 다르면 이어하지 않고 골드만 준다.
+ * 배포된 뒤에 규칙 · data/ 수치 · GameState 모양을 바꾸면 하나 올린다.
+ */
+export const RULES_VERSION = 1;
+
 /** 한 틱 */
 export const TICK = 1 / 60;
 
@@ -32,6 +38,10 @@ export const LOOP = {
   bossRate: 0.5,
   /** 올가미로 지운 적이 주는 경험치의 배율 */
   xpRate: 1.5,
+  /** 형광펜으로 칠해진 적을 올가미로 지웠을 때 한 번 더 곱하는 경험치 배율 */
+  markedXpRate: 2,
+  /** 덧그리기: 고리가 닫힌 뒤 두 번째 고리까지의 시간 */
+  echoDelay: 0.6,
   cooldown: 1.5,
   /** 형광펜 '표시'가 붙은 적이 받는 올가미 피해 배율 */
   markedRate: 2,

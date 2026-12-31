@@ -1,6 +1,7 @@
-import { MODIFIER_LABELS, STAT_LABELS } from '../data/labels.ts';
-import type { Label } from '../data/labels.ts';
-import { passiveData } from '../data/passives.ts';
+/** 선택지를 글로: 이름 · 바뀌는 수치 · 단위. */
+import { MODIFIER_LABELS, STAT_LABELS } from '../data/stat-labels.ts';
+import type { Label } from '../data/stat-labels.ts';
+import { passiveBonus, passiveData } from '../data/passives.ts';
 import type { ModifierId, StatId } from '../data/schema.ts';
 import { weaponData } from '../data/weapons.ts';
 import { levelStats } from '../sim/index.ts';
@@ -31,7 +32,9 @@ export function formatValue(value: number, unit: Label['unit']): string {
 
 /** 도구와 영구 강화처럼 더해지는 값. 언제나 부호를 붙인다. */
 export function formatBonus(value: number, unit: Label['unit']): string {
-  return unit === 'percent' ? formatValue(value, unit) : `+${formatValue(value, unit)}`;
+  return unit === 'percent' || value < 0
+    ? formatValue(value, unit)
+    : `+${formatValue(value, unit)}`;
 }
 
 function statChanges(before: WeaponStats, after: WeaponStats): string {
@@ -64,13 +67,13 @@ function weaponCard(id: WeaponId, level: number): CardText {
 }
 
 export function passiveChange(id: PassiveId, level: number): string {
-  const { perLevel } = passiveData(id);
-  const parts = (Object.keys(perLevel) as ModifierId[]).map((key) => {
+  const data = passiveData(id);
+  const [before, bonus] = [passiveBonus(data, level - 1), passiveBonus(data, level)];
+  const parts = (Object.keys(bonus) as ModifierId[]).map((key) => {
     const { name, unit } = MODIFIER_LABELS[key];
-    const step = perLevel[key] ?? 0;
-    const after = formatBonus(step * level, unit);
+    const after = formatBonus(bonus[key] ?? 0, unit);
     if (level === 1) return `${name} ${after}`;
-    return `${name} ${formatBonus(step * (level - 1), unit)} → ${after}`;
+    return `${name} ${formatBonus(before[key] ?? 0, unit)} → ${after}`;
   });
   return parts.join(' · ');
 }

@@ -1,4 +1,5 @@
 /** WebAudio로 종이 · 연필의 질감을 만드는 작은 도구. 외부 파일은 없다. */
+
 export interface Kit {
   ctx: BaseAudioContext;
   /** 소리가 모이는 곳 */

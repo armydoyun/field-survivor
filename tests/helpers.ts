@@ -1,7 +1,8 @@
+/** 규칙 시험이 함께 쓰는 판 만들기 · 틱 돌리기. */
 import { PLAYER, TICK } from '../src/data/rules.ts';
-import { spawnEnemy } from '../src/sim/context.ts';
+import { spawnEnemy } from '../src/sim/entities.ts';
 import { createRun, step } from '../src/sim/index.ts';
-import { newWeapon } from '../src/sim/state.ts';
+import { newWeapon } from '../src/sim/create-run.ts';
 import type {
   Branch,
   Enemy,

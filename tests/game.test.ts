@@ -1,3 +1,4 @@
+/** 시간 나누기 · 멈춤 · 카드 띄우기. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../src/app/game.ts';

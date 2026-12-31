@@ -15,22 +15,6 @@
   color: var(--mine);
 }
 
-.card.locked {
-  border-style: dashed;
-  background: none;
-  color: var(--soft);
-  cursor: default;
-}
-
-.card.locked:hover {
-  border-color: var(--ink);
-  transform: none;
-}
-
-.card.locked .change {
-  color: var(--soft);
-}
-
 .lines {
   display: grid;
   gap: 8px;

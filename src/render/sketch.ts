@@ -1,3 +1,4 @@
+/** 손그림 선 · 원 · 다각형 도구. 모든 그림이 쓴다. */
 import type { Point } from '../sim/types.ts';
 
 export type Pen = CanvasRenderingContext2D;

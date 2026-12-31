@@ -1,5 +1,8 @@
+/** app이 render · audio · ui에 기대하는 모양. 시험은 이 모양의 가짜를 끼운다. */
 import type { Settings } from '../data/settings.ts';
-import type { GameEvent, GameState } from '../sim/types.ts';
+import type { GameEvent, GameState, Input } from '../sim/types.ts';
+import type { ScreenData, ScreenName } from '../ui/view.ts';
+import type { SaveStore } from './storage.ts';
 
 /** app이 render에 기대하는 것. 2B는 이 모양을 지키며 속을 바꾼다. */
 export interface RenderPort {
@@ -23,4 +26,14 @@ export interface AudioPort {
   consume(events: readonly GameEvent[], state: Readonly<GameState>): void;
   /** 시작할 때, 소리 설정이 바뀔 때, F9로 숨기거나 되돌릴 때. muted면 설정과 관계없이 조용하다. */
   configure(settings: Settings, muted: boolean): void;
+}
+
+export interface GameDeps {
+  renderer: RenderPort;
+  audio: AudioPort;
+  show(name: ScreenName, data: ScreenData): void;
+  /** 판에서 일어난 일 가운데 화면이 알릴 것(도장 상자) */
+  notify?(events: readonly GameEvent[], state: Readonly<GameState>): void;
+  readInput(): Input;
+  store: SaveStore;
 }

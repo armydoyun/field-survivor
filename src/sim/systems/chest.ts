@@ -1,3 +1,4 @@
+/** 도장 상자를 연다. */
 import { passiveData } from '../../data/passives.ts';
 import { CHEST, LEVELING } from '../../data/rules.ts';
 import { weaponData } from '../../data/weapons.ts';

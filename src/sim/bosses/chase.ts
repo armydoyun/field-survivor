@@ -1,3 +1,4 @@
+/** 보스가 함께 쓰는 걷기. */
 import { CHASE } from '../../data/bosses.ts';
 import { distance } from '../geometry.ts';
 import { advance, angleTo } from '../enemies/steer.ts';

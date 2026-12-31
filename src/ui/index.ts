@@ -1,8 +1,15 @@
+/** ui의 입구. 화면을 하나씩 띄우고 초점을 옮긴다. */
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { createHud } from './hud.ts';
-import { selectScreen, settingsScreen, titleScreen, upgradeScreen } from './menus.ts';
-import { choiceScreen, pauseScreen, resultScreen } from './screens.ts';
+import { discardScreen } from './screens/discard.ts';
+import { selectScreen } from './screens/select.ts';
+import { settingsScreen } from './screens/settings.ts';
+import { titleScreen } from './screens/title.ts';
+import { upgradeScreen } from './screens/upgrade.ts';
+import { choiceScreen } from './screens/choice.ts';
+import { pauseScreen } from './screens/pause.ts';
+import { resultScreen } from './screens/result.ts';
 import type { ScreenData, ScreenName, SettingKey, UiActions } from './view.ts';
 
 export type { ScreenData, ScreenName, UiActions } from './view.ts';
@@ -13,6 +20,7 @@ export type Ui = ReturnType<typeof createUi>;
 
 function build(name: ScreenName, data: ScreenData, actions: UiActions): HTMLElement | null {
   if (name === 'title') return titleScreen(data, actions);
+  if (name === 'discard') return discardScreen(data, actions);
   if (name === 'select') return selectScreen(data, actions);
   if (name === 'upgrade') return upgradeScreen(data, actions);
   if (name === 'settings') return settingsScreen(data, actions);

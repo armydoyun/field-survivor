@@ -1,66 +1,28 @@
+/** render의 입구. 무엇을 어떤 순서로 겹쳐 그리는지 정한다. */
 import { VIEW } from '../data/rules.ts';
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
-import { drawEnemies } from './actors.ts';
-import { TINT_TIME, advanceEffects, consumeEvents, createEffects } from './effects.ts';
+import { drawBossArrows } from './boss-arrows.ts';
+import { consumeEvents } from './effect-events.ts';
+import { advanceEffects, createEffects } from './effects.ts';
 import type { Effects } from './effects.ts';
-import { drawPaper, drawPickups } from './field.ts';
+import { drawEnemies } from './enemies.ts';
+import { drawLabels } from './float-text.ts';
 import { drawDangerTop, drawDashFloor, drawHazardFloor } from './hazards.ts';
-import { drawBossArrows } from './indicator.ts';
-import { drawTrail, drawTrailOver } from './ink.ts';
-import { drawLabels } from './labels.ts';
-import { drawLoopFloor, drawLoopTop } from './loopfx.ts';
+import { drawLoopFloor, drawLoopTop } from './loop-effect.ts';
+import { drawHurt, drawRings, drawTint } from './overlays.ts';
 import { COLOR } from './palette.ts';
+import { drawPaper } from './paper.ts';
 import { drawParticles } from './particles.ts';
+import { drawPickups } from './pickups.ts';
 import { drawPlayer } from './player.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { drawShots } from './shots.ts';
-import { disc } from './sketch.ts';
 import { createSprites, rescaleSprites } from './sprites.ts';
 import { drawSwings } from './swings.ts';
+import { drawTrail, drawTrailOver } from './trail.ts';
 import { drawTacks, drawZoneFloor, drawZoneTop } from './zones.ts';
-
-function drawHurt(scene: Scene, strength: number): void {
-  if (strength <= 0) return;
-  const { pen } = scene;
-  const { width, height } = VIEW;
-  const edge = pen.createRadialGradient(
-    width / 2,
-    height / 2,
-    height * 0.45,
-    width / 2,
-    height / 2,
-    width * 0.6,
-  );
-  const peak = scene.settings.reducedEffects ? 0.2 : 0.35;
-  edge.addColorStop(0, 'rgba(214, 69, 69, 0)');
-  edge.addColorStop(1, `rgba(214, 69, 69, ${peak * strength})`);
-  pen.fillStyle = edge;
-  pen.fillRect(0, 0, width, height);
-}
-
-function drawTint(scene: Scene, left: number): void {
-  if (left <= 0) return;
-  const { pen } = scene;
-  pen.globalAlpha = 0.12 * (left / TINT_TIME);
-  pen.fillStyle = COLOR.mine;
-  pen.fillRect(0, 0, VIEW.width, VIEW.height);
-  pen.globalAlpha = 1;
-}
-
-function drawRings(scene: Scene, fx: Effects): void {
-  const { pen } = scene;
-  for (const ring of fx.rings) {
-    const progress = ring.age / ring.total;
-    pen.globalAlpha = 1 - progress;
-    pen.strokeStyle = ring.color;
-    pen.lineWidth = 6 * (1 - progress) + 1;
-    disc(pen, ring.x, ring.y, ring.radius * Math.sqrt(progress));
-    pen.stroke();
-  }
-  pen.globalAlpha = 1;
-}
 
 /** 아래부터 쌓는다. 위험은 내 연출 위에, 내 자리는 맨 위에. */
 function drawLayers(scene: Scene, fx: Effects): void {

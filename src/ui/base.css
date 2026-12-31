@@ -1,0 +1,56 @@
+/* 색 · 글꼴 · 바탕 · 버튼 */
+:root {
+  --paper: #f6f3ec;
+  --bright: #fffdf8;
+  --ink: #23303f;
+  --soft: #6b7684;
+  --line: #d9d3c4;
+  --mine: #2f6fed;
+  --xp: #2e9e6b;
+  --danger: #d64545;
+  font-family: Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+#paper,
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+#stage {
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--mine);
+  outline-offset: 3px;
+}

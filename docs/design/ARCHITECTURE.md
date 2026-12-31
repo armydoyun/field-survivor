@@ -13,24 +13,22 @@
 
 ## 2. 폴더
 
+파일마다 무엇이 있는지는 루트의 [CLAUDE.md](../../CLAUDE.md)에 있는 코드 지도를 본다. 여기에는 폴더의 책임만 적는다.
+
 ```
 src/
-  sim/          순수 게임 규칙. DOM · Canvas · 소리 · 저장을 모른다
-    types.ts    계약(아래 4절)
-    state.ts    createRun
-    step.ts     한 틱: 시스템을 정해진 순서로 부른다
-    rng.ts      시드 난수
-    grid.ts     공간 해시
-    systems/    movement · trail · spawn · enemies · bosses · projectiles · pickups · progression
-    weapons/    무기 하나에 파일 하나 + index.ts
-  data/         수치와 글. 로직 없음: weapons · passives · enemies · waves · characters · meta
-  render/       상태를 읽어 그린다. 상태를 바꾸지 않는다
-  ui/           DOM 화면(제목, 레벨업, 일시정지, 결과, 강화, 설정)
-  audio/        이벤트를 읽어 소리를 낸다
-  app/          main · loop · input · storage · disguise(F9)
-tests/          sim · data · storage 규칙 테스트
-tools/          build.mjs · sim-run.ts(봇 자동 플레이)
+  data/    수치와 글. 로직 없음. 표의 모양은 schema.ts(입구)와 schema/
+  sim/     순수 게임 규칙. DOM · Canvas · 소리 · 저장을 모른다. 계약은 types.ts(입구)와 types/
+           systems/ 틱의 한 단계씩 · weapons/ enemies/ bosses/ 하나에 파일 하나
+  render/  상태를 읽어 그린다. 상태를 바꾸지 않는다
+  ui/      DOM 화면. screens/에 화면 하나씩
+  audio/   이벤트를 읽어 소리를 낸다
+  app/     모두 잇는다: 화면 전환 · 판 진행 · 입력 · 저장
+tests/     규칙 · 저장 · 화면 흐름의 시험
+tools/     빌드 · 봇 자동 플레이 · 브라우저 점검
 ```
+
+`sim/types.ts`와 `data/schema.ts`는 다시 내보내기만 한다. 쓰는 쪽은 이 둘만 import하고, 고칠 때는 폴더 안의 파일을 연다.
 
 ## 3. 규칙
 
@@ -42,11 +40,14 @@ tools/          build.mjs · sim-run.ts(봇 자동 플레이)
 6. `sim`은 화면 효과를 모른다. 일어난 일을 `state.events`에 남기고 `render` · `audio` · `ui`가 읽는다.
 7. 파일 300줄 이하, 함수 60줄 안팎. 한 줄에 여러 문장을 쓰지 않는다. 식별자는 영어, 주석과 화면 글은 한국어.
 8. 테스트는 **규칙**을 확인한다. 스냅숏, 해시, 기준값 고정 테스트를 만들지 않는다.
-9. 저장 키는 `margin.v1`. 이전 게임의 키(`field-survivor.v1`)는 읽지도 지우지도 않는다.
+9. 저장 키는 `margin.v1`(기록)과 `margin.v1.run`(하던 판). 이전 게임의 키(`field-survivor.v1`)는 읽지도 지우지도 않는다.
+10. `GameState`에는 JSON으로 그대로 옮길 수 있는 값만 둔다. `Infinity` · `NaN` · `undefined`를 넣은 칸 · `Map` · `Set` · 함수 금지.
+    같은 객체를 두 곳에서 가리키고 한쪽을 고치는 것도 안 된다(불러오면 둘로 갈라진다). `tests/resume.test.ts`가 지킨다.
 
 ## 4. 계약
 
-뼈대 단계에서 `src/sim/types.ts`로 옮긴다. 이후 변경은 **추가만** 하고, 바꾸거나 지워야 하면 보고에 적는다.
+아래는 1.0의 뼈대다. **지금의 정확한 모양은 `src/sim/types/`에 있고, 1.1에서 더한 것은 8절에 있다.**
+변경은 **추가만** 하고, 바꾸거나 지워야 하면 보고에 적는다.
 
 ```ts
 export interface Input {
@@ -145,3 +146,80 @@ export interface WeaponDef {
 - 보스 체력 띠, 상자 획득 알림: 2C(HUD). 보스 이름은 `data/bosses.ts`.
 - `data/meta.ts`의 가격: 2C. `data/characters.ts` · `data/bosses.ts`: 2A.
 - `types.ts` · `schema.ts`는 추가만 한다. 겹쳐서 충돌이 나면 나중에 합치는 쪽 세션이 해결한다.
+
+## 8. 1.1에서 넓힌 계약
+
+U1이 모양과 데이터를 만들었다. **채우기**가 U2인 것은 지금 언제나 빈 값(0 · false · 빈 목록)이고 이벤트도 오지 않는다.
+U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tools/look/state.ts`) 그림과 소리를 만든다.
+
+### 상태
+
+| 칸 | 뜻 | 채우기 |
+| --- | --- | --- |
+| `config.tier` · `config.stamps` | 덧칠 단계 · 이미 가진 도장 | U1(app이 넘긴다) |
+| `Enemy.wrap: WrapState \| null` | 보스에게만 있다. `open`: 지금 감싸면 통한다(파란 점선 테두리). `held` / `heldTotal`: 남은 / 처음 기절 · 멈춤 시간. `cooldown`: 10초 제한 | U2 |
+| `echoes: Echo[]` | 덧그리기가 곧 다시 그을 고리와 남은 시간. 처음 값은 `LOOP.echoDelay` | U2 |
+| `Hazard.attack` | 이것을 만든 공격. `'puddle'`이면 감싸서 닦을 수 있다 | U1 |
+| `mods.inkSlow` · `echo` · `loopCooldown` | 풀 · 덧그리기 · 압지. 값은 이미 들어온다. 쓰는 곳이 U2 | U1 |
+| `stats.wraps` · `unhurt` · `stamps` | 감싸기가 통한 횟수 · 안 맞은 시간 · 이 판에서 새로 찍은 도장 | U2 |
+
+- `open`은 제한 시간(`cooldown > 0`)이나 멈춰 있는 동안(`held > 0`) false다. 화면은 `open`만 보면 된다.
+- 쏟아진 잉크의 `open`은 언제나 false다. 통하는 것이 보스가 아니라 웅덩이이기 때문이다.
+- `held`는 멈칫(`stun`)과 다르다. 보스는 여전히 멈칫에 면역이다. 걸린 파쇄기는 `pose: 'suck'`을 지워야
+  끌어당기기(`systems/movement.ts`)도 멈춘다.
+- `DamageSource`에 `'echo'`가 늘었다. `'echo'`로 지운 적은 흡수되지 않고 올가미 경험치 배율도 받지 않는다.
+  닦기가 보스에게 주는 피해는 `'loop'`이다.
+
+### 이벤트
+
+| 이벤트 | 언제 | 내기 |
+| --- | --- | --- |
+| `attack` (`phase: 'warn' \| 'act'`) | 적의 공격이 예고된 / 시작된 순간. 아래 표 | U1 |
+| `erase` | 올가미가 지운 적 탄 하나마다. 같은 틱의 `loop`보다 먼저 | U1 |
+| `wrap` | 감싸기가 통했다. `unfold` · `wipe` · `jam` | U2 |
+| `echo` | 덧그린 고리가 그어졌다. `loop`와 따로 온다 | U2 |
+| `stamp` | 새 도장. `config.stamps`에 있는 것은 오지 않는다 | U2 |
+
+| `attack` | 누가 | warn | act |
+| --- | --- | --- | --- |
+| `dash` | 클립 · 구겨진 뭉치 | 예고선 | 돌진 시작 |
+| `scatter` | 구겨진 뭉치 | | 멈추며 조각 |
+| `puddle` · `blade` | 쏟아진 잉크 · 파쇄기 | 바닥 예고 하나마다 | 아프기 시작할 때 하나마다 |
+| `summon` | 쏟아진 잉크 | | 방울 소환 |
+| `suck` | 파쇄기 | 멈춰 섬 | 빨아들이기 시작 |
+| `shot` | 압정병 | | 탄 한 발 |
+
+웅덩이와 칼날은 같은 틱에 여러 개가 온다. 소리는 한 번만 나게 거른다.
+
+### 데이터
+
+| 파일 | 내용 |
+| --- | --- |
+| `data/bosses.ts`의 `WRAP` | 감싸기 제한 · 기절 시간 · 피해 배율 |
+| `data/passives.ts` | 도구 3종. 레벨에 비례하지 않아 `levels`(그 레벨의 합계)를 쓴다. 읽을 때는 `passiveBonus()` |
+| `data/tiers.ts` | 덧칠 5단계. `tierRules(tier)`가 쌓인 합계를 준다. 규칙은 `tierRules(state.config.tier)`로 읽는다 |
+| `data/stamps.ts` · `data/inks.ts` | 도장 12개(판정 수는 `goal`)와 골드 · 선 색 4가지(색과 필요한 도장 수) |
+| `data/rules.ts` | `LOOP.echoDelay` · `LOOP.markedXpRate` · `RULES_VERSION` |
+
+### 저장
+
+`margin.v1`은 **1.0과 같은 `VERSION` 1**이다. 새 칸은 더하기만 했고, 없으면 `parseProfile`이 채운다.
+`VERSION`을 올리면 1.0의 기록이 통째로 사라지므로, 올리려면 옮기는 코드를 함께 쓴다.
+
+| `Profile`의 새 칸 | 뜻 |
+| --- | --- |
+| `tier` | 마지막으로 고른 덧칠 단계 |
+| `tiers` | 캐릭터마다 이긴 가장 높은 단계(없으면 못 이김). `maxTier()`가 고를 수 있는 단계를 준다 |
+| `stamps` | 찍은 도장. 선 색은 `unlockedInks()` |
+| `guides` | 이미 본 첫 판 안내(`loop` · `choice` · `chest`) |
+| `settled` | 골드를 준 판의 id, 최근 20개 |
+| `settings.ink` | 선 색. 풀리지 않은 색이면 처음 색으로 읽는다 |
+
+`margin.v1.run`은 `{ rules, id, owner, summary, state }`다. `summary`(시각 · 레벨 · 골드 등)는 `state`를 못 읽어도
+쓸 수 있게 따로 적는다. 저장된 것은 `app/archive.ts`의 `Archive`로만 바꾼다.
+
+- **규칙 판 번호:** 배포된 뒤에 규칙 · `data/` 수치 · `GameState` 모양을 바꾸면 `RULES_VERSION`을 올린다.
+  1.1이 처음 배포되기 전까지는 1로 둔다. `GameState`에 칸이 늘거나 종류가 바뀐 것은 번호가 같아도 알아채고 골드만 준다.
+- **골드는 한 번만:** 골드와 판의 id(`settled`)를 같은 글에 적는다. 저장이 되살아나거나 두 탭이 끝내도 한 번만 받는다.
+- **두 탭:** 마지막에 이어받은 탭이 `owner`다. 먼저 하던 탭은 다음 저장 · 계속 · 정산 때 알아채고 제목으로 돌아간다.
+- **기록:** `Archive.update()`는 바꾸기 전에 다시 읽어 다른 탭이 번 골드를 덮지 않는다. 설정만 탭마다 지킨다.

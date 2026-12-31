@@ -1,3 +1,4 @@
+/** 올가미 연출의 지우개와 문지른 자국. */
 import type { Point } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import type { Scene } from './scene.ts';

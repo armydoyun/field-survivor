@@ -1,97 +1,83 @@
-# 여백 (MARGIN) — 작업 분할
+# 여백 (MARGIN) — 1.1 작업 분할
 
-조율 세션은 설계와 검토만 한다. 구현은 하위 세션이 한다.
-모든 하위 세션은 시작할 때 [GAME.md](GAME.md)와 [ARCHITECTURE.md](ARCHITECTURE.md)를 읽는다.
+조율 세션은 설계와 검토만 한다. 구현은 하위 세션이 한다. 1.0의 분할은 커밋 `24d43bd`에 남아 있다.
+모든 하위 세션은 [UPDATE-1.md](UPDATE-1.md) · [GAME.md](GAME.md) · [ARCHITECTURE.md](ARCHITECTURE.md)를 읽고 시작한다.
+**U2와 U3은 ARCHITECTURE.md 8절의 계약만 보고 동시에 작업한다.**
 
-## 단계
+| 단계 | 내용 | 브랜치 |
+| --- | --- | --- |
+| U1 | 계약 · 이어하기 · GAME.md | `claude/update-u1` |
+| U2 | 규칙 | U1이 합쳐진 뒤 |
+| U3 | 화면 · 그림 · 소리 | U1이 합쳐진 뒤 |
+| U4 | 통합 점검 · 밸런스 · 성능 | U2 · U3이 합쳐진 뒤 |
 
-| 단계 | 내용 | 모델 · 노력 | 브랜치 |
-| --- | --- | --- | --- |
-| 1 | 뼈대 + 손맛 시제품 | Opus · high | `claude/rebuild-1-core` |
-| 2A | 전투 콘텐츠 | Sonnet · high | `claude/rebuild-2a-combat` |
-| 2B | 그림 · 소리 | Sonnet · high | `claude/rebuild-2b-look` |
-| 2C | 화면 · 메타 · 저장 | Sonnet · medium | `claude/rebuild-2c-ui` |
-| 3 | 통합 · 밸런스 · 성능 | Opus · high | `claude/rebuild-3-tune` |
+U1 ~ U3은 균형을 맞추지 않는다. 수치는 UPDATE-1.md의 시작값을 `data/`에 두고, 시험은 수치를 박지 않고 `data/`를 읽는다.
+`main`에 합치면 바로 배포되므로 PR은 U4가 끝난 뒤 조율 세션이 한 번만 만든다.
 
-2A · 2B · 2C는 1단계가 합쳐진 뒤 동시에 진행한다. 검토를 통과한 브랜치만 `claude/exciting-turing-n74qii`에 합친다.
+## 파일 담당
 
-## 1단계 — 뼈대 + 손맛 시제품
+| 파일 | U2 | U3 |
+| --- | --- | --- |
+| `src/sim/**` | 담당 | 건드리지 않는다 |
+| `src/data/**`의 수치와 규칙 | 담당 | |
+| `src/data/inks.ts` · `settings.ts` · `stat-labels.ts` · 도장과 단계의 이름 · 글 | | 담당 |
+| `src/ui/**` · `src/render/**` · `src/audio/**` · `src/app/**` | 건드리지 않는다 | 담당 |
+| `tools/sim/**` · `tools/sim-run.ts` | 담당 | |
+| `tools/look/**` · `tools/*.mjs` | | 담당 |
+| `tests/` | `bosses` · `combat` · `content` · `evolutions` · `loop` · `rules` · `run` · `weapons` · `helpers` | `audio` · `browser` · `cards` · `flow` · `game` · `profile` · `render` · `render-scene` · `resume` |
+| `CLAUDE.md`의 코드 지도 | 더하거나 옮긴 `sim` · `data` 파일 | 더하거나 옮긴 나머지 파일 |
+| `docs/design/GAME.md` | 2 · 5 · 6 · 7 · 9 · 10절 | 3 · 11 · 12절 |
 
-목적: **올가미가 재미있는지 먼저 확인한다.** 사용자가 직접 해 보고 통과해야 2단계를 시작한다.
+- `src/sim/types/`와 `src/data/schema/`는 둘 다 **추가만** 한다. 서로에게 필요한 칸이면 보고에 적는다.
+- 상대 담당의 파일이 꼭 바뀌어야 하면 고치지 말고 보고한다.
+- 같은 파일이 겹치면 나중에 합치는 쪽이 푼다.
 
-- 이전 게임의 `src/` · `tests/` · `tools/` · 루트의 문서와 검증 파일 · `style.css` · `debug.html` · `visual-review/`를 지운다.
-  `docs/design/`, `.github/`(새 명령에 맞게 고침), `.gitignore`는 남긴다.
-- 도구 설정, `npm run check`, 새 README(짧게), CI.
-- `types.ts` 계약 전체, 고정 틱 루프, 시드 난수, 공간 해시, 입력.
-- 이동, 올가미, 연필 · 자, 먼지 · 책벌레 · 클립, 경험치, 레벨업 3택 1(무기 2 + 도구 3), 사망과 다시 시작.
-- 임시 그림(단순 도형이지만 GAME.md 12절의 색 사용), F9 숨김, 창 맞춤.
-- 테스트: 올가미 판정(사각형 · 원 · 직선 왕복 · 제자리), 결정성, 레벨업, 의존 규칙.
+## 구조
 
-완료 조건: `npm run check` 통과 · 빌드한 파일을 Chromium으로 열어 3분 진행 시 오류 없음 · 스크린숏 첨부.
+UPDATE-1.md 8.0절의 원칙을 따른다. 손댈 곳을 먼저 정리해 **따로 커밋**하고(동작 변화 없음) 기능을 더한다.
+파일을 더하거나 옮기면 `CLAUDE.md`의 코드 지도를 같은 커밋에서 고친다(`tests/map.test.ts`가 확인한다).
+각자 처음에 나눌 곳:
 
-## 2A — 전투 콘텐츠
+- U2: `sim/systems/lasso.ts`에 감싸기와 덧그리기를 모두 넣지 말고 `systems/`에 파일을 나눈다. 도장 판정도 따로 둔다.
+- U3: `render/hazards.ts` · `render/zones.ts`(200줄 이상)와 `render/effect-events.ts`는 새 연출을 더하기 전에 나눈다.
 
-담당: `src/sim/` · `src/data/`(무기, 도구, 적, 웨이브, 캐릭터) · 해당 테스트
-무기 8종과 완성형 16, 도구 8, 적 6, 정예와 도장 상자, 보스 3, 웨이브 표, 캐릭터 특성.
-새 모습은 `render`의 기본 그림으로만 보이면 된다(꾸미기는 2B).
-`data/labels.ts`도 담당한다. 보스를 잡으면 `stats.bosses`와 `stats.bonusGold`를 채운다. 캐릭터는 시작 무기와 함께 더한다.
-1단계에서 넘어온 것: 시작 먼지 뭉치(350px)가 위아래 방향이면 화면 끝에 걸려 시간 표시와 겹친다. 280px 안팎으로 당긴다.
+## U2 — 규칙
 
-## 2B — 그림 · 소리
+- 감싸기(UPDATE-1.md 2절): 보스 파일이 `wrap.open`을 매 틱 정하고, 올가미가 닫힐 때 판정한다. 몸 전체가 고리 안에 있어야 한다
+  (평소 피해의 '닿으면'과 다르다). `held` 동안 이동 · 패턴이 멈추고 모든 피해에 `damageRate`를 곱한다.
+- 도구 3종의 효과. 수치는 `state.mods`에 이미 들어온다.
+- 덧칠: `tierRules(state.config.tier)`. 등장 수 · 체력 · 올가미 피해 · 회복 · 보스 간격 · 재사용 · `earnedGold`.
+- 도장 판정: 조건이 되면 `stats.stamps`에 넣고 `stamp` 이벤트를 낸다. `config.stamps`에 있는 것은 건너뛴다.
+  도장 골드는 app이 준다. `승리` · `덧칠 3`은 이긴 틱에 `end`와 함께 낸다.
+- 스테이플러 조준 · 형광펜 경험치(`LOOP.markedXpRate`) · 별 바로 흡수(UPDATE-1.md 6.1절).
+- `tests/resume.test.ts`(U3 담당이지만 지키는 것은 `GameState`)가 깨지면 새로 넣은 값이 JSON에서 깨지는 것이다.
 
-담당: `src/render/` · `src/audio/`
-소리는 `src/audio/index.ts`의 `AudioPort` 안에서만 만든다(`app`에는 1단계에서 이미 이어 둔다).
-손그림 스프라이트, 무기 · 적 · 보스 모습, 올가미 연출, 파티클, 흔들림, 합성 효과음.
-`data/`에 있는 모든 id를 그릴 수 있어야 하고, 모르는 id는 기본 도형으로 그린다.
+## U3 — 화면 · 그림 · 소리
 
-## 2C — 화면 · 메타 · 저장
+- 이어하기: 동작하는 버튼과 확인 화면(`discard`)은 U1이 만들었다. 모양을 다듬는다.
+- 덧칠 고르기: `actions.start(character, tier)`가 받는다. 고를 수 있는 단계는 `maxTier()`. 결과의 단계는 `settlement.tier`.
+- 도장첩: `Profile.stamps`. 결과의 새 도장은 `settlement.stamps`이고 골드(`STAMP_GOLD`씩)는 `earned`와 **따로** 더해져 있다.
+- 선 색: `settings.ink`를 render에 잇고 설정 화면에 줄을 더한다. 바꾸기(`adjust('ink', ±1)`)와 해금은 동작한다.
+- 첫 판 안내: `Profile.guides`에 본 것을 적는다. 바꿀 때는 `Archive.update()`를 쓴다.
+- 새 이벤트의 연출과 소리: `attack` · `erase` · `wrap` · `echo` · `stamp`. 상태 `wrap.open` · `held` · `echoes`.
+- 새 화면은 `src/ui/screens/`에 파일 하나로 더하고, 넘길 값은 `app/screen-data.ts`, 동작은 `app/game.ts`에 둔다.
 
-담당: `src/ui/` · `src/app/` · `src/data/meta.ts` · 해당 테스트
-전투 중 정보(HUD)는 DOM(`src/ui/hud.ts`)이며 이 단계 몫이다.
-11절의 모든 화면, 영구 강화, 캐릭터 해금, 설정, 저장(손상된 저장은 초기값으로), F9 문서 화면.
-키보드만으로 모든 화면을 쓸 수 있다.
-캐릭터 선택은 `CHARACTERS`에 있는 만큼 그린다. 화면 흐름이 바뀌면 `tools/play-check.mjs` · `tools/first-minute.mjs`도 함께 고친다.
+## U4 — 통합 · 밸런스 · 성능
 
-## 3 — 통합 · 밸런스 · 성능
-
-`tools/sim-run.ts` 봇(올가미를 쓰는 봇과 안 쓰는 봇)으로 여러 시드를 돌려
-레벨 곡선, 무기별 피해 비중, 보스 처치 시간을 보고하고 `data/`를 조정한다.
-목표: GAME.md 13절 · 15분 레벨 30 ~ 35 · 보스 처치 20 ~ 60초 · 단독 무기 성능이 중앙값의 0.8 ~ 1.3배.
-보정 배율을 새로 만들지 않고 무기 수치 자체를 고친다.
-소리가 들어온 뒤 HUD의 "(준비 중)" 표시를 지운다.
-
-### 3단계로 넘어온 것 (2단계 검토 결과)
-
-- **균형이 가장 크다.** 검토 시점의 봇(시드 6개)은 올가미를 쓰면 평균 7.3분, 안 쓰면 8.8분을 버텼고
-  올가미 피해 비중은 1.2%였다. 무적 봇의 15분 레벨은 약 44였다. GAME.md 2절의 새 올가미 규칙을 넣고
-  13절의 봇 기준에 맞춘다. 봇이 서툴러서 못 맞추는 것은 봇을 고치되, 그 근거를 보고한다.
-- HUD의 "M 소리 꺼짐(준비 중)"에서 "(준비 중)"을 지운다.
-- 도구 카드의 처음 수치에 `+`가 빠져 있다("개수 1", "최대 체력 20").
-- README를 새 게임 기준으로 정리한다.
-- `origin/main`을 합친다. main에는 이전 게임의 v3.3.2가 있다. 충돌은 새 게임을 남기고 이전 파일은 지운다.
-  main의 CI 중복 실행 방지 조건은 새 워크플로에 옮긴다. PR은 만들지 않는다(조율 세션이 만든다).
-
-### GitHub Pages 배포 (3단계에 포함)
-
-- `.github/workflows/pages.yml`: `main`에 push할 때와 수동 실행(`workflow_dispatch`)에서 돈다.
-  `npm ci` → `npm run check` → `deploy/`를 올려 배포한다. 검사가 실패하면 배포하지 않는다.
-- 배포물은 지금의 한 파일 빌드 그대로다. 서버도 외부 요청도 없다.
-- 저장소 설정(Pages Source를 GitHub Actions로, 기본 브랜치를 `main`으로)은 저장소 주인이 한다.
-- README에 플레이 주소를 적는다: `https://armydoyun.github.io/field-survivor/`
+UPDATE-1.md 6.1절의 U4 항목 · 6.3절 · 9절. 합친 뒤 `npm run full` · `node tools/look.mjs` · 봇을 돌린다.
 
 ## 하위 세션 보고 형식
 
-1. 만든 것 / 만들지 못한 것
+1. 한 것 / 못 한 것
 2. `npm run check` 결과
-3. 설계와 다르게 한 것과 이유
-4. 계약(`types.ts`) 변경
+3. 계약 변경과 상대 세션이 알아야 할 것
+4. 설계와 다르게 한 것과 이유
 5. 직접 확인하지 못한 것
+6. 커밋 ID
 
 ## 검토 항목 (조율 세션)
 
-- `npm run check`를 직접 다시 돌린다.
-- 빌드를 Chromium에서 열어 플레이하고 스크린숏으로 확인한다(1366×768 · 1920×1080).
-- 의존 규칙 · 파일 길이 · 규칙 코드의 박힌 숫자 · `Math.random` 사용.
-- 테스트가 실제 규칙을 확인하는지(통과시키려고 약하게 만들지 않았는지).
-- GAME.md와 다른 동작.
+- `npm run check`와 `npm run full`을 직접 다시 돌린다. 빌드를 열어 스크린숏으로 확인한다(1366×768 · 1920×1080).
+- 1.0의 저장(`margin.v1`)이 그대로 읽히는지, 의존 규칙 · 파일 길이 · 박힌 숫자 · `Math.random`.
+- 시험이 실제 규칙을 확인하는지(통과시키려고 약하게 만들지 않았는지), GAME.md와 다른 동작.
 - 문제가 있으면 같은 하위 세션에 돌려보낸다. 조율 세션이 직접 고치지 않는다.

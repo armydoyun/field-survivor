@@ -1,3 +1,4 @@
+/** 캐릭터의 시작 무기 · 보너스 · 해금 조건. */
 import type { CharacterData, CharacterId } from './schema.ts';
 
 export const CHARACTERS: readonly CharacterData[] = [

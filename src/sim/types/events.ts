@@ -1,0 +1,60 @@
+/** 규칙이 바깥에 알리는 일. types.ts가 다시 내보내므로 어느 쪽에서 import해도 된다. */
+import type { BossId, FoeAttack, FoeId, StampId, WeaponId, WrapId } from '../../data/schema.ts';
+import type { Choice, DamageSource, PickupKind, Point, Rank } from '../types.ts';
+
+export type GameEvent =
+  | {
+      type: 'fire';
+      weapon: WeaponId;
+      x: number;
+      y: number;
+      angle: number;
+      /** 부채꼴 · 범위 공격이 실제로 닿은 크기. 발사체는 0 */
+      radius: number;
+      arc: number;
+    }
+  | { type: 'hit'; target: number; source: DamageSource; x: number; y: number; amount: number }
+  | ({ type: 'kill'; target: number; source: DamageSource; enemy: FoeId; rank: Rank } & Mark)
+  | { type: 'hurt'; amount: number }
+  /** points는 닫힌 고리. absorbed는 흡수한 경험치 수(지운 적의 것 포함), erased는 지운 탄 수 */
+  | { type: 'loop'; points: Point[]; kills: number; hits: number; absorbed: number; erased: number }
+  | { type: 'pickup'; kind: PickupKind; x: number; y: number; value: number }
+  | { type: 'levelup'; level: number }
+  /** 상자는 자동으로 적용된다. 화면은 멈추지 않고 알림만 띄운다. */
+  | { type: 'chest'; gains: Choice[] }
+  | { type: 'boss'; boss: BossId; phase: 'spawn' | 'down' }
+  | AttackEvent
+  /** 올가미가 지운 적 탄 하나. 같은 틱의 loop보다 먼저 온다. */
+  | ({ type: 'erase'; owner: FoeId } & Mark)
+  /**
+   * 감싸기가 통했다. target은 보스의 id, held는 멈춰 있을 시간(닦기는 0).
+   * 자리와 크기는 보스의 것이고, 닦기는 지워진 웅덩이의 것이다.
+   */
+  | ({ type: 'wrap'; wrap: WrapId; boss: BossId; target: number; held: number } & Mark)
+  /** 덧그린 고리가 그어졌다. 처음 고리의 loop와 따로 온다. */
+  | { type: 'echo'; points: Point[]; kills: number; hits: number }
+  /** 새 도장. 이미 가진 것은 오지 않는다. 화면은 멈추지 않고 알림만 띄운다. */
+  | { type: 'stamp'; stamp: StampId }
+  | { type: 'end'; result: 'dead' | 'won' };
+
+/**
+ * 적의 공격. warn은 예고가 시작된 순간, act는 실제로 시작된 순간이다.
+ * 웅덩이와 칼날 띠는 하나마다 하나씩, 여럿이 같은 틱에 온다. 예고 없는 공격은 act만 온다.
+ */
+export interface AttackEvent extends Point {
+  type: 'attack';
+  phase: 'warn' | 'act';
+  attack: FoeAttack;
+  foe: FoeId;
+  /** 웅덩이 · 칼날 띠는 Hazard의 id, 나머지는 적의 id */
+  target: number;
+  angle: number;
+  /** warn이면 예고 시간, act면 이어지는 시간(한순간이면 0) */
+  duration: number;
+}
+
+/** 사라진 것의 마지막 모습. 이미 목록에 없으므로 이벤트가 들고 있다. */
+export interface Mark extends Point {
+  radius: number;
+  angle: number;
+}

@@ -1,3 +1,4 @@
+/** 보스의 체력 · 골드와 패턴 수치, 감싸기 수치. */
 import type { BossData, BossId } from './schema.ts';
 
 /** 이름 · 체력 · 골드는 GAME.md 9 · 10절. 보스의 체력과 피해에는 시간 배율이 없다. */
@@ -99,6 +100,19 @@ export const SHREDDER = {
   rageAt: 0.5,
   rageHaste: 1.4,
   rageBlades: 3,
+} as const;
+
+/**
+ * 보스를 감싸기(UPDATE-1.md 2절). 몸 전체가 고리 안에 들어와야 한다.
+ * hold는 기절 · 멈춤 시간이고, 그동안 받는 피해에 damageRate를 곱한다.
+ */
+export const WRAP = {
+  /** 같은 보스에게 다시 통하기까지. 닦기에는 없다. */
+  cooldown: 10,
+  unfold: { hold: 3, damageRate: 1.5 },
+  jam: { hold: 4, damageRate: 1.5 },
+  /** 웅덩이 하나를 지울 때 보스가 잃는 최대 체력의 비율 */
+  wipe: { bossHp: 0.03 },
 } as const;
 
 export function bossData(id: BossId): BossData {

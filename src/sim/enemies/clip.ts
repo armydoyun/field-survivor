@@ -1,8 +1,9 @@
+/** 클립: 멈춰 겨눈 뒤 돌진한다. */
 import { CLIP } from '../../data/enemies.ts';
 import { TICK } from '../../data/rules.ts';
 import { distance } from '../geometry.ts';
 import type { Enemy, EnemyDef, SimContext } from '../types.ts';
-import { advance, angleTo } from './steer.ts';
+import { advance, angleTo, announce } from './steer.ts';
 
 function approach(ctx: SimContext, enemy: Enemy): void {
   const { player } = ctx.state;
@@ -16,6 +17,7 @@ function approach(ctx: SimContext, enemy: Enemy): void {
     width: enemy.radius * 2,
     progress: 0,
   };
+  announce(ctx, enemy, 'dash', 'warn', CLIP.windup);
 }
 
 /** 방향은 예고를 시작할 때 정해진다. 예고선에서 벗어나면 반드시 피한다. */
@@ -29,6 +31,7 @@ export const clip: EnemyDef = {
       enemy.phase = 'act';
       enemy.timer = CLIP.dashTime;
       enemy.warning = null;
+      announce(ctx, enemy, 'dash', 'act', CLIP.dashTime);
       return;
     }
     if (enemy.phase === 'act') {

@@ -1,3 +1,4 @@
+/** 정해진 시각의 사건: 정예 · 포위 · 떼 · 보스 등장. */
 import { bossData } from '../../data/bosses.ts';
 import { ELITE } from '../../data/enemies.ts';
 import { SPAWN } from '../../data/rules.ts';

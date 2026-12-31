@@ -1,3 +1,4 @@
+/** 한 틱. 시스템을 부르는 순서가 여기에 있다. */
 import { TICK } from '../data/rules.ts';
 import { createContext } from './context.ts';
 import { buildGrid } from './grid.ts';

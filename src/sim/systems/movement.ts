@@ -1,3 +1,4 @@
+/** 플레이어 이동과 끌려가기. */
 import { PLAYER, TICK } from '../../data/rules.ts';
 import type { GameState, Input } from '../types.ts';
 

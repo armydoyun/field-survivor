@@ -1,3 +1,4 @@
+/** 소리의 입구: 소리 장치 · 음량 · 음소거 · 올가미 소리 앞에서 다른 소리 낮추기. */
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent } from '../sim/types.ts';
 import { cueFor } from './cues.ts';

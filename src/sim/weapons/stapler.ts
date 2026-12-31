@@ -1,4 +1,5 @@
-import { STAPLER } from '../../data/arsenal.ts';
+/** 스테이플러: 연발로 쏘고 멈칫하게 한다. */
+import { STAPLER } from '../../data/weapon-rules.ts';
 import { TICK } from '../../data/rules.ts';
 import type { Enemy, SimContext, WeaponDef, WeaponSlot, WeaponStats } from '../types.ts';
 import { drawTo, emitFire } from './common.ts';

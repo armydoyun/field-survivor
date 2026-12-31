@@ -1,10 +1,18 @@
+/** 기록의 읽기 · 구매 · 해금 · 정산. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buy, defaultProfile, isUnlocked, priceOf, recordRun } from '../src/app/profile.ts';
+import { allowedTier, isUnlocked, maxTier, unlockedInks } from '../src/app/unlocks.ts';
+import { buy, priceOf } from '../src/app/shop.ts';
+import { defaultProfile } from '../src/app/profile.ts';
+import { recordRun } from '../src/app/payout.ts';
 import { openStore, SAVE_KEY } from '../src/app/storage.ts';
 import type { StorageLike } from '../src/app/storage.ts';
 import { META } from '../src/data/meta.ts';
+import { INKS } from '../src/data/inks.ts';
 import type { CharacterData } from '../src/data/schema.ts';
+import { STAMP_GOLD, STAMPS } from '../src/data/stamps.ts';
+import { TIERS, tierRules } from '../src/data/tiers.ts';
+import type { RunSummary } from '../src/app/payout.ts';
 import { createRun } from '../src/sim/index.ts';
 
 function memory(initial: Record<string, string> = {}) {
@@ -16,6 +24,7 @@ function memory(initial: Record<string, string> = {}) {
       return items.get(key) ?? null;
     },
     setItem: (key, value) => void items.set(key, value),
+    removeItem: (key) => void items.delete(key),
   };
   return { storage, items, read };
 }
@@ -73,6 +82,9 @@ test('저장을 쓸 수 없어도 읽기와 쓰기가 예외를 내지 않는다
     setItem: () => {
       throw new Error('가득 참');
     },
+    removeItem: () => {
+      throw new Error('막힘');
+    },
   };
   for (const storage of [broken, null]) {
     const store = openStore(storage);
@@ -113,11 +125,102 @@ test('판의 결과가 골드 · 기록 · 해금에 더해진다', () => {
   const locked = { id: 'drafter', unlockedBy: 'crumple' } as CharacterData;
   const profile = defaultProfile();
   assert.equal(isUnlocked(profile, locked), false);
-  const run = { time: 300, kills: 80, loopBest: 9, won: false, gold: 68, bosses: [] };
-  recordRun(profile, { ...run, bosses: ['crumple'] });
-  recordRun(profile, { ...run, time: 100, kills: 90, won: true });
+  const run: RunSummary = {
+    time: 300,
+    level: 9,
+    character: 'clerk',
+    tier: 0,
+    kills: 80,
+    loopBest: 9,
+    gold: 68,
+    bosses: [],
+    stamps: [],
+  };
+  recordRun(profile, 'a', { ...run, bosses: ['crumple'] }, false);
+  recordRun(profile, 'b', { ...run, time: 100, kills: 90 }, true);
+  // 같은 판은 다시 더하지 않는다.
+  assert.equal(recordRun(profile, 'b', run, true), null);
   assert.equal(profile.gold, 136);
   assert.deepEqual(profile.records, { time: 300, kills: 90, loopBest: 9, wins: 1 });
   assert.deepEqual(profile.bosses, ['crumple']);
   assert.equal(isUnlocked(profile, locked), true);
+});
+
+/** 1.0이 실제로 쓰던 모양 */
+const FIRST_SAVE = {
+  version: 1,
+  gold: 780,
+  upgrades: { paper: 2, allowance: 1 },
+  bosses: ['crumple'],
+  records: { time: 912.5, kills: 1520, loopBest: 31, wins: 2 },
+  settings: { sound: true, volume: 0.3, shake: false, damageNumbers: false, reducedEffects: true },
+  character: 'drafter',
+};
+
+test('1.0의 저장을 그대로 읽고, 새 칸은 이미 해 본 사람에 맞게 채운다', () => {
+  const { storage } = memory({ [SAVE_KEY]: JSON.stringify(FIRST_SAVE) });
+  const store = openStore(storage);
+  const profile = store.load();
+  const { gold, upgrades, bosses, records, character, settings } = profile;
+  assert.deepEqual(
+    { version: 1, gold, upgrades, bosses, records, character, settings },
+    { ...FIRST_SAVE, settings: { ...FIRST_SAVE.settings, ink: INKS[0].id } },
+  );
+  // 1.0은 누구로 이겼는지 적지 않았다. 풀린 캐릭터는 모두 다음 단계를 고를 수 있다.
+  assert.deepEqual(profile.tiers, { clerk: 0, drafter: 0 });
+  assert.equal(profile.tier, 0);
+  assert.deepEqual(profile.stamps, []);
+  assert.equal(profile.guides.length, 3);
+  store.save(profile);
+  assert.deepEqual(openStore(storage).load(), profile);
+});
+
+test('이긴 적 없는 1.0의 저장은 덧칠을 열지 않고, 처음이면 안내를 본다', () => {
+  const fresh = { ...FIRST_SAVE, records: { time: 0, kills: 0, loopBest: 0, wins: 0 } };
+  const { storage } = memory({ [SAVE_KEY]: JSON.stringify(fresh) });
+  const profile = openStore(storage).load();
+  assert.deepEqual(profile.tiers, {});
+  assert.equal(maxTier(profile, 'clerk'), 0);
+  assert.deepEqual(profile.guides, []);
+});
+
+test('이기면 그 캐릭터의 다음 덧칠 단계가 열리고, 도장은 처음 한 번만 골드를 준다', () => {
+  const profile = defaultProfile();
+  const run: RunSummary = {
+    time: 900,
+    level: 30,
+    character: 'clerk',
+    tier: 0,
+    kills: 0,
+    loopBest: 0,
+    gold: 10,
+    bosses: [],
+    stamps: ['won', 'firstLoop'],
+  };
+  assert.deepEqual(recordRun(profile, 'a', run, true)?.stamps, ['won', 'firstLoop']);
+  assert.equal(profile.gold, 10 + 2 * STAMP_GOLD);
+  assert.equal(maxTier(profile, 'clerk'), 1);
+  assert.equal(maxTier(profile, 'drafter'), 0);
+  assert.equal(allowedTier(profile, 'clerk', 9), 1);
+  assert.deepEqual(recordRun(profile, 'b', { ...run, tier: TIERS.length }, true)?.stamps, []);
+  assert.equal(profile.gold, 20 + 2 * STAMP_GOLD);
+  assert.equal(maxTier(profile, 'clerk'), TIERS.length);
+  recordRun(profile, 'c', run, true);
+  assert.equal(profile.tiers.clerk, TIERS.length);
+});
+
+test('덧칠 조건은 쌓이고, 선 색은 도장 수로 풀린다', () => {
+  assert.ok(Object.values(tierRules(0)).every((value) => value === 0));
+  const last = tierRules(TIERS.length);
+  assert.ok(Object.values(last).every((value) => value !== 0));
+  assert.ok(Math.abs(last.gold - tierRules(1).gold * TIERS.length) < 1e-9);
+
+  const profile = defaultProfile();
+  for (const ink of INKS) {
+    profile.stamps = STAMPS.slice(0, ink.stamps).map((stamp) => stamp.id);
+    assert.equal(unlockedInks(profile).at(-1)?.id, ink.id);
+  }
+  // 풀리지 않은 색이 적혀 있으면 처음 색으로 읽는다.
+  const raw = JSON.stringify({ version: 1, stamps: ['won'], settings: { ink: INKS[1].id } });
+  assert.equal(openStore(memory({ [SAVE_KEY]: raw }).storage).load().settings.ink, INKS[0].id);
 });

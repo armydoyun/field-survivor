@@ -1,77 +1,18 @@
-import { bossData } from '../data/bosses.ts';
-import { LEVELING } from '../data/rules.ts';
+/** 판 도중의 정보: 경험치 · 시각 · 처치 · 무기와 도구 칸 · 도움말. */
 import { passiveData } from '../data/passives.ts';
+import { LEVELING } from '../data/rules.ts';
 import type { Settings } from '../data/settings.ts';
 import { weaponData } from '../data/weapons.ts';
-import type { BossId, Choice, GameEvent, GameState } from '../sim/types.ts';
-import { cardText } from './cards.ts';
+import type { GameEvent, GameState } from '../sim/types.ts';
+import { createBossBars } from './boss-bars.ts';
 import { clock, h, setText } from './dom.ts';
+import { createToast } from './toast.ts';
 
 /** 처음 올가미에 성공할 때까지만 보이는 도움말 */
 const COACH = '지나온 파란 선에 다시 닿아 고리를 만드세요. 안에 갇힌 것이 지워집니다.';
 
 /** 처음 움직일 때까지 시간이 멈춰 있는 동안 */
 const READY = 'WASD · 방향키로 움직이면 시작합니다';
-
-/** 도장 상자 알림이 남아 있는 시간. 판의 시계를 쓰므로 일시정지하면 함께 멈춘다. */
-const TOAST_SECONDS = 4;
-
-function gainText(choice: Choice): string {
-  if (choice.kind === 'heal') return `체력 +${choice.amount}`;
-  if (choice.kind === 'gold') return `골드 +${choice.amount}`;
-  const { title } = cardText(choice);
-  return choice.kind === 'evolve' ? `${title} 완성` : `${title} Lv${choice.level}`;
-}
-
-/** 게임을 멈추지 않는 알림 */
-function createToast() {
-  const root = h('div', { class: 'toast' });
-  let until = 0;
-  let owner: Readonly<GameState> | null = null;
-  return {
-    root,
-    notify(events: readonly GameEvent[], state: Readonly<GameState>): void {
-      for (const event of events) {
-        if (event.type !== 'chest') continue;
-        const gains = event.gains.map((choice) => h('b', {}, gainText(choice)));
-        root.replaceChildren(h('span', {}, '도장 상자'), ...gains);
-        owner = state;
-        until = state.time + TOAST_SECONDS;
-      }
-    },
-    update(state: Readonly<GameState>): void {
-      root.hidden = owner !== state || state.time >= until;
-    },
-  };
-}
-
-/** 보스 체력 띠. 둘이 함께 있으면 아래로 쌓는다. */
-function createBossBars() {
-  const root = h('div', { class: 'boss-bars' });
-  const bars = new Map<number, { root: HTMLElement; fill: HTMLElement }>();
-  return {
-    root,
-    update(state: Readonly<GameState>): void {
-      const bosses = state.enemies.filter((enemy) => enemy.rank === 'boss' && enemy.hp > 0);
-      for (const [id, bar] of bars) {
-        if (bosses.some((boss) => boss.id === id)) continue;
-        bar.root.remove();
-        bars.delete(id);
-      }
-      for (const boss of bosses) {
-        let bar = bars.get(boss.id);
-        if (!bar) {
-          const fill = h('i');
-          const name = h('span', {}, bossData(boss.type as BossId).name);
-          bar = { fill, root: h('div', { class: 'boss-bar' }, name, h('div', {}, fill)) };
-          bars.set(boss.id, bar);
-          root.append(bar.root);
-        }
-        bar.fill.style.width = `${Math.max(0, (100 * boss.hp) / boss.maxHp).toFixed(1)}%`;
-      }
-    },
-  };
-}
 
 export interface Hud {
   root: HTMLElement;

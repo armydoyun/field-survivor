@@ -1,75 +1,21 @@
+/** 시작점. 화면 · 소리 · 입력 · 저장을 만들어 Game에 잇고 프레임을 돌린다. */
 import { createAudio } from '../audio/index.ts';
 import { createRenderer } from '../render/index.ts';
 import { createUi } from '../ui/index.ts';
-import type { Direction, Ui } from '../ui/index.ts';
+import type { Ui } from '../ui/index.ts';
 import { createDisguise } from './disguise.ts';
 import { Game } from './game.ts';
-import { createKeyboard } from './input.ts';
+import { createKeyboard } from './keyboard.ts';
 import type { AudioPort } from './ports.ts';
+import { handleKey } from './shortcuts.ts';
 import { browserStorage, openStore } from './storage.ts';
+import { unlockOnce } from './unlock-audio.ts';
 import { fitStage } from './viewport.ts';
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (!element) throw new Error(`화면 요소가 없다: ${id}`);
   return element as T;
-}
-
-/** 메뉴에서 초점을 옮기는 키 */
-const DIRECTIONS: Record<string, Direction> = {
-  KeyW: 'up',
-  ArrowUp: 'up',
-  KeyS: 'down',
-  ArrowDown: 'down',
-  KeyA: 'left',
-  ArrowLeft: 'left',
-  KeyD: 'right',
-  ArrowRight: 'right',
-};
-
-/** 처리했으면 true */
-function handleKey(game: Game, ui: Ui, code: string): boolean {
-  const direction = DIRECTIONS[code];
-  if (direction) {
-    if (game.screen !== 'play') ui.navigate(direction);
-    return true;
-  }
-  switch (code) {
-    case 'Escape':
-    case 'KeyP':
-      if (game.screen === 'play') game.pause();
-      else if (game.screen === 'pause') game.resume();
-      else game.back();
-      return true;
-    case 'Digit1':
-    case 'Digit2':
-    case 'Digit3':
-    case 'Numpad1':
-    case 'Numpad2':
-    case 'Numpad3':
-      game.choose(Number(code.slice(-1)) - 1);
-      return true;
-    case 'KeyR':
-      game.reroll();
-      return true;
-    case 'KeyM':
-      game.toggleSound();
-      return true;
-    default:
-      return false;
-  }
-}
-
-/** 브라우저는 사람이 무언가 누르기 전에는 소리를 막는다. 처음 한 번만 푼다. */
-function unlockOnce(audio: AudioPort): void {
-  const controller = new AbortController();
-  const unlock = () => {
-    controller.abort();
-    audio.unlock();
-  };
-  for (const type of ['keydown', 'pointerdown'] as const) {
-    window.addEventListener(type, unlock, { signal: controller.signal, capture: true });
-  }
 }
 
 function main(): void {
@@ -103,6 +49,7 @@ function main(): void {
     game.pause();
   };
   window.addEventListener('blur', leave);
+  window.addEventListener('pagehide', leave);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) leave();
   });

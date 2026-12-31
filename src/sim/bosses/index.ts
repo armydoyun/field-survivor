@@ -1,3 +1,4 @@
+/** 보스 목록. */
 import type { EnemyDef } from '../types.ts';
 import { crumple } from './crumple.ts';
 import { shredder } from './shredder.ts';

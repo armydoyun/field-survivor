@@ -1,3 +1,4 @@
+/** 플레이어: 몸 · 체력 · 무적 · 올가미 재사용 고리. */
 import { LOOP } from '../data/rules.ts';
 import type { Point } from '../sim/types.ts';
 import { COLOR } from './palette.ts';

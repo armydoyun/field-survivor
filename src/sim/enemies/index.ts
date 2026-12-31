@@ -1,3 +1,4 @@
+/** 적 목록. 보스도 여기서 함께 찾는다. */
 import { BOSS_DEFS } from '../bosses/index.ts';
 import type { EnemyDef, FoeId } from '../types.ts';
 import { blot } from './blot.ts';

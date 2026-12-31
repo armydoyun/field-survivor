@@ -1,3 +1,4 @@
+/** 이벤트 → 낼 소리. 어떤 일에 어떤 소리가 나는지 여기서 정한다. */
 import type { GameEvent } from '../sim/types.ts';
 import type { SoundName } from './sounds.ts';
 

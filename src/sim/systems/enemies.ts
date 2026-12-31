@@ -1,3 +1,4 @@
+/** 적의 틱: 멈칫 · 밀림 · 행동 · 서로 비켜서기. */
 import { CROWD, TICK } from '../../data/rules.ts';
 import { enemyDef } from '../enemies/index.ts';
 import type { Enemy, SimContext } from '../types.ts';

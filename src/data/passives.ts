@@ -1,4 +1,5 @@
-import type { PassiveData, PassiveId } from './schema.ts';
+/** 도구의 효과와 글. */
+import type { Modifiers, PassiveData, PassiveId } from './schema.ts';
 
 export const PASSIVES: readonly PassiveData[] = [
   {
@@ -57,7 +58,41 @@ export const PASSIVES: readonly PassiveData[] = [
     maxLevel: 2,
     perLevel: { count: 1 },
   },
+  {
+    id: 'glue',
+    name: '풀',
+    text: '내 선에 닿은 적이 느려진다. 보스는 빼고.',
+    maxLevel: 3,
+    perLevel: {},
+    levels: [{ inkSlow: -0.2 }, { inkSlow: -0.35 }, { inkSlow: -0.5 }],
+  },
+  {
+    id: 'echo',
+    name: '덧그리기',
+    text: '닫은 고리가 잠시 뒤 한 번 더 그려진다.',
+    maxLevel: 3,
+    perLevel: {},
+    levels: [{ echo: 0.3 }, { echo: 0.45 }, { echo: 0.6 }],
+  },
+  {
+    id: 'blotter',
+    name: '압지',
+    text: '올가미를 더 빨리 다시 쓴다.',
+    maxLevel: 3,
+    perLevel: {},
+    levels: [{ loopCooldown: -0.25 }, { loopCooldown: -0.5 }, { loopCooldown: -0.7 }],
+  },
 ];
+
+/** 그 레벨까지 키운 도구가 주는 합계 */
+export function passiveBonus({ perLevel, levels }: PassiveData, level: number): Partial<Modifiers> {
+  if (levels) return levels[level - 1] ?? {};
+  const total: Partial<Modifiers> = {};
+  for (const key of Object.keys(perLevel) as (keyof Modifiers)[]) {
+    total[key] = (perLevel[key] ?? 0) * level;
+  }
+  return total;
+}
 
 export function passiveData(id: PassiveId): PassiveData {
   const data = PASSIVES.find((passive) => passive.id === id);

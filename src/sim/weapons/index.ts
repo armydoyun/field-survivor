@@ -1,3 +1,4 @@
+/** 무기 목록. */
 import type { WeaponDef, WeaponId } from '../types.ts';
 import { band } from './band.ts';
 import { compass } from './compass.ts';

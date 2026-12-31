@@ -1,3 +1,4 @@
+/** 자: 부채꼴로 휘두른다. */
 import { angleBetween } from '../geometry.ts';
 import type { SimContext, WeaponDef, WeaponStats } from '../types.ts';
 

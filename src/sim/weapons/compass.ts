@@ -1,4 +1,5 @@
-import { COMPASS } from '../../data/arsenal.ts';
+/** 컴퍼스: 둘레를 도는 바늘. */
+import { COMPASS } from '../../data/weapon-rules.ts';
 import { TICK } from '../../data/rules.ts';
 import type { SimContext, WeaponDef, WeaponStats, Zone } from '../types.ts';
 

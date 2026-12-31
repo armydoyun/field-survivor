@@ -1,3 +1,4 @@
+/** 죽은 적 정리: 처치 · 떨어뜨리기 · 보스 골드 · 승리. */
 import { bossData } from '../../data/bosses.ts';
 import { LOOP } from '../../data/rules.ts';
 import { addPickup } from '../drops.ts';

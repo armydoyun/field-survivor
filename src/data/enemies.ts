@@ -1,3 +1,4 @@
+/** 일반 적의 체력 · 속도와 행동 수치, 정예 배율. */
 import type { EnemyData, FoeId } from './schema.ts';
 
 export const ENEMIES: readonly EnemyData[] = [

@@ -1,6 +1,8 @@
+/** 파쇄기: 빨아들이고 칼날 띠를 깐다. */
 import { SHREDDER } from '../../data/bosses.ts';
 import { TICK } from '../../data/rules.ts';
 import type { Enemy, EnemyDef, SimContext } from '../types.ts';
+import { announce } from '../enemies/steer.ts';
 import { chase } from './chase.ts';
 
 /** 화면을 가로지르는 띠. 첫 띠는 지금 자리를 지나고, 나머지는 비켜서 놓인다. */
@@ -20,6 +22,7 @@ function blades(ctx: SimContext, count: number): void {
       damage: SHREDDER.bladeDamage,
       warn: SHREDDER.bladeWarn,
       life: SHREDDER.bladeLife,
+      attack: 'blade',
     });
   }
 }
@@ -32,6 +35,7 @@ function cycle(ctx: SimContext, enemy: Enemy, haste: number): void {
     if (enemy.timer > 0) return;
     enemy.phase = 'windup';
     enemy.timer = SHREDDER.windup;
+    announce(ctx, enemy, 'suck', 'warn', SHREDDER.windup / haste);
   } else if (enemy.timer > 0) {
     return;
   } else if (enemy.phase === 'windup') {
@@ -39,6 +43,7 @@ function cycle(ctx: SimContext, enemy: Enemy, haste: number): void {
     enemy.timer = SHREDDER.suckTime;
     enemy.pose = 'suck';
     enemy.memory.pull = SHREDDER.pull;
+    announce(ctx, enemy, 'suck', 'act', SHREDDER.suckTime / haste);
   } else if (enemy.phase === 'act') {
     enemy.phase = 'rest';
     enemy.timer = SHREDDER.rest;

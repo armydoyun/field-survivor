@@ -2,7 +2,7 @@
  * 통합 점검. 빌드한 한 파일을 Chromium에서 file://로 열고 한 판을 처음부터 끝까지 돌린다.
  *   npm run full -- [스크린숏 폴더=test-results/full]
  *
- * 제목 → 전투 → 상자 → 일시정지 · 설정 · F9 → 보스 셋 → 승리 → 구매 → 새로고침(저장) → 풀린 캐릭터로 다시 시작.
+ * 제목 → 전투 → 상자 → 일시정지 · F9 → 새로고침 · 이어하기 → 보스 셋 → 승리 → 구매 → 새로고침(저장) → 풀린 캐릭터로 다시 시작.
  * 이어서 완성형 16개를 한 번씩 쓴다. 브라우저의 시계를 빨리 돌려 15분을 1분 안에 본다.
  * 끝까지 가는지를 보는 것이므로 판에서는 죽지 않게 한다. 균형은 tools/sim-run.ts로 본다.
  */
@@ -174,7 +174,26 @@ await page.keyboard.press('F9');
 await frames(2);
 check('F9를 다시 누르면 일시정지로 돌아온다', (await screen()) === 'pause');
 await shoot('06-pause');
+
+/** 이벤트는 다음 틱에 비워지므로 저장하지 않는다. */
+const snapshot = () => run('JSON.stringify({ ...run, events: [] })');
 await press('Escape');
+await play((await run('run.time')) + 0.5);
+await settle();
+const left = await snapshot();
+await page.reload();
+await frames(2);
+const label = await page.evaluate(() => document.activeElement.textContent);
+await shoot('06-resume');
+check('새로고침하면 이어하기가 첫 선택이다', label.startsWith('이어하기'), label);
+await press('d', 'Enter');
+await shoot('06-discard');
+check('새로 시작은 한 번 확인한다', (await screen()) === 'discard');
+await press('Escape', 'Enter');
+check('이어하면 일시정지로 열린다', (await screen()) === 'pause');
+check('멈춘 그대로다', (await snapshot()) === left);
+await press('Escape');
+check('계속하면 전투로 돌아온다', (await screen()) === 'play');
 
 for (const [at, id, name] of [
   [300, 'crumple', '07-boss1'],

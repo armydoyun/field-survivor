@@ -1,3 +1,4 @@
+/** 내 발사체의 그림. 무기와 완성형마다 하나. */
 import type { Branch, WeaponId } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import { disc, line, wobblyCircle } from './sketch.ts';

@@ -1,3 +1,4 @@
+/** 이벤트에 맞는 소리, 음소거, 겹침 제한. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createAudio } from '../src/audio/index.ts';

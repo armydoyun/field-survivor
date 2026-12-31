@@ -1,3 +1,5 @@
+/** DOM 요소 · 버튼 · 시각 표기 도구. */
+
 type Child = Node | string;
 
 interface Options {

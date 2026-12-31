@@ -1,3 +1,4 @@
+/** 책벌레: 좌우로 흔들리며 다가온다. */
 import { BUG } from '../../data/enemies.ts';
 import type { EnemyDef } from '../types.ts';
 import { advance, angleTo } from './steer.ts';

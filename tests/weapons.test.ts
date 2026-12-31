@@ -1,9 +1,10 @@
+/** 무기의 기본 동작. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { WEAPONS, weaponData } from '../src/data/weapons.ts';
 import { choose, levelStats, weaponStats } from '../src/sim/index.ts';
 import { computeMods } from '../src/sim/mods.ts';
-import { newWeapon } from '../src/sim/state.ts';
+import { newWeapon } from '../src/sim/create-run.ts';
 import { cardText } from '../src/ui/cards.ts';
 import { RIGHT, STILL, armed, hold, hurt, only, target, travel, emptyRun } from './helpers.ts';
 

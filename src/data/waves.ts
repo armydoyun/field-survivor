@@ -1,3 +1,4 @@
+/** 언제 무엇이 얼마나 나오는가: 웨이브 줄 · 정예 · 보스 등장 시각. */
 import type { OpeningData, PackData, WaveData, WaveEntry, WaveEventData } from './schema.ts';
 
 const DUST_PACK: PackData = { size: 6, radius: 40 };

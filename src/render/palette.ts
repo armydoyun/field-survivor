@@ -1,4 +1,5 @@
 /** GAME.md 12절의 색. 빨강은 언제나 위험이고 내 공격에는 쓰지 않는다. */
+
 export const COLOR = {
   paper: '#f6f3ec',
   paperBright: '#fffdf8',

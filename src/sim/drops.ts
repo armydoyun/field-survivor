@@ -1,3 +1,4 @@
+/** 주울 것을 떨어뜨린다. 너무 많으면 합친다. */
 import { PICKUP } from '../data/rules.ts';
 import type { GameState, Pickup, PickupKind } from './types.ts';
 

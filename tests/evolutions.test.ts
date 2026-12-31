@@ -1,3 +1,4 @@
+/** 완성형 무기. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { weaponStats } from '../src/sim/index.ts';

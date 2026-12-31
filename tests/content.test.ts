@@ -1,3 +1,4 @@
+/** 데이터 표의 앞뒤 맞음과 등장 · 선택지. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CHARACTERS } from '../src/data/characters.ts';
@@ -6,10 +7,11 @@ import { PASSIVES, passiveData } from '../src/data/passives.ts';
 import { SPAWN } from '../src/data/rules.ts';
 import { EVENTS } from '../src/data/waves.ts';
 import { weaponData } from '../src/data/weapons.ts';
-import { damageEnemy, spawnEnemy } from '../src/sim/context.ts';
+import { damageEnemy } from '../src/sim/damage.ts';
+import { spawnEnemy } from '../src/sim/entities.ts';
 import { addPickup } from '../src/sim/drops.ts';
 import { createRun } from '../src/sim/index.ts';
-import { newWeapon } from '../src/sim/state.ts';
+import { newWeapon } from '../src/sim/create-run.ts';
 import { currentWave } from '../src/sim/systems/spawn.ts';
 import type { GameState } from '../src/sim/types.ts';
 import { STILL, emptyRun, hold, newRun, only } from './helpers.ts';
@@ -23,8 +25,8 @@ function eventsAt(time: number, index: number): GameState {
   return state;
 }
 
-test('도구 8종과 캐릭터 3명의 특성 · 해금 조건', () => {
-  assert.equal(PASSIVES.length, 8);
+test('도구 11종과 캐릭터 3명의 특성 · 해금 조건', () => {
+  assert.equal(PASSIVES.length, 11);
   assert.equal(passiveData('carbon').maxLevel, 2);
   assert.deepEqual(
     CHARACTERS.map(({ id, weapon, unlockedBy }) => [id, weapon, unlockedBy]),
