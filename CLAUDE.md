@@ -17,7 +17,7 @@
 - `npm run check` — 타입 + lint + 형식 + 시험 + 빌드. 커밋 전에 돌린다. CI도 이것이다.
 - `npm test` — 시험만. 하나만: `node --experimental-strip-types --test tests/loop.test.ts`
 - `npm run full` — 빌드한 파일로 한 판 전체를 Chromium에서 점검(Playwright 필요).
-- `npm run sim -- 4 15` — 봇 자동 플레이. 균형을 보거나 동작이 그대로인지 비교할 때. 나머지는 `README.md`.
+- `npm run sim -- 4 15` — 봇 자동 플레이(`tier=3`처럼 덧칠 단계도 준다). 균형을 보거나 동작이 그대로인지 비교할 때. 나머지는 `README.md`.
 
 ## 지킬 것
 
