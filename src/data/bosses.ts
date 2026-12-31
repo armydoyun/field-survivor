@@ -6,7 +6,7 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'crumple',
     name: '구겨진 뭉치',
-    hp: 1200,
+    hp: 1100,
     speed: 70,
     damage: 15,
     xp: 40,
@@ -49,7 +49,7 @@ export const CRUMPLE = {
   windup: 1,
   dashSpeed: 480,
   dashTime: 0.95,
-  rest: 0.9,
+  rest: 1.8,
   scraps: 10,
   scrapSpeed: 150,
   scrapRadius: 7,
@@ -64,7 +64,7 @@ export const SPILL = {
   puddles: 4,
   /** 첫 웅덩이는 플레이어 발밑, 나머지는 이 거리 안 */
   spread: 210,
-  puddleRadius: 62,
+  puddleRadius: 52,
   puddleWarn: 1.2,
   puddleLife: 3.5,
   puddleDamage: 10,
@@ -80,7 +80,7 @@ export const SPILL = {
 export const SHREDDER = {
   walk: 4,
   windup: 0.8,
-  suckTime: 3,
+  suckTime: 3.5,
   /** 플레이어를 끌어당기는 속도. 플레이어보다 느리다. */
   pull: 90,
   rest: 1.2,
@@ -112,7 +112,7 @@ export const WRAP = {
   unfold: { hold: 3, damageRate: 1.5 },
   jam: { hold: 4, damageRate: 1.5 },
   /** 웅덩이 하나를 지울 때 보스가 잃는 최대 체력의 비율 */
-  wipe: { bossHp: 0.03 },
+  wipe: { bossHp: 0.05 },
 } as const;
 
 export function bossData(id: BossId): BossData {

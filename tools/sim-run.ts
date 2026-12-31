@@ -7,11 +7,12 @@
  * god   점검용 무적. 최종 보스까지 오류 없이 가는지, 레벨 곡선이 어떤지 본다.
  * meta  영구 강화를 모두 끝까지 올리고 시작한다.
  * tier  덧칠 단계(예: tier=3).
+ * with  이 도구를 Lv3(먹지는 Lv2)으로 들고 시작한다(예: with=echo).
  */
 import { BOSSES } from '../src/data/bosses.ts';
 import { META } from '../src/data/meta.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
-import type { Branch, DamageSource } from '../src/sim/types.ts';
+import type { Branch, DamageSource, PassiveId } from '../src/sim/types.ts';
 import type { BenchSpec } from './sim/bench.ts';
 import type { BotKind } from './sim/bot.ts';
 import type { DrillResult } from './sim/drill.ts';
@@ -174,6 +175,8 @@ async function runs(args: readonly string[]): Promise<void> {
   const bots = (['loop', 'kite'] as const).filter(
     (bot) => args.includes(bot) || !args.some((arg) => arg === 'loop' || arg === 'kite'),
   );
+  const option = (name: string) =>
+    args.find((arg) => arg.startsWith(`${name}=`))?.slice(name.length + 1);
   const full = Object.fromEntries(META.map((item) => [item.id, item.maxLevel]));
   const specs = bots.flatMap((bot) =>
     Array.from({ length: count }, (_, index): PlaySpec => ({
@@ -182,7 +185,8 @@ async function runs(args: readonly string[]): Promise<void> {
       minutes,
       god: args.includes('god'),
       meta: args.includes('meta') ? full : {},
-      tier: Number(args.find((arg) => arg.startsWith('tier='))?.slice('tier='.length) ?? 0),
+      tier: Number(option('tier') ?? 0),
+      gift: (option('with') ?? null) as PassiveId | null,
     })),
   );
   const reports = await playAll(specs);
