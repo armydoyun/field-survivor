@@ -3,7 +3,7 @@ import type { Branch, Point, Zone } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { TURN, bandPath, disc, jitter } from './sketch.ts';
+import { TURN, bandPath, disc, jitter, wobblyCircle } from './sketch.ts';
 import { drawNeedle, drawOrbits } from './zone-compass.ts';
 import { drawStripe } from './zone-stripe.ts';
 import { drawTack } from './zone-tack.ts';
@@ -31,8 +31,12 @@ function drawBlast(scene: Scene, zone: Zone): void {
   pen.strokeStyle = COLOR.mine;
   pen.lineWidth = thick;
   // 선의 바깥 끝이 피해 반지름을 넘지 않는다.
-  disc(pen, at.x, at.y, Math.max(0, radius * spread - thick / 2));
+  const reach = Math.max(0, radius * spread - thick / 2);
+  pen.save();
+  pen.translate(at.x, at.y);
+  wobblyCircle(pen, reach * 0.98, 0.02, zone.id, 16);
   pen.stroke();
+  pen.restore();
   if (!calm) {
     pen.fillStyle = COLOR.mine;
     pen.beginPath();

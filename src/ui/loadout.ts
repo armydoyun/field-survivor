@@ -48,16 +48,17 @@ export function createLoadout(makeIcon: MakeIcon) {
   let shown = '';
   return {
     rows: [weapons, passives],
-    /** 매 프레임 불러도 가진 것이 바뀌었을 때만 다시 만든다. */
-    update(state: Readonly<GameState>): void {
+    /** 매 프레임 불러도 가진 것이 바뀌었을 때만 다시 만든다. 만들었으면 true */
+    update(state: Readonly<GameState>): boolean {
       const key = [
         ...state.weapons.map(({ id, level, evolution }) => `${id}${level}${evolution ?? ''}`),
         ...state.passives.map(({ id, level }) => `${id}${level}`),
       ].join();
-      if (key === shown) return;
+      if (key === shown) return false;
       shown = key;
       weapons.replaceChildren(...ownedWeapons(state).map((item) => ownedItem(item, makeIcon)));
       passives.replaceChildren(...ownedPassives(state).map((item) => ownedItem(item, makeIcon)));
+      return true;
     },
   };
 }

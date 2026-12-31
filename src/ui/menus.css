@@ -129,18 +129,15 @@
   justify-content: center;
   width: 62px;
   height: 62px;
-  border: 3px double var(--mine);
+  padding: 0 6px;
   border-radius: 50%;
+  text-wrap: balance;
   color: var(--mine);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
   transform: rotate(-9deg);
-}
-
-.seal.empty {
-  border: 1.5px dashed var(--line);
 }
 
 /* 도장첩 */
@@ -165,7 +162,6 @@
 .stamp-card .mark {
   grid-row: 1 / 4;
   align-self: center;
-  border: 1.5px dashed var(--line);
   color: var(--soft);
 }
 
@@ -174,7 +170,6 @@
 }
 
 .stamp-card.stamped .mark {
-  border: 3px double var(--mine);
   color: var(--mine);
 }
 

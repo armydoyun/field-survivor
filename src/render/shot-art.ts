@@ -12,6 +12,8 @@ export interface ShotLook {
   paint(pen: Pen): void;
   /** 0이면 날아가는 방향을 본다. 아니면 이 빠르기로 빙글빙글 돈다(rad/s). */
   spin?: number;
+  /** 펜의 결을 온전히 입힌다. 없으면 절반만 입힌다. 가늘고 작은 것은 많이 휘면 꿈틀대 보인다. */
+  rough?: boolean;
 }
 
 /** 굵은 선을 밑에 깔고 색 선을 얹는다. */
@@ -43,6 +45,7 @@ function rubber(radius: number): ShotLook {
   const reach = radius + 4;
   return {
     name: `rubber:${radius}`,
+    rough: true,
     size: reach * 2 + 10,
     spin: 16,
     paint(pen) {
@@ -59,6 +62,7 @@ function rubber(radius: number): ShotLook {
 function slingStone(radius: number): ShotLook {
   return {
     name: `sling:${radius}`,
+    rough: true,
     size: radius * 2 + 14,
     spin: 7,
     paint(pen) {
@@ -149,6 +153,7 @@ function binder(radius: number): ShotLook {
 function airplane(length: number, striped: boolean): ShotLook {
   return {
     name: `plane:${length}:${striped}`,
+    rough: true,
     size: length * 2.4 + 8,
     paint(pen) {
       pen.fillStyle = COLOR.paperBright;

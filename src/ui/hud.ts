@@ -4,6 +4,7 @@ import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { createBossBars } from './boss-bars.ts';
 import { clock, h, setText } from './dom.ts';
+import { createGauge } from './gauge.ts';
 import { createLoadout } from './loadout.ts';
 import { createToast } from './toast.ts';
 import type { MakeIcon } from './view.ts';
@@ -20,16 +21,17 @@ const READY = 'WASD · 방향키로 움직이면 시작합니다';
 export interface Hud {
   root: HTMLElement;
   notify(events: readonly GameEvent[], state: Readonly<GameState>): void;
+  /** 새 요소가 생겼으면 true. 부른 쪽이 펜 그림을 입힌다. */
   update(
     state: Readonly<GameState>,
     settings: Readonly<Settings>,
     waiting: boolean,
     guide: GuideId | null,
-  ): void;
+  ): boolean;
 }
 
 export function createHud(makeIcon: MakeIcon): Hud {
-  const xp = h('div', { class: 'xp-fill' });
+  const xp = createGauge('xp');
   const time = h('div', { class: 'time' });
   const level = h('span', { class: 'level' });
   const kills = h('div', { class: 'kills' });
@@ -39,23 +41,21 @@ export function createHud(makeIcon: MakeIcon): Hud {
   const keys = h('div', { class: 'keys' });
   const loadout = createLoadout(makeIcon);
   const left = h('div', { class: 'hud-left' }, level, ...loadout.rows);
-  const bar = h('div', { class: 'xp' }, xp);
   const bosses = createBossBars();
   const toast = createToast();
-  const root = h('div', { class: 'hud' }, bar, time, kills, left, bosses.root);
+  const root = h('div', { class: 'hud' }, xp.root, time, kills, left, bosses.root);
   root.append(toast.root, ready, coach, keys);
   return {
     root,
     notify: toast.notify,
     update(state, settings, waiting, guide) {
       const { player, stats } = state;
-      xp.style.width = `${Math.min(100, (100 * player.xp) / player.xpNeed).toFixed(1)}%`;
+      xp.set(player.xp / player.xpNeed);
       setText(time, clock(state.time));
       const { tier } = state.config;
       setText(level, tier > 0 ? `Lv ${player.level} · 덧칠 ${tier}` : `Lv ${player.level}`);
       setText(kills, `처치 ${stats.kills} · 올가미 ${stats.loops}`);
-      loadout.update(state);
-      bosses.update(state);
+      const added = [loadout.update(state), bosses.update(state)].includes(true);
       toast.update(state);
       ready.hidden = !waiting;
       const hint = guide ? (GUIDES[guide] ?? '') : '';
@@ -63,6 +63,7 @@ export function createHud(makeIcon: MakeIcon): Hud {
       coach.hidden = hint === '';
       const sound = settings.sound ? '켜짐' : '꺼짐';
       setText(keys, `ESC 일시정지 · F9 숨기기 · M 소리 ${sound}`);
+      return added;
     },
   };
 }

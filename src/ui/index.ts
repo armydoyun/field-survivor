@@ -109,7 +109,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art)
       waiting: boolean,
       guide: GuideId | null,
     ): void {
-      hud.update(state, settings, waiting, guide);
+      if (hud.update(state, settings, waiting, guide)) pen(hud.root);
     },
   };
 }

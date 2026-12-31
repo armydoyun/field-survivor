@@ -6,6 +6,12 @@ import type { DrawPen, PenShape } from './view.ts';
 const SHAPES: readonly [string, PenShape][] = [
   ['.line.off, .line.locked, .stamp-card:not(.stamped)', 'faint'],
   ['.card.evolve', 'bold'],
+  ['.seal.empty, .stamp-card:not(.stamped) .mark', 'blank'],
+  ['.seal, .mark, .stamp-toast', 'stamp'],
+  ['.gauge', 'gauge'],
+  ['.gauge-fill', 'hatch'],
+  ['.owned.evolve', 'frame'],
+  ['.owned, .card .key', 'faint'],
   ['.primary', 'filled'],
   ['.plain, .card, .line, .facts, .stamp-card, .toast, .coach, .coach-line', 'frame'],
   ['.ring', 'ring'],

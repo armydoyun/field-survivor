@@ -3,9 +3,10 @@ import type { Hazard, Point } from '../sim/types.ts';
 import { drawBullet } from './bullets.ts';
 import { outlineDash } from './dash-warning.ts';
 import { COLOR } from './palette.ts';
+import { drawPuddle } from './puddle.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { bandPath, disc, jitter, line, wobblyCircle } from './sketch.ts';
+import { bandPath, disc, line } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
 function shapeReach(hazard: Hazard): number {
@@ -28,27 +29,6 @@ function drawCharging(scene: Scene, hazard: Hazard, at: Point): void {
   pen.globalAlpha = 0.24;
   shapePath(pen, at, hazard, 1 - hazard.warn / hazard.warnTotal);
   pen.fill();
-  pen.globalAlpha = 1;
-}
-
-/** 잉크 웅덩이: 가장자리가 일렁이고 방울이 올라온다. */
-function drawPuddle(scene: Scene, hazard: Hazard, at: Point, radius: number): void {
-  const { pen } = scene;
-  pen.fillStyle = COLOR.danger;
-  pen.globalAlpha = 0.45;
-  pen.save();
-  pen.translate(at.x, at.y);
-  wobblyCircle(pen, radius, 0.05, hazard.id + Math.floor(scene.clock * 4) * 0.13, 18);
-  pen.fill();
-  pen.fillStyle = COLOR.dangerDark;
-  for (let bubble = 0; bubble < 4; bubble += 1) {
-    const phase = (scene.clock * 0.8 + bubble * 0.27 + hazard.id * 0.11) % 1;
-    const x = jitter(hazard.id + bubble) * radius * 0.6;
-    const y = jitter(hazard.id + bubble + 9) * radius * 0.6;
-    disc(pen, x, y, 2 + phase * radius * 0.08);
-    pen.fill();
-  }
-  pen.restore();
   pen.globalAlpha = 1;
 }
 
@@ -92,7 +72,7 @@ function drawActive(scene: Scene, hazard: Hazard, at: Point): void {
     return;
   }
   if (hazard.owner === 'spill') {
-    drawPuddle(scene, hazard, at, shape.radius);
+    drawPuddle(scene, at, shape.radius, hazard.id);
     return;
   }
   pen.fillStyle = COLOR.danger;

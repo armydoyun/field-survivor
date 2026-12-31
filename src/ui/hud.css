@@ -6,9 +6,9 @@
   background: var(--line);
 }
 
-.xp-fill {
+/* 길이로 값을 보이는 띠. 속은 늘 가득 찬 그림이고 ui/gauge.ts가 값만큼만 보이게 자른다. */
+.gauge-fill {
   height: 100%;
-  background: var(--xp);
 }
 
 .time {
@@ -58,18 +58,10 @@
   font-weight: 700;
 }
 
-.boss-bar div {
+.boss-bar .gauge {
   height: 10px;
-  border: 1.5px solid var(--ink);
   border-radius: 5px;
   background: var(--bright);
-  overflow: hidden;
-}
-
-.boss-bar i {
-  display: block;
-  height: 100%;
-  background: var(--danger);
 }
 
 .toasts {

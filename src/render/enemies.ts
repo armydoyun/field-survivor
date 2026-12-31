@@ -1,6 +1,7 @@
 /** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. */
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
+import { drawHighlight } from './highlighter.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
@@ -97,11 +98,9 @@ function drawMarked(scene: Scene, enemy: Enemy, at: Point): void {
     size: reach * 3 + 8,
     angle: -0.25,
     paint(brush) {
-      brush.globalAlpha = 0.75;
-      brush.strokeStyle = COLOR.highlight;
-      brush.lineWidth = reach * 1.1;
-      brush.lineCap = 'butt';
-      line(brush, -reach * 1.3, 2, reach * 1.3, -2);
+      brush.translate(-reach * 1.3, 0);
+      const [length, width] = [reach * 2.6, reach * 1.1];
+      drawHighlight(brush, { length, width, drawn: 1, alpha: 0.75, seed: 2 });
     },
   });
 }

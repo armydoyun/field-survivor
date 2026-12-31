@@ -21,7 +21,19 @@ export type ScreenName =
 export type MakeIcon = (choice: Choice, size: number) => HTMLElement;
 
 /** 요소에 입히는 펜 그림의 모양. render/chrome/이 그린다. */
-export type PenShape = 'frame' | 'filled' | 'bold' | 'faint' | 'focus' | 'ring' | 'dot' | 'bar';
+export type PenShape =
+  | 'frame'
+  | 'filled'
+  | 'bold'
+  | 'faint'
+  | 'focus'
+  | 'ring'
+  | 'dot'
+  | 'bar'
+  | 'stamp'
+  | 'blank'
+  | 'gauge'
+  | 'hatch';
 
 /** width × height(논리 px)인 요소에 맞는 그림을 canvas에 그리고, 요소의 한가운데에 오게 자리를 잡는다. */
 export type DrawPen = (
