@@ -25,6 +25,8 @@ export interface Enemy extends Body {
   /** 태어난 뒤 지난 시간 */
   age: number;
   push: Point;
+  /** 무기에 끌려 미끄러지는 중. 아니면 null */
+  pull: Pull | null;
   /** 남은 멈칫 시간. 그동안 움직이지 않는다. */
   stun: number;
   /** 남은 '표시' 시간(형광펜 완성형 B) */
@@ -37,6 +39,12 @@ export interface Enemy extends Body {
   killer: DamageSource | null;
   /** 행동 파일이 자유롭게 쓰는 기억 */
   memory: Record<string, number>;
+}
+
+/** (x, y)까지 speed(px/s)로 미끄러진다. left는 남은 시간 */
+export interface Pull extends Point {
+  speed: number;
+  left: number;
 }
 
 /** 멈칫(stun)과 다르다. 보스는 멈칫에 면역이지만 감싸기에는 걸린다. */

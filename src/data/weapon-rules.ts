@@ -50,6 +50,8 @@ export const STAPLER = {
   offset: 6,
   /** 제본기가 무리를 가운데로 끌어당기는 비율 */
   bindRate: 0.8,
+  /** 끌려오는 데 걸리는 시간 */
+  bindTime: 0.25,
 } as const;
 
 export const MARKER = {

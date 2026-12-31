@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LOOP, TICK } from '../src/data/rules.ts';
 import { spawnEnemy } from '../src/sim/entities.ts';
-import { weaponStats } from '../src/sim/index.ts';
-import type { Branch } from '../src/sim/types.ts';
+import { step, weaponStats } from '../src/sim/index.ts';
+import { startPull, tickPull } from '../src/sim/pull.ts';
+import type { Branch, Enemy, GameState, Point } from '../src/sim/types.ts';
 import {
   RIGHT,
   STILL,
@@ -137,13 +138,79 @@ test('스테이플러 A 타카는 쉬지 않고 박는다', () => {
   assert.ok(fired('A') >= 40 && fired(null) <= 25, `${fired('A')} / ${fired(null)}`);
 });
 
+/** 플레이어 앞(오른쪽)에 뭉친 무리. 제자리에서 끌리기만 한다. */
+function crowd(state: GameState): Enemy[] {
+  return Array.from({ length: 24 }, (_, index) => {
+    const reach = 18 * Math.sqrt(index);
+    return light(state, 200 + Math.cos(index * 2.4) * reach, Math.sin(index * 2.4) * reach);
+  });
+}
+
+const apart = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
 test('스테이플러 B 제본기는 맞은 무리를 한데 묶는다', () => {
   const state = armed('stapler', 'B');
   const center = Object.assign(light(state, 120, 0), { stun: 0 });
-  const beside = Object.assign(light(state, 150, 50), { stun: 0 });
+  const sides = [-60, 60].map((y) => Object.assign(light(state, 120, y), { stun: 0 }));
   hold(state, STILL, 40);
-  assert.ok(Math.hypot(beside.x - center.x, beside.y - center.y) < 25);
-  assert.ok(beside.stun > 0);
+  for (const enemy of sides) {
+    assert.ok(apart(enemy, center) < 35, `${apart(enemy, center)}`);
+    assert.ok(enemy.stun > 0);
+  }
+});
+
+test('제본기에 묶이는 무리는 순간이동하지 않고, 플레이어에게 다가오지 않으며, 좁아진다', () => {
+  const state = armed('stapler', 'B');
+  const enemies = crowd(state);
+  // 플레이어가 볼 때 옆으로 퍼진 정도(평균)
+  const width = () => enemies.reduce((sum, { y }) => sum + Math.abs(y), 0) / enemies.length;
+  const [wide, start] = [width(), enemies.map((enemy) => apart(enemy, state.player))];
+  let jump = 0;
+  for (let tick = 0; tick < 240; tick += 1) {
+    const before = enemies.map(({ x, y }) => ({ x, y }));
+    step(state, STILL);
+    enemies.forEach((enemy, index) => (jump = Math.max(jump, apart(enemy, before[index]))));
+  }
+  // 예전에는 한 틱에 수십 px을 건너뛰었다.
+  assert.ok(jump > 1 && jump < 12, `한 틱에 ${jump}`);
+  assert.ok(width() < wide * 0.8, `${wide} → ${width()}`);
+  // 겹친 적끼리 비켜서는 만큼은 움직일 수 있다.
+  enemies.forEach((enemy, index) => {
+    assert.ok(apart(enemy, state.player) > start[index] - enemy.radius * 2);
+  });
+});
+
+test('끌려가는 적은 플레이어가 움직여도 끌림 때문에 가까워지지 않는다', () => {
+  const player = { x: 0, y: 0 };
+  const enemy = light(emptyRun(), 100, 0);
+  startPull(enemy, { x: -60, y: 50 }, 0.8, 0.25, player);
+  for (let tick = 0; tick < 30; tick += 1) {
+    player.y -= 3;
+    const [before, from] = [apart(enemy, player), { x: enemy.x, y: enemy.y }];
+    tickPull(enemy, player);
+    assert.ok(apart(enemy, player) >= before - 1e-9);
+    assert.ok(apart(enemy, from) < 30);
+  }
+  assert.equal(enemy.pull, null);
+});
+
+test('제본기는 한 연발에 한 번만 묶고, 보스와 무거운 적은 끌지 않는다', () => {
+  const state = armed('stapler', 'B');
+  light(state, 120, 0);
+  const beside = light(state, 120, 60);
+  const heavy = target(state, 120, -60);
+  const boss = spawnEnemy(state, 'crumple', 170, 0);
+  let binds = 0;
+  for (let tick = 0; tick < 60; tick += 1) {
+    beside.pull = null;
+    step(state, STILL);
+    if (beside.pull) binds += 1;
+    assert.equal(heavy.pull, null);
+    assert.equal(boss.pull, null);
+  }
+  const { interval } = weaponStats(state.weapons[0], state.mods);
+  assert.ok(interval > 60 * TICK, '한 연발만 본다');
+  assert.equal(binds, 1);
 });
 
 test('형광펜 A 굵은 마커는 잉크 선에 닿은 적도 다치게 한다', () => {

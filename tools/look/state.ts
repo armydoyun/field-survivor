@@ -58,6 +58,7 @@ export function foe(id: string, x: number, y: number, extra: Partial<Enemy> = {}
     timer: 0,
     age: 0,
     push: { x: 0, y: 0 },
+    pull: null,
     stun: 0,
     marked: 0,
     warning: null,
