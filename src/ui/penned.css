@@ -10,9 +10,11 @@
   isolation: isolate;
 }
 
-/* 글 뒤, 바탕색 앞 */
+/* 글 뒤, 바탕색 앞. 화면의 다른 규칙이 자리를 밀지 못하게 한다. */
 .pen {
-  position: absolute;
+  position: absolute !important;
+  margin: 0 !important;
+  transform: none !important;
   z-index: -1;
   pointer-events: none;
 }

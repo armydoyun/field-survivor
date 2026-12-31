@@ -133,9 +133,15 @@ export function paintFrame(pen: Pen, drawing: Drawing): void {
     strokeRim(pen, drawing, whole(seed, 1.1, 0.7));
     return;
   }
-  if (shape === 'filled') hatch(pen, drawing);
+  if (shape === 'filled') {
+    hatch(pen, drawing);
+    // 첫 획이 칠한 면의 가장자리에 걸친다. 면과 테 사이로 종이가 비치면 겹겹이 어수선해진다.
+    strokeRim(pen, drawing, { ...whole(seed, 1.9, 0), wobble: 0.5 });
+    strokeRim(pen, drawing, again(seed, 1, 1.3));
+    return;
+  }
   // 흔들려도 면이 선 밖으로 비치지 않게 조금 밖에 긋는다.
-  const out = shape === 'filled' ? 2.2 : 0.7;
+  const out = 0.7;
   const [first, second] = shape === 'bold' ? [2.6, 1.6] : [1.5, 1];
   strokeRim(pen, drawing, whole(seed, first, out));
   strokeRim(pen, drawing, again(seed, second, out + 0.6));

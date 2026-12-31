@@ -93,7 +93,7 @@
   align-self: flex-start;
 }
 
-.choice .card canvas {
+.choice .card canvas:not(.pen) {
   margin: 6px 0 4px;
 }
 

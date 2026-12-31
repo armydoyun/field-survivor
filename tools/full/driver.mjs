@@ -27,7 +27,34 @@ export async function createDriver(browser, shots) {
         for (let index = 0; index < n; index += 1) window.drive.frame();
       }, count),
     /** 나타나는 움직임은 끝난 모습으로 찍는다. */
-    shoot: (name) => page.screenshot({ path: `${shots}/${name}.png`, animations: 'disabled' }),
+    async shoot(name) {
+      await driver.centered(name);
+      await page.screenshot({ path: `${shots}/${name}.png`, animations: 'disabled' });
+    },
+    /** 펜으로 그은 테 · 칠 · 표시의 한가운데가 요소의 한가운데와 1px 안에서 맞는가 */
+    async centered(name) {
+      const { count, off } = await page.evaluate(async () => {
+        // 그림은 브라우저가 크기를 잰 뒤에 그려진다. 나중에 만든 관찰자가 불리면 앞의 것은 끝났다.
+        await new Promise((done) => new ResizeObserver(done).observe(document.body));
+        const middle = (item) => {
+          const { left, right, top, bottom, width } = item.getBoundingClientRect();
+          return { x: (left + right) / 2, y: (top + bottom) / 2, width };
+        };
+        const pens = [...document.querySelectorAll('.pen')]
+          .map((pen) => ({ pen: middle(pen), owner: middle(pen.parentElement) }))
+          .filter(({ pen }) => pen.width > 0);
+        const gaps = pens.map(({ pen, owner }) =>
+          Math.max(Math.abs(pen.x - owner.x), Math.abs(pen.y - owner.y)),
+        );
+        return { count: pens.length, off: Math.max(0, ...gaps) };
+      });
+      const { width, height } = page.viewportSize();
+      driver.check(
+        `${width}×${height}에서 펜 그림이 한가운데다: ${name}`,
+        off <= 1,
+        `${count}개, 가장 큰 차이 ${off.toFixed(2)}px`,
+      );
+    },
     /** 메뉴와 카드는 큰 창에서도 본다. */
     async shootBoth(name) {
       await driver.shoot(name);
