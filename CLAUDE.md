@@ -33,6 +33,7 @@
 - **무기 추가**: `src/data/schema/ids.ts` → `src/data/weapons.ts` → `src/sim/weapons/` 파일 + `src/sim/weapons/index.ts` → 그림 `src/render/shot-art.ts`(발사체) · `src/render/zones.ts`(범위) · `src/render/swings.ts`(휘두르기) → 소리 `src/audio/cues.ts`
 - **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/waves.ts` → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`(피해 `loop-damage.ts`, 덤 `loop-spoils.ts`), 선 `src/sim/systems/trail.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`
+- **도장 판정**: `src/sim/systems/stamps.ts`, 이름 · 조건의 수 · 골드 `src/data/stamps.ts`
 - **덧칠**: 수치 `src/data/tiers.ts`. 쓰는 곳 — 체력 `src/sim/entities.ts` · 올가미 피해 `systems/loop-damage.ts` · 등장 `systems/spawn.ts` · 회복 `healing.ts` · 보스 간격 `bosses/pace.ts` · 재사용 `systems/lasso.ts` · 골드 `gold.ts`
 - **올가미 도구**: 풀 `src/sim/systems/ink-slow.ts`, 덧그리기 `echo.ts`, 압지(재사용 시간) `lasso.ts`의 `loopCooldown`
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가는 그 보스 파일, 수치 `WRAP`(`src/data/bosses.ts`)
@@ -70,7 +71,7 @@
 - `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간의 순서 · `loop-damage.ts` 올가미 피해 · `loop-spoils.ts` 별 · 흡수 · 탄 지우기 · `wrap.ts` 감싸기 판정 · `echo.ts` 덧그리기의 두 번째 고리 · `ink-slow.ts` 풀
 - `spawn.ts` 웨이브의 일반 적 · `director.ts` 정예 · 포위 · 보스 등장 · `enemies.ts` 적의 틱
 - `weapons.ts` 무기의 틱 · `projectiles.ts` 내 발사체와 범위 · `hazards.ts` 피격과 패배 · `deaths.ts` 처치 · 승리
-- `pickups.ts` 먹기 · `progression.ts` 레벨업과 고르기 · `choices.ts` 선택지 뽑기 · `chest.ts` 도장 상자
+- `pickups.ts` 먹기 · `progression.ts` 레벨업과 고르기 · `choices.ts` 선택지 뽑기 · `chest.ts` 도장 상자 · `stamps.ts` 도장(업적) 판정
 
 ### `src/sim/weapons/` · 무기 하나에 파일 하나
 

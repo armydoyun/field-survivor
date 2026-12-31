@@ -10,6 +10,7 @@ function hurt(state: GameState, amount: number): void {
   if (player.invulnerable > 0 || player.hp <= 0) return;
   player.hp = Math.max(0, player.hp - amount);
   player.invulnerable = PLAYER.invulnerable;
+  state.stats.unhurt = 0;
   state.events.push({ type: 'hurt', amount });
 }
 
@@ -43,6 +44,7 @@ function updateHazard(state: GameState, hazard: Hazard): void {
 /** 적 탄 · 범위 · 접촉에 맞는다. 체력이 0이 되면 이 틱에서 판이 끝난다. */
 export function updateHazards(state: GameState): void {
   const { player } = state;
+  state.stats.unhurt += TICK;
   for (const hazard of state.hazards) updateHazard(state, hazard);
   state.hazards = state.hazards.filter((hazard) => hazard.life > 0);
   for (const enemy of state.enemies) {

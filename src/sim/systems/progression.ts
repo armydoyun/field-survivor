@@ -3,6 +3,7 @@ import { newWeapon, xpToNext } from '../create-run.ts';
 import { computeMods } from '../mods.ts';
 import type { Choice, GameState } from '../types.ts';
 import { rollChoices } from './choices.ts';
+import { checkStamps } from './stamps.ts';
 
 /** 경험치가 찼으면 레벨을 하나 올리고 선택을 기다린다. 남은 경험치는 다음 선택 뒤에 다시 본다. */
 export function checkLevelUp(state: GameState): void {
@@ -54,6 +55,8 @@ export function choose(state: GameState, index: number): void {
   if (state.status !== 'choosing' || !choice) return;
   state.events = [];
   applyChoice(state, choice);
+  // 완성형은 여기서 골라지므로 다음 틱을 기다리지 않는다.
+  checkStamps(state);
   state.choices = null;
   state.status = 'running';
   checkLevelUp(state);
