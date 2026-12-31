@@ -127,3 +127,16 @@
 #stage:not([data-screen='play']) .coach {
   display: none;
 }
+
+/* 손가락 조이스틱. 창의 좌표에 놓고, 그림은 render/stick-mark.ts가 그린다. */
+#stick {
+  position: fixed;
+  left: 0;
+  top: 0;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+#stick canvas {
+  position: absolute;
+}

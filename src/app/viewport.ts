@@ -5,6 +5,16 @@ import type { Point } from '../sim/types.ts';
 /** 창의 좌표(px)를 1280×720 화면의 좌표로 */
 export type ToView = (x: number, y: number) => Point;
 
+/** 플레이어에서 화면의 그곳까지. 카메라가 플레이어를 따라가므로 화면 가운데가 플레이어다. 흔들림은 무시한다. */
+export function fromPlayer(at: Point): Point {
+  return { x: at.x - VIEW.width / 2, y: at.y - VIEW.height / 2 };
+}
+
+/** 플레이어에서 그만큼 떨어진 세계의 자리 */
+export function spotAt(offset: Point, player: Point): Point {
+  return { x: player.x + offset.x, y: player.y + offset.y };
+}
+
 /** 16:9 논리 화면을 창에 맞춰 통째로 줄이고 늘린다. 남는 자리는 가운데로 나눈다. 돌려주는 것은 그 반대 변환이다. */
 export function fitStage(
   canvas: HTMLCanvasElement,

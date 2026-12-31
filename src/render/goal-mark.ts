@@ -1,4 +1,4 @@
-/** 짧게 눌러 정한 목적지의 옅은 펜 표시. */
+/** 눌러서 정한 목적지의 옅은 펜 표시. */
 import type { Point } from '../sim/types.ts';
 import { bendOf } from './pen-sprite.ts';
 import type { Scene } from './scene.ts';
