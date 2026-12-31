@@ -77,7 +77,10 @@ export class RunSession {
         const { boss } = event;
         this.archive.update((profile) => recordBoss(profile, boss));
       }
-      if (event.type === 'loop' && event.kills > 0) this.ticker.freeze(event.kills);
+      if (event.type === 'loop' && event.kills > 0) {
+        this.ticker.freeze(event.kills);
+        this.deps.pointer?.dropGoal();
+      }
     }
     if (state.status === 'dead' || state.status === 'won') this.settle(state, state.status);
   }

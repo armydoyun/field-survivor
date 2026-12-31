@@ -1,6 +1,6 @@
 # 여백 (MARGIN)
 
-종이 위에서 버티는 PC 키보드 게임. TypeScript + Canvas 2D + DOM, 런타임 의존성 없음, `deploy/index.html` 한 파일로 빌드한다.
+종이 위에서 버티는 PC 키보드 · 마우스 게임. TypeScript + Canvas 2D + DOM, 런타임 의존성 없음, `deploy/index.html` 한 파일로 빌드한다.
 규칙과 수치는 `docs/design/GAME.md`, 폴더 사이의 계약은 `docs/design/ARCHITECTURE.md`, 1.1 설계는 `docs/design/UPDATE-1.md`, 1.2 설계는 `docs/design/UPDATE-2.md`, 1.3 설계(질감)는 `docs/design/UPDATE-3.md`, 1.4 설계(마우스 · 터치)는 `docs/design/UPDATE-4.md`.
 
 ## 구조 원칙
@@ -51,6 +51,7 @@
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
 - **화면 하나**: `src/ui/screens/`의 그 이름. 화면에 넘길 값은 `src/ui/view.ts` + `src/app/screen-data.ts`, 버튼의 동작은 `src/app/game.ts`
 - **키**: 메뉴와 단축키 `src/app/shortcuts.ts`, 이동 `src/app/keyboard.ts`
+- **마우스 이동**: 누르기 · 목적지 `src/app/pointer.ts`, 키보드와 합치기 `src/app/steering.ts`, 목적지 표시 `src/render/goal-mark.ts`
 - **동그라미 선택지의 모양**: `src/ui/options.ts` · `src/ui/options.css`, 그림 `src/render/chrome/marks.ts`
 - **테 · 버튼의 칠 · 초점**: 무엇에 입히나 `src/ui/penned.ts`, 색 `src/ui/penned.css`, 그림 `src/render/chrome/frame.ts`
 - **설정 한 칸**: `src/data/settings.ts` → 읽기 `src/app/profile-parse.ts` → 바꾸기 `src/app/adjust-setting.ts` → `src/ui/screens/settings.ts`
@@ -101,7 +102,7 @@
 ### `src/render/` — 상태를 읽어 캔버스에 그린다
 
 - `index.ts` 입구와 겹치는 순서 · `scene.ts` 함께 들고 다니는 것 · `palette.ts` 색
-- `effects.ts` 연출의 상태와 진행 · `rings.ts` 퍼지는 고리 · 섬광 · `particles.ts` 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
+- `effects.ts` 연출의 상태와 진행 · `rings.ts` 퍼지는 고리 · 섬광 · `particles.ts` 튀는 잉크 방울과 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
 - 이벤트 → 연출: `effect-events.ts` 입구 · `loop-events.ts` 올가미 · 덧그리기 · 지운 탄 · `wrap-events.ts` 감싸기 · `attack-events.ts` 적의 공격
 - `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
@@ -109,7 +110,7 @@
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결
 - `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
-- `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 모눈을 한 장 구워 잇는다) · `paper-grain.ts` 종이 결
+- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 모눈을 한 장 구워 잇는다) · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림
 - `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
@@ -141,7 +142,7 @@
 
 - `main.ts` 시작점 · `index.html` 바탕 문서 · `ports.ts` render · audio · ui에 기대하는 모양 · `viewport.ts` 창 크기
 - `game.ts` 화면 전환과 버튼의 동작 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내
-- `keyboard.ts` 키 읽기 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기
+- `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 읽기와 목적지 · `steering.ts` 둘을 한 방향으로 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기
 - `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산
 - `archive.ts` 저장을 바꾸는 유일한 길(두 탭) · `saved-run.ts` 하던 판의 글 · `storage.ts` localStorage · `loose-json.ts` 믿을 수 없는 값 꺼내기
 

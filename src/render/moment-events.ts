@@ -9,13 +9,13 @@ type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
 function addPickup(fx: Effects, event: EventOf<'pickup'>, state: Readonly<GameState>): void {
   const { player } = state;
   if (event.kind === 'chest') {
-    burst(fx.particles, event, { count: 30, speed: 220, color: COLOR.mine, shape: 'spark' });
+    burst(fx.particles, event, { count: 30, speed: 220, color: COLOR.mine, shape: 'dash' });
     burst(fx.particles, event, { count: 20, speed: 160, color: COLOR.wood });
     fx.rings.push({ x: event.x, y: event.y, radius: 70, color: COLOR.mine, age: 0, total: 0.5 });
     return;
   }
   if (event.kind === 'star') {
-    burst(fx.particles, event, { count: 14, speed: 180, color: COLOR.xp, shape: 'spark' });
+    burst(fx.particles, event, { count: 14, speed: 180, color: COLOR.xp, shape: 'dash' });
     return;
   }
   // 올가미로 멀리서 먹은 경험치는 초록 가루로 알린다.

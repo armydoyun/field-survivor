@@ -1,4 +1,8 @@
-/* 전투 정보 */
+/* 전투 정보. 그 위를 눌러도 이동이고, 아이콘이 끌려 나오지 않는다. */
+.hud {
+  pointer-events: none;
+}
+
 .xp {
   position: absolute;
   inset: 0 0 auto;

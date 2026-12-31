@@ -88,7 +88,7 @@ export function splash(fx: LoopFx, particles: Particle[]): void {
       count: 2,
       speed: 210,
       color: fx.ink.main,
-      shape: 'spark',
+      shape: 'dash',
       size: 2.6,
     });
   }

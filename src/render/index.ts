@@ -1,7 +1,7 @@
 /** render의 입구. 무엇을 어떤 순서로 겹쳐 그리는지 정한다. */
 import { VIEW } from '../data/rules.ts';
 import type { Settings } from '../data/settings.ts';
-import type { GameEvent, GameState } from '../sim/types.ts';
+import type { GameEvent, GameState, Point } from '../sim/types.ts';
 import { drawBossArrows } from './boss-arrows.ts';
 import { drawDashFloor } from './dash-warning.ts';
 import { drawEchoHints } from './echo-hint.ts';
@@ -10,6 +10,7 @@ import { advanceEffects, createEffects } from './effects.ts';
 import type { Effects } from './effects.ts';
 import { drawEnemies } from './enemies.ts';
 import { drawLabels } from './float-text.ts';
+import { aimGoalMark, drawGoalMark } from './goal-mark.ts';
 import { drawDangerTop, drawHazardFloor } from './hazards.ts';
 import { drawLoopFloor, drawLoopTop } from './loop-effect.ts';
 import { drawResidue } from './loop-residue.ts';
@@ -38,6 +39,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawZoneFloor(scene);
   for (const loop of fx.loops) drawLoopFloor(scene, loop);
   drawEchoHints(scene);
+  drawGoalMark(scene, fx.goal);
   drawPickups(scene);
   drawTrail(scene);
   drawHazardFloor(scene);
@@ -102,7 +104,14 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     isBusy(): boolean {
       return fx.loops.some((loop) => loop.kills > 0);
     },
-    draw(state: Readonly<GameState>, alpha: number, settings: Settings): void {
+    /** goal: 짧게 눌러 정한 목적지(세계 좌표) */
+    draw(
+      state: Readonly<GameState>,
+      alpha: number,
+      settings: Settings,
+      goal: Readonly<Point> | null = null,
+    ): void {
+      aimGoalMark(fx.goal, goal);
       const camera = between(state.player, alpha);
       const ink = inkOf(settings.ink);
       const scene: Scene = { pen, sprites, state, settings, alpha, clock: fx.clock, ink, camera };

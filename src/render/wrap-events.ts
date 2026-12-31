@@ -37,7 +37,7 @@ function wipe(fx: Effects, event: WrapEvent, calm: boolean): void {
 /** 파쇄기에 종이가 걸려 불꽃이 튄다. */
 function jam(fx: Effects, event: WrapEvent, calm: boolean): void {
   const { x, y, radius } = event;
-  const sparks = { count: 30, speed: 420, color: COLOR.ink, shape: 'spark' } as const;
+  const sparks = { count: 30, speed: 420, color: COLOR.ink, shape: 'dash' } as const;
   burstCalm(fx.particles, event, sparks, calm);
   burstCalm(fx.particles, event, { count: 24, speed: 240, color: COLOR.steel, size: 5 }, calm);
   fx.rings.push({ x, y, radius: radius * 2.6, color: COLOR.mine, age: 0, total: 0.5 });

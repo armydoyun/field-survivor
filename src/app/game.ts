@@ -221,7 +221,7 @@ export class Game implements UiActions {
     }
     const still = this.screen === 'pause' || this.screen === 'settings';
     if (!still) deps.renderer.advance(dt);
-    deps.renderer.draw(run, this.session.alpha, this.settings);
+    deps.renderer.draw(run, this.session.alpha, this.settings, deps.pointer?.goal ?? null);
   }
 
   private show(name: ScreenName): void {
@@ -231,6 +231,8 @@ export class Game implements UiActions {
   }
 
   private present(): void {
+    // 돌아온 뒤에는 새로 눌러야 움직인다.
+    this.deps.pointer?.release();
     const { archive, notice } = this;
     const menu = this.screen === 'title' || this.screen === 'discard';
     const saved = menu ? savedView(archive.saved()) : null;

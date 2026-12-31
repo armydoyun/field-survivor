@@ -51,8 +51,8 @@ tools/     빌드 · 봇 자동 플레이 · 브라우저 점검
 
 ```ts
 export interface Input {
-  x: -1 | 0 | 1;
-  y: -1 | 0 | 1;
+  x: number; // 방향만 본다. 길이는 상관없고 0, 0이면 선다
+  y: number;
 }
 
 export type Status = 'running' | 'choosing' | 'dead' | 'won';

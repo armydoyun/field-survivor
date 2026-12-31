@@ -2,7 +2,7 @@
  * 통합 점검. 빌드한 한 파일을 브라우저에서 file://로 열고 처음부터 끝까지 돌린다.
  *   npm run full -- [스크린숏 폴더=test-results/full] [chromium|firefox|webkit]
  *
- * 첫 판(tools/full/first-run.mjs) → 완성형 16개(evolutions.mjs) → 덧칠한 판(coat-run.mjs).
+ * 첫 판(tools/full/first-run.mjs) → 마우스 이동(pointer.mjs) → 완성형 16개(evolutions.mjs) → 덧칠한 판(coat-run.mjs).
  * 브라우저의 시계를 빨리 돌려 15분을 1분 안에 본다. 끝까지 가는지를 보는 것이므로 판에서는 죽지 않게 한다.
  * 균형은 tools/sim-run.ts로 본다.
  */
@@ -14,6 +14,7 @@ import { coatRun } from './full/coat-run.mjs';
 import { createDriver } from './full/driver.mjs';
 import { evolutions } from './full/evolutions.mjs';
 import { firstRun } from './full/first-run.mjs';
+import { pointerMoves } from './full/pointer.mjs';
 
 const browsers = createRequire(import.meta.url)('playwright');
 const shots = resolve(process.argv[2] ?? 'test-results/full');
@@ -25,6 +26,7 @@ await driver.page.goto(`${pathToFileURL(resolve('deploy/index.html')).href}#debu
 await driver.frames(2);
 
 await firstRun(driver);
+await pointerMoves(driver);
 await evolutions(driver);
 await coatRun(driver);
 

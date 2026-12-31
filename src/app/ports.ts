@@ -1,7 +1,8 @@
 /** app이 render · audio · ui에 기대하는 모양. 시험은 이 모양의 가짜를 끼운다. */
 import type { Settings } from '../data/settings.ts';
-import type { GameEvent, GameState, Input } from '../sim/types.ts';
+import type { GameEvent, GameState, Input, Point } from '../sim/types.ts';
 import type { ScreenData, ScreenName } from '../ui/view.ts';
+import type { PointerControl } from './pointer.ts';
 import type { SaveStore } from './storage.ts';
 
 /** app이 render에 기대하는 것. 2B는 이 모양을 지키며 속을 바꾼다. */
@@ -16,7 +17,13 @@ export interface RenderPort {
   advance(dt: number): void;
   /** 가리면 안 되는 연출이 돌고 있는가. 선택 카드가 잠깐 기다린다. */
   isBusy(): boolean;
-  draw(state: Readonly<GameState>, alpha: number, settings: Settings): void;
+  /** goal: 짧게 눌러 정한 목적지(세계 좌표) */
+  draw(
+    state: Readonly<GameState>,
+    alpha: number,
+    settings: Settings,
+    goal: Readonly<Point> | null,
+  ): void;
 }
 
 /** app이 audio에 기대하는 것. 2B는 src/audio 안에서 이 모양을 지키며 속을 채운다. */
@@ -35,5 +42,7 @@ export interface GameDeps {
   /** 판에서 일어난 일 가운데 화면이 알릴 것(도장 상자) */
   notify?(events: readonly GameEvent[], state: Readonly<GameState>): void;
   readInput(): Input;
+  /** 마우스로 정한 이동. 화면이 바뀌거나 멈칫하면 버린다. */
+  pointer?: Pick<PointerControl, 'goal' | 'dropGoal' | 'release'>;
   store: SaveStore;
 }

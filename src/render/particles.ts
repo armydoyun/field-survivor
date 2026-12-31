@@ -1,4 +1,5 @@
-/** 흩어지는 가루. */
+/** 흩어지는 잉크 방울과 지우개 똥. */
+import type { Point } from '../sim/types.ts';
 import { isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { TURN } from './sketch.ts';
@@ -9,8 +10,17 @@ export const PARTICLE_LIMIT = 600;
 /** 투명도를 이만큼의 단계로 묶어 한 번에 칠한다. */
 const SHADES = 4;
 
-/** chip 종이 조각 · crumb 지우개 똥 · spark 튀는 획 */
-export type ParticleShape = 'chip' | 'crumb' | 'spark';
+/** 방울의 반지름(size의 배) */
+const DROP_RADIUS = 0.58;
+/** 튀는 획: 앞과 꼬리의 반지름, 가장 긴 반 길이(size의 배), 빠르기(px/초)를 길이로 바꾸는 값 */
+const DASH = { head: 0.5, tail: 0.36, longest: 1.7, pace: 90 } as const;
+/** 곡선 하나로 반원을 그을 때 조절점까지의 거리(반지름의 배) */
+const ROUND = 4 / 3;
+
+type Pair = readonly [number, number];
+
+/** drop 둥근 잉크 방울 · crumb 지우개 똥 · dash 끝이 둥근 짧은 획 */
+export type ParticleShape = 'drop' | 'crumb' | 'dash';
 
 export interface Particle {
   shape: ParticleShape;
@@ -39,7 +49,7 @@ function cap(list: Particle[]): void {
 
 /** 가루가 사방으로 흩어진다. 상한을 넘으면 오래된 것부터 버린다. */
 export function burst(list: Particle[], at: { x: number; y: number }, spec: BurstSpec): void {
-  const { count, speed, color, shape = 'chip', size = 3 } = spec;
+  const { count, speed, color, shape = 'drop', size = 3 } = spec;
   for (let index = 0; index < count; index += 1) {
     const angle = Math.random() * TURN;
     const pace = speed * (0.3 + Math.random() * 0.7);
@@ -83,27 +93,60 @@ export function advanceParticles(list: Particle[], dt: number): Particle[] {
   return list.filter((particle) => particle.life > 0);
 }
 
-function outline(pen: Pen, particle: Particle): void {
-  const { x, y, size, shape } = particle;
-  if (shape === 'crumb') {
-    // 말린 지우개 똥: 가늘고 길게 휜 조각
-    const [ux, uy] = [Math.cos(particle.spin) * size, Math.sin(particle.spin) * size];
-    pen.moveTo(x - ux * 1.7, y - uy * 1.7);
-    pen.quadraticCurveTo(x - uy * 1.9, y + ux * 1.9, x + ux * 1.7, y + uy * 1.7);
-    pen.quadraticCurveTo(x - uy * 0.3, y + ux * 0.3, x - ux * 1.7, y - uy * 1.7);
-    return;
-  }
-  // 획은 날아가는 방향으로 길게 눕는다.
-  const angle = shape === 'spark' ? Math.atan2(particle.vy, particle.vx) : particle.spin;
-  const long = shape === 'spark' ? size * 3 : size;
-  const [ax, ay] = [Math.cos(angle) * long, Math.sin(angle) * long];
-  const [bx, by] = [-Math.sin(angle) * size * 0.45, Math.cos(angle) * size * 0.45];
-  pen.moveTo(x + ax, y + ay);
-  pen.lineTo(x + bx, y + by);
-  pen.lineTo(x - ax, y - ay);
-  pen.lineTo(x - bx, y - by);
-  pen.closePath();
+/** 말린 지우개 똥: 가늘고 길게 휜 조각 */
+function crumbPath(pen: Pen, { x, y, size, spin }: Particle): void {
+  const [ux, uy] = [Math.cos(spin) * size, Math.sin(spin) * size];
+  pen.moveTo(x - ux * 1.7, y - uy * 1.7);
+  pen.quadraticCurveTo(x - uy * 1.9, y + ux * 1.9, x + ux * 1.7, y + uy * 1.7);
+  pen.quadraticCurveTo(x - uy * 0.3, y + ux * 0.3, x - ux * 1.7, y - uy * 1.7);
 }
+
+/**
+ * (x, y)에서 (ux, uy) 쪽으로 누운 둥근 획. 앞이 도톰하고 꼬리가 가늘다. half가 0이면 방울이다.
+ * 양 끝의 반원을 곡선 하나씩으로 그어, 많이 뿌려도 뾰족한 조각을 그리는 것만큼 싸다.
+ */
+function blobPath(pen: Pen, at: Point, [ux, uy]: Pair, half: number, [head, tail]: Pair): void {
+  const [hx, hy] = [at.x + ux * half, at.y + uy * half];
+  const [tx, ty] = [at.x - ux * half, at.y - uy * half];
+  const [hr, tr] = [head * ROUND, tail * ROUND];
+  pen.moveTo(tx + uy * tail, ty - ux * tail);
+  pen.lineTo(hx + uy * head, hy - ux * head);
+  pen.bezierCurveTo(
+    hx + uy * head + ux * hr,
+    hy - ux * head + uy * hr,
+    hx - uy * head + ux * hr,
+    hy + ux * head + uy * hr,
+    hx - uy * head,
+    hy + ux * head,
+  );
+  pen.lineTo(tx - uy * tail, ty + ux * tail);
+  pen.bezierCurveTo(
+    tx - uy * tail - ux * tr,
+    ty + ux * tail - uy * tr,
+    tx + uy * tail - ux * tr,
+    ty - ux * tail - uy * tr,
+    tx + uy * tail,
+    ty - ux * tail,
+  );
+}
+
+function dropPath(pen: Pen, particle: Particle): void {
+  const radius = particle.size * DROP_RADIUS;
+  blobPath(pen, particle, [1, 0], 0, [radius, radius]);
+}
+
+/** 날아가는 쪽으로 눕는다. 느려질수록 짧아져 방울이 된다. */
+function dashPath(pen: Pen, particle: Particle): void {
+  const { vx, vy, size } = particle;
+  const speed = Math.hypot(vx, vy);
+  const toward: Pair = speed > 0 ? [vx / speed, vy / speed] : [1, 0];
+  const stretch = Math.min(1, speed / DASH.pace / DASH.longest);
+  const [head, tail] = [DASH.head * size, (DASH.head - (DASH.head - DASH.tail) * stretch) * size];
+  const half = DASH.longest * stretch * size;
+  blobPath(pen, particle, toward, half, [head, tail]);
+}
+
+const PATHS = { drop: dropPath, crumb: crumbPath, dash: dashPath } as const;
 
 export function drawParticles(scene: Scene, list: readonly Particle[]): void {
   const { pen } = scene;
@@ -123,7 +166,7 @@ export function drawParticles(scene: Scene, list: readonly Particle[]): void {
     pen.globalAlpha = shade / SHADES;
     pen.fillStyle = color;
     pen.beginPath();
-    for (const particle of items) outline(pen, particle);
+    for (const particle of items) PATHS[particle.shape](pen, particle);
     pen.fill();
   }
   pen.globalAlpha = 1;

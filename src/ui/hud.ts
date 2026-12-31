@@ -16,7 +16,7 @@ const GUIDES: Partial<Record<GuideId, string>> = {
 };
 
 /** 처음 움직일 때까지 시간이 멈춰 있는 동안 */
-const READY = 'WASD · 방향키로 움직이면 시작합니다';
+const READY = 'WASD · 방향키로 움직이거나 갈 곳을 누르면 시작합니다';
 
 export interface Hud {
   root: HTMLElement;
