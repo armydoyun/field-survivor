@@ -1,3 +1,4 @@
+/** 먼지: 곧장 걸어온다. */
 import type { EnemyDef } from '../types.ts';
 import { advance, angleTo } from './steer.ts';
 

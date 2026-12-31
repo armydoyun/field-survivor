@@ -1,7 +1,9 @@
+/** 잉크 선과 올가미. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LOOP } from '../src/data/rules.ts';
-import { damageEnemy, spawnEnemy, addHazard } from '../src/sim/context.ts';
+import { damageEnemy } from '../src/sim/damage.ts';
+import { spawnEnemy, addHazard } from '../src/sim/entities.ts';
 import { addPickup } from '../src/sim/drops.ts';
 import { loopBossDamage } from '../src/sim/index.ts';
 import type { GameState, Input } from '../src/sim/types.ts';

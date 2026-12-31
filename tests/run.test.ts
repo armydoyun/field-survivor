@@ -1,12 +1,13 @@
+/** 판의 진행: 결정성 · 레벨업 · 끝. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { passiveData } from '../src/data/passives.ts';
 import { PLAYER } from '../src/data/rules.ts';
-import { spawnEnemy } from '../src/sim/context.ts';
+import { spawnEnemy } from '../src/sim/entities.ts';
 import { addPickup } from '../src/sim/drops.ts';
 import { choose, reroll, step } from '../src/sim/index.ts';
 import { nextRandom } from '../src/sim/rng.ts';
-import { xpToNext } from '../src/sim/state.ts';
+import { xpToNext } from '../src/sim/create-run.ts';
 import type { GameState, Input } from '../src/sim/types.ts';
 import { DOWN, RIGHT, STILL, emptyRun, hold, newRun, only } from './helpers.ts';
 

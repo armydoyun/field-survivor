@@ -1,4 +1,5 @@
-import { PLANE } from '../../data/arsenal.ts';
+/** 종이비행기: 적을 쫓아가 터진다. */
+import { PLANE } from '../../data/weapon-rules.ts';
 import { TICK } from '../../data/rules.ts';
 import type { Enemy, Shot, SimContext, WeaponDef } from '../types.ts';
 import { blast, emitFire, fan } from './common.ts';

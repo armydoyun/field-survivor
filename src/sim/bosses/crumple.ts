@@ -1,3 +1,4 @@
+/** 구겨진 뭉치: 돌진하고 조각을 뿌린다. */
 import { CRUMPLE } from '../../data/bosses.ts';
 import { TICK } from '../../data/rules.ts';
 import { advance, announce } from '../enemies/steer.ts';

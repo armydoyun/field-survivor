@@ -1,3 +1,4 @@
+/** 도구의 효과와 글. */
 import type { Modifiers, PassiveData, PassiveId } from './schema.ts';
 
 export const PASSIVES: readonly PassiveData[] = [

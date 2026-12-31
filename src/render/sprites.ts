@@ -1,3 +1,4 @@
+/** 미리 구운 그림 보관함. 같은 그림을 다시 그리지 않는다. */
 import { TURN } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 

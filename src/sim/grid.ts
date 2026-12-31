@@ -1,3 +1,4 @@
+/** 가까운 적을 빨리 찾는 공간 해시. */
 import { CROWD } from '../data/rules.ts';
 import type { Enemy } from './types.ts';
 

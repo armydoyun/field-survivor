@@ -1,3 +1,4 @@
+/** 내 범위의 그림: 형광펜 띠 · 컴퍼스 바늘 · 압정 · 폭발. */
 import type { Branch, Point, Zone } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import { between, isVisible } from './scene.ts';

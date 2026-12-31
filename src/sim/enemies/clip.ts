@@ -1,3 +1,4 @@
+/** 클립: 멈춰 겨눈 뒤 돌진한다. */
 import { CLIP } from '../../data/enemies.ts';
 import { TICK } from '../../data/rules.ts';
 import { distance } from '../geometry.ts';

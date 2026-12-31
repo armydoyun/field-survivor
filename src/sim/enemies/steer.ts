@@ -1,3 +1,4 @@
+/** 적과 보스가 함께 쓰는 방향 · 걷기 · 공격 알림. */
 import { TICK } from '../../data/rules.ts';
 import type { Enemy, FoeAttack, Point, SimContext } from '../types.ts';
 

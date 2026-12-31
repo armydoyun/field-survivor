@@ -1,4 +1,5 @@
-import { BAND } from '../../data/arsenal.ts';
+/** 고무줄: 튕기는 발사체. */
+import { BAND } from '../../data/weapon-rules.ts';
 import type { Enemy, Shot, SimContext, WeaponDef } from '../types.ts';
 import { emitFire, fan } from './common.ts';
 

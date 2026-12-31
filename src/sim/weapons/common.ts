@@ -1,5 +1,5 @@
 /** 여러 무기가 함께 쓰는 것. */
-import { BLAST_TIME } from '../../data/arsenal.ts';
+import { BLAST_TIME } from '../../data/weapon-rules.ts';
 import type { Enemy, Point, SimContext, WeaponId } from '../types.ts';
 
 /** 0, 1, -1, 2, -2 … 순서로 벌어지는 자리 */

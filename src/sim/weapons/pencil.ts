@@ -1,4 +1,5 @@
-import { PENCIL } from '../../data/arsenal.ts';
+/** 연필: 가까운 적에게 심을 쏜다. */
+import { PENCIL } from '../../data/weapon-rules.ts';
 import type { WeaponDef } from '../types.ts';
 import { emitFire, fan } from './common.ts';
 

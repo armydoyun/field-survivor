@@ -42,6 +42,7 @@ npm run check   # 타입 + lint + 형식 + 테스트 + 빌드
 
 ## 문서
 
+- [코드 지도](CLAUDE.md): 무엇을 고치려면 어느 파일
 - [게임 설계](docs/design/GAME.md)
 - [코드 구조와 계약](docs/design/ARCHITECTURE.md)
 - [작업 분할](docs/design/WORK-PLAN.md)

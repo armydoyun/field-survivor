@@ -1,3 +1,4 @@
+/** 거리 · 다각형 · 각도 계산. */
 import type { Point } from './types.ts';
 
 export function distance(a: Point, b: Point): number {

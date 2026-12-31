@@ -1,0 +1,61 @@
+/** 모든 id. 무기 · 도구 · 적 · 보스 · 도장 등을 더할 때 가장 먼저 고친다. */
+
+export type WeaponId =
+  'pencil' | 'ruler' | 'compass' | 'tack' | 'band' | 'stapler' | 'marker' | 'plane';
+
+export type PassiveId =
+  | 'lead'
+  | 'coffee'
+  | 'lens'
+  | 'shoes'
+  | 'magnet'
+  | 'bandage'
+  | 'inkwell'
+  | 'carbon'
+  // 올가미 도구: 풀 · 덧그리기 · 압지
+  | 'glue'
+  | 'echo'
+  | 'blotter';
+
+export type EnemyId = 'dust' | 'bug' | 'blot' | 'clip' | 'pin' | 'smudge';
+
+/** 구겨진 뭉치 · 쏟아진 잉크 · 파쇄기 */
+export type BossId = 'crumple' | 'spill' | 'shredder';
+
+/** 적 목록에는 보스도 함께 들어 있다. 무기가 둘을 구별하지 않고 노릴 수 있게 하기 위해서다. */
+export type FoeId = EnemyId | BossId;
+
+/** 서기 · 제도사 · 사서 */
+export type CharacterId = 'clerk' | 'drafter' | 'librarian';
+
+/** 튼튼한 종이 · 좋은 문구 · 가벼운 손 · 긴 팔 · 용돈 · 다시 쓰기 */
+export type MetaId = 'paper' | 'stationery' | 'hand' | 'arm' | 'allowance' | 'rewrite';
+
+export type Branch = 'A' | 'B';
+
+/** 보스를 감쌌을 때 통하는 것: 펴기(구겨진 뭉치) · 닦기(쏟아진 잉크) · 종이 걸림(파쇄기) */
+export type WrapId = 'unfold' | 'wipe' | 'jam';
+
+/** 적의 공격: 돌진 · 조각 뿌리기 · 웅덩이 · 소환 · 빨아들이기 · 칼날 띠 · 탄 한 발 */
+export type FoeAttack = 'dash' | 'scatter' | 'puddle' | 'summon' | 'suck' | 'blade' | 'shot';
+
+/** 도장(업적). 이름과 조건은 data/stamps.ts */
+export type StampId =
+  | 'firstLoop'
+  | 'bigLoop'
+  | 'hugeLoop'
+  | 'hundredLoops'
+  | 'evolved'
+  | 'fourEvolved'
+  | 'unfold'
+  | 'wipe'
+  | 'jam'
+  | 'untouched'
+  | 'won'
+  | 'thirdCoat';
+
+/** 선 색. 모습만 바뀐다. */
+export type InkId = 'blue' | 'violet' | 'teal' | 'brown';
+
+/** 처음 한 번만 보이는 안내: 고리 그리기 · 카드 고르기 · 도장 상자 */
+export type GuideId = 'loop' | 'choice' | 'chest';

@@ -1,5 +1,6 @@
 /** 저장 장치. 쓸 수 없어도 게임은 돌아가야 하므로 모든 접근을 감싼다. */
-import { parseProfile, VERSION } from './profile.ts';
+import { parseProfile } from './profile-parse.ts';
+import { VERSION } from './profile.ts';
 import type { Profile } from './profile.ts';
 
 /** 이전 게임의 키(field-survivor.v1)는 읽지도 지우지도 않는다. */

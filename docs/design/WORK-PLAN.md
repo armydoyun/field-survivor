@@ -20,16 +20,26 @@ U1 ~ U3은 균형을 맞추지 않는다. 수치는 UPDATE-1.md의 시작값을 
 | --- | --- | --- |
 | `src/sim/**` | 담당 | 건드리지 않는다 |
 | `src/data/**`의 수치와 규칙 | 담당 | |
-| `src/data/inks.ts` · `settings.ts` · `labels.ts` · 도장과 단계의 이름 · 글 | | 담당 |
+| `src/data/inks.ts` · `settings.ts` · `stat-labels.ts` · 도장과 단계의 이름 · 글 | | 담당 |
 | `src/ui/**` · `src/render/**` · `src/audio/**` · `src/app/**` | 건드리지 않는다 | 담당 |
 | `tools/sim/**` · `tools/sim-run.ts` | 담당 | |
 | `tools/look/**` · `tools/*.mjs` | | 담당 |
 | `tests/` | `bosses` · `combat` · `content` · `evolutions` · `loop` · `rules` · `run` · `weapons` · `helpers` | `audio` · `browser` · `cards` · `flow` · `game` · `profile` · `render` · `render-scene` · `resume` |
+| `CLAUDE.md`의 코드 지도 | 더하거나 옮긴 `sim` · `data` 파일 | 더하거나 옮긴 나머지 파일 |
 | `docs/design/GAME.md` | 2 · 5 · 6 · 7 · 9 · 10절 | 3 · 11 · 12절 |
 
-- `types.ts` · `foes.ts` · `events.ts` · `defs.ts` · `schema.ts`는 둘 다 **추가만** 한다. 서로에게 필요한 칸이면 보고에 적는다.
+- `src/sim/types/`와 `src/data/schema/`는 둘 다 **추가만** 한다. 서로에게 필요한 칸이면 보고에 적는다.
 - 상대 담당의 파일이 꼭 바뀌어야 하면 고치지 말고 보고한다.
 - 같은 파일이 겹치면 나중에 합치는 쪽이 푼다.
+
+## 구조
+
+UPDATE-1.md 8.0절의 원칙을 따른다. 손댈 곳을 먼저 정리해 **따로 커밋**하고(동작 변화 없음) 기능을 더한다.
+파일을 더하거나 옮기면 `CLAUDE.md`의 코드 지도를 같은 커밋에서 고친다(`tests/map.test.ts`가 확인한다).
+각자 처음에 나눌 곳:
+
+- U2: `sim/systems/lasso.ts`에 감싸기와 덧그리기를 모두 넣지 말고 `systems/`에 파일을 나눈다. 도장 판정도 따로 둔다.
+- U3: `render/hazards.ts` · `render/zones.ts`(200줄 이상)와 `render/effect-events.ts`는 새 연출을 더하기 전에 나눈다.
 
 ## U2 — 규칙
 
@@ -50,7 +60,7 @@ U1 ~ U3은 균형을 맞추지 않는다. 수치는 UPDATE-1.md의 시작값을 
 - 선 색: `settings.ink`를 render에 잇고 설정 화면에 줄을 더한다. 바꾸기(`adjust('ink', ±1)`)와 해금은 동작한다.
 - 첫 판 안내: `Profile.guides`에 본 것을 적는다. 바꿀 때는 `Archive.update()`를 쓴다.
 - 새 이벤트의 연출과 소리: `attack` · `erase` · `wrap` · `echo` · `stamp`. 상태 `wrap.open` · `held` · `echoes`.
-- `app/game.ts`는 줄 수 한도(300)에 거의 찼다. 화면을 더할 때는 파일을 나눈다.
+- 새 화면은 `src/ui/screens/`에 파일 하나로 더하고, 넘길 값은 `app/screen-data.ts`, 동작은 `app/game.ts`에 둔다.
 
 ## U4 — 통합 · 밸런스 · 성능
 

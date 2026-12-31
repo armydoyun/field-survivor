@@ -7,7 +7,7 @@
 import { CRUMPLE } from '../../src/data/bosses.ts';
 import { CLIP } from '../../src/data/enemies.ts';
 import { LOOP, PLAYER } from '../../src/data/rules.ts';
-import { findLoop, trimTrail } from '../../src/sim/loop.ts';
+import { findLoop, trimTrail } from '../../src/sim/loop-geometry.ts';
 import type { Enemy, GameState, Hazard, Input, Point } from '../../src/sim/types.ts';
 
 export interface Leg {

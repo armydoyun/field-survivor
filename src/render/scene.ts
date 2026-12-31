@@ -1,3 +1,4 @@
+/** 그리는 동안 들고 다니는 것(Scene)과 자리 계산. */
 import { VIEW } from '../data/rules.ts';
 import type { Settings } from '../data/settings.ts';
 import type { GameState, Point } from '../sim/types.ts';

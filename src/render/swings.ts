@@ -1,3 +1,4 @@
+/** 휘두르는 무기(자 · 줄자 · 삼각자)의 그림. */
 import type { Branch, WeaponId } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import type { Scene } from './scene.ts';

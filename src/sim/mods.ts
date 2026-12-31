@@ -1,9 +1,8 @@
+/** 캐릭터 · 영구 강화 · 도구의 효과를 더한 배율. */
 import { characterData } from '../data/characters.ts';
 import { META } from '../data/meta.ts';
 import { passiveBonus, passiveData } from '../data/passives.ts';
-import type { WeaponData } from '../data/schema.ts';
-import { EMPTY_STATS, weaponData } from '../data/weapons.ts';
-import type { Modifiers, PassiveSlot, RunConfig, WeaponSlot, WeaponStats } from './types.ts';
+import type { Modifiers, PassiveSlot, RunConfig } from './types.ts';
 
 function emptyMods(): Modifiers {
   return {
@@ -41,21 +40,4 @@ export function computeMods(config: RunConfig, passives: readonly PassiveSlot[])
   }
   for (const slot of passives) add(total, passiveBonus(passiveData(slot.id), slot.level), 1);
   return total;
-}
-
-/** 도구를 적용하기 전의 레벨별 수치 */
-export function levelStats(data: WeaponData, level: number): WeaponStats {
-  return Object.assign({ ...EMPTY_STATS }, ...data.levels.slice(0, level));
-}
-
-/** 도구와 영구 강화까지 적용한 최종 수치 */
-export function weaponStats(slot: WeaponSlot, mods: Modifiers): WeaponStats {
-  const data = weaponData(slot.id);
-  const stats = levelStats(data, slot.level);
-  if (slot.evolution) Object.assign(stats, data.evolutions?.[slot.evolution].stats);
-  stats.damage *= 1 + mods.damage;
-  stats.interval *= 1 + mods.interval;
-  for (const key of data.areaStats) stats[key] *= 1 + mods.area;
-  for (const key of data.countStats) stats[key] += mods.count;
-  return stats;
 }

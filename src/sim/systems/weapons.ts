@@ -1,5 +1,6 @@
+/** 무기의 틱: 재사용을 줄이고 무기 파일을 부른다. */
 import { TICK } from '../../data/rules.ts';
-import { weaponStats } from '../mods.ts';
+import { weaponStats } from '../weapon-stats.ts';
 import type { SimContext } from '../types.ts';
 import { weaponDef } from '../weapons/index.ts';
 

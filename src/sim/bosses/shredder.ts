@@ -1,3 +1,4 @@
+/** 파쇄기: 빨아들이고 칼날 띠를 깐다. */
 import { SHREDDER } from '../../data/bosses.ts';
 import { TICK } from '../../data/rules.ts';
 import type { Enemy, EnemyDef, SimContext } from '../types.ts';

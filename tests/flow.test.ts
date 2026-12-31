@@ -1,3 +1,4 @@
+/** 화면 전환 · 구매 · 설정이 이어지는 흐름. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../src/app/game.ts';

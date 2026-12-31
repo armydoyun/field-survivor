@@ -1,7 +1,8 @@
+/** 웨이브 표대로 일반 적을 내보낸다. */
 import { SPAWN, TICK, VIEW } from '../../data/rules.ts';
 import type { EnemyId, WaveData, WaveEntry } from '../../data/schema.ts';
 import { OPENING, WAVES } from '../../data/waves.ts';
-import { spawnEnemy } from '../context.ts';
+import { spawnEnemy } from '../entities.ts';
 import { nextRandom } from '../rng.ts';
 import type { Enemy, GameState, Point, SimContext } from '../types.ts';
 

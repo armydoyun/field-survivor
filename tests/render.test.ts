@@ -1,10 +1,12 @@
+/** 그리기가 오류 없이 돌고 연출이 끝나는가. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { VIEW } from '../src/data/rules.ts';
 import { DEFAULT_SETTINGS } from '../src/data/settings.ts';
-import { advanceEffects, consumeEvents, createEffects } from '../src/render/effects.ts';
+import { advanceEffects, createEffects } from '../src/render/effects.ts';
+import { consumeEvents } from '../src/render/effect-events.ts';
 import { createRenderer } from '../src/render/index.ts';
-import { edgePoint } from '../src/render/indicator.ts';
+import { edgePoint } from '../src/render/boss-arrows.ts';
 import { COLOR } from '../src/render/palette.ts';
 import { PARTICLE_LIMIT } from '../src/render/particles.ts';
 import { bossSheetState, eventsFor, everyWeapon } from './render-scene.ts';

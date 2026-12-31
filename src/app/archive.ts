@@ -7,8 +7,9 @@
  * - 판을 이어받은 탭이 주인이 된다. 먼저 하던 탭은 다음 저장 때 알아채고 판을 놓는다.
  */
 import type { GameState } from '../sim/types.ts';
-import { recordRun } from './profile.ts';
-import type { Payout, Profile, RunSummary } from './profile.ts';
+import { recordRun } from './payout.ts';
+import type { Payout, RunSummary } from './payout.ts';
+import type { Profile } from './profile.ts';
 import { decodeRun, encodeRun, summarize } from './saved-run.ts';
 import type { SavedRun } from './saved-run.ts';
 import type { SaveStore } from './storage.ts';

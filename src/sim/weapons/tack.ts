@@ -1,4 +1,5 @@
-import { TACK } from '../../data/arsenal.ts';
+/** 압정: 바닥에 놓고 밟으면 터진다. */
+import { TACK } from '../../data/weapon-rules.ts';
 import { TICK } from '../../data/rules.ts';
 import type { SimContext, WeaponDef, WeaponStats, Zone } from '../types.ts';
 import { blast, drawTo } from './common.ts';

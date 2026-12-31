@@ -1,3 +1,4 @@
+/** app이 render · audio · ui에 기대하는 모양. 시험은 이 모양의 가짜를 끼운다. */
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState, Input } from '../sim/types.ts';
 import type { ScreenData, ScreenName } from '../ui/view.ts';

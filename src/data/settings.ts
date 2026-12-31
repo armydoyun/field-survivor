@@ -1,3 +1,4 @@
+/** 설정의 칸과 초기값. */
 import type { InkId } from './schema.ts';
 
 /** 설정. 2C가 화면과 저장을 만들고 render · audio가 읽는다. */

@@ -1,3 +1,4 @@
+/** 보스의 체력 · 골드와 패턴 수치, 감싸기 수치. */
 import type { BossData, BossId } from './schema.ts';
 
 /** 이름 · 체력 · 골드는 GAME.md 9 · 10절. 보스의 체력과 피해에는 시간 배율이 없다. */

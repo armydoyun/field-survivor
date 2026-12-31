@@ -1,3 +1,4 @@
+/** 적의 위험을 빨갛게 그린다: 탄 · 예고 · 웅덩이 · 칼날 띠 · 돌진 선. */
 import type { Enemy, Hazard, Point } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
 import { between, isVisible } from './scene.ts';

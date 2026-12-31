@@ -1,3 +1,4 @@
+/** 소리 하나하나의 모양(파형 · 길이 · 겹침 규칙). */
 import { noise, tone } from './synth.ts';
 import type { Kit } from './synth.ts';
 import type { VoiceRule } from './voices.ts';

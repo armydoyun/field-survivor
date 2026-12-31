@@ -1,5 +1,6 @@
+/** 적의 위험의 틱과 플레이어 피격 · 패배. */
 import { PLAYER, TICK } from '../../data/rules.ts';
-import { announceHazard } from '../context.ts';
+import { announceHazard } from '../entities.ts';
 import { closestOnSegment, distance } from '../geometry.ts';
 import type { GameState, Hazard, Player } from '../types.ts';
 

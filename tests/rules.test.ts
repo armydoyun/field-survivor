@@ -1,13 +1,14 @@
+/** 의존 방향과 한 틱의 시간. */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { spawnEnemy } from '../src/sim/context.ts';
+import { spawnEnemy } from '../src/sim/entities.ts';
 import { step } from '../src/sim/index.ts';
 import { computeMods } from '../src/sim/mods.ts';
-import { newWeapon } from '../src/sim/state.ts';
+import { newWeapon } from '../src/sim/create-run.ts';
 import { emptyRun } from './helpers.ts';
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src');

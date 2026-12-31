@@ -1,3 +1,4 @@
+/** 영구 강화의 효과와 가격. */
 import type { MetaData } from './schema.ts';
 
 /** 올릴 때마다 드는 골드(GAME.md 10절). 최대 레벨이 낮은 항목은 앞에서부터 쓴다. */

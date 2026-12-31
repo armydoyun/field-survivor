@@ -1,3 +1,4 @@
+/** 쏟아진 잉크: 웅덩이를 깔고 방울을 부른다. */
 import { SPILL } from '../../data/bosses.ts';
 import { TICK } from '../../data/rules.ts';
 import type { Enemy, EnemyDef, SimContext } from '../types.ts';

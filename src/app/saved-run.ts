@@ -5,8 +5,8 @@ import { RULES_VERSION } from '../data/rules.ts';
 import { STAMPS } from '../data/stamps.ts';
 import { createRun, earnedGold } from '../sim/index.ts';
 import type { GameState } from '../sim/types.ts';
-import { amount, object } from './loose.ts';
-import type { RunSummary } from './profile.ts';
+import { amount, object } from './loose-json.ts';
+import type { RunSummary } from './payout.ts';
 
 export interface SavedRun {
   /** 판마다 하나. 골드를 이미 준 판인지 가린다. */

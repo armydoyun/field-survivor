@@ -1,3 +1,4 @@
+/** 잉크 방울: 지워지면 갈라진다. */
 import { BLOT, ELITE, enemyData } from '../../data/enemies.ts';
 import type { EnemyDef } from '../types.ts';
 import { advance, angleTo } from './steer.ts';

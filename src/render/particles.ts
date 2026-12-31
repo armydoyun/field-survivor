@@ -1,3 +1,4 @@
+/** 흩어지는 가루. */
 import { isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { TURN } from './sketch.ts';

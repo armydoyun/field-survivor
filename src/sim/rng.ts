@@ -1,3 +1,5 @@
+/** 시드 난수. */
+
 /* eslint-disable @typescript-eslint/no-magic-numbers -- mulberry32의 정해진 상수들 */
 
 /** 시드 난수(mulberry32). 상태는 GameState.rng 하나뿐이다. 0 이상 1 미만을 돌려준다. */

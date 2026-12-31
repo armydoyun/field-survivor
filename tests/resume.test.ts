@@ -1,3 +1,4 @@
+/** 하던 판의 저장 · 이어하기 · 두 탭. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { decodeRun, encodeRun } from '../src/app/saved-run.ts';
@@ -7,7 +8,7 @@ import { TICK } from '../src/data/rules.ts';
 import { EVENTS } from '../src/data/waves.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
 import { choose, step } from '../src/sim/index.ts';
-import { newWeapon } from '../src/sim/state.ts';
+import { newWeapon } from '../src/sim/create-run.ts';
 import type { Branch, GameState, Input, WeaponId } from '../src/sim/types.ts';
 import { memoryStorage, openTab } from './browser.ts';
 import { newRun } from './helpers.ts';

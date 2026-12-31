@@ -5,7 +5,7 @@
 import { TICK } from '../../src/data/rules.ts';
 import { EVENTS } from '../../src/data/waves.ts';
 import { createRun, step } from '../../src/sim/index.ts';
-import { newWeapon } from '../../src/sim/state.ts';
+import { newWeapon } from '../../src/sim/create-run.ts';
 import type { Branch, WeaponId } from '../../src/sim/types.ts';
 import { createBot } from './bot.ts';
 

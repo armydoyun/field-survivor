@@ -1,4 +1,5 @@
-import { MARKER } from '../../data/arsenal.ts';
+/** 형광펜: 바닥에 띠를 칠한다. */
+import { MARKER } from '../../data/weapon-rules.ts';
 import { TICK } from '../../data/rules.ts';
 import { angleBetween, closestOnSegment, distance } from '../geometry.ts';
 import type {

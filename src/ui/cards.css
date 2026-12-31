@@ -1,0 +1,71 @@
+/* 선택 카드 */
+.cards {
+  display: flex;
+  gap: 20px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 290px;
+  min-height: 220px;
+  padding: 24px 22px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--bright);
+  text-align: left;
+}
+
+.card:hover {
+  border-color: var(--mine);
+  transform: translateY(-4px);
+}
+
+.card .key {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  line-height: 27px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.card .badge {
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.card strong {
+  font-size: 26px;
+}
+
+.card .change {
+  font-weight: 700;
+  color: var(--mine);
+}
+
+.card .text {
+  color: var(--soft);
+}
+
+.card.locked {
+  border-style: dashed;
+  background: none;
+  color: var(--soft);
+  cursor: default;
+}
+
+.card.locked:hover {
+  border-color: var(--ink);
+  transform: none;
+}
+
+.card.locked .change {
+  color: var(--soft);
+}

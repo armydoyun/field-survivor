@@ -1,3 +1,4 @@
+/** 상태의 발사체를 shot-art.ts의 그림으로 찍는다. */
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { shotLook } from './shot-art.ts';

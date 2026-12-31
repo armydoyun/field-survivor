@@ -1,3 +1,4 @@
+/** 내 발사체와 내 범위의 틱. */
 import { TICK } from '../../data/rules.ts';
 import type { Shot, SimContext } from '../types.ts';
 import { weaponDef } from '../weapons/index.ts';

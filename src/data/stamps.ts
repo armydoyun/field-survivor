@@ -1,3 +1,4 @@
+/** 도장의 이름 · 조건 · 골드. */
 import type { StampData, StampId } from './schema.ts';
 
 /** 도장 하나를 처음 찍은 판이 끝날 때 받는 골드 */

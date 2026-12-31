@@ -1,3 +1,4 @@
+/** 무기의 레벨별 · 완성형 수치와 글. */
 import type { WeaponData, WeaponId, WeaponStats } from './schema.ts';
 
 export const EMPTY_STATS: Readonly<WeaponStats> = {

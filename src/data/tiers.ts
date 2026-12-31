@@ -1,3 +1,4 @@
+/** 덧칠 단계마다 더해지는 조건. */
 import type { TierData, TierRules } from './schema.ts';
 
 /** 단계마다 더 받는 골드 */

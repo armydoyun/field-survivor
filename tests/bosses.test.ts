@@ -1,7 +1,9 @@
+/** 보스의 패턴과 승리. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BOSSES, CRUMPLE, SHREDDER, SPILL } from '../src/data/bosses.ts';
-import { addHazard, damageEnemy, spawnEnemy } from '../src/sim/context.ts';
+import { addHazard, spawnEnemy } from '../src/sim/entities.ts';
+import { damageEnemy } from '../src/sim/damage.ts';
 import { BOSS_DEFS } from '../src/sim/bosses/index.ts';
 import { loopBossDamage } from '../src/sim/index.ts';
 import type { BossId, Enemy, FoeId, GameState } from '../src/sim/types.ts';

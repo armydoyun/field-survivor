@@ -1,15 +1,10 @@
+/** 기록의 읽기 · 구매 · 해금 · 정산. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  allowedTier,
-  buy,
-  defaultProfile,
-  isUnlocked,
-  maxTier,
-  priceOf,
-  recordRun,
-  unlockedInks,
-} from '../src/app/profile.ts';
+import { allowedTier, isUnlocked, maxTier, unlockedInks } from '../src/app/unlocks.ts';
+import { buy, priceOf } from '../src/app/shop.ts';
+import { defaultProfile } from '../src/app/profile.ts';
+import { recordRun } from '../src/app/payout.ts';
 import { openStore, SAVE_KEY } from '../src/app/storage.ts';
 import type { StorageLike } from '../src/app/storage.ts';
 import { META } from '../src/data/meta.ts';
@@ -17,7 +12,7 @@ import { INKS } from '../src/data/inks.ts';
 import type { CharacterData } from '../src/data/schema.ts';
 import { STAMP_GOLD, STAMPS } from '../src/data/stamps.ts';
 import { TIERS, tierRules } from '../src/data/tiers.ts';
-import type { RunSummary } from '../src/app/profile.ts';
+import type { RunSummary } from '../src/app/payout.ts';
 import { createRun } from '../src/sim/index.ts';
 
 function memory(initial: Record<string, string> = {}) {

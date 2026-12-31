@@ -1,0 +1,118 @@
+# 여백 (MARGIN)
+
+종이 위에서 버티는 PC 키보드 게임. TypeScript + Canvas 2D + DOM, 런타임 의존성 없음, `deploy/index.html` 한 파일로 빌드한다.
+규칙과 수치는 `docs/design/GAME.md`, 폴더 사이의 계약은 `docs/design/ARCHITECTURE.md`, 1.1 설계는 `docs/design/UPDATE-1.md`.
+
+## 구조 원칙
+
+**처음 보는 사람이나 AI도 어느 기능이 어느 파일에 있는지 바로 찾고, 한 곳만 고치면 되어야 한다.**
+
+- 파일 하나에 책임 하나. 이름으로 내용을 알 수 있게 하고 맨 위에 한 줄 설명을 단다. 300줄 전이라도 고치는 이유가 둘이면 나눈다.
+- 기능을 더하기 전에 손댈 곳을 먼저 정리한다. 정리는 동작을 바꾸지 않고 따로 커밋한다
+  (시험은 import 경로 말고 그대로, 같은 시드의 `npm run sim` 결과가 똑같아야 한다).
+- 파일을 더하거나 옮기면 아래 지도를 고친다. `tests/map.test.ts`가 빠진 파일과 없는 경로를 잡는다.
+
+## 명령
+
+- `npm run check` — 타입 + lint + 형식 + 시험 + 빌드. 커밋 전에 돌린다. CI도 이것이다.
+- `npm test` — 시험만. 하나만: `node --experimental-strip-types --test tests/loop.test.ts`
+- `npm run full` — 빌드한 파일로 한 판 전체를 Chromium에서 점검(Playwright 필요).
+- `npm run sim -- 4 15` — 봇 자동 플레이. 균형을 보거나 동작이 그대로인지 비교할 때. 나머지는 `README.md`.
+
+## 지킬 것
+
+- 의존 방향: `data ← sim ← (render, ui, audio) ← app`. render · ui · audio는 서로 모른다. eslint와 시험이 막는다.
+- 상태를 바꾸는 길은 `step` · `choose` · `reroll`뿐이다. 화면과 소리는 `GameState`와 `state.events`를 읽기만 한다.
+- `sim`: `Math.random` · `Date.now` 금지(난수는 `state.rng`), 숫자는 `data/`에. `GameState`에는 JSON으로 옮길 수 있는 값만.
+- 저장 `margin.v1`은 1.0의 것도 읽어야 한다. 새 칸은 더하기만 한다. 배포된 뒤 규칙이 바뀌면 `RULES_VERSION`을 올린다.
+- 지워지는 타입 문법만(`enum` · 생성자 매개변수 속성 금지), 상대 import에 `.ts`. 식별자는 영어, 주석과 화면 글은 한국어.
+
+## 무엇을 고치려면
+
+- 무기 · 적 · 보스 · 도구의 **수치**: `src/data/`의 `weapons.ts` · `enemies.ts` · `bosses.ts` · `passives.ts`. 공통 규칙 수치는 `rules.ts`
+- **무기 추가**: `src/data/schema/ids.ts` → `src/data/weapons.ts` → `src/sim/weapons/` 파일 + `src/sim/weapons/index.ts` → 그림 `src/render/shot-art.ts`(발사체) · `src/render/zones.ts`(범위) · `src/render/swings.ts`(휘두르기) → 소리 `src/audio/cues.ts`
+- **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/waves.ts` → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
+- **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`, 선 `src/sim/systems/trail.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`
+- **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts`, 예고 그림 `src/render/hazards.ts`
+- **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts` → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
+- **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
+- **화면 하나**: `src/ui/screens/`의 그 이름. 화면에 넘길 값은 `src/ui/view.ts` + `src/app/screen-data.ts`, 버튼의 동작은 `src/app/game.ts`
+- **키**: 메뉴와 단축키 `src/app/shortcuts.ts`, 이동 `src/app/keyboard.ts`
+- **설정 한 칸**: `src/data/settings.ts` → 읽기 `src/app/profile-parse.ts` → 바꾸기 `src/app/adjust-setting.ts` → `src/ui/screens/settings.ts`
+- **저장되는 기록의 새 칸**: `src/app/profile.ts` → `src/app/profile-parse.ts`. 정산 `src/app/payout.ts`, 이어하기 `src/app/saved-run.ts` · `src/app/archive.ts`
+
+## 코드 지도
+
+제목이 폴더이고 그 아래 이름은 그 폴더 기준이다.
+
+### `src/data/` — 수치와 글. 로직 없음
+
+- `schema.ts` 표 모양의 입구(다른 곳은 이것만 import) · `schema/ids.ts` 모든 id · `schema/weapons.ts` · `schema/growth.ts` 배율 · 도구 · 캐릭터 · 강화 · `schema/foes.ts` · `schema/waves.ts` · `schema/tiers.ts` · `schema/stamps.ts`
+- `weapons.ts` 무기의 레벨별 · 완성형 수치 · `weapon-rules.ts` 카드에 안 보이는 무기 상수
+- `enemies.ts` · `bosses.ts`(감싸기 수치 포함) · `waves.ts` 언제 무엇이 나오는가
+- `passives.ts` 도구 · `characters.ts` · `meta.ts` 영구 강화 · `tiers.ts` 덧칠 · `stamps.ts` 도장 · `inks.ts` 선 색
+- `rules.ts` 플레이어 · 올가미 · 레벨업 · 등장 · 골드의 공통 수치, `RULES_VERSION`
+- `settings.ts` 설정의 칸과 초기값 · `stat-labels.ts` 수치의 화면 이름과 단위
+
+### `src/sim/` — 순수한 규칙. 화면 · 소리 · 저장을 모른다
+
+- `index.ts` 바깥이 부르는 함수 전부 · `create-run.ts` 새 판 · `step.ts` 한 틱의 순서
+- `types.ts` 계약의 입구 · `types/run.ts` `GameState`와 통계 · `types/player.ts` · `types/body.ts` · `types/foes.ts` 적 · `types/attacks.ts` 발사체 · 위험 · 범위 · `types/growth.ts` 칸과 선택지 · `types/events.ts` · `types/defs.ts` 무기 · 적을 만드는 모양
+- `context.ts` 무기와 적이 받는 도구 · `entities.ts` 적 · 발사체 · 범위 · 위험 만들기 · `drops.ts` 주울 것 떨어뜨리기 · `damage.ts` 피해 주기
+- `mods.ts` 배율 합계 · `weapon-stats.ts` 무기의 최종 수치 · `scaling.ts` 시간에 따른 적의 강해짐 · `gold.ts` 판에서 번 골드
+- `geometry.ts` 거리 · 다각형 · `loop-geometry.ts` 선 자르기와 고리 찾기 · `grid.ts` 가까운 적 찾기 · `rng.ts` 시드 난수
+
+### `src/sim/systems/` — 틱의 한 단계씩
+
+- `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간
+- `spawn.ts` 웨이브의 일반 적 · `director.ts` 정예 · 포위 · 보스 등장 · `enemies.ts` 적의 틱
+- `weapons.ts` 무기의 틱 · `projectiles.ts` 내 발사체와 범위 · `hazards.ts` 피격과 패배 · `deaths.ts` 처치 · 승리
+- `pickups.ts` 먹기 · `progression.ts` 레벨업과 고르기 · `choices.ts` 선택지 뽑기 · `chest.ts` 도장 상자
+
+### `src/sim/weapons/` · 무기 하나에 파일 하나
+
+- `index.ts` 목록 · `common.ts` 폭발 · 부채꼴 · 끌어당기기
+- `pencil.ts` 연필 · `ruler.ts` 자 · `compass.ts` 컴퍼스 · `tack.ts` 압정 · `band.ts` 고무줄 · `stapler.ts` 스테이플러 · `marker.ts` 형광펜 · `plane.ts` 종이비행기
+
+### `src/sim/enemies/` · 적 하나에 파일 하나
+
+- `index.ts` 목록(보스 포함) · `steer.ts` 방향 · 걷기 · 공격 알림
+- `dust.ts` 먼지 · `bug.ts` 책벌레 · `blot.ts` 잉크 방울 · `clip.ts` 클립 · `pin.ts` 압정병 · `smudge.ts` 얼룩
+
+### `src/sim/bosses/` · 보스 하나에 파일 하나
+
+- `index.ts` 목록 · `chase.ts` 걷기 · `crumple.ts` 구겨진 뭉치 · `spill.ts` 쏟아진 잉크 · `shredder.ts` 파쇄기
+
+### `src/render/` — 상태를 읽어 캔버스에 그린다
+
+- `index.ts` 입구와 겹치는 순서 · `scene.ts` 함께 들고 다니는 것 · `palette.ts` 색
+- `effects.ts` 연출의 상태와 진행 · `effect-events.ts` 이벤트 → 연출 · `particles.ts` 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
+- `loop-effect.ts` 올가미가 닫힌 연출 · `eraser.ts` 그 지우개 · `trail.ts` 잉크 선
+- `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표 · `hazards.ts` 적의 위험
+- `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `zones.ts` 내 범위 · `pickups.ts` 주울 것 · `paper.ts` 바탕
+- `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관
+
+### `src/ui/` — DOM 화면
+
+- `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `cards.ts` 선택지를 글로
+- `hud.ts` 판 도중의 정보 · `boss-bars.ts` 보스 체력 띠 · `toast.ts` 알림
+- `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 캐릭터 · `screens/upgrade.ts` 영구 강화 · `screens/settings.ts`
+- `screens/choice.ts` 레벨업 · `screens/pause.ts` · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구
+- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조
+
+### `src/audio/` — 이벤트를 소리로
+
+- `index.ts` 입구와 음량 · `cues.ts` 이벤트 → 소리 · `sounds.ts` 소리의 모양 · `synth.ts` 파형 도구 · `voices.ts` 겹침 제한
+
+### `src/app/` — 모두 잇는 곳
+
+- `main.ts` 시작점 · `index.html` 바탕 문서 · `ports.ts` render · audio · ui에 기대하는 모양 · `viewport.ts` 창 크기
+- `game.ts` 화면 전환과 버튼의 동작 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글
+- `keyboard.ts` 키 읽기 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기
+- `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산
+- `archive.ts` 저장을 바꾸는 유일한 길(두 탭) · `saved-run.ts` 하던 판의 글 · `storage.ts` localStorage · `loose-json.ts` 믿을 수 없는 값 꺼내기
+
+## 시험과 도구
+
+- `tests/`: 파일 이름이 다루는 영역이다. 규칙을 확인하고 수치는 `data/`에서 읽는다(스냅숏 금지). 함께 쓰는 것은 `tests/helpers.ts`(규칙) · `tests/browser.ts`(app) · `tests/canvas.ts`(그림).
+- `tools/`: 빌드 `tools/build.mjs`, 봇 `tools/sim-run.ts` + `tools/sim/`, 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs`.

@@ -1,3 +1,4 @@
+/** 레벨업 카드의 글. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PASSIVES, passiveData } from '../src/data/passives.ts';

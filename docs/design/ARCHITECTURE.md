@@ -13,25 +13,22 @@
 
 ## 2. 폴더
 
+파일마다 무엇이 있는지는 루트의 [CLAUDE.md](../../CLAUDE.md)에 있는 코드 지도를 본다. 여기에는 폴더의 책임만 적는다.
+
 ```
 src/
-  sim/          순수 게임 규칙. DOM · Canvas · 소리 · 저장을 모른다
-    types.ts    계약(아래 4절). defs.ts · events.ts · foes.ts를 다시 내보낸다
-    state.ts    createRun
-    step.ts     한 틱: 시스템을 정해진 순서로 부른다
-    rng.ts      시드 난수
-    grid.ts     공간 해시
-    systems/    movement · trail · spawn · enemies · bosses · projectiles · pickups · progression
-    weapons/    무기 하나에 파일 하나 + index.ts
-  data/         수치와 글. 로직 없음: weapons · passives · enemies · waves · characters · meta
-                · tiers(덧칠) · stamps(도장) · inks(선 색)
-  render/       상태를 읽어 그린다. 상태를 바꾸지 않는다
-  ui/           DOM 화면(제목, 레벨업, 일시정지, 결과, 강화, 설정)
-  audio/        이벤트를 읽어 소리를 낸다
-  app/          main · game · input · disguise(F9) · 저장(profile · saved-run · archive · storage)
-tests/          sim · data · storage 규칙 테스트
-tools/          build.mjs · sim-run.ts(봇 자동 플레이)
+  data/    수치와 글. 로직 없음. 표의 모양은 schema.ts(입구)와 schema/
+  sim/     순수 게임 규칙. DOM · Canvas · 소리 · 저장을 모른다. 계약은 types.ts(입구)와 types/
+           systems/ 틱의 한 단계씩 · weapons/ enemies/ bosses/ 하나에 파일 하나
+  render/  상태를 읽어 그린다. 상태를 바꾸지 않는다
+  ui/      DOM 화면. screens/에 화면 하나씩
+  audio/   이벤트를 읽어 소리를 낸다
+  app/     모두 잇는다: 화면 전환 · 판 진행 · 입력 · 저장
+tests/     규칙 · 저장 · 화면 흐름의 시험
+tools/     빌드 · 봇 자동 플레이 · 브라우저 점검
 ```
+
+`sim/types.ts`와 `data/schema.ts`는 다시 내보내기만 한다. 쓰는 쪽은 이 둘만 import하고, 고칠 때는 폴더 안의 파일을 연다.
 
 ## 3. 규칙
 
@@ -49,7 +46,7 @@ tools/          build.mjs · sim-run.ts(봇 자동 플레이)
 
 ## 4. 계약
 
-아래는 1.0의 뼈대다. **지금의 정확한 모양은 `src/sim/types.ts`이고, 1.1에서 더한 것은 8절에 있다.**
+아래는 1.0의 뼈대다. **지금의 정확한 모양은 `src/sim/types/`에 있고, 1.1에서 더한 것은 8절에 있다.**
 변경은 **추가만** 하고, 바꾸거나 지워야 하면 보고에 적는다.
 
 ```ts

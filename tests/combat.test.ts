@@ -1,3 +1,4 @@
+/** 피해 · 발사체 · 범위 · 피격. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CLIP, ENEMIES, enemyData } from '../src/data/enemies.ts';
@@ -5,12 +6,13 @@ import { PASSIVES, passiveData } from '../src/data/passives.ts';
 import { LOOP, SCALING } from '../src/data/rules.ts';
 import { OPENING, WAVES } from '../src/data/waves.ts';
 import { WEAPONS, weaponData } from '../src/data/weapons.ts';
-import { addHazard, createContext, spawnEnemy } from '../src/sim/context.ts';
+import { addHazard, spawnEnemy } from '../src/sim/entities.ts';
+import { createContext } from '../src/sim/context.ts';
 import { ENEMY_DEFS } from '../src/sim/enemies/index.ts';
 import { buildGrid } from '../src/sim/grid.ts';
 import { levelStats, weaponStats } from '../src/sim/index.ts';
 import { computeMods } from '../src/sim/mods.ts';
-import { newWeapon } from '../src/sim/state.ts';
+import { newWeapon } from '../src/sim/create-run.ts';
 import { currentWave } from '../src/sim/systems/spawn.ts';
 import type { Enemy, GameState, WeaponId } from '../src/sim/types.ts';
 import { WEAPON_DEFS } from '../src/sim/weapons/index.ts';

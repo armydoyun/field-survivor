@@ -1,5 +1,6 @@
-import { MODIFIER_LABELS, STAT_LABELS } from '../data/labels.ts';
-import type { Label } from '../data/labels.ts';
+/** 선택지를 글로: 이름 · 바뀌는 수치 · 단위. */
+import { MODIFIER_LABELS, STAT_LABELS } from '../data/stat-labels.ts';
+import type { Label } from '../data/stat-labels.ts';
 import { passiveBonus, passiveData } from '../data/passives.ts';
 import type { ModifierId, StatId } from '../data/schema.ts';
 import { weaponData } from '../data/weapons.ts';

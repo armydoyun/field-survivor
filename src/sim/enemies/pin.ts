@@ -1,3 +1,4 @@
+/** 압정병: 거리를 두고 탄을 쏜다. */
 import { PIN, enemyData } from '../../data/enemies.ts';
 import { TICK } from '../../data/rules.ts';
 import { distance } from '../geometry.ts';
