@@ -2,15 +2,17 @@
 import { CHARACTERS } from '../data/characters.ts';
 import type { Settings } from '../data/settings.ts';
 import { choose, reroll } from '../sim/index.ts';
+import type { GuideId } from '../data/schema.ts';
 import type { CharacterId, GameState, MetaId } from '../sim/types.ts';
 import type { ScreenName, SettingKey, UiActions } from '../ui/view.ts';
 import { adjustSetting } from './adjust-setting.ts';
 import { Archive } from './archive.ts';
+import { fieldGuide, markGuides } from './guides.ts';
 import { newRun } from './new-run.ts';
 import type { GameDeps } from './ports.ts';
 import { RunSession } from './run-session.ts';
 import { buy } from './shop.ts';
-import { isUnlocked } from './unlocks.ts';
+import { allowedTier, isUnlocked } from './unlocks.ts';
 import type { Profile } from './profile.ts';
 import { MAX_FRAME } from './ticker.ts';
 import { NOTICES, savedView, screenData } from './screen-data.ts';
@@ -52,6 +54,11 @@ export class Game implements UiActions {
   /** 새 판에서 처음 움직이기를 기다리는 중 */
   get waiting(): boolean {
     return this.session.waiting;
+  }
+
+  /** 전투 화면에 지금 띄울 첫 판 안내 */
+  get guide(): GuideId | null {
+    return this.run ? fieldGuide(this.profile, this.run) : null;
   }
 
   toggleSound(): void {
@@ -103,6 +110,23 @@ export class Game implements UiActions {
     this.show('upgrade');
   }
 
+  openStamps(): void {
+    this.session.close();
+    this.show('stamps');
+  }
+
+  /** 캐릭터마다 열린 단계가 달라, 보이는 단계에서 한 칸 움직인 것을 기억한다. */
+  pickTier(character: CharacterId, direction: -1 | 1): void {
+    if (this.screen !== 'select') return;
+    this.archive.update((profile) => {
+      const shown = allowedTier(profile, character, profile.tier);
+      const next = allowedTier(profile, character, shown + direction);
+      // 끝에서 더 누른 것은 다른 캐릭터의 단계를 낮추지 않는다.
+      if (next !== shown) profile.tier = next;
+    });
+    this.show('select');
+  }
+
   openSettings(): void {
     this.returnTo = this.screen === 'pause' ? 'pause' : 'title';
     this.show('settings');
@@ -146,6 +170,7 @@ export class Game implements UiActions {
   choose(index: number): void {
     if (!this.run || this.screen !== 'choice' || !this.run.choices?.[index]) return;
     choose(this.run, index);
+    markGuides(this.archive, ['choice']);
     this.afterChoice(this.run);
   }
 

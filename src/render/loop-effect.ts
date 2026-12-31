@@ -2,6 +2,7 @@
 import type { FoeId, Mark, Point } from '../sim/types.ts';
 import { drawFoe } from './enemies.ts';
 import { drawEraser, drawScrub, eraserAt } from './eraser.ts';
+import type { Ink } from './ink.ts';
 import { COLOR } from './palette.ts';
 import { burst } from './particles.ts';
 import type { Particle } from './particles.ts';
@@ -15,7 +16,7 @@ const SCRUB = 0.44;
 const FADE = 0.4;
 export const LOOP_FX_TIME = SNAP + SCRUB + FADE;
 /** 닫힐 때 바깥으로 퍼지는 테두리의 시간 */
-const ECHO_TIME = 0.42;
+const RIPPLE_TIME = 0.42;
 
 export interface Ghost extends Mark {
   enemy: FoeId;
@@ -34,11 +35,20 @@ export interface LoopFx {
   age: number;
   /** 이펙트를 줄였다. */
   calm: boolean;
+  /** 닫힐 때의 선 색 */
+  ink: Ink;
+  /** 덧그린 두 번째 고리. 지우개 없이 옅게 지나간다. */
+  light: boolean;
   /** 지우개 똥을 흘릴 때까지 쌓인 시간 */
   crumbs: number;
 }
 
-export function createLoopFx(points: Point[], ghosts: Ghost[], calm = false): LoopFx {
+export function createLoopFx(
+  points: Point[],
+  ghosts: Ghost[],
+  ink: Ink,
+  { calm = false, light = false } = {},
+): LoopFx {
   const xs = points.map((point) => point.x);
   const ys = points.map((point) => point.y);
   return {
@@ -51,6 +61,8 @@ export function createLoopFx(points: Point[], ghosts: Ghost[], calm = false): Lo
     kills: ghosts.length,
     age: 0,
     calm,
+    ink,
+    light,
     crumbs: 0,
   };
 }
@@ -62,7 +74,7 @@ export function splash(fx: LoopFx, particles: Particle[]): void {
     burst(particles, fx.points[index], {
       count: 2,
       speed: 210,
-      color: COLOR.mine,
+      color: fx.ink.main,
       shape: 'spark',
       size: 2.6,
     });
@@ -83,12 +95,12 @@ export function advanceLoopFx(fx: LoopFx, dt: number, particles: Particle[]): vo
     if (ghost.wiped || (ghost.x > front && ratio < 1)) continue;
     ghost.wiped = true;
     burst(particles, ghost, { count: pieces, speed: 190, color: COLOR.ink });
-    burst(particles, ghost, { count: pieces / 2, speed: 130, color: COLOR.mine });
+    burst(particles, ghost, { count: pieces / 2, speed: 130, color: fx.ink.main });
     if (!fx.calm) {
       burst(particles, ghost, { count: 3, speed: 90, color: COLOR.inkSoft, shape: 'crumb' });
     }
   }
-  if (ratio <= 0 || ratio >= 1 || fx.calm) return;
+  if (ratio <= 0 || ratio >= 1 || fx.calm || fx.light) return;
   fx.crumbs += dt;
   if (fx.crumbs < 0.03) return;
   fx.crumbs = 0;
@@ -118,11 +130,15 @@ export function drawLoopFloor(scene: Scene, fx: LoopFx): void {
   const fade = Math.max(0, (fx.age - SNAP - SCRUB) / FADE);
   pen.globalAlpha = 1 - fade;
   polygonPath(pen, fx.points);
-  pen.fillStyle = fx.age < SNAP ? COLOR.mine : COLOR.mineSoft;
+  pen.fillStyle = fx.age < SNAP ? fx.ink.main : fx.ink.soft;
   pen.save();
-  pen.globalAlpha *= fx.age < SNAP ? 0.45 : 0.62;
+  pen.globalAlpha *= (fx.age < SNAP ? 0.45 : 0.62) * (fx.light ? 0.5 : 1);
   pen.fill();
   pen.restore();
+  if (fx.light) {
+    pen.globalAlpha = 1;
+    return;
+  }
   if (ratio >= 1) {
     pen.fillStyle = COLOR.paperBright;
     pen.fill();
@@ -131,10 +147,10 @@ export function drawLoopFloor(scene: Scene, fx: LoopFx): void {
 }
 
 /** 안에서 바깥으로 한 번 퍼지는 테두리 */
-function drawEcho(scene: Scene, fx: LoopFx): void {
-  if (fx.calm || fx.kills === 0 || fx.age >= ECHO_TIME) return;
+function drawRipple(scene: Scene, fx: LoopFx): void {
+  if (fx.calm || fx.kills === 0 || fx.age >= RIPPLE_TIME) return;
   const { pen } = scene;
-  const progress = fx.age / ECHO_TIME;
+  const progress = fx.age / RIPPLE_TIME;
   const grow = 1 + 0.28 * Math.sqrt(progress);
   const center = { x: (fx.left + fx.right) / 2, y: (fx.top + fx.bottom) / 2 };
   pen.save();
@@ -142,11 +158,24 @@ function drawEcho(scene: Scene, fx: LoopFx): void {
   pen.scale(grow, grow);
   pen.translate(-center.x, -center.y);
   pen.globalAlpha = 1 - progress;
-  pen.strokeStyle = COLOR.mine;
+  pen.strokeStyle = fx.ink.main;
   pen.lineWidth = 6 * (1 - progress) + 1;
   polygonPath(pen, fx.points);
   pen.stroke();
   pen.restore();
+}
+
+/** 덧그린 고리의 테두리: 어긋나게 한 번 더 그은 점선 */
+function drawSecondStroke(scene: Scene, fx: LoopFx, snap: number, fade: number): void {
+  const { pen } = scene;
+  pen.globalAlpha = 1 - fade;
+  pen.strokeStyle = fx.ink.main;
+  pen.lineWidth = 9 - 5 * snap;
+  pen.setLineDash([22, 9]);
+  sketchPath(pen, fx.points, 41, 5);
+  pen.stroke();
+  pen.setLineDash([]);
+  pen.globalAlpha = 1;
 }
 
 /** 지워지는 적, 굵은 테두리, 지우개 */
@@ -158,9 +187,13 @@ export function drawLoopTop(scene: Scene, fx: LoopFx): void {
   for (const ghost of fx.ghosts) {
     if (!ghost.wiped) drawFoe(scene, ghost.enemy, ghost, ghost.seed);
   }
-  drawEcho(scene, fx);
+  drawRipple(scene, fx);
+  if (fx.light) {
+    drawSecondStroke(scene, fx, snap, fade);
+    return;
+  }
   pen.globalAlpha = 1 - fade;
-  pen.strokeStyle = COLOR.mine;
+  pen.strokeStyle = fx.ink.main;
   pen.lineWidth = 20 - 12 * snap;
   polygonPath(pen, fx.points);
   pen.stroke();

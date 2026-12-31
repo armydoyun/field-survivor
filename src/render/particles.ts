@@ -60,6 +60,16 @@ export function burst(list: Particle[], at: { x: number; y: number }, spec: Burs
   cap(list);
 }
 
+/** 이펙트를 줄였으면 덜 뿌린다. */
+export function burstCalm(
+  list: Particle[],
+  at: { x: number; y: number },
+  spec: BurstSpec,
+  calm: boolean,
+): void {
+  burst(list, at, calm ? { ...spec, count: Math.ceil(spec.count * 0.35) } : spec);
+}
+
 export function advanceParticles(list: Particle[], dt: number): Particle[] {
   const drag = Math.exp(-4 * dt);
   for (const particle of list) {

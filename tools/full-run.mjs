@@ -133,9 +133,9 @@ check('제목 화면', (await screen()) === 'title');
 await shoot('01-title');
 await press('Enter');
 await shoot('02-select');
-await press('d', 'Enter');
+await press('s', 'Enter');
 check('잠긴 캐릭터로는 시작되지 않는다', (await screen()) === 'select');
-await press('a', 'Enter');
+await press('w', 'Enter');
 check('전투 시작', (await screen()) === 'play');
 await frames(60);
 check('움직이기 전에는 시간이 멈춰 있다', (await run('run.time')) === 0);
@@ -237,9 +237,19 @@ check(
 
 await page.reload();
 await frames(2);
-await press('Enter');
+const focused = () => page.evaluate(() => document.activeElement.textContent);
+await press('d', 'd', 'Enter');
+await shoot('12-stamps');
+check('도장첩이 열린다', (await screen()) === 'stamps');
+await press('Escape');
+await press('d', 'd', 'd', 'Enter', 's', 's', 's', 's', 's');
+await shoot('12-settings');
+check('설정에 선 색 줄이 있다', (await focused()).includes('선 색'), await focused());
+await press('Escape', 'Enter');
+await press('d');
+check('이긴 캐릭터는 좌우로 덧칠을 고른다', (await focused()).includes('덧칠 1'), await focused());
 await shoot('12-unlocked');
-await press('d', 'Enter');
+await press('a', 's', 'Enter');
 check(
   '새로고침 뒤에도 풀린 제도사로 시작한다',
   (await run('run.config.characterId')) === 'drafter',

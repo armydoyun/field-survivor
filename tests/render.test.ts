@@ -9,7 +9,13 @@ import { createRenderer } from '../src/render/index.ts';
 import { edgePoint } from '../src/render/boss-arrows.ts';
 import { COLOR } from '../src/render/palette.ts';
 import { PARTICLE_LIMIT } from '../src/render/particles.ts';
-import { bossSheetState, eventsFor, everyWeapon } from './render-scene.ts';
+import type { Scene } from '../src/render/scene.ts';
+import { drawWrapMarks } from '../src/render/wrap-marks.ts';
+import type { Enemy } from '../src/sim/types.ts';
+import { attackEvent, ringPoints, wrapEvent } from '../tools/look/effect-sheets.ts';
+import { foe, hazard } from '../tools/look/state.ts';
+import { INKS } from '../src/data/inks.ts';
+import { bossSheetState, eventsFor, everyWeapon, wrapScene } from './render-scene.ts';
 import { installCanvas } from './canvas.ts';
 import { emptyRun } from './helpers.ts';
 
@@ -87,4 +93,93 @@ test('화면 밖 보스 표시는 어느 방향이든 화면 안에 있다', () 
     const at = edgePoint(Math.cos(angle) * 3000, Math.sin(angle) * 3000);
     assert.ok(at.x > 0 && at.x < VIEW.width && at.y > 0 && at.y < VIEW.height);
   }
+});
+
+const ATTACKS = ['dash', 'scatter', 'puddle', 'blade', 'summon', 'suck', 'shot'] as const;
+
+/** 1.1의 새 이벤트가 한꺼번에 온 틱 */
+function newEvents() {
+  const points = ringPoints(0, 0, 90);
+  return [
+    ...ATTACKS.flatMap((attack) =>
+      (['warn', 'act'] as const).map((phase) => attackEvent(attack, phase, 30, 30)),
+    ),
+    wrapEvent('unfold', -100, 0, 46),
+    wrapEvent('wipe', 0, 100, 62),
+    wrapEvent('jam', 100, 0, 64),
+    { type: 'erase', owner: 'pin', x: 0, y: -40, radius: 6, angle: 0 } as const,
+    {
+      type: 'kill',
+      target: 9001,
+      source: 'echo',
+      enemy: 'dust',
+      rank: 'normal',
+      x: 20,
+      y: 20,
+      radius: 11,
+      angle: 0,
+    } as const,
+    { type: 'echo', points, kills: 1, hits: 0 } as const,
+    { type: 'stamp', stamp: 'firstLoop' } as const,
+  ];
+}
+
+test('감싸기 · 덧그리기 · 공격 · 탄 지우기 · 도장 이벤트와 새 상태를 그린다', () => {
+  const state = wrapScene();
+  const { canvas, painted } = installCanvas();
+  const renderer = createRenderer(canvas);
+  renderer.resize(1);
+  renderer.consume(newEvents(), state, DEFAULT_SETTINGS);
+  assert.ok(renderer.isBusy(), '덧그린 고리의 연출이 돈다');
+  for (let frame = 0; frame < 90; frame += 1) {
+    renderer.draw(state, 1, DEFAULT_SETTINGS);
+    renderer.advance(1 / 60);
+  }
+  assert.ok(!renderer.isBusy(), '연출은 끝난다');
+  // 감싸기 표시는 선 색과 관계없이 파랑이다.
+  assert.ok(painted.colors.has(COLOR.mine));
+});
+
+test('새 상태와 덧그리기 · 감싸기에도 빨강은 쓰지 않는다', () => {
+  const state = wrapScene();
+  // 파쇄기의 눈은 원래 빨갛다. 빨강이 없는 구겨진 뭉치에 두 표시를 모두 붙여 본다.
+  for (const enemy of state.enemies) enemy.type = 'crumple';
+  const events = newEvents().filter((event) => event.type !== 'attack');
+  const { canvas, painted } = installCanvas();
+  const renderer = createRenderer(canvas);
+  renderer.resize(1);
+  renderer.consume(events, state, DEFAULT_SETTINGS);
+  for (let frame = 0; frame < 4; frame += 1) {
+    renderer.draw(state, 1, DEFAULT_SETTINGS);
+    renderer.advance(0.05);
+  }
+  for (const red of REDS) {
+    assert.ok(![...painted.colors].some((color) => color.startsWith(red)), red);
+  }
+});
+
+test('고른 선 색으로 선과 올가미 연출을 그린다. 어느 색도 빨강이 아니다', () => {
+  for (const ink of INKS) {
+    const { colors } = paint(everyWeapon(null), { ...DEFAULT_SETTINGS, ink: ink.id });
+    assert.ok(colors.has(ink.color), ink.id);
+    for (const red of REDS) {
+      assert.ok(![...colors].some((color) => color.startsWith(red)), `${ink.id}: ${red}`);
+    }
+  }
+});
+
+test('예고 중인 것까지, 웅덩이는 쏟아진 잉크가 살아 있을 때만 닦을 수 있다고 두른다', () => {
+  const marked = (bosses: Enemy[]) => {
+    const state = emptyRun();
+    const circle = { type: 'circle', radius: 40 } as const;
+    state.hazards = [hazard('spill', 0, 0, circle, { attack: 'puddle', warn: 0.5 })];
+    state.enemies = bosses;
+    const { canvas, painted } = installCanvas();
+    const pen = canvas.getContext('2d')!;
+    const at = { pen, state, alpha: 1, clock: 0, camera: { x: 0, y: 0 } };
+    drawWrapMarks(at as unknown as Scene);
+    return painted.colors.has(COLOR.mine);
+  };
+  assert.ok(marked([foe('spill', 200, 0)]));
+  assert.ok(!marked([]));
 });

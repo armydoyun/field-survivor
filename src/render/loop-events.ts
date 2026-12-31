@@ -1,0 +1,78 @@
+/** 올가미의 이벤트 → 연출: 닫힌 고리 · 덧그린 고리 · 지워진 탄. */
+import type { DamageSource, GameEvent } from '../sim/types.ts';
+import { TINT_TIME } from './effects.ts';
+import type { Effects } from './effects.ts';
+import type { Ink } from './ink.ts';
+import { createLoopFx, splash } from './loop-effect.ts';
+import type { Ghost, LoopFx } from './loop-effect.ts';
+import { COLOR } from './palette.ts';
+import { burst } from './particles.ts';
+
+type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
+
+/** 크게 지웠다고 별 바탕을 까는 수 */
+const BIG_LOOP = 5;
+
+/** 같은 틱에 이 공격이 지운 적들. 지우개가 지나갈 때까지 화면에 남는다. */
+function ghostsOf(events: readonly GameEvent[], source: DamageSource): Ghost[] {
+  const ghosts: Ghost[] = [];
+  for (const item of events) {
+    if (item.type !== 'kill' || item.source !== source) continue;
+    const { x, y, radius, angle, enemy, target } = item;
+    ghosts.push({ x, y, radius, angle, enemy, seed: target, wiped: false });
+  }
+  return ghosts;
+}
+
+/** 고리 위쪽에 '몇 지움'을 띄운다. 지워지는 모습을 가리지 않게 한다. */
+function addCount(fx: Effects, loop: LoopFx, text: string, size: number, badge: boolean): void {
+  const x = (loop.left + loop.right) / 2;
+  const y = loop.top - (badge ? 48 : 32);
+  fx.labels.push({ x, y, text, size, color: loop.ink.main, age: 0, total: 1.2, badge });
+}
+
+export function addLoop(
+  fx: Effects,
+  event: EventOf<'loop'>,
+  events: readonly GameEvent[],
+  ink: Ink,
+  calm: boolean,
+): void {
+  const loop = createLoopFx(event.points, ghostsOf(events, 'loop'), ink, { calm });
+  fx.loops.push(loop);
+  splash(loop, fx.particles);
+  if (event.kills === 0) {
+    fx.shake = Math.max(fx.shake, event.hits > 0 ? 3 : 1.5);
+    return;
+  }
+  fx.shake = Math.min(12, 4 + event.kills * 0.8);
+  if (!calm) fx.tint = TINT_TIME;
+  const big = event.kills >= BIG_LOOP;
+  const size = Math.min(64, 30 + event.kills * 4);
+  addCount(fx, loop, `${event.kills} 지움`, size, big && !calm);
+}
+
+/** 덧그린 고리: 흔들림과 글자를 작게 해 처음 고리와 구별한다. */
+export function addEcho(
+  fx: Effects,
+  event: EventOf<'echo'>,
+  events: readonly GameEvent[],
+  ink: Ink,
+  calm: boolean,
+): void {
+  const ghosts = ghostsOf(events, 'echo');
+  const loop = createLoopFx(event.points, ghosts, ink, { calm, light: true });
+  fx.loops.push(loop);
+  if (event.kills === 0) return;
+  fx.shake = Math.max(fx.shake, Math.min(6, 2 + event.kills * 0.4));
+  addCount(fx, loop, `덧 ${event.kills}`, Math.min(40, 22 + event.kills * 2), false);
+}
+
+/** 지워진 적 탄: 지우개 똥과 종이 조각으로 바스러진다. 빨강을 남기지 않는다. */
+export function addErase(fx: Effects, event: EventOf<'erase'>, calm: boolean): void {
+  const count = calm ? 2 : 6;
+  burst(fx.particles, event, { count, speed: 110, color: COLOR.inkSoft, shape: 'crumb' });
+  burst(fx.particles, event, { count: count / 2, speed: 90, color: COLOR.paperBright });
+  const radius = event.radius * 3;
+  fx.rings.push({ x: event.x, y: event.y, radius, color: COLOR.inkSoft, age: 0, total: 0.3 });
+}

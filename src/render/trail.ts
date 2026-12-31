@@ -21,12 +21,13 @@ function trailPoints(scene: Scene): Point[] {
 function strokeTrail(scene: Scene, points: readonly Point[], ready: boolean): void {
   const { pen } = scene;
   const size = Math.max(1, Math.ceil((points.length - 1) / CHUNKS));
-  pen.strokeStyle = ready ? COLOR.mine : COLOR.mineSoft;
+  const { main, soft } = scene.ink;
+  pen.strokeStyle = ready ? main : soft;
   pen.setLineDash(ready ? [] : [3, 9]);
   for (let start = 0; start < points.length - 1; start += size) {
     const fresh = (start + size) / points.length;
     // 투명도로 옅게 하면 토막이 겹치는 자리가 얼룩진다. 색을 섞어 옅게 한다.
-    if (ready) pen.strokeStyle = blend(COLOR.mineSoft, COLOR.mine, fresh * 1.4);
+    if (ready) pen.strokeStyle = blend(soft, main, fresh * 1.4);
     pen.lineWidth = ready ? 3.5 + 2 * Math.min(1, fresh) : 3;
     pen.beginPath();
     smoothPath(pen, points.slice(start, start + size + 1));
@@ -42,12 +43,12 @@ function drawHint(scene: Scene, head: Point): void {
   const { pen } = scene;
   const near = 1 - (loop.gap - LOOP.reach) / (HINT_REACH - LOOP.reach);
   const [join] = loop.points;
-  pen.fillStyle = COLOR.mine;
+  pen.fillStyle = scene.ink.main;
   pen.globalAlpha = 0.05 + 0.1 * near;
   polygonPath(pen, loop.points);
   pen.fill();
   pen.globalAlpha = 0.9;
-  pen.strokeStyle = COLOR.mine;
+  pen.strokeStyle = scene.ink.main;
   pen.lineWidth = 2.5;
   pen.setLineDash([5, 6]);
   pen.beginPath();
@@ -74,19 +75,33 @@ function drawGlow(scene: Scene, points: readonly Point[]): void {
   pen.globalAlpha = 1;
 }
 
+/** 도구 '풀': 선 둘레에 끈적한 자국. 닿은 적이 느려진다는 표시다. */
+function drawGlue(scene: Scene, points: readonly Point[]): void {
+  if (scene.state.mods.inkSlow >= 0) return;
+  const { pen } = scene;
+  pen.globalAlpha = 0.5;
+  pen.strokeStyle = scene.ink.soft;
+  pen.lineWidth = 13;
+  pen.beginPath();
+  smoothPath(pen, points);
+  pen.stroke();
+  pen.globalAlpha = 1;
+}
+
 export function drawTrail(scene: Scene): void {
   const { trail } = scene.state;
   if (trail.length < 1) return;
   const points = trailPoints(scene);
   const ready = trail.cooldown <= 0;
   drawGlow(scene, points);
+  drawGlue(scene, points);
   if (ready) drawHint(scene, points[points.length - 1]);
   strokeTrail(scene, points, ready);
   if (!ready) return;
   // 선의 끝. 여기까지는 닿을 수 있다는 표시다.
   const { pen } = scene;
   pen.fillStyle = COLOR.paper;
-  pen.strokeStyle = COLOR.mine;
+  pen.strokeStyle = scene.ink.main;
   pen.lineWidth = 2;
   disc(pen, points[0].x, points[0].y, 4);
   pen.fill();
@@ -99,7 +114,7 @@ export function drawTrailOver(scene: Scene): void {
   if (trail.length < 1 || trail.cooldown > 0) return;
   const { pen } = scene;
   pen.globalAlpha = 0.45;
-  pen.strokeStyle = COLOR.mine;
+  pen.strokeStyle = scene.ink.main;
   pen.lineWidth = 2;
   pen.beginPath();
   smoothPath(pen, trailPoints(scene));

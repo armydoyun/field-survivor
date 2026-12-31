@@ -8,6 +8,7 @@ import { formatValue, passiveChange } from '../cards.ts';
 import { button, h, primary } from '../dom.ts';
 import type { UiActions } from '../view.ts';
 import { facts } from './facts.ts';
+import { coatText } from './notes.ts';
 
 function weaponRows(state: Readonly<GameState>): [string, string][] {
   const weapons = state.weapons.map((slot): [string, string] => {
@@ -42,11 +43,14 @@ function bodyRows(state: Readonly<GameState>): [string, string][] {
 
 export function pauseScreen(state: Readonly<GameState>, actions: UiActions): HTMLElement {
   const { hp, maxHp, level } = state.player;
+  const { tier } = state.config;
+  const coat = tier > 0 ? [h('p', { class: 'small' }, `덧칠 ${tier} · ${coatText(tier)}`)] : [];
   return h(
     'section',
     { class: 'screen veil' },
     h('h2', {}, '일시정지'),
     h('p', { class: 'dim' }, `레벨 ${level} · 체력 ${Math.ceil(hp)} / ${maxHp}`),
+    ...coat,
     h('div', { class: 'build' }, facts(weaponRows(state)), facts(bodyRows(state))),
     h(
       'div',

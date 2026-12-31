@@ -4,7 +4,7 @@ import { META } from '../data/meta.ts';
 import type { GameState } from '../sim/types.ts';
 import type { SavedView, ScreenData, Settlement } from '../ui/view.ts';
 import type { Archive } from './archive.ts';
-import { isUnlocked } from './unlocks.ts';
+import { allowedTier, isUnlocked, maxTier } from './unlocks.ts';
 import { priceOf } from './shop.ts';
 import type { SavedRun } from './saved-run.ts';
 
@@ -41,7 +41,12 @@ export function screenData(
       data,
       unlocked: isUnlocked(profile, data),
       last: data.id === profile.character,
+      tier: allowedTier(profile, data.id, profile.tier),
+      maxTier: maxTier(profile, data.id),
+      cleared: profile.tiers[data.id] ?? null,
     })),
+    stamps: profile.stamps,
+    firstChoice: !profile.guides.includes('choice'),
     upgrades: META.map((item) => ({
       item,
       level: profile.upgrades[item.id] ?? 0,

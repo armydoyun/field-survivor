@@ -4,10 +4,11 @@ import { step } from '../sim/index.ts';
 import type { GameState } from '../sim/types.ts';
 import type { Settlement } from '../ui/view.ts';
 import type { Archive } from './archive.ts';
+import { learned, markGuides } from './guides.ts';
 import { recordBoss } from './payout.ts';
 import type { GameDeps } from './ports.ts';
 import { Ticker } from './ticker.ts';
-import { isUnlocked, lockedCharacters } from './unlocks.ts';
+import { isUnlocked, lockedCharacters, maxTier, unlockedInks } from './unlocks.ts';
 
 /** 하던 판을 저장하는 간격(판의 시계로 초) */
 const SAVE_EVERY = 10;
@@ -69,6 +70,7 @@ export class RunSession {
     this.deps.audio.consume(state.events, state);
     this.deps.renderer.consume(state.events, state, this.archive.profile.settings);
     this.deps.notify?.(state.events, state);
+    markGuides(this.archive, learned(state.events));
     for (const event of state.events) {
       // 해금은 판이 끝나기를 기다리지 않고 바로 남긴다.
       if (event.type === 'boss' && event.phase === 'down') {
@@ -90,12 +92,22 @@ export class RunSession {
   /** 판이 끝난 그 자리에서 골드와 기록을 저장한다. 결과 화면을 기다리다 창을 닫아도 남는다. */
   settle(state: GameState, outcome: Settlement['outcome']): boolean {
     if (this.settlement) return true;
+    const { profile } = this.archive;
+    const { characterId, tier } = state.config;
+    // 이 판이 무엇을 새로 열었는지 알려면 정산하기 전의 것을 적어 둔다.
+    const tierBefore = maxTier(profile, characterId);
+    const inksBefore = unlockedInks(profile).length;
     const payout = this.archive.finish(state, outcome === 'won');
     if (!payout) return this.letGo();
     const { gold: earned, stamps } = payout;
-    const opened = this.locked.filter((item) => isUnlocked(this.archive.profile, item));
+    const opened = this.locked.filter((item) => isUnlocked(profile, item));
     const unlocked = opened.map((item) => item.name);
-    this.settlement = { outcome, earned, unlocked, tier: state.config.tier, stamps };
+    const tierAfter = maxTier(profile, characterId);
+    const openedTier = tierAfter > tierBefore ? tierAfter : null;
+    const inks = unlockedInks(profile)
+      .slice(inksBefore)
+      .map((ink) => ink.name);
+    this.settlement = { outcome, earned, unlocked, tier, stamps, openedTier, inks };
     return true;
   }
 

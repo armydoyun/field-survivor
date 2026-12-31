@@ -30,15 +30,16 @@
 ## 무엇을 고치려면
 
 - 무기 · 적 · 보스 · 도구의 **수치**: `src/data/`의 `weapons.ts` · `enemies.ts` · `bosses.ts` · `passives.ts`. 공통 규칙 수치는 `rules.ts`
-- **무기 추가**: `src/data/schema/ids.ts` → `src/data/weapons.ts` → `src/sim/weapons/` 파일 + `src/sim/weapons/index.ts` → 그림 `src/render/shot-art.ts`(발사체) · `src/render/zones.ts`(범위) · `src/render/swings.ts`(휘두르기) → 소리 `src/audio/cues.ts`
+- **무기 추가**: `src/data/schema/ids.ts` → `src/data/weapons.ts` → `src/sim/weapons/` 파일 + `src/sim/weapons/index.ts` → 그림 `src/render/shot-art.ts`(발사체) · `src/render/zones.ts`(범위) · `src/render/swings.ts`(휘두르기) → 소리 `src/audio/cues.ts` · `src/audio/weapon-sounds.ts`
 - **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/waves.ts` → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`(피해 `loop-damage.ts`, 덤 `loop-spoils.ts`), 선 `src/sim/systems/trail.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`
 - **도장 판정**: `src/sim/systems/stamps.ts`, 이름 · 조건의 수 · 골드 `src/data/stamps.ts`
 - **덧칠**: 수치 `src/data/tiers.ts`. 쓰는 곳 — 체력 `src/sim/entities.ts` · 올가미 피해 `systems/loop-damage.ts` · 등장 `systems/spawn.ts` · 회복 `healing.ts` · 보스 간격 `bosses/pace.ts` · 재사용 `systems/lasso.ts` · 골드 `gold.ts`
 - **올가미 도구**: 풀 `src/sim/systems/ink-slow.ts`, 덧그리기 `echo.ts`, 압지(재사용 시간) `lasso.ts`의 `loopCooldown`
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가는 그 보스 파일, 수치 `WRAP`(`src/data/bosses.ts`)
-- **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts`, 예고 그림 `src/render/hazards.ts`
-- **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts` → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
+- **선 색**: 색 `src/data/inks.ts` → 농도 `src/render/ink.ts`, 고르기 `src/ui/screens/settings.ts`
+- **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts`, 예고 그림 `src/render/hazards.ts` · `src/render/dash-warning.ts`
+- **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts`(갈래별 파일) → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
 - **화면 하나**: `src/ui/screens/`의 그 이름. 화면에 넘길 값은 `src/ui/view.ts` + `src/app/screen-data.ts`, 버튼의 동작은 `src/app/game.ts`
 - **키**: 메뉴와 단축키 `src/app/shortcuts.ts`, 이동 `src/app/keyboard.ts`
@@ -90,28 +91,36 @@
 ### `src/render/` — 상태를 읽어 캔버스에 그린다
 
 - `index.ts` 입구와 겹치는 순서 · `scene.ts` 함께 들고 다니는 것 · `palette.ts` 색
-- `effects.ts` 연출의 상태와 진행 · `effect-events.ts` 이벤트 → 연출 · `particles.ts` 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
+- `effects.ts` 연출의 상태와 진행 · `rings.ts` 퍼지는 고리 · 섬광 · `particles.ts` 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
+- 이벤트 → 연출: `effect-events.ts` 입구 · `loop-events.ts` 올가미 · 덧그리기 · 지운 탄 · `wrap-events.ts` 감싸기 · `attack-events.ts` 적의 공격
+- `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스
+- `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
 - `loop-effect.ts` 올가미가 닫힌 연출 · `eraser.ts` 그 지우개 · `trail.ts` 잉크 선
-- `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표 · `hazards.ts` 적의 위험
-- `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `zones.ts` 내 범위 · `pickups.ts` 주울 것 · `paper.ts` 바탕
+- `enemies.ts` 적과 그 표시 · `enemy-art.ts` 일반 적의 그림 · `boss-art.ts` 보스의 그림 · `boss-arrows.ts` 화면 밖 보스 화살표
+- `hazards.ts` 적의 위험(예고 · 웅덩이 · 칼날) · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
+- `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕
+- `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관
 
 ### `src/ui/` — DOM 화면
 
 - `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `cards.ts` 선택지를 글로
 - `hud.ts` 판 도중의 정보 · `boss-bars.ts` 보스 체력 띠 · `toast.ts` 알림
-- `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 캐릭터 · `screens/upgrade.ts` 영구 강화 · `screens/settings.ts`
+- `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 캐릭터 · 덧칠 · `screens/upgrade.ts` 영구 강화
+- `screens/settings.ts` · `screens/stamps.ts` 도장첩
 - `screens/choice.ts` 레벨업 · `screens/pause.ts` · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구
 - 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조
 
 ### `src/audio/` — 이벤트를 소리로
 
-- `index.ts` 입구와 음량 · `cues.ts` 이벤트 → 소리 · `sounds.ts` 소리의 모양 · `synth.ts` 파형 도구 · `voices.ts` 겹침 제한
+- `index.ts` 입구와 음량 · `cues.ts` 이벤트 → 소리 · `synth.ts` 파형 도구 · `voices.ts` 겹침 제한
+- `sounds.ts` 소리 목록 · `sound-shape.ts` 소리의 모양 · `loop-sounds.ts` 올가미 · 덧그리기 · 탄 지우기 · `wrap-sounds.ts` 감싸기
+- `foe-sounds.ts` 적의 공격 · `weapon-sounds.ts` 무기 · 타격 · `moment-sounds.ts` 피격 · 줍기 · 도장 · 보스 · 끝
 
 ### `src/app/` — 모두 잇는 곳
 
 - `main.ts` 시작점 · `index.html` 바탕 문서 · `ports.ts` render · audio · ui에 기대하는 모양 · `viewport.ts` 창 크기
-- `game.ts` 화면 전환과 버튼의 동작 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글
+- `game.ts` 화면 전환과 버튼의 동작 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내
 - `keyboard.ts` 키 읽기 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기
 - `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산
 - `archive.ts` 저장을 바꾸는 유일한 길(두 탭) · `saved-run.ts` 하던 판의 글 · `storage.ts` localStorage · `loose-json.ts` 믿을 수 없는 값 꺼내기

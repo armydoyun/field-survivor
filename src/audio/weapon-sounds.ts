@@ -1,0 +1,64 @@
+/** 무기가 나갈 때, 맞히고 지울 때의 작은 소리. */
+import { tap } from './sound-shape.ts';
+import type { Sound } from './sound-shape.ts';
+import { noise, tone } from './synth.ts';
+
+export const WEAPON_SOUNDS = {
+  pencil: {
+    length: 0.07,
+    rule: { max: 2, gap: 0.07 },
+    play(kit, at) {
+      noise(kit, { at, length: 0.065, gain: 0.07, filter: 'bandpass', freq: 3800, to: 2400, q: 2 });
+    },
+  },
+  ruler: {
+    length: 0.18,
+    rule: { max: 2, gap: 0.04 },
+    play(kit, at) {
+      const spec = { at, length: 0.17, gain: 0.17, attack: 0.05, q: 1.1 };
+      noise(kit, { ...spec, filter: 'bandpass', freq: 500, to: 2600 });
+    },
+  },
+  stapler: {
+    length: 0.07,
+    rule: { max: 2, gap: 0.08 },
+    play(kit, at) {
+      tap(kit, at, 3000, 0.14, 0.018);
+      tap(kit, at + 0.032, 1800, 0.12, 0.022);
+      tone(kit, { at, length: 0.04, gain: 0.05, wave: 'square', freq: 170 });
+    },
+  },
+  band: {
+    length: 0.16,
+    rule: { max: 2, gap: 0.1 },
+    play(kit, at) {
+      tone(kit, { at, length: 0.15, gain: 0.12, wave: 'triangle', freq: 340, to: 130 });
+    },
+  },
+  plane: {
+    length: 0.24,
+    rule: { max: 2, gap: 0.15 },
+    play(kit, at) {
+      const spec = { at, length: 0.23, gain: 0.09, attack: 0.06 };
+      noise(kit, { ...spec, filter: 'lowpass', freq: 2200, to: 500 });
+    },
+  },
+  tick: {
+    length: 0.04,
+    rule: { max: 1, gap: 0.12 },
+    play: (kit, at) => tap(kit, at, 2200, 0.05),
+  },
+  hit: {
+    length: 0.05,
+    rule: { max: 3, gap: 0.045 },
+    play: (kit, at) => tap(kit, at, 1100 + Math.random() * 500, 0.09),
+  },
+  kill: {
+    length: 0.12,
+    rule: { max: 3, gap: 0.05 },
+    play(kit, at) {
+      noise(kit, { at, length: 0.11, gain: 0.15, filter: 'lowpass', freq: 1400, to: 300 });
+      tap(kit, at + 0.025, 2600, 0.05, 0.03);
+    },
+  },
+} satisfies Record<string, Sound>;

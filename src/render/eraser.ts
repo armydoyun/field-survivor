@@ -1,5 +1,6 @@
 /** 올가미 연출의 지우개와 문지른 자국. */
 import type { Point } from '../sim/types.ts';
+import type { Ink } from './ink.ts';
 import { COLOR } from './palette.ts';
 import type { Scene } from './scene.ts';
 import { line, polygonPath } from './sketch.ts';
@@ -45,7 +46,7 @@ export function drawScrub(scene: Scene, box: Box, ratio: number): void {
   pen.restore();
 }
 
-export function drawEraser(scene: Scene, box: Box, ratio: number): void {
+export function drawEraser(scene: Scene, box: Box & { ink: Ink }, ratio: number): void {
   const { pen } = scene;
   const at = eraserAt(box, ratio);
   // 큰 고리에는 큰 지우개
@@ -61,12 +62,12 @@ export function drawEraser(scene: Scene, box: Box, ratio: number): void {
   pen.roundRect(-24, -14, 48, 28, 5);
   pen.fill();
   pen.stroke();
-  pen.fillStyle = COLOR.mine;
+  pen.fillStyle = box.ink.main;
   pen.beginPath();
   pen.rect(-4, -14, 28, 28);
   pen.fill();
   pen.stroke();
-  pen.strokeStyle = COLOR.mineSoft;
+  pen.strokeStyle = box.ink.soft;
   line(pen, 2, -8, 18, -8);
   line(pen, 2, -2, 14, -2);
   pen.restore();

@@ -1,9 +1,12 @@
 /** 이벤트에 맞는 소리, 음소거, 겹침 제한. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { cueFor } from '../src/audio/cues.ts';
 import { createAudio } from '../src/audio/index.ts';
+import { SOUNDS } from '../src/audio/sounds.ts';
 import { createVoiceGate } from '../src/audio/voices.ts';
 import { DEFAULT_SETTINGS } from '../src/data/settings.ts';
+import { attackEvent, wrapEvent } from '../tools/look/effect-sheets.ts';
 import type { GameEvent } from '../src/sim/types.ts';
 
 /** 만든 음원과 전체 음량만 기억하는 가짜 소리 장치 */
@@ -128,4 +131,58 @@ test('음량 설정이 전체 크기를 바꾼다', () => {
   assert.equal(master(), loud / 2);
   audio.configure({ ...ON, volume: 0 }, false);
   assert.equal(master(), 0);
+});
+
+const streak = () => ({ count: 0, last: -Infinity });
+
+test('새 이벤트마다 소리가 있다: 감싸기 · 덧그리기 · 탄 지우기 · 도장 · 공격', () => {
+  const events: GameEvent[] = [
+    wrapEvent('unfold', 0, 0, 40),
+    wrapEvent('wipe', 0, 0, 40),
+    wrapEvent('jam', 0, 0, 40),
+    { type: 'echo', points: [], kills: 2, hits: 0 },
+    { type: 'erase', owner: 'pin', x: 0, y: 0, radius: 6, angle: 0 },
+    { type: 'stamp', stamp: 'won' },
+    ...(['dash', 'puddle', 'blade', 'suck'] as const).flatMap((attack) =>
+      (['warn', 'act'] as const).map((phase) => attackEvent(attack, phase, 0, 0)),
+    ),
+    ...(['scatter', 'summon', 'shot'] as const).map((attack) => attackEvent(attack, 'act', 0, 0)),
+  ];
+  for (const event of events) {
+    const cue = cueFor(event, streak(), 0);
+    assert.ok(cue && cue.name in SOUNDS, JSON.stringify(event));
+  }
+});
+
+test('덧그린 고리의 처치와 타격은 올가미처럼 따로 소리를 내지 않는다', () => {
+  const kill: GameEvent = {
+    type: 'kill',
+    target: 1,
+    source: 'echo',
+    enemy: 'dust',
+    rank: 'normal',
+    x: 0,
+    y: 0,
+    radius: 10,
+    angle: 0,
+  };
+  assert.equal(cueFor(kill, streak(), 0), null);
+  assert.equal(cueFor({ ...HIT, source: 'echo' }, streak(), 0), null);
+});
+
+test('같은 틱에 여럿 오는 웅덩이와 칼날은 소리를 한 번만 낸다', () => {
+  for (const attack of ['puddle', 'blade'] as const) {
+    for (const phase of ['warn', 'act'] as const) {
+      const one = harness();
+      one.audio.configure(ON, false);
+      one.audio.unlock();
+      one.audio.consume([attackEvent(attack, phase, 0, 0)]);
+      const many = harness();
+      many.audio.configure(ON, false);
+      many.audio.unlock();
+      many.audio.consume([1, 2, 3, 4].map((id) => attackEvent(attack, phase, id, 0, id)));
+      assert.ok(one.sources.length > 0);
+      assert.equal(many.sources.length, one.sources.length, `${attack} ${phase}`);
+    }
+  }
 });

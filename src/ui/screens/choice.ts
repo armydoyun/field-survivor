@@ -1,10 +1,22 @@
 /** 레벨업 선택 화면. */
+import { WEAPONS } from '../../data/weapons.ts';
 import type { GameState } from '../../sim/types.ts';
 import { cardText } from '../cards.ts';
 import { button, h } from '../dom.ts';
-import type { UiActions } from '../view.ts';
+import type { ScreenData, UiActions } from '../view.ts';
 
-export function choiceScreen(state: Readonly<GameState>, actions: UiActions): HTMLElement {
+/** 처음 카드를 받은 사람에게 완성형까지 알려 준다. */
+function firstHint(): HTMLElement {
+  const top = WEAPONS[0].levels.length;
+  const text = `첫 카드입니다. 무기를 Lv${top}까지 키우면 완성형 두 갈래 중 하나를 고를 수 있습니다.`;
+  return h('p', { class: 'coach-line' }, text);
+}
+
+export function choiceScreen(
+  state: Readonly<GameState>,
+  { firstChoice }: ScreenData,
+  actions: UiActions,
+): HTMLElement {
   const cards = (state.choices ?? []).map((choice, index) => {
     const { badge, title, change, text } = cardText(choice);
     return h(
@@ -27,5 +39,6 @@ export function choiceScreen(state: Readonly<GameState>, actions: UiActions): HT
     h('p', { class: 'dim' }, '하나를 고르세요. 숫자 키로도 고를 수 있습니다.'),
     h('div', { class: 'cards' }, ...cards),
     again,
+    ...(firstChoice ? [firstHint()] : []),
   );
 }

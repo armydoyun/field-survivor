@@ -12,6 +12,8 @@ export type ScreenName =
   | 'choice'
   | 'pause'
   | 'result'
+  /** 도장첩 */
+  | 'stamps'
   /** 저장된 판을 접고 새로 시작할지 묻는다. */
   | 'discard';
 
@@ -33,6 +35,23 @@ export interface Settlement {
   tier: number;
   /** 이 판으로 처음 찍은 도장. 골드는 earned와 따로 STAMP_GOLD씩 받는다. */
   stamps: StampId[];
+  /** 이 승리로 새로 고를 수 있게 된 덧칠 단계. 없으면 null */
+  openedTier: number | null;
+  /** 이 판의 도장으로 새로 풀린 선 색 이름 */
+  inks: string[];
+}
+
+export interface CharacterRow {
+  data: CharacterData;
+  unlocked: boolean;
+  /** 마지막으로 고른 캐릭터 */
+  last: boolean;
+  /** 지금 이 캐릭터로 시작하면 쓰는 덧칠 단계 */
+  tier: number;
+  /** 고를 수 있는 가장 높은 단계 */
+  maxTier: number;
+  /** 이긴 가장 높은 단계. 아직 못 이겼으면 null */
+  cleared: number | null;
 }
 
 /** 저장되어 이어할 수 있는 판 */
@@ -50,7 +69,11 @@ export interface ScreenData {
   state: Readonly<GameState> | null;
   gold: number;
   records: { time: number; kills: number; loopBest: number; wins: number };
-  characters: { data: CharacterData; unlocked: boolean; last: boolean }[];
+  characters: CharacterRow[];
+  /** 찍은 도장 */
+  stamps: readonly StampId[];
+  /** 아직 카드를 골라 본 적이 없다(첫 판 안내). */
+  firstChoice: boolean;
   upgrades: UpgradeRow[];
   settings: Readonly<Settings>;
   settlement: Settlement | null;
@@ -71,6 +94,9 @@ export interface UiActions {
   /** 저장된 판을 접고 골드를 받은 뒤 캐릭터 선택으로 간다. */
   discardRun(): void;
   openUpgrade(): void;
+  openStamps(): void;
+  /** 캐릭터 선택에서 덧칠 단계를 한 칸 바꾼다. */
+  pickTier(character: CharacterId, direction: -1 | 1): void;
   openSettings(): void;
   back(): void;
   /** 적지 않은 것은 마지막에 고른 대로 */

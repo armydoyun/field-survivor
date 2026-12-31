@@ -83,3 +83,15 @@ export function eventsFor(state: GameState): GameEvent[] {
   const weapons = state.weapons.length > 0 ? [fire(0, 120, 2.6)] : [];
   return [...weapons, ...loopEvents(caught, 120), hit, gem, levelup];
 }
+
+/** 1.1의 새 상태: 감싸기가 열린 보스와 걸린 보스, 덧그릴 고리, 끈끈한 선, 탄 하나와 웅덩이 · 칼날 */
+export function wrapScene(): GameState {
+  const state = everyWeapon(null);
+  const open = { open: true, cooldown: 0, held: 0, heldTotal: 0 };
+  const held = { open: false, cooldown: 8, held: 2, heldTotal: 3 };
+  state.enemies.push(foe('crumple', -150, 0, { wrap: open }));
+  state.enemies.push(foe('shredder', 150, 0, { wrap: held }));
+  state.echoes = [{ points: state.trail.points, timer: 0.3 }];
+  state.mods = { ...state.mods, inkSlow: -0.2 };
+  return state;
+}

@@ -1,5 +1,8 @@
 /** 이벤트 → 낼 소리. 어떤 일에 어떤 소리가 나는지 여기서 정한다. */
-import type { GameEvent } from '../sim/types.ts';
+import { BOSSES } from '../data/bosses.ts';
+import type { FoeAttack } from '../data/schema.ts';
+import type { AttackEvent } from '../sim/types/events.ts';
+import type { DamageSource, GameEvent } from '../sim/types.ts';
 import type { SoundName } from './sounds.ts';
 
 export interface Cue {
@@ -18,6 +21,17 @@ const FIRE: Partial<Record<string, SoundName>> = {
   plane: 'plane',
 };
 
+/** 적의 공격마다 [예고, 시작]의 소리. null이면 조용하다. */
+const ATTACKS: Record<FoeAttack, { warn: SoundName | null; act: SoundName | null }> = {
+  dash: { warn: 'dashWarn', act: 'dash' },
+  scatter: { warn: null, act: 'scatter' },
+  puddle: { warn: 'puddleWarn', act: 'puddle' },
+  blade: { warn: 'bladeWarn', act: 'blade' },
+  summon: { warn: null, act: 'summon' },
+  suck: { warn: 'suckWarn', act: 'suck' },
+  shot: { warn: null, act: 'shot' },
+};
+
 export interface Streak {
   count: number;
   last: number;
@@ -31,6 +45,19 @@ function pickupCue(kind: string, streak: Streak, now: number): Cue {
   return { name: 'gem', amount: streak.count };
 }
 
+/** 웅덩이와 칼날은 같은 틱에 여럿이 온다. 겹침 제한(voices.ts)이 한 번만 내게 한다. */
+function attackCue(event: AttackEvent): Cue | null {
+  const name = ATTACKS[event.attack][event.phase];
+  if (!name) return null;
+  const boss = BOSSES.some((item) => item.id === event.foe);
+  return { name, amount: boss ? 1 : 0 };
+}
+
+/** 올가미와 덧그린 고리의 타격 · 처치는 올가미 소리가 대신한다. */
+function isLoopDamage(source: DamageSource): boolean {
+  return source === 'loop' || source === 'echo';
+}
+
 /** 일어난 일 하나에 낼 소리. 없으면 null */
 export function cueFor(event: GameEvent, streak: Streak, now: number): Cue | null {
   switch (event.type) {
@@ -38,11 +65,20 @@ export function cueFor(event: GameEvent, streak: Streak, now: number): Cue | nul
       return { name: FIRE[event.weapon] ?? 'tick', amount: 0 };
     case 'loop':
       return { name: event.kills > 0 || event.hits > 0 ? 'loop' : 'swish', amount: event.kills };
+    case 'echo':
+      return { name: 'echo', amount: event.kills };
+    case 'erase':
+      return { name: 'erase', amount: 0 };
+    case 'wrap':
+      return { name: event.wrap, amount: 0 };
+    case 'attack':
+      return attackCue(event);
+    case 'stamp':
+      return { name: 'stamp', amount: 0 };
     case 'hit':
-      // 올가미의 타격은 올가미 소리가 대신한다.
-      return event.source === 'loop' ? null : { name: 'hit', amount: 0 };
+      return isLoopDamage(event.source) ? null : { name: 'hit', amount: 0 };
     case 'kill':
-      return event.source === 'loop' ? null : { name: 'kill', amount: 0 };
+      return isLoopDamage(event.source) ? null : { name: 'kill', amount: 0 };
     case 'pickup':
       return pickupCue(event.kind, streak, now);
     case 'boss':

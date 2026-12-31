@@ -1,6 +1,7 @@
 /** 점검 장면의 입구. tools/look.mjs가 묶어서 브라우저에 띄운다. 게임 배포본에는 들어가지 않는다. */
 import type { WeaponId } from '../../src/sim/types.ts';
 import { measure, showCrowd } from './crowd.ts';
+import { attackSheet, echoSheet, inkSheet, markSheet } from './effect-sheets.ts';
 import { bossSheet, foeSheet, loopSheet, weaponSheet } from './sheets.ts';
 import { measureSounds } from './sound.ts';
 
@@ -13,6 +14,10 @@ const SHEETS = {
   weapons1: () => weaponSheet(FIRST),
   weapons2: () => weaponSheet(SECOND),
   loop: loopSheet,
+  marks: markSheet,
+  attacks: attackSheet,
+  echo: echoSheet,
+  inks: inkSheet,
 };
 
 const look = {
