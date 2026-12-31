@@ -1,0 +1,49 @@
+name: pages
+
+# main에 합쳐지면 검사를 통과한 한 파일 빌드를 GitHub Pages에 올린다.
+# 저장소 설정의 Pages → Source가 'GitHub Actions'여야 배포된다.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 배포는 한 번에 하나만. 도중에 끊지 않고 끝낸 뒤 가장 새것을 올린다.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # 수동 실행으로 다른 브랜치가 올라가지 않게 한다.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # 타입 + lint + 형식 + 테스트 + 빌드. 실패하면 여기서 멈추고 배포하지 않는다.
+      - run: npm run check
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: deploy
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

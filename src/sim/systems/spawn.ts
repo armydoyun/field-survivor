@@ -1,0 +1,108 @@
+import { SPAWN, TICK, VIEW } from '../../data/rules.ts';
+import type { EnemyId, WaveData, WaveEntry } from '../../data/schema.ts';
+import { OPENING, WAVES } from '../../data/waves.ts';
+import { spawnEnemy } from '../context.ts';
+import { nextRandom } from '../rng.ts';
+import type { Enemy, GameState, Point, SimContext } from '../types.ts';
+
+export function currentWave(time: number): WaveData {
+  return WAVES.findLast((wave) => wave.from <= time) ?? WAVES[0];
+}
+
+/** 화면 바로 밖의 네모 테두리에서 고른 자리. 뭉치는 반경만큼 더 밖에 두어 통째로 가려지게 한다. */
+export function edgePoint(ctx: SimContext, extra: number): Point {
+  const { player } = ctx.state;
+  const halfWidth = VIEW.width / 2 + SPAWN.margin + extra;
+  const halfHeight = VIEW.height / 2 + SPAWN.margin + extra;
+  const along = ctx.random() * 2 - 1;
+  const side = ctx.random() < 1 / 2 ? -1 : 1;
+  // 긴 변에 그만큼 더 자주 나와야 사방이 고르다.
+  if (ctx.random() < halfWidth / (halfWidth + halfHeight)) {
+    return { x: player.x + along * halfWidth, y: player.y + side * halfHeight };
+  }
+  return { x: player.x + side * halfWidth, y: player.y + along * halfHeight };
+}
+
+/**
+ * 다음에 나올 무리. 뭉치는 한 번에 여럿이 나오므로 그만큼 덜 뽑아야
+ * 마리 수의 비율이 weight와 맞는다.
+ */
+function pickEntry(ctx: SimContext, wave: WaveData): WaveEntry {
+  const chance = (entry: WaveEntry) => entry.weight / (entry.pack?.size ?? 1);
+  const total = wave.enemies.reduce((sum, entry) => sum + chance(entry), 0);
+  let roll = ctx.random() * total;
+  for (const entry of wave.enemies) {
+    roll -= chance(entry);
+    if (roll < 0) return entry;
+  }
+  return wave.enemies[0];
+}
+
+/** 원 안에 고르게 흩어 놓는다. */
+export function spawnPack(
+  state: GameState,
+  type: EnemyId,
+  center: Point,
+  count: number,
+  radius: number,
+): void {
+  for (let index = 0; index < count; index += 1) {
+    const angle = nextRandom(state) * Math.PI * 2;
+    const reach = Math.sqrt(nextRandom(state)) * radius;
+    spawnEnemy(state, type, center.x + Math.cos(angle) * reach, center.y + Math.sin(angle) * reach);
+  }
+}
+
+/** 판을 시작할 때 한 번. 어느 쪽에 있을지는 시드가 정한다. */
+export function spawnOpening(state: GameState): void {
+  const { enemy, distance, pack } = OPENING;
+  const angle = nextRandom(state) * Math.PI * 2;
+  const center = {
+    x: state.player.x + Math.cos(angle) * distance,
+    y: state.player.y + Math.sin(angle) * distance,
+  };
+  spawnPack(state, enemy, center, pack.size, pack.radius);
+}
+
+/**
+ * 멀리 뒤처진 적은 플레이어 건너편의 화면 밖으로 다시 들어온다. 도망만으로 떼어 낼 수 없다.
+ * 무작위가 아니라 맞은편으로 옮기므로 함께 뒤처진 뭉치는 다시 모여서 나타난다.
+ */
+function recall(ctx: SimContext, enemy: Enemy): void {
+  const { player } = ctx.state;
+  const dx = enemy.x - player.x;
+  const dy = enemy.y - player.y;
+  const [halfWidth, halfHeight] = [VIEW.width / 2, VIEW.height / 2];
+  const beyond = Math.max(Math.abs(dx) - halfWidth, Math.abs(dy) - halfHeight);
+  if (enemy.rank === 'boss' || beyond < SPAWN.leash) return;
+  const scale = Math.min(
+    (halfWidth + SPAWN.margin) / Math.abs(dx),
+    (halfHeight + SPAWN.margin) / Math.abs(dy),
+  );
+  enemy.x = player.x - dx * scale;
+  enemy.y = player.y - dy * scale;
+  enemy.phase = 'move';
+  enemy.warning = null;
+}
+
+/** 뭉치는 등장량을 미리 당겨 쓴다. 빚을 갚을 때까지 다음 무리가 나오지 않아 평균은 같다. */
+export function spawnWave(ctx: SimContext): void {
+  const { state } = ctx;
+  for (const enemy of state.enemies) recall(ctx, enemy);
+  const wave = currentWave(state.time);
+  const halved = !wave.fixedRate && state.enemies.some((enemy) => enemy.rank === 'boss');
+  state.director.debt += wave.rate * (halved ? SPAWN.bossRate : 1) * TICK;
+  while (state.director.debt >= 1) {
+    const { id, pack } = pickEntry(ctx, wave);
+    const size = pack?.size ?? 1;
+    state.director.debt -= size;
+    const room = Math.max(0, wave.cap - state.enemies.length);
+    spawnPack(
+      state,
+      id,
+      edgePoint(ctx, pack?.radius ?? 0),
+      Math.min(size, room),
+      pack?.radius ?? 0,
+    );
+  }
+}

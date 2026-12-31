@@ -1,0 +1,42 @@
+import { PICKUP } from '../data/rules.ts';
+import type { GameState, Pickup, PickupKind } from './types.ts';
+
+const RADIUS: Record<PickupKind, number> = {
+  xp: PICKUP.radius,
+  star: PICKUP.starRadius,
+  chest: PICKUP.chestRadius,
+};
+
+/** 바닥에 너무 많이 쌓이면 가장 오래된 경험치를 새것에 합친다. 값은 잃지 않는다. */
+function mergeOldest(state: GameState): number {
+  if (state.pickups.length < PICKUP.limit) return 0;
+  const index = state.pickups.findIndex((pickup) => pickup.kind === 'xp');
+  if (index < 0) return 0;
+  const [oldest] = state.pickups.splice(index, 1);
+  return oldest.value;
+}
+
+export function addPickup(
+  state: GameState,
+  kind: PickupKind,
+  x: number,
+  y: number,
+  value: number,
+): Pickup {
+  const merged = kind === 'chest' ? 0 : mergeOldest(state);
+  const pickup: Pickup = {
+    id: state.nextId,
+    kind,
+    x,
+    y,
+    px: x,
+    py: y,
+    radius: RADIUS[kind],
+    value: value + merged,
+    pull: 0,
+    absorbed: false,
+  };
+  state.nextId += 1;
+  state.pickups.push(pickup);
+  return pickup;
+}

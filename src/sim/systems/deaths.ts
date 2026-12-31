@@ -1,0 +1,50 @@
+import { bossData } from '../../data/bosses.ts';
+import { LOOP } from '../../data/rules.ts';
+import { addPickup } from '../drops.ts';
+import { enemyDef } from '../enemies/index.ts';
+import type { BossId, Enemy, GameState, SimContext } from '../types.ts';
+
+/** 골드를 적고 그 보스의 탄과 범위를 치운다. 마지막 보스면 이긴다. */
+function fellBoss(state: GameState, id: BossId): void {
+  const data = bossData(id);
+  state.stats.bosses.push(id);
+  state.stats.bonusGold += data.gold;
+  state.hazards = state.hazards.filter((hazard) => hazard.owner !== id);
+  state.events.push({ type: 'boss', boss: id, phase: 'down' });
+  // 같은 틱에 죽었으면 진 것이다.
+  if (!data.final || state.status !== 'running') return;
+  state.status = 'won';
+  state.events.push({ type: 'end', result: 'won' });
+}
+
+function bury(ctx: SimContext, enemy: Enemy): void {
+  const { state } = ctx;
+  state.stats.kills += 1;
+  ctx.emit({
+    type: 'kill',
+    target: enemy.id,
+    source: enemy.killer ?? 'loop',
+    enemy: enemy.type,
+    rank: enemy.rank,
+    x: enemy.x,
+    y: enemy.y,
+    radius: enemy.radius,
+    angle: enemy.angle,
+  });
+  if (enemy.xp > 0) {
+    // 올가미로 지웠으면 더 많이, 주우러 갈 것 없이 이 틱에 바로 먹는다.
+    const looped = enemy.killer === 'loop';
+    const value = enemy.xp * (looped ? LOOP.xpRate : 1);
+    addPickup(state, 'xp', enemy.x, enemy.y, value).absorbed = looped;
+  }
+  if (enemy.rank === 'elite') addPickup(state, 'chest', enemy.x, enemy.y, 0);
+  if (enemy.rank === 'boss') fellBoss(state, enemy.type as BossId);
+  enemyDef(enemy.type).onDeath?.(ctx, enemy);
+}
+
+export function clearDead(ctx: SimContext): void {
+  const dead = ctx.state.enemies.filter((enemy) => enemy.hp <= 0);
+  if (dead.length === 0) return;
+  ctx.state.enemies = ctx.state.enemies.filter((enemy) => enemy.hp > 0);
+  for (const enemy of dead) bury(ctx, enemy);
+}

@@ -1,0 +1,100 @@
+/** 게임 전체에 걸친 수치. 거리는 px, 시간은 초, 각도는 라디안. */
+
+/** 한 틱 */
+export const TICK = 1 / 60;
+
+/** 논리 화면. 창 크기와 관계없이 언제나 이만큼 보인다. */
+export const VIEW = { width: 1280, height: 720 } as const;
+
+export const PLAYER = {
+  radius: 9,
+  hp: 100,
+  speed: 200,
+  magnet: 80,
+  /** 맞은 뒤 다시 맞지 않는 시간 */
+  invulnerable: 0.6,
+  rerolls: 1,
+} as const;
+
+/** 올가미 */
+export const LOOP = {
+  length: 600,
+  /** 서 있을 때 1초당 짧아지는 길이 */
+  idleShrink: 250,
+  /** 머리 바로 뒤의 이만큼은 판정하지 않는다. */
+  skip: 80,
+  /** 지나온 길에 이만큼 다가가면 닫힌다. */
+  reach: 24,
+  minArea: 2500,
+  damage: 30,
+  damagePerLevel: 6,
+  /** 보스에게는 시간 배율 없이 이 비율만 들어간다. */
+  bossRate: 0.5,
+  /** 올가미로 지운 적이 주는 경험치의 배율 */
+  xpRate: 1.5,
+  cooldown: 1.5,
+  /** 형광펜 '표시'가 붙은 적이 받는 올가미 피해 배율 */
+  markedRate: 2,
+  /** 닫힌 뒤 맞지 않는 시간 */
+  invulnerable: 0.5,
+  /** 한 번에 이만큼 지우면 별을 준다. */
+  starKills: 5,
+  starXp: 5,
+  /** 선을 이루는 점 사이의 거리 */
+  spacing: 6,
+} as const;
+
+export const LEVELING = {
+  firstXp: 5,
+  xpStep: 8,
+  choices: 3,
+  weaponSlots: 4,
+  passiveSlots: 4,
+  /** 고를 것이 모자랄 때의 대체 선택지 */
+  heal: 30,
+  gold: 25,
+} as const;
+
+/** 적이 태어나는 시각에 따른 배율. 1 + a×분 + b×분² */
+export const SCALING = { hpLinear: 0.62, hpQuadratic: 0.03, damageLinear: 0.02 } as const;
+
+export const SPAWN = {
+  /** 화면 가장자리에서 이만큼 밖에 나타난다. */
+  margin: 40,
+  /** 가장자리에서 이만큼 넘게 뒤처진 적은 플레이어 건너편으로 다시 들어온다. */
+  leash: 260,
+  /** 보스가 살아 있으면 일반 적 등장이 이 비율이 된다. */
+  bossRate: 0.5,
+  /** 사방 포위의 원 반경. 좌우는 화면 안, 위아래는 화면 밖에 걸친다. */
+  ringRadius: 430,
+  /** 떼가 모여 나타나는 반경 */
+  swarmRadius: 150,
+  /** 사건으로 상한을 넘겨도 이 수는 넘지 않는다(성능). */
+  eventCap: 360,
+} as const;
+
+/** 도장 상자가 1 · 2 · 3개를 올려 줄 비율 */
+export const CHEST = { odds: [6, 3, 1] } as const;
+
+export const CROWD = {
+  /** 겹친 만큼 중 한 틱에 풀어 주는 비율 */
+  separation: 0.2,
+  /** 밀려난 속도가 줄어드는 빠르기(1/초) */
+  pushDecay: 9,
+  gridCell: 64,
+} as const;
+
+export const PICKUP = {
+  radius: 6,
+  starRadius: 10,
+  chestRadius: 15,
+  /** 끌려올 때의 속도와 가속 */
+  pullSpeed: 260,
+  pullGain: 900,
+  /** 바닥에 이보다 많이 깔리면 오래된 것부터 새것에 합친다. */
+  limit: 300,
+  /** 한 자리에 여러 개가 떨어질 때 흩어지는 거리 */
+  scatter: 14,
+} as const;
+
+export const GOLD = { killsPerGold: 10, perMinute: 10 } as const;

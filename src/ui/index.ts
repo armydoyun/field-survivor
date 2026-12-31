@@ -1,0 +1,76 @@
+import type { Settings } from '../data/settings.ts';
+import type { GameEvent, GameState } from '../sim/types.ts';
+import { createHud } from './hud.ts';
+import { selectScreen, settingsScreen, titleScreen, upgradeScreen } from './menus.ts';
+import { choiceScreen, pauseScreen, resultScreen } from './screens.ts';
+import type { ScreenData, ScreenName, SettingKey, UiActions } from './view.ts';
+
+export type { ScreenData, ScreenName, UiActions } from './view.ts';
+
+export type Direction = 'up' | 'down' | 'left' | 'right';
+
+export type Ui = ReturnType<typeof createUi>;
+
+function build(name: ScreenName, data: ScreenData, actions: UiActions): HTMLElement | null {
+  if (name === 'title') return titleScreen(data, actions);
+  if (name === 'select') return selectScreen(data, actions);
+  if (name === 'upgrade') return upgradeScreen(data, actions);
+  if (name === 'settings') return settingsScreen(data, actions);
+  const { state } = data;
+  if (!state || name === 'play') return null;
+  if (name === 'choice') return choiceScreen(state, actions);
+  if (name === 'pause') return pauseScreen(state, actions);
+  return resultScreen(state, data, actions);
+}
+
+function buttons(screen: HTMLElement): HTMLButtonElement[] {
+  return [...screen.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+}
+
+/** 1280×720 논리 크기의 stage 위에 화면을 하나씩 띄운다. */
+export function createUi(stage: HTMLElement, actions: () => UiActions) {
+  const hud = createHud();
+  let screen: HTMLElement | null = null;
+  let current: ScreenName | null = null;
+
+  stage.append(hud.root);
+  return {
+    show(name: ScreenName, data: ScreenData): void {
+      // 같은 화면을 다시 그릴 때(구매, 설정 변경)는 초점이 있던 자리를 지킨다.
+      const focused =
+        screen && current === name
+          ? buttons(screen).indexOf(document.activeElement as HTMLButtonElement)
+          : -1;
+      screen?.remove();
+      screen = build(name, data, actions());
+      current = name;
+      stage.dataset.screen = name;
+      hud.root.hidden = data.state === null;
+      if (!screen) return;
+      stage.append(screen);
+      const target = buttons(screen)[focused] ?? screen.querySelector('[data-autofocus]');
+      (target as HTMLElement | null)?.focus();
+    },
+    /** WASD · 방향키. 설정 줄에서 좌우는 값을 바꾼다. */
+    navigate(direction: Direction): void {
+      if (!screen) return;
+      const list = buttons(screen);
+      const index = list.indexOf(document.activeElement as HTMLButtonElement);
+      const sideways = direction === 'left' || direction === 'right';
+      const key = list[index]?.dataset.adjust as SettingKey | undefined;
+      if (sideways && key) {
+        actions().adjust(key, direction === 'left' ? -1 : 1);
+        return;
+      }
+      const step = direction === 'up' || direction === 'left' ? -1 : 1;
+      const next = index < 0 ? 0 : (index + step + list.length) % list.length;
+      list[next]?.focus();
+    },
+    notify(events: readonly GameEvent[], state: Readonly<GameState>): void {
+      hud.notify(events, state);
+    },
+    update(state: Readonly<GameState>, settings: Readonly<Settings>, waiting: boolean): void {
+      hud.update(state, settings, waiting);
+    },
+  };
+}
