@@ -4,12 +4,13 @@
  *
  * Playwright는 이 저장소의 의존성이 아니다. 설치되어 있는 환경에서만 돌린다.
  */
-/* global window */
+/* global window, document */
 import { build } from 'esbuild';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { letteringCss } from './font-face.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const out = resolve(process.argv[2] ?? 'test-results/look');
@@ -26,7 +27,7 @@ const { outputFiles } = await build({
 const page0 = join(out, 'look.html');
 await writeFile(
   page0,
-  `<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style><body><script>${outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`,
+  `<!doctype html><meta charset="utf-8"><style>${await letteringCss()} body{margin:0}canvas{display:block}</style><body><script>${outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`,
 );
 
 const browser = await chromium.launch();
@@ -37,6 +38,7 @@ page.on('console', (message) => {
 });
 page.on('pageerror', (error) => errors.push(String(error)));
 await page.goto(pathToFileURL(page0).href);
+await page.evaluate(() => document.fonts.load('700 40px Gaegu', '가'));
 
 for (const name of await page.evaluate(() => window.look.names)) {
   await page.evaluate((sheet) => window.look.show(sheet), name);

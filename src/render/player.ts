@@ -47,9 +47,18 @@ function drawGuard(scene: Scene, at: Point): void {
   pen.globalAlpha = 1;
 }
 
+/** 조금씩 다른 그림 세 장을 번갈아 보여 준다. '이펙트 줄이기'면 멈춘다. 자리와 판정은 그대로다. */
+const FRAMES = 3;
+const FRAMES_PER_SECOND = 5;
+
+function boilFrame({ clock, settings }: Scene): number {
+  return settings.reducedEffects ? 0 : Math.floor(clock * FRAMES_PER_SECOND) % FRAMES;
+}
+
 /** 낙서 더미 속에서도 내 자리를 찾을 수 있게 흰 후광과 파란 테를 두른다. */
 function drawBody(scene: Scene, radius: number): void {
   const { pen, sprites } = scene;
+  const frame = boilFrame(scene);
   const bend = bendOf(radius + 9) / 2;
   const paint = (brush: Pen) => {
     brush.fillStyle = 'rgba(255, 253, 248, 0.85)';
@@ -57,16 +66,16 @@ function drawBody(scene: Scene, radius: number): void {
     brush.fill();
     brush.strokeStyle = COLOR.mine;
     brush.lineWidth = 2.5;
-    wobblyCircle(brush, radius + 9, 0.03, 9, 16);
+    wobblyCircle(brush, radius + 9, 0.03, 9 + frame * 20, 16);
     brush.stroke();
     brush.fillStyle = COLOR.mine;
     brush.strokeStyle = COLOR.ink;
     brush.lineWidth = 2;
-    wobblyCircle(brush, radius, 0.05, 5);
+    wobblyCircle(brush, radius, 0.05, 5 + frame * 20);
     brush.fill();
     brush.stroke();
   };
-  stamp(pen, sprites, { key: `player:${radius}`, size: radius * 2 + 28, bend, paint });
+  stamp(pen, sprites, { key: `player:${radius}:${frame}`, size: radius * 2 + 28, bend, paint });
 }
 
 /** 몸과 바라보는 쪽의 작은 점. 제목 화면의 그림도 쓴다. */

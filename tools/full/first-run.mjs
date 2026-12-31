@@ -1,3 +1,5 @@
+import { lettering } from './lettering.mjs';
+
 /**
  * 처음 켠 사람의 한 판: 제목 → 전투 → 상자 → 일시정지 · F9 → 새로고침 · 이어하기 → 보스 셋 → 승리
  * → 구매 → 새로고침(저장) → 풀린 캐릭터로 다시 시작.
@@ -33,6 +35,7 @@ export async function firstRun(driver) {
   await page.keyboard.press('F9');
   await frames(150);
   await shootBoth('01-title');
+  await lettering(driver);
   await press('Enter');
   await shootBoth('02-select');
   await press('s', 'Enter');

@@ -3,6 +3,10 @@ import type { FoeId, Mark, Point } from '../sim/types.ts';
 import { drawFoe } from './enemies.ts';
 import { drawEraser, drawScrub, eraserAt } from './eraser.ts';
 import type { Ink } from './ink.ts';
+import { hatchLines, strokeHatch } from './loop-hatch.ts';
+import type { Hatch } from './loop-hatch.ts';
+import { createRim, drawRim } from './loop-rim.ts';
+import type { Rim } from './loop-rim.ts';
 import { COLOR } from './palette.ts';
 import { burst } from './particles.ts';
 import type { Particle } from './particles.ts';
@@ -15,6 +19,10 @@ const SNAP = 0.14;
 const SCRUB = 0.44;
 const FADE = 0.4;
 export const LOOP_FX_TIME = SNAP + SCRUB + FADE;
+/** 다 지운 때. 이때부터 지운 자국이 남는다. */
+export const LOOP_ERASED = SNAP + SCRUB;
+/** 빗금이 기운 각도(rad). 덧그린 고리는 엇갈리게 긋는다. */
+const LEAN = -0.8;
 /** 닫힐 때 바깥으로 퍼지는 테두리의 시간 */
 const RIPPLE_TIME = 0.42;
 
@@ -30,6 +38,9 @@ export interface LoopFx {
   right: number;
   top: number;
   bottom: number;
+  /** 안을 채운 빗금. 이펙트를 줄이면 비어 있다. */
+  hatch: Hatch;
+  rim: Rim;
   ghosts: Ghost[];
   kills: number;
   age: number;
@@ -57,6 +68,8 @@ export function createLoopFx(
     right: Math.max(...xs),
     top: Math.min(...ys),
     bottom: Math.max(...ys),
+    hatch: calm ? [] : hatchLines(points, light ? -LEAN : LEAN),
+    rim: createRim(points),
     ghosts,
     kills: ghosts.length,
     age: 0,
@@ -123,18 +136,29 @@ function sketchPath(pen: Pen, points: readonly Point[], seed: number, spread: nu
   pen.closePath();
 }
 
+/** 닫히는 동안 빗금이 한쪽부터 그어지고, 곧 옅어진다. 이펙트를 줄이면 옅은 단색이다. */
+function fillInside(pen: Pen, fx: LoopFx, shown: number): void {
+  const color = fx.age < SNAP ? fx.ink.main : fx.ink.soft;
+  const alpha = shown * (fx.light ? 0.5 : 1);
+  pen.fillStyle = color;
+  pen.globalAlpha = alpha * (fx.age < SNAP ? 0.16 : fx.calm ? 0.45 : 0.25);
+  polygonPath(pen, fx.points);
+  pen.fill();
+  pen.strokeStyle = color;
+  pen.globalAlpha = alpha * (fx.age < SNAP ? 0.6 : 0.85);
+  strokeHatch(pen, fx.hatch, Math.min(1, fx.age / SNAP));
+  pen.globalAlpha = shown;
+}
+
 /** 고리의 바탕. 적과 아이템보다 아래에 그린다. */
 export function drawLoopFloor(scene: Scene, fx: LoopFx): void {
   const { pen } = scene;
   const ratio = scrubRatio(fx);
   const fade = Math.max(0, (fx.age - SNAP - SCRUB) / FADE);
   pen.globalAlpha = 1 - fade;
+  // 다 지운 뒤 흰 바탕이 걷힐 때 빗금이 다시 비치지 않는다.
+  if (fx.light || ratio < 1) fillInside(pen, fx, 1 - fade);
   polygonPath(pen, fx.points);
-  pen.fillStyle = fx.age < SNAP ? fx.ink.main : fx.ink.soft;
-  pen.save();
-  pen.globalAlpha *= (fx.age < SNAP ? 0.45 : 0.62) * (fx.light ? 0.5 : 1);
-  pen.fill();
-  pen.restore();
   if (fx.light) {
     pen.globalAlpha = 1;
     return;
@@ -193,17 +217,7 @@ export function drawLoopTop(scene: Scene, fx: LoopFx): void {
     return;
   }
   pen.globalAlpha = 1 - fade;
-  pen.strokeStyle = fx.ink.main;
-  pen.lineWidth = 20 - 12 * snap;
-  polygonPath(pen, fx.points);
-  pen.stroke();
-  pen.lineWidth = 2.5;
-  sketchPath(pen, fx.points, 5, 9);
-  pen.stroke();
-  pen.strokeStyle = COLOR.paperBright;
-  pen.lineWidth = 2;
-  polygonPath(pen, fx.points);
-  pen.stroke();
+  drawRim(pen, fx.rim, fx.ink, snap);
   pen.globalAlpha = 1;
   if (ratio > 0 && ratio < 1) drawEraser(scene, fx, ratio);
 }

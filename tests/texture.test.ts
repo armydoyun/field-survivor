@@ -2,6 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DEFAULT_SETTINGS } from '../src/data/settings.ts';
+import { advanceEffects, createEffects } from '../src/render/effects.ts';
+import { consumeEvents } from '../src/render/effect-events.ts';
+import { hatchLines } from '../src/render/loop-hatch.ts';
+import { RESIDUE_LIMIT, RESIDUE_TIME } from '../src/render/loop-residue.ts';
+import { isInside } from '../src/sim/geometry.ts';
+import { foe, loopEvents } from '../tools/look/state.ts';
 import { drawHighlight } from '../src/render/highlighter.ts';
 import { COLOR } from '../src/render/palette.ts';
 import { inkPools } from '../src/render/pen-line.ts';
@@ -155,4 +161,43 @@ test('웅덩이의 번진 자국은 피해 범위 안에 있다', () => {
       for (const [x, y] of points) assert.ok(Math.hypot(x, y) <= radius, `${radius}: ${x} ${y}`);
     }
   }
+});
+
+test('올가미의 빗금은 오목한 고리에서도 안에만 있다', () => {
+  const loop = [
+    { x: 0, y: 0 },
+    { x: 200, y: 0 },
+    { x: 200, y: 160 },
+    { x: 100, y: 50 },
+    { x: 0, y: 160 },
+  ];
+  for (const lean of [-0.8, 0.8]) {
+    const lines = hatchLines(loop, lean);
+    assert.ok(lines.length > 15);
+    for (const [from, to] of lines) {
+      for (const part of [0.001, 0.25, 0.5, 0.75, 0.999]) {
+        const x = from.x + (to.x - from.x) * part;
+        const y = from.y + (to.y - from.y) * part;
+        assert.ok(isInside({ x, y }, loop), `${x} ${y}`);
+      }
+    }
+  }
+});
+
+test('지운 자국은 셋까지 2.5초쯤 남는다. 헛친 고리와 이펙트 줄이기에는 없다', () => {
+  const state = emptyRun();
+  const caught = loopEvents([foe('dust', 0, 0)], 100);
+  const after = (events: typeof caught, times: number, settings = DEFAULT_SETTINGS) => {
+    const fx = createEffects();
+    for (let time = 0; time < times; time += 1) consumeEvents(fx, events, state, settings);
+    for (let time = 0; time < 1; time += 0.02) advanceEffects(fx, 0.02);
+    return fx;
+  };
+  const fx = after(caught, 5);
+  assert.equal(fx.residues.length, RESIDUE_LIMIT);
+  assert.equal(RESIDUE_TIME, 2.5);
+  for (let time = 0; time < RESIDUE_TIME; time += 0.02) advanceEffects(fx, 0.02);
+  assert.equal(fx.residues.length, 0);
+  assert.equal(after(caught, 1, { ...DEFAULT_SETTINGS, reducedEffects: true }).residues.length, 0);
+  assert.equal(after(loopEvents([], 100), 1).residues.length, 0);
 });
