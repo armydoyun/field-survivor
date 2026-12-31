@@ -1,0 +1,152 @@
+/**
+ * 처음 켠 사람의 한 판: 제목 → 전투 → 상자 → 일시정지 · F9 → 새로고침 · 이어하기 → 보스 셋 → 승리
+ * → 구매 → 새로고침(저장) → 풀린 캐릭터로 다시 시작.
+ */
+export async function firstRun(driver) {
+  const {
+    page,
+    check,
+    frames,
+    shoot,
+    shootBoth,
+    screen,
+    focused,
+    saved,
+    press,
+    play,
+    settle,
+    run,
+    snapshot,
+    reload,
+  } = driver;
+  check('제목 화면', (await screen()) === 'title');
+  await shootBoth('01-title');
+  await press('Enter');
+  await shootBoth('02-select');
+  await press('s', 'Enter');
+  check('잠긴 캐릭터로는 시작되지 않는다', (await screen()) === 'select');
+  await press('w', 'Enter');
+  check('전투 시작', (await screen()) === 'play');
+  await frames(60);
+  check('움직이기 전에는 시간이 멈춰 있다', (await run('run.time')) === 0);
+
+  await play(999, "run.status === 'choosing' && run.player.level >= 4");
+  await frames(60);
+  check('레벨업 카드', (await screen()) === 'choice');
+  await shoot('03-choice');
+  await press('r');
+  check('새로고침 1번', (await run('run.player.rerolls')) === 0);
+  await settle();
+  await press('m');
+  check('M으로 소리가 켜지고 저장된다', (await saved()).settings.sound === true);
+  await play(
+    200,
+    'run.time > 125 && run.enemies.every((enemy) => enemy.rank !== "elite") && run.pickups.every((p) => p.kind !== "chest")',
+  );
+  await settle();
+  await shoot('04-early');
+  check(
+    '정예를 잡았고 상자가 남지 않았다',
+    await run(
+      "run.time < 200 && run.enemies.every((e) => e.rank !== 'elite') && run.pickups.every((p) => p.kind !== 'chest')",
+    ),
+  );
+
+  await settle();
+  const before = await run('run.time');
+  await page.keyboard.press('F9');
+  await frames(120);
+  const cover = await page.evaluate(() => [document.title, document.getElementById('game').hidden]);
+  await shoot('05-cover');
+  check('F9: 화면과 탭 제목이 바뀐다', cover[1] === true && !cover[0].includes('여백'), cover[0]);
+  check('F9: 시간이 멈춘다', (await run('run.time')) === before);
+  await page.keyboard.press('F9');
+  await frames(2);
+  check('F9를 다시 누르면 일시정지로 돌아온다', (await screen()) === 'pause');
+  await shoot('06-pause');
+
+  await press('Escape');
+  await play((await run('run.time')) + 0.5);
+  await settle();
+  const left = await snapshot();
+  await reload();
+  const label = await page.evaluate(() => document.activeElement.textContent);
+  await shoot('06-resume');
+  check('새로고침하면 이어하기가 첫 선택이다', label.startsWith('이어하기'), label);
+  await press('d', 'Enter');
+  await shoot('06-discard');
+  check('새로 시작은 한 번 확인한다', (await screen()) === 'discard');
+  await press('Escape', 'Enter');
+  check('이어하면 일시정지로 열린다', (await screen()) === 'pause');
+  check('멈춘 그대로다', (await snapshot()) === left);
+  await press('Escape');
+  check('계속하면 전투로 돌아온다', (await screen()) === 'play');
+
+  for (const [at, id, name] of [
+    [300, 'crumple', '07-boss1'],
+    [600, 'spill', '08-boss2'],
+    [900, 'shredder', '09-boss3'],
+  ]) {
+    await play(at + 6, `run.enemies.some((enemy) => enemy.type === '${id}')`);
+    await settle();
+    check(`${id} 등장`, await run(`run.enemies.some((enemy) => enemy.type === '${id}')`));
+    await shoot(name);
+    await play(at + 280, `run.stats.bosses.includes('${id}')`);
+    const time = await run('run.time');
+    check(
+      `${id} 처치`,
+      await run(`run.stats.bosses.includes('${id}')`),
+      `${(time - at).toFixed(0)}초`,
+    );
+  }
+  await frames(90);
+  check('승리 결과 화면', (await screen()) === 'result' && (await run('run.status')) === 'won');
+  await shootBoth('10-result');
+  const first = await saved();
+  check(
+    '골드 · 보스 · 승리가 저장된다',
+    first.gold > 0 && first.bosses.length === 3 && first.records.wins === 1,
+    `골드 ${first.gold}`,
+  );
+  console.log(
+    `  레벨 ${await run('run.player.level')} · 처치 ${await run('run.stats.kills')} · 올가미 ${await run('run.stats.loops')}번`,
+  );
+
+  await press('d', 'd', 'Enter');
+  check('결과에서 영구 강화로', (await screen()) === 'upgrade');
+  await press('Enter');
+  await shootBoth('11-upgrade');
+  const second = await saved();
+  check(
+    '구매하면 골드가 줄고 레벨이 오른다',
+    second.gold === first.gold - 100 && second.upgrades.paper === 1,
+  );
+
+  await reload();
+  await press('d', 'd', 'Enter');
+  await shootBoth('12-stamps');
+  check('도장첩이 열린다', (await screen()) === 'stamps');
+  await press('Escape');
+  await press('d', 'd', 'd', 'Enter', 's', 's', 's', 's', 's');
+  await shootBoth('12-settings');
+  check('설정에 선 색 줄이 있다', (await focused()).includes('선 색'), await focused());
+  await press('Escape', 'Enter');
+  await press('d');
+  check(
+    '이긴 캐릭터는 좌우로 덧칠을 고른다',
+    (await focused()).includes('덧칠 1'),
+    await focused(),
+  );
+  await shoot('12-unlocked');
+  await press('a', 's', 'Enter');
+  check(
+    '새로고침 뒤에도 풀린 제도사로 시작한다',
+    (await run('run.config.characterId')) === 'drafter',
+  );
+  check('산 강화가 판에 적용된다', (await run('run.player.maxHp')) === 108);
+  await play(3);
+  await press('Escape', 'd', 'd', 'Enter');
+  check('포기하면 결과가 나온다', (await screen()) === 'result');
+  await press('Enter');
+  check('Enter로 바로 다시 시작한다', (await screen()) === 'play' && (await run('run.time')) === 0);
+}

@@ -128,4 +128,4 @@
 ## 시험과 도구
 
 - `tests/`: 파일 이름이 다루는 영역이다. 규칙을 확인하고 수치는 `data/`에서 읽는다(스냅숏 금지). 함께 쓰는 것은 `tests/helpers.ts`(규칙) · `tests/browser.ts`(app) · `tests/canvas.ts`(그림).
-- `tools/`: 빌드 `tools/build.mjs`, 봇 `tools/sim-run.ts` + `tools/sim/`, 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs`.
+- `tools/`: 빌드 `tools/build.mjs`, 봇 `tools/sim-run.ts` + `tools/sim/`, 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`.
