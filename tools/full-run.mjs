@@ -32,7 +32,7 @@ await firstRun(driver);
 await pointerMoves(driver);
 await evolutions(driver);
 await coatRun(driver);
-await staffRun(driver, url);
+await staffRun(driver);
 const phones = await Promise.all([
   phone(browser, shots, url, { width: 844, height: 390, density: 3 }),
   phone(browser, shots, url, { width: 667, height: 375, density: 2 }),

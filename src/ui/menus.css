@@ -73,6 +73,16 @@
   font-size: 15px;
 }
 
+/* 지면 줄 */
+.line.stage {
+  grid-template-columns: 92px 1fr auto;
+}
+
+.line.stage .dim {
+  text-align: right;
+  font-size: 15px;
+}
+
 /* 캐릭터 줄과 덧칠 고르기 */
 .lines.characters {
   width: 860px;
@@ -143,7 +153,7 @@
 /* 도장첩 */
 .stamps {
   display: grid;
-  grid-template-columns: repeat(4, 268px);
+  grid-template-columns: repeat(5, 236px);
   gap: 12px;
 }
 
@@ -153,8 +163,8 @@
   grid-template-rows: auto auto auto;
   align-content: center;
   gap: 2px 12px;
-  min-height: 126px;
-  padding: 12px 14px;
+  min-height: 142px;
+  padding: 12px;
   border-radius: 8px;
   text-align: left;
 }
@@ -204,6 +214,15 @@
   width: 13px;
   height: 13px;
   border-radius: 50%;
+}
+
+/* 결과의 새로 풀린 것 */
+.openings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 36px;
+  max-width: 900px;
 }
 
 /* 결과의 새 도장 */

@@ -1,6 +1,7 @@
 /** 결과 화면: 골드 · 기록 · 무기별 피해. */
 import { bossData } from '../../data/bosses.ts';
 import { passiveData } from '../../data/passives.ts';
+import { stageData } from '../../data/stages/index.ts';
 import { STAMP_GOLD, stampData } from '../../data/stamps.ts';
 import { WEAPONS, weaponData } from '../../data/weapons.ts';
 import type { DamageSource, GameState } from '../../sim/types.ts';
@@ -40,12 +41,18 @@ function stampRow({ stamps }: Settlement): HTMLElement[] {
   return [h('div', { class: 'new-stamps' }, ...marks, h('p', { class: 'small' }, gold))];
 }
 
-/** 이 판으로 새로 풀린 것들 */
-function openings({ unlocked, openedTier, inks }: Settlement): HTMLElement[] {
-  const lines = unlocked.map((name) => `새 캐릭터: ${name}`);
+/** 이 판으로 새로 풀린 것들. 같은 갈래는 한 마디로 묶고, 처음 이긴 판에는 여럿이라 옆으로 늘어놓는다. */
+function openings({ stages, unlocked, openedTier, inks }: Settlement): HTMLElement[] {
+  const names = (list: readonly string[]) => list.join(' · ');
+  const lines: string[] = [];
+  if (stages.length > 0) lines.push(`새 지면이 열렸습니다: ${names(stages)} (캐릭터 선택)`);
   if (openedTier !== null) lines.push(`덧칠 ${openedTier}단계를 고를 수 있습니다`);
-  lines.push(...inks.map((name) => `새 선 색: ${name} (설정)`));
-  return lines.map((line) => h('p', { class: 'unlock' }, line));
+  if (unlocked.length > 0) lines.push(`새 캐릭터: ${names(unlocked)}`);
+  if (inks.length > 0) lines.push(`새 선 색: ${names(inks)} (설정)`);
+  if (lines.length === 0) return [];
+  return [
+    h('div', { class: 'openings' }, ...lines.map((line) => h('p', { class: 'unlock' }, line))),
+  ];
 }
 
 export function resultScreen(
@@ -61,12 +68,14 @@ export function resultScreen(
     tier: 0,
     stamps: [],
     openedTier: null,
+    stages: [],
     inks: [],
   };
   const bosses = stats.bosses.map((id) => bossData(id).name).join(' · ');
   const bonus = stats.bonusGold > 0 ? ` (보스 · 선택 몫 ${stats.bonusGold} 포함)` : '';
   const coat: [string, string][] = settlement.tier > 0 ? [['덧칠', `${settlement.tier}단계`]] : [];
   const summary: [string, string][] = [
+    ['지면', stageData(state.config.stage).name],
     ...coat,
     ['레벨', String(player.level)],
     ['처치', String(stats.kills)],

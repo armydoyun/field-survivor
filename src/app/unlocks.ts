@@ -1,8 +1,10 @@
-/** 무엇이 풀렸는가: 캐릭터 · 덧칠 단계 · 선 색. */
+/** 무엇이 풀렸는가: 캐릭터 · 지면 · 덧칠 단계 · 선 색. */
 import { CHARACTERS } from '../data/characters.ts';
 import { INKS } from '../data/inks.ts';
-import type { CharacterData, CharacterId, InkData } from '../data/schema.ts';
+import type { CharacterData, CharacterId, InkData, StageData, StageId } from '../data/schema.ts';
+import { STAGES } from '../data/stages/index.ts';
 import { TIERS } from '../data/tiers.ts';
+import { coatsOf } from './profile.ts';
 import type { Profile } from './profile.ts';
 
 export function isUnlocked(profile: Profile, character: CharacterData): boolean {
@@ -13,14 +15,29 @@ export function lockedCharacters(profile: Profile): CharacterData[] {
   return CHARACTERS.filter((item) => !isUnlocked(profile, item));
 }
 
-/** 이 캐릭터로 고를 수 있는 가장 높은 덧칠 단계. 이기면 다음 단계가 열린다. */
-export function maxTier(profile: Profile, character: CharacterId): number {
-  const won = profile.tiers[character];
+export function openStages(profile: Profile): StageData[] {
+  return STAGES.filter(({ needs }) => profile.records.wins >= (needs?.wins ?? 0));
+}
+
+/** 잠긴 지면이면 1지면으로 */
+export function allowedStage(profile: Profile, stage: StageId): StageId {
+  return openStages(profile).some(({ id }) => id === stage) ? stage : STAGES[0].id;
+}
+
+/** 그 지면에서 이 캐릭터로 고를 수 있는 가장 높은 덧칠 단계. 이기면 다음 단계가 열린다. */
+export function maxTier(profile: Profile, character: CharacterId, stage: StageId): number {
+  const won = coatsOf(profile, stage).tiers[character];
   return won === undefined ? 0 : Math.min(TIERS.length, won + 1);
 }
 
-export function allowedTier(profile: Profile, character: CharacterId, tier: number): number {
-  return Math.min(maxTier(profile, character), Math.max(0, Math.floor(tier)));
+/** tier를 고를 수 있는 데까지 낮춘다. 적지 않으면 그 지면에서 마지막에 고른 단계 */
+export function allowedTier(
+  profile: Profile,
+  character: CharacterId,
+  stage: StageId,
+  tier = coatsOf(profile, stage).tier,
+): number {
+  return Math.min(maxTier(profile, character, stage), Math.max(0, Math.floor(tier)));
 }
 
 export function unlockedInks(profile: Profile): InkData[] {

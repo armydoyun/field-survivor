@@ -199,7 +199,7 @@ test('이긴 적 없는 1.0의 저장은 덧칠을 열지 않고, 처음이면 �
   const { storage } = memory({ [SAVE_KEY]: JSON.stringify(fresh) });
   const profile = openStore(storage).load();
   assert.deepEqual(profile.tiers, {});
-  assert.equal(maxTier(profile, 'clerk'), 0);
+  assert.equal(maxTier(profile, 'clerk', 'grid'), 0);
   assert.deepEqual(profile.guides, []);
 });
 
@@ -219,12 +219,12 @@ test('이기면 그 캐릭터의 다음 덧칠 단계가 열리고, 도장은 �
   };
   assert.deepEqual(recordRun(profile, 'a', run, true)?.stamps, ['won', 'firstLoop']);
   assert.equal(profile.gold, 10 + 2 * STAMP_GOLD);
-  assert.equal(maxTier(profile, 'clerk'), 1);
-  assert.equal(maxTier(profile, 'drafter'), 0);
-  assert.equal(allowedTier(profile, 'clerk', 9), 1);
+  assert.equal(maxTier(profile, 'clerk', 'grid'), 1);
+  assert.equal(maxTier(profile, 'drafter', 'grid'), 0);
+  assert.equal(allowedTier(profile, 'clerk', 'grid', 9), 1);
   assert.deepEqual(recordRun(profile, 'b', { ...run, tier: TIERS.length }, true)?.stamps, []);
   assert.equal(profile.gold, 20 + 2 * STAMP_GOLD);
-  assert.equal(maxTier(profile, 'clerk'), TIERS.length);
+  assert.equal(maxTier(profile, 'clerk', 'grid'), TIERS.length);
   recordRun(profile, 'c', run, true);
   assert.equal(profile.tiers.clerk, TIERS.length);
 });

@@ -1,27 +1,9 @@
-/** 오선지: #debug=staff로 새 판을 열어 새로고침 · 이어하기 뒤에도 오선지이고, 최종 보스를 잡으면 이기는가. */
-export async function staffRun(driver, url) {
-  const { page, check, frames, shoot, screen, saved, press, run, reload, play, settle } = driver;
-  const { wrap } = driver;
-  check('#debug만으로는 1지면이다', (await run('run.config.stage')) === 'grid');
-  await page.goto('about:blank');
-  await page.goto(`${url}#debug=staff`);
-  await page.evaluate(() => localStorage.removeItem('margin.v1.run'));
-  await reload();
-  const before = await saved();
-  await press('Enter', 'Enter');
-  check('오선지에서 시작한다', (await run('run?.config.stage')) === 'staff', await screen());
-  await play(40);
-  await settle();
-  await shoot('16-staff');
-  await press('Escape');
-  await reload();
-  await press('Enter');
-  check('이어해도 오선지다', (await run('run?.config.stage')) === 'staff');
-  await press('Escape');
-  await settle();
+/** 오선지: 캐릭터 선택에서 골라 새로고침 · 이어하기 뒤에도 오선지이고, 최종 보스를 감싸고 잡아 이긴다. 휴대폰 크기에서도. */
+
+/** 다른 적 없이 메트로놈만 불러낸다. 무기를 내려놓아 감싸기 전에 죽지 않게 한다. */
+async function summon({ page, play, settle }) {
   await page.evaluate(() => {
     const state = window.marginRun();
-    // 무기를 내려놓아 감싸기 전에 죽지 않게 한다.
     Object.assign(state, { time: 899.9, enemies: [], hazards: [], shots: [], weapons: [] });
     state.player.xpNeed = 1e9;
     state.director.debt = -1e6;
@@ -29,20 +11,87 @@ export async function staffRun(driver, url) {
   });
   await play(902, "run.enemies.some((enemy) => enemy.rank === 'boss')");
   await settle();
+}
+
+/** 다 지친 메트로놈을 컴퍼스로 마저 잡고 결과 화면까지 간다. */
+async function finish({ page, play, frames }) {
+  await page.evaluate(() => {
+    const state = window.marginRun();
+    state.enemies.find((enemy) => enemy.rank === 'boss').hp = 1;
+    state.weapons = [{ id: 'compass', level: 5, evolution: 'A', cooldown: 0, memory: {} }];
+  });
+  await play(990, "run.status === 'won'");
+  await frames(90);
+}
+
+export async function staffRun(driver) {
+  const { page, check, frames, shoot, shootBoth, screen, focused, circled } = driver;
+  const { saved, press, run, reload, play, settle, wrap } = driver;
+  check('고르지 않으면 1지면이다', (await run('run.config.stage')) === 'grid');
+  await page.evaluate(() => localStorage.removeItem('margin.v1.run'));
+  await reload();
+  const before = await saved();
+  await press('Enter');
+  for (let count = 0; count < 4 && !(await focused()).startsWith('지면'); count += 1) {
+    await press('w');
+  }
+  await press('d');
+  check('좌우로 오선지를 고른다', (await circled()) === '오선지', await circled());
+  check('지면 줄에 초점이 남는다', (await focused()).startsWith('지면'));
+  const coats = await page.locator('.character .coat.none').count();
+  check('오선지의 덧칠은 처음부터 센다', coats > 0 && (await saved()).tier === before.tier);
+  await shootBoth('16-select');
+  await press('Enter');
+  check('지면 줄의 Enter는 판을 시작하지 않는다', (await circled()) === '모눈');
+  await page.locator('.line.stage').getByText('오선지', { exact: true }).click();
+  await reload();
+  await press('Enter');
+  const chosen = await page.locator('.line.stage [aria-current]').textContent();
+  check('고른 지면을 기억한다', chosen === '오선지', chosen);
+  await press('Enter');
+  check('오선지에서 시작한다', (await run('run?.config.stage')) === 'staff', await screen());
+  await play(40);
+  await settle();
+  await shoot('16-staff');
+  await press('Escape');
+  await reload();
+  check('이어하기에 지면이 보인다', (await focused()).includes('오선지'), await focused());
+  await press('Enter');
+  check('이어해도 오선지다', (await run('run?.config.stage')) === 'staff');
+  await press('Escape');
+  await settle();
+  await summon(driver);
   const metronome = "run.enemies.find((enemy) => enemy.type === 'metronome')";
   check('메트로놈의 둘레를 돌면 멈춘다', await wrap('halt', metronome));
   await frames(12);
   await shoot('17-metronome');
-  await page.evaluate(() => {
-    const boss = window.marginRun().enemies.find((enemy) => enemy.rank === 'boss');
-    boss.hp = 1;
-    window.marginRun().weapons = [
-      { id: 'compass', level: 5, evolution: 'A', cooldown: 0, memory: {} },
-    ];
-  });
-  await play(990, "run.status === 'won'");
-  await frames(90);
+  await finish(driver);
   check('오선지에서 이긴다', (await screen()) === 'result' && (await run('run.status')) === 'won');
+  await shootBoth('18-staff-result');
   const after = await saved();
   check('1지면의 덧칠은 그대로다', JSON.stringify(after.tiers) === JSON.stringify(before.tiers));
+  const { tiers } = after.stages.staff;
+  check('오선지에서 이긴 단계가 남는다', Object.values(tiers).join() === '0');
+  const stamped = ['halt', 'finale'].every((id) => after.stamps.includes(id));
+  check('멈춤과 연주 끝 도장을 찍는다', stamped);
+}
+
+/** 휴대폰에서 오선지 한 판. 캐릭터 선택 화면에서 시작한다. */
+export async function staffOnPhone({ driver, tap, look, check }) {
+  const { page, run, screen, play, settle, frames } = driver;
+  await tap(page.locator('.line.stage').getByText('오선지', { exact: true }));
+  check('지면을 손가락으로 고른다', (await driver.saved()).stage === 'staff');
+  await look('캐릭터-오선지');
+  await tap(page.locator('.character').first().locator('strong'));
+  check('오선지에서 시작한다', (await run('run?.config.stage')) === 'staff', await screen());
+  await play(75);
+  await settle();
+  await look('오선지');
+  await summon(driver);
+  await play((await run('run.time')) + 4);
+  await look('메트로놈');
+  await finish(driver);
+  check('오선지에서 이긴다', (await screen()) === 'result' && (await run('run.status')) === 'won');
+  await frames(25);
+  await look('결과-오선지');
 }

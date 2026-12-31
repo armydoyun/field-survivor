@@ -1,4 +1,4 @@
-/** 도장첩: 도장 12개와, 도장으로 풀리는 선 색. */
+/** 도장첩: 도장들과, 도장으로 풀리는 선 색. */
 import { INKS } from '../../data/inks.ts';
 import { STAMPS, STAMP_GOLD } from '../../data/stamps.ts';
 import { h, primary } from '../dom.ts';

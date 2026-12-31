@@ -1,10 +1,13 @@
 /** 저장된 것과 지금 판에서 화면에 넘길 모양을 만든다. */
 import { CHARACTERS, characterData } from '../data/characters.ts';
 import { META } from '../data/meta.ts';
-import type { GameState } from '../sim/types.ts';
-import type { SavedView, ScreenData, Settlement } from '../ui/view.ts';
+import { STAGES, stageData } from '../data/stages/index.ts';
+import type { GameState, StageId } from '../sim/types.ts';
+import type { SavedView, ScreenData, Settlement, StageRow } from '../ui/view.ts';
 import type { Archive } from './archive.ts';
-import { allowedTier, isUnlocked, maxTier } from './unlocks.ts';
+import { allowedTier, isUnlocked, maxTier, openStages } from './unlocks.ts';
+import { coatsOf } from './profile.ts';
+import type { Profile } from './profile.ts';
 import { priceOf } from './shop.ts';
 import type { SavedRun } from './saved-run.ts';
 
@@ -17,16 +20,32 @@ export const NOTICES = {
 
 export function savedView(run: SavedRun | null): SavedView | null {
   if (!run) return null;
-  const { time, level, character, tier, gold } = run.summary;
-  return { time, level, tier, gold, character: characterData(character).name };
+  const { time, level, stage, character, tier, gold } = run.summary;
+  const names = { stage: stageData(stage).name, character: characterData(character).name };
+  return { time, level, tier, gold, ...names };
 }
 
 type FromGame = Pick<ScreenData, 'saved' | 'notice' | 'touch'>;
+
+function stageRows(profile: Profile, chosen: StageId): StageRow[] {
+  const open = openStages(profile);
+  return STAGES.map((data) => {
+    const cleared = Object.values(coatsOf(profile, data.id).tiers);
+    return {
+      data,
+      unlocked: open.includes(data),
+      chosen: data.id === chosen,
+      cleared: cleared.length > 0 ? Math.max(...cleared) : null,
+    };
+  });
+}
 
 export function screenData(
   { profile, persistent }: Archive,
   state: Readonly<GameState> | null,
   settlement: Settlement | null,
+  /** 지금 고른 지면 */
+  stage: StageId,
   extra: FromGame,
 ): ScreenData {
   return {
@@ -37,13 +56,14 @@ export function screenData(
     gold: profile.gold,
     records: profile.records,
     settings: profile.settings,
+    stages: stageRows(profile, stage),
     characters: CHARACTERS.map((data) => ({
       data,
       unlocked: isUnlocked(profile, data),
       last: data.id === profile.character,
-      tier: allowedTier(profile, data.id, profile.tier),
-      maxTier: maxTier(profile, data.id),
-      cleared: profile.tiers[data.id] ?? null,
+      tier: allowedTier(profile, data.id, stage),
+      maxTier: maxTier(profile, data.id, stage),
+      cleared: coatsOf(profile, stage).tiers[data.id] ?? null,
     })),
     stamps: profile.stamps,
     firstChoice: !profile.guides.includes('choice'),

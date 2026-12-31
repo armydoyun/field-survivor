@@ -1,4 +1,4 @@
-/** 2지면 '오선지': 웨이브 줄 · 정예 · 보스 등장 시각(UPDATE-5.md 3절). 아직 #debug로만 들어간다. */
+/** 2지면 '오선지': 웨이브 줄 · 정예 · 보스 등장 시각(UPDATE-5.md 3절). */
 import type { PackData, StageData, WaveData, WaveEntry } from '../schema.ts';
 
 const DUST_PACK: PackData = { size: 6, radius: 40 };
@@ -26,6 +26,7 @@ const WAVES: readonly WaveData[] = [
 export const STAFF: StageData = {
   id: 'staff',
   name: '오선지',
+  needs: { wins: 1, text: '모눈을 한 번 이기면 열립니다' },
   paper: 'staff',
   opening: { enemy: 'dust', distance: 280, pack: DUST_PACK },
   waves: WAVES,

@@ -14,7 +14,7 @@ const loopKills = (goal: number) => `올가미 한 번에 ${goal}마리 지우�
 
 const [BIG, HUGE, LOOPS, EVOLVED, UNTOUCHED, COAT] = [10, 25, 100, 4, 180, 3];
 
-/** 도장 12개(UPDATE-1.md 5절). 도장첩에 이 순서로 보인다. */
+/** 도장 14개(UPDATE-1.md 5절 · UPDATE-5.md 5절). 도장첩에 이 순서로 보인다. */
 export const STAMPS: readonly StampData[] = [
   stamp('firstLoop', '첫 고리', 1, '올가미로 처음 지우기'),
   stamp('bigLoop', '큰 고리', BIG, loopKills(BIG)),
@@ -25,8 +25,10 @@ export const STAMPS: readonly StampData[] = [
   stamp('unfold', '펴기', 1, '돌진을 마친 구겨진 뭉치를 감싸기'),
   stamp('wipe', '닦기', 1, '쏟아진 잉크의 웅덩이를 감싸기'),
   stamp('jam', '종이 걸림', 1, '빨아들이는 파쇄기를 감싸기'),
+  stamp('halt', '멈춤', 1, '늘임표에서 멈춘 메트로놈을 감싸기'),
   stamp('untouched', '무결점', UNTOUCHED, `${UNTOUCHED / SECONDS_PER_MINUTE}분 동안 맞지 않기`),
   stamp('won', '승리', 1, '처음 승리하기'),
+  stamp('finale', '연주 끝', 1, '오선지에서 처음 승리하기'),
   stamp('thirdCoat', '덧칠 3', COAT, `덧칠 ${COAT}단계에서 승리하기`),
 ];
 

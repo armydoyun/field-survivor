@@ -44,10 +44,11 @@ function buttons(screen: HTMLElement): HTMLButtonElement[] {
   return [...screen.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
 }
 
-/** 좌우로 값을 바꾸는 줄(설정 · 캐릭터의 덧칠)이면 바꾸고 true */
+/** 좌우로 값을 바꾸는 줄(설정 · 지면 · 캐릭터의 덧칠)이면 바꾸고 true */
 function turnValue(line: HTMLButtonElement | undefined, turn: -1 | 1, actions: UiActions): boolean {
-  const { adjust, tierOf } = line?.dataset ?? {};
+  const { adjust, stages, tierOf } = line?.dataset ?? {};
   if (adjust) actions.adjust(adjust as SettingKey, turn);
+  else if (stages) actions.pickStage(turn);
   else if (tierOf) actions.pickTier(tierOf as CharacterId, turn);
   else return false;
   return true;
@@ -87,7 +88,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art,
       const target = buttons(screen)[focused] ?? screen.querySelector('[data-autofocus]');
       (target as HTMLElement | null)?.focus();
     },
-    /** WASD · 방향키. 설정 줄과 캐릭터 줄에서 좌우는 값(덧칠 단계)을 바꾼다. */
+    /** WASD · 방향키. 설정 · 지면 · 캐릭터 줄에서 좌우는 값(지면, 덧칠 단계)을 바꾼다. */
     navigate(direction: Direction): void {
       if (!screen) return;
       const list = buttons(screen);

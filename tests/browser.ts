@@ -21,6 +21,7 @@ export function openTab(
   storage: StorageLike | null,
   input: Input = { x: 1, y: 0 },
   pointer?: GameDeps['pointer'],
+  stage?: GameDeps['stage'],
 ) {
   const shown: ScreenData[] = [];
   const game = new Game({
@@ -37,6 +38,7 @@ export function openTab(
     show: (_, data) => void shown.push(data),
     readInput: () => input,
     pointer,
+    stage,
   });
   game.openTitle();
   return { game, input, latest: () => shown[shown.length - 1] };

@@ -1,6 +1,7 @@
 /** 일시정지 화면과 지금 능력치. */
 import { passiveData } from '../../data/passives.ts';
 import { PLAYER } from '../../data/rules.ts';
+import { stageData } from '../../data/stages/index.ts';
 import { weaponData } from '../../data/weapons.ts';
 import { loopDamage, magnetRadius, weaponStats } from '../../sim/index.ts';
 import type { GameState } from '../../sim/types.ts';
@@ -48,13 +49,17 @@ export function pauseScreen(
   actions: UiActions,
 ): HTMLElement {
   const { hp, maxHp, level } = state.player;
-  const { tier } = state.config;
+  const { tier, stage } = state.config;
   const coat = tier > 0 ? [h('p', { class: 'small' }, `덧칠 ${tier} · ${coatText(tier)}`)] : [];
   return h(
     'section',
     { class: 'screen veil' },
     h('h2', {}, '일시정지'),
-    h('p', { class: 'dim' }, `레벨 ${level} · 체력 ${Math.ceil(hp)} / ${maxHp}`),
+    h(
+      'p',
+      { class: 'dim' },
+      `${stageData(stage).name} · 레벨 ${level} · 체력 ${Math.ceil(hp)} / ${maxHp}`,
+    ),
     ...coat,
     h('div', { class: 'build' }, facts(weaponRows(state)), facts(bodyRows(state))),
     h(

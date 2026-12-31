@@ -48,6 +48,6 @@ export interface GameDeps {
   store: SaveStore;
   /** 손가락 기기인가. 키 안내를 뺀다. */
   touch?: boolean;
-  /** 새 판의 지면. 고르는 화면이 생기기 전까지 #debug만 바꾼다. */
-  stage?: StageId;
+  /** 고른 것과 관계없이 새 판에 쓰는 지면(#debug) */
+  stage?: StageId | null;
 }

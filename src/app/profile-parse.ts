@@ -6,13 +6,14 @@ import { META } from '../data/meta.ts';
 import type { GuideId, StampId } from '../data/schema.ts';
 import { DEFAULT_SETTINGS } from '../data/settings.ts';
 import type { Settings } from '../data/settings.ts';
+import { STAGES } from '../data/stages/index.ts';
 import { STAMPS } from '../data/stamps.ts';
 import { TIERS } from '../data/tiers.ts';
 import { amount, object } from './loose-json.ts';
 import type { Loose } from './loose-json.ts';
 import { VERSION, defaultProfile } from './profile.ts';
-import type { Profile } from './profile.ts';
-import { isUnlocked } from './unlocks.ts';
+import type { Coats, Profile } from './profile.ts';
+import { allowedStage, isUnlocked } from './unlocks.ts';
 
 const GUIDES: readonly GuideId[] = ['loop', 'choice', 'chest'];
 function list(value: unknown): unknown[] {
@@ -44,21 +45,25 @@ function parseUpgrades(value: unknown): Profile['upgrades'] {
   return upgrades;
 }
 
+const parseTier = (value: unknown) => Math.min(TIERS.length, Math.floor(amount(value)));
+
+function parseCleared(value: unknown): Coats['tiers'] {
+  const saved = object(value);
+  const tiers: Coats['tiers'] = {};
+  for (const { id } of CHARACTERS) {
+    if (typeof saved[id] === 'number') tiers[id] = parseTier(saved[id]);
+  }
+  return tiers;
+}
+
 /**
  * 1.0은 누구로 이겼는지 적지 않았다. 이긴 적이 있으면 그때 쓸 수 있던 캐릭터는 모두 이긴 것으로 본다.
  * 다음 단계를 고를 수 있게 될 뿐이고, 이미 한 일을 다시 시키지 않는다.
  */
 function parseTiers(value: unknown, profile: Profile): Profile['tiers'] {
+  if (value !== undefined || profile.records.wins === 0) return parseCleared(value);
   const tiers: Profile['tiers'] = {};
-  if (value === undefined && profile.records.wins > 0) {
-    for (const item of CHARACTERS) if (isUnlocked(profile, item)) tiers[item.id] = 0;
-    return tiers;
-  }
-  const saved = object(value);
-  for (const { id } of CHARACTERS) {
-    if (typeof saved[id] !== 'number') continue;
-    tiers[id] = Math.min(TIERS.length, Math.floor(amount(saved[id])));
-  }
+  for (const item of CHARACTERS) if (isUnlocked(profile, item)) tiers[item.id] = 0;
   return tiers;
 }
 
@@ -68,11 +73,23 @@ function parseAdded(saved: Loose, profile: Profile): void {
   const stamps = list(saved.stamps).filter((id) => known.has(id)) as StampId[];
   profile.stamps = [...new Set(stamps)];
   profile.tiers = parseTiers(saved.tiers, profile);
-  profile.tier = Math.min(TIERS.length, Math.floor(amount(saved.tier)));
+  profile.tier = parseTier(saved.tier);
   // 1.0에서 이미 해 본 사람에게는 첫 판 안내를 띄우지 않는다.
   const veteran = saved.guides === undefined && profile.records.time > 0;
   profile.guides = GUIDES.filter((id) => veteran || list(saved.guides).includes(id));
   profile.settled = list(saved.settled).filter((id) => typeof id === 'string');
+}
+
+/** 1.5에서 더한 칸: 고른 지면과, 1지면이 아닌 지면의 덧칠 */
+function parseStages(saved: Loose, profile: Profile): void {
+  const stages = object(saved.stages);
+  for (const { id } of STAGES.slice(1)) {
+    if (stages[id] === undefined) continue;
+    const { tier, tiers } = object(stages[id]);
+    profile.stages[id] = { tier: parseTier(tier), tiers: parseCleared(tiers) };
+  }
+  const last = STAGES.find(({ id }) => id === saved.stage);
+  if (last) profile.stage = allowedStage(profile, last.id);
 }
 
 /** 읽을 수 없으면 통째로, 한 칸만 이상하면 그 칸만 초기값으로 되돌린다. */
@@ -97,6 +114,7 @@ export function parseProfile(raw: string | null): Profile {
     wins: Math.floor(amount(records.wins)),
   };
   parseAdded(saved, profile);
+  parseStages(saved, profile);
   profile.settings = parseSettings(saved.settings, profile.stamps.length);
   const character = CHARACTERS.find((item) => item.id === saved.character);
   if (character && isUnlocked(profile, character)) profile.character = character.id;

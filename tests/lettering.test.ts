@@ -115,10 +115,11 @@ function headings(): string[] {
   const empty = () => document.createElement('i');
   const art = { icon: empty, title: empty } as unknown as Art;
   const actions = {} as UiActions;
-  const saved = { time: 65, level: 3, character: '서기', tier: 0, gold: 10 };
+  const saved = { time: 65, level: 3, stage: '모눈', character: '서기', tier: 0, gold: 10 };
   const data: ScreenData = { ...latest(), saved };
   const state = emptyRun();
-  const base = { earned: 0, unlocked: [], tier: 0, stamps: [], openedTier: null, inks: [] };
+  const none = { unlocked: [], stamps: [], stages: [], inks: [] };
+  const base = { earned: 0, tier: 0, openedTier: null, ...none };
   const screens = [
     titleScreen(data, actions, art),
     discardScreen(data, actions),

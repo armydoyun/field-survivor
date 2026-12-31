@@ -7,10 +7,10 @@ export function unsaved({ persistent }: ScreenData): string[] {
   return persistent ? [] : ['저장할 수 없는 환경입니다. 창을 닫으면 기록이 사라집니다.'];
 }
 
-/** "12:34 · 서기 · Lv 23" */
-export function runLabel({ time, character, level, tier }: SavedView): string {
+/** "12:34 · 모눈 · 서기 · Lv 23" */
+export function runLabel({ time, stage, character, level, tier }: SavedView): string {
   const coat = tier > 0 ? ` · 덧칠 ${tier}` : '';
-  return `${clock(time)} · ${character} · Lv ${level}${coat}`;
+  return `${clock(time)} · ${stage} · ${character} · Lv ${level}${coat}`;
 }
 
 /** 그 단계까지 쌓인 조건을 한 줄로. 0단계는 빈 글 */

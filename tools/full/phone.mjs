@@ -2,6 +2,7 @@
 import { createDriver } from './driver.mjs';
 import { createFingers } from './fingers.mjs';
 import { joystick } from './joystick.mjs';
+import { staffOnPhone } from './staff-run.mjs';
 
 /** 손가락으로 누를 만한 크기(실제 px). 새로 만든 것 · 원래 있던 버튼 */
 const FINGER = { pause: 40, button: 34 };
@@ -66,6 +67,12 @@ export async function phone(browser, shots, url, { width, height, density }) {
   await tap(button('뒤로'));
   await tap(button('시작'));
   await look('캐릭터');
+  const locked = page.locator('.line.stage .option.locked');
+  await tap(locked);
+  check(
+    '잠긴 지면은 눌러도 그대로다',
+    (await locked.count()) === 1 && (await screen()) === 'select',
+  );
   await tap(button('서기'));
   check('판을 시작한다', (await screen()) === 'play');
 
@@ -157,7 +164,7 @@ export async function phone(browser, shots, url, { width, height, density }) {
   const { gold } = await saved();
   await tap(page.locator('.line').first());
   check('강화를 산다', (await saved()).gold < gold);
-  await crammed({ page, run, saved, frames, tap, button, look, check, screen });
+  await crammed({ driver, tap, button, look, check });
 
   const canvas = await page.evaluate(() => document.getElementById('paper').width);
   const most = Math.ceil(1280 * scale * 2) + 1;
@@ -170,10 +177,11 @@ export async function phone(browser, shots, url, { width, height, density }) {
 }
 
 /** 모두 채웠을 때의 가장 붐비는 화면: 도장 · 단계 · 기록이 다 있고, 무기와 도구가 네 칸씩이다. */
-async function crammed({ page, run, saved, frames, tap, button, look, check, screen }) {
+async function crammed({ driver, tap, button, look, check }) {
+  const { page, run, saved, frames, screen } = driver;
   const stamps = [
     ...['firstLoop', 'bigLoop', 'hugeLoop', 'hundredLoops', 'evolved', 'fourEvolved'],
-    ...['unfold', 'wipe', 'jam', 'untouched', 'won', 'thirdCoat'],
+    ...['unfold', 'wipe', 'jam', 'halt', 'untouched', 'won', 'finale', 'thirdCoat'],
   ];
   const profile = await saved();
   Object.assign(profile, { gold: 5000, stamps, tier: 5, bosses: ['crumple', 'spill', 'shredder'] });
@@ -231,4 +239,7 @@ async function crammed({ page, run, saved, frames, tap, button, look, check, scr
   await look('접기');
   await tap(button('이어하기'));
   check('이어한다', (await screen()) === 'pause');
+  await tap(button('포기'));
+  await tap(button('캐릭터 선택'));
+  await staffOnPhone({ driver, tap, look, check });
 }

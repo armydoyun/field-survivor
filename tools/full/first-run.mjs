@@ -38,6 +38,9 @@ export async function firstRun(driver) {
   await lettering(driver);
   await press('Enter');
   await shootBoth('02-select');
+  await press('w', 'd', 'Enter');
+  check('이기기 전에는 지면이 모눈뿐이다', (await circled()) === '모눈', await focused());
+  await press('s');
   await press('s', 'Enter');
   check('잠긴 캐릭터로는 시작되지 않는다', (await screen()) === 'select');
   await press('w', 'Enter');
@@ -148,6 +151,8 @@ export async function firstRun(driver) {
   await frames(90);
   check('승리 결과 화면', (await screen()) === 'result' && (await run('run.status')) === 'won');
   await shootBoth('10-result');
+  const opened = await page.locator('.unlock').allTextContents();
+  check('오선지가 열렸다고 알린다', opened.join().includes('새 지면이 열렸습니다: 오선지'));
   const won = await saved();
   check(
     '골드 · 보스 · 승리가 저장된다',

@@ -5,12 +5,18 @@ import { withKey } from '../key-hints.ts';
 import type { Art, ScreenData, UiActions } from '../view.ts';
 import { runLabel, unsaved } from './notes.ts';
 
-function record({ records, characters }: ScreenData): string {
+/** 지면마다 이긴 가장 높은 덧칠: "모눈 덧칠 3 · 오선지 승리". 덧칠 없이 이긴 1지면은 승리 횟수가 말한다. */
+function cleared({ stages }: ScreenData): string[] {
+  const won = stages.filter(({ data, cleared: coat }) => coat || (data.needs && coat === 0));
+  return won.map(({ data, cleared: coat }) => `${data.name} ${coat ? `덧칠 ${coat}` : '승리'}`);
+}
+
+function record(data: ScreenData): string {
+  const { records } = data;
   if (records.time === 0) return '아직 기록이 없습니다.';
-  const wins = records.wins > 0 ? ` · 승리 ${records.wins}번` : '';
-  const coat = Math.max(0, ...characters.map((row) => row.cleared ?? 0));
-  const best = coat > 0 ? ` · 덧칠 ${coat}` : '';
-  return `최고 기록 ${clock(records.time)} · 처치 ${records.kills} · 올가미 한 번에 ${records.loopBest}${wins}${best}`;
+  const wins = records.wins > 0 ? [`승리 ${records.wins}번`] : [];
+  const best = `최고 기록 ${clock(records.time)} · 처치 ${records.kills}`;
+  return [best, `올가미 한 번에 ${records.loopBest}`, ...wins, ...cleared(data)].join(' · ');
 }
 
 /** 하던 판이 있으면 이어하기를 한 줄 크게, 나머지는 그 아래에 둔다. */
