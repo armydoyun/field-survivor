@@ -14,9 +14,10 @@ import type { Enemy } from './foes.ts';
 import type { Choice, PassiveSlot, Pickup, WeaponSlot } from './growth.ts';
 import type { Echo, Player, Trail } from './player.ts';
 
+/** 가려는 방향. 길이는 상관없다(빠르기는 늘 같다). 둘 다 0이면 선다. */
 export interface Input {
-  x: -1 | 0 | 1;
-  y: -1 | 0 | 1;
+  x: number;
+  y: number;
 }
 
 export interface RunConfig {

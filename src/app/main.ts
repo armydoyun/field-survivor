@@ -9,8 +9,10 @@ import type { Ui } from '../ui/index.ts';
 import { createDisguise } from './disguise.ts';
 import { Game } from './game.ts';
 import { createKeyboard } from './keyboard.ts';
+import { createPointer } from './pointer.ts';
 import type { AudioPort } from './ports.ts';
 import { handleKey } from './shortcuts.ts';
+import { createSteering } from './steering.ts';
 import { browserStorage, openStore } from './storage.ts';
 import { MAX_FRAME } from './ticker.ts';
 import { unlockOnce } from './unlock-audio.ts';
@@ -22,6 +24,15 @@ function byId<T extends HTMLElement>(id: string): T {
   return element as T;
 }
 
+/** 창이 초점을 잃거나 가려지거나 닫힐 때 */
+function onLeave(leave: () => void): void {
+  window.addEventListener('blur', leave);
+  window.addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) leave();
+  });
+}
+
 function main(): void {
   const canvas = byId<HTMLCanvasElement>('paper');
   const stage = byId('stage');
@@ -30,6 +41,17 @@ function main(): void {
   const chrome = createChrome();
   const titleDemo = createTitleDemo();
   const audio: AudioPort = createAudio();
+  const toView = fitStage(canvas, stage, (scale) => {
+    renderer.resize(scale);
+    icons.resize(scale);
+    chrome.resize(scale);
+    titleDemo.resize(scale);
+  });
+  const pointer = createPointer(window, {
+    toView,
+    playing: () => (game.screen === 'play' && !game.covered ? game.run : null),
+    now: () => performance.now(),
+  });
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
   const ui: Ui = createUi(stage, () => game, {
     icon: icons.make,
@@ -42,7 +64,8 @@ function main(): void {
     audio,
     show: ui.show,
     notify: ui.notify,
-    readInput: () => keyboard.read(),
+    readInput: () => steering.read(),
+    pointer,
     store: openStore(browserStorage()),
   });
   const disguise = createDisguise(byId('cover'), byId('game'));
@@ -55,24 +78,14 @@ function main(): void {
     // 숨긴 동안에는 뒤에 있는 버튼이 눌리지 않게 모두 삼킨다.
     return game.covered ? true : handleKey(game, ui, code);
   });
+  const steering = createSteering(keyboard, pointer);
 
-  const leave = () => {
-    keyboard.release();
+  onLeave(() => {
+    steering.release();
     game.pause();
-  };
-  window.addEventListener('blur', leave);
-  window.addEventListener('pagehide', leave);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) leave();
   });
 
   unlockOnce(audio);
-  fitStage(canvas, stage, (scale) => {
-    renderer.resize(scale);
-    icons.resize(scale);
-    chrome.resize(scale);
-    titleDemo.resize(scale);
-  });
   game.openTitle();
 
   // 자동 점검 도구가 상태를 읽는 창구. 주소 끝에 #debug를 붙였을 때만 연다.

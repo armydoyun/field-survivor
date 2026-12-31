@@ -1,6 +1,8 @@
 /** 돌고 있는 연출의 상태(가루 · 글자 · 흔들림 등)와 시간에 따른 진행. */
 import { advanceLabels } from './float-text.ts';
 import type { Label } from './float-text.ts';
+import { advanceGoalMark, createGoalMark } from './goal-mark.ts';
+import type { GoalMark } from './goal-mark.ts';
 import { LOOP_ERASED, LOOP_FX_TIME, advanceLoopFx } from './loop-effect.ts';
 import type { LoopFx } from './loop-effect.ts';
 import { advanceResidues, createResidue } from './loop-residue.ts';
@@ -52,6 +54,7 @@ export interface Effects {
   hurt: number;
   /** 남은 흔들림 크기(px) */
   shake: number;
+  goal: GoalMark;
 }
 
 export function createEffects(): Effects {
@@ -67,6 +70,7 @@ export function createEffects(): Effects {
     flashes: new Map(),
     hurt: 0,
     shake: 0,
+    goal: createGoalMark(),
   };
 }
 
@@ -99,5 +103,6 @@ export function advanceEffects(fx: Effects, dt: number): void {
     else fx.flashes.set(id, left - dt);
   }
   fx.hurt = Math.max(0, fx.hurt - dt / HURT_TIME);
+  advanceGoalMark(fx.goal, dt);
   fx.shake *= Math.exp(-13 * dt);
 }
