@@ -5,7 +5,7 @@ import { CRUMPLE, SHREDDER, SPILL } from '../src/data/bosses.ts';
 import { ENEMIES } from '../src/data/enemies.ts';
 import { LEVELING, LOOP, TICK } from '../src/data/rules.ts';
 import { TIERS, tierRules } from '../src/data/tiers.ts';
-import { WAVES } from '../src/data/waves.ts';
+import { WAVES } from '../src/data/stages/grid.ts';
 import { spawnEnemy } from '../src/sim/entities.ts';
 import { earnedGold, loopBossDamage, loopCooldown, loopDamage } from '../src/sim/index.ts';
 import { rollChoices } from '../src/sim/systems/choices.ts';

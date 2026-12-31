@@ -1,14 +1,15 @@
 /** 웨이브 표대로 일반 적을 내보낸다. */
 import { SPAWN, TICK, VIEW } from '../../data/rules.ts';
-import type { EnemyId, WaveData, WaveEntry } from '../../data/schema.ts';
+import type { EnemyId, StageId, WaveData, WaveEntry } from '../../data/schema.ts';
 import { tierRules } from '../../data/tiers.ts';
-import { OPENING, WAVES } from '../../data/waves.ts';
+import { stageData } from '../../data/stages/index.ts';
 import { spawnEnemy } from '../entities.ts';
 import { nextRandom } from '../rng.ts';
 import type { Enemy, GameState, Point, SimContext } from '../types.ts';
 
-export function currentWave(time: number): WaveData {
-  return WAVES.findLast((wave) => wave.from <= time) ?? WAVES[0];
+export function currentWave(time: number, stage: StageId = 'grid'): WaveData {
+  const { waves } = stageData(stage);
+  return waves.findLast((wave) => wave.from <= time) ?? waves[0];
 }
 
 /** 화면 바로 밖의 네모 테두리에서 고른 자리. 뭉치는 반경만큼 더 밖에 두어 통째로 가려지게 한다. */
@@ -57,7 +58,7 @@ export function spawnPack(
 
 /** 판을 시작할 때 한 번. 어느 쪽에 있을지는 시드가 정한다. */
 export function spawnOpening(state: GameState): void {
-  const { enemy, distance, pack } = OPENING;
+  const { enemy, distance, pack } = stageData(state.config.stage).opening;
   const angle = nextRandom(state) * Math.PI * 2;
   const center = {
     x: state.player.x + Math.cos(angle) * distance,
@@ -91,7 +92,7 @@ function recall(ctx: SimContext, enemy: Enemy): void {
 export function spawnWave(ctx: SimContext): void {
   const { state } = ctx;
   for (const enemy of state.enemies) recall(ctx, enemy);
-  const wave = currentWave(state.time);
+  const wave = currentWave(state.time, state.config.stage);
   const halved = !wave.fixedRate && state.enemies.some((enemy) => enemy.rank === 'boss');
   const rate = wave.rate * (1 + tierRules(state.config.tier).spawnRate);
   state.director.debt += rate * (halved ? SPAWN.bossRate : 1) * TICK;

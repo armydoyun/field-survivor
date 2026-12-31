@@ -239,3 +239,15 @@ U3은 U2를 기다리지 않고 상태와 이벤트를 손으로 만들어(`tool
 | `Art.grain` (`ui/view.ts`) | 종이 결 그림의 주소와 한 장의 크기. CSS의 `--grain`이 된다 |
 | `Art.title` (`ui/view.ts`) | `(settings) => HTMLElement`. `render/title-demo.ts`의 `open`이다. 부를 때마다 처음부터 다시 시작한다. `advance(dt)`는 `main.ts`가 `game.titleShown`이고 창이 보일 때만 부른다 |
 | 그림 | 48×48 칸(가운데가 0)의 SVG 경로를 겹친 자료. 선 굵기는 `index.ts`가 크기에 맞춰 하나로 정한다. 빨강(위험)과 초록(경험치)은 쓰지 않는다 |
+
+## 9. 1.5에서 넓힌 계약: 지면
+
+| 칸 | 뜻 |
+| --- | --- |
+| `config.stage` | 이 판의 지면(`'grid'` 모눈 · `'staff'` 오선지). 규칙과 그림은 `stageData(state.config.stage)`로 읽는다 |
+| `StageData` (`data/stages/`) | 지면마다 달라지는 것: 웨이브 · 사건 · 처음 무리 · 바탕(`paper`) · 최종 보스(`finalBoss`) |
+| `EnemyDef.wipe` | 바닥에 깔아 둔 것을 닦을 수 있는 보스. `systems/wrap.ts`는 보스 이름을 모른다 |
+| `RunSummary.stage` | 정산이 지면을 안다. `Profile.tiers`에는 1지면의 승리만 적는다 |
+
+하던 판에 `stage`가 없으면(1.4까지) 1지면으로 읽는다. 1지면의 규칙은 같으므로 `RULES_VERSION`은 그대로다.
+모르는 지면의 판은 이어하지 않고 골드만 준다.

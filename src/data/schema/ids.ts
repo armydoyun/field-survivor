@@ -22,6 +22,12 @@ export type EnemyId = 'dust' | 'bug' | 'blot' | 'clip' | 'pin' | 'smudge';
 /** 구겨진 뭉치 · 쏟아진 잉크 · 파쇄기 */
 export type BossId = 'crumple' | 'spill' | 'shredder';
 
+/** 지면: 모눈 · 오선지 */
+export type StageId = 'grid' | 'staff';
+
+/** 바탕 종이의 줄: 모눈 · 오선 */
+export type PaperId = 'grid' | 'staff';
+
 /** 적 목록에는 보스도 함께 들어 있다. 무기가 둘을 구별하지 않고 노릴 수 있게 하기 위해서다. */
 export type FoeId = EnemyId | BossId;
 

@@ -1,19 +1,19 @@
 /** 죽은 적 정리: 처치 · 떨어뜨리기 · 보스 골드 · 승리. */
 import { bossData } from '../../data/bosses.ts';
 import { LOOP } from '../../data/rules.ts';
+import { stageData } from '../../data/stages/index.ts';
 import { addPickup } from '../drops.ts';
 import { enemyDef } from '../enemies/index.ts';
 import type { BossId, Enemy, GameState, SimContext } from '../types.ts';
 
-/** 골드를 적고 그 보스의 탄과 범위를 치운다. 마지막 보스면 이긴다. */
+/** 골드를 적고 그 보스의 탄과 범위를 치운다. 이 지면의 마지막 보스면 이긴다. */
 function fellBoss(state: GameState, id: BossId): void {
-  const data = bossData(id);
   state.stats.bosses.push(id);
-  state.stats.bonusGold += data.gold;
+  state.stats.bonusGold += bossData(id).gold;
   state.hazards = state.hazards.filter((hazard) => hazard.owner !== id);
   state.events.push({ type: 'boss', boss: id, phase: 'down' });
   // 같은 틱에 죽었으면 진 것이다.
-  if (!data.final || state.status !== 'running') return;
+  if (stageData(state.config.stage).finalBoss !== id || state.status !== 'running') return;
   state.status = 'won';
   state.events.push({ type: 'end', result: 'won' });
 }

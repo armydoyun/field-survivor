@@ -3,7 +3,7 @@ import { bossData } from '../../data/bosses.ts';
 import { ELITE } from '../../data/enemies.ts';
 import { SPAWN } from '../../data/rules.ts';
 import type { WaveEventData } from '../../data/schema.ts';
-import { EVENTS } from '../../data/waves.ts';
+import { stageData } from '../../data/stages/index.ts';
 import type { Enemy, SimContext } from '../types.ts';
 import { edgePoint, spawnPack } from './spawn.ts';
 
@@ -56,9 +56,10 @@ function apply(ctx: SimContext, event: WaveEventData): void {
 
 /** 때가 된 사건을 시각 순서대로 한 번씩 일으킨다. */
 export function runEvents(ctx: SimContext): void {
-  const { director, time } = ctx.state;
-  while (director.nextEvent < EVENTS.length && EVENTS[director.nextEvent].at <= time) {
-    apply(ctx, EVENTS[director.nextEvent]);
+  const { config, director, time } = ctx.state;
+  const { events } = stageData(config.stage);
+  while (director.nextEvent < events.length && events[director.nextEvent].at <= time) {
+    apply(ctx, events[director.nextEvent]);
     director.nextEvent += 1;
   }
 }

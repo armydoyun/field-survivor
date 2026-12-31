@@ -175,7 +175,7 @@ export class Game implements UiActions {
     // 고르는 사이에 다른 탭이 저장한 판이 있으면 접고 골드를 준다. 저장할 자리는 하나뿐이다.
     const left = archive.saved();
     if (left) archive.discard(left);
-    const run = archive.update(() => newRun(profile, character, tier));
+    const run = archive.update(() => newRun(profile, character, tier, this.deps.stage));
     archive.begin();
     this.session.open(run);
     this.show('play');

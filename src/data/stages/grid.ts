@@ -1,5 +1,12 @@
-/** 언제 무엇이 얼마나 나오는가: 웨이브 줄 · 정예 · 보스 등장 시각. */
-import type { OpeningData, PackData, WaveData, WaveEntry, WaveEventData } from './schema.ts';
+/** 1지면 '모눈': 웨이브 줄 · 정예 · 보스 등장 시각. */
+import type {
+  OpeningData,
+  PackData,
+  StageData,
+  WaveData,
+  WaveEntry,
+  WaveEventData,
+} from '../schema.ts';
 
 const DUST_PACK: PackData = { size: 6, radius: 40 };
 
@@ -71,3 +78,13 @@ export const EVENTS: readonly WaveEventData[] = [
   { at: 840, type: 'elite', enemy: 'blot', count: 1 },
   { at: 900, type: 'boss', boss: 'shredder' },
 ];
+
+export const GRID: StageData = {
+  id: 'grid',
+  name: '모눈',
+  paper: 'grid',
+  opening: OPENING,
+  waves: WAVES,
+  events: EVENTS,
+  finalBoss: 'shredder',
+};

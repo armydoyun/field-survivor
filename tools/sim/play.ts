@@ -3,7 +3,14 @@ import { passiveData } from '../../src/data/passives.ts';
 import { TICK } from '../../src/data/rules.ts';
 import { choose, createRun, step } from '../../src/sim/index.ts';
 import { computeMods } from '../../src/sim/mods.ts';
-import type { BossId, DamageSource, GameState, MetaId, PassiveId } from '../../src/sim/types.ts';
+import type {
+  BossId,
+  DamageSource,
+  GameState,
+  MetaId,
+  PassiveId,
+  StageId,
+} from '../../src/sim/types.ts';
 import { createBot } from './bot.ts';
 import type { BotKind } from './bot.ts';
 
@@ -15,6 +22,7 @@ export interface PlaySpec {
   meta: Partial<Record<MetaId, number>>;
   /** 덧칠 단계 */
   tier: number;
+  stage: StageId;
   /** 처음부터 끝까지 키워 들고 시작하는 도구. 도구의 힘을 견줄 때 쓴다. */
   gift: PassiveId | null;
 }
@@ -66,7 +74,8 @@ function give(state: GameState, id: PassiveId): void {
 
 export function play(spec: PlaySpec): Report {
   const characterId = CHARACTER_ORDER[(spec.seed - 1) % CHARACTER_ORDER.length];
-  const state = createRun({ seed: spec.seed, characterId, meta: spec.meta, tier: spec.tier });
+  const { seed, meta, tier, stage } = spec;
+  const state = createRun({ seed, characterId, meta, tier, stage });
   if (spec.gift) give(state, spec.gift);
   const bot = createBot(spec.bot, spec.seed);
   const levels = [1];

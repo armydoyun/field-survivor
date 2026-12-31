@@ -5,7 +5,7 @@ import { decodeRun, encodeRun } from '../src/app/saved-run.ts';
 import { RUN_KEY } from '../src/app/storage.ts';
 import { BOSSES } from '../src/data/bosses.ts';
 import { TICK } from '../src/data/rules.ts';
-import { EVENTS } from '../src/data/waves.ts';
+import { EVENTS } from '../src/data/stages/grid.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
 import { choose, step } from '../src/sim/index.ts';
 import { newWeapon } from '../src/sim/create-run.ts';

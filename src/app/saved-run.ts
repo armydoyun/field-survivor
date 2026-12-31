@@ -2,6 +2,8 @@
 import { BOSSES } from '../data/bosses.ts';
 import { CHARACTERS } from '../data/characters.ts';
 import { RULES_VERSION } from '../data/rules.ts';
+import type { StageId } from '../data/schema.ts';
+import { STAGES } from '../data/stages/index.ts';
 import { STAMPS } from '../data/stamps.ts';
 import { createRun, earnedGold } from '../sim/index.ts';
 import type { GameState } from '../sim/types.ts';
@@ -25,6 +27,7 @@ export function summarize(state: Readonly<GameState>): RunSummary {
     level: player.level,
     character: config.characterId,
     tier: config.tier,
+    stage: config.stage,
     kills: stats.kills,
     loopBest: stats.loopBest,
     gold: earnedGold(state),
@@ -58,15 +61,24 @@ function sameShape(value: unknown, model: unknown): boolean {
   return Object.keys(wanted).every((key) => sameShape(saved[key], wanted[key]));
 }
 
+/** 1.4까지의 판에는 지면이 없다. 1지면으로 읽는다. 모르는 지면은 null */
+function parseStage(value: unknown): StageId | null {
+  if (value === undefined) return 'grid';
+  return STAGES.find(({ id }) => id === value)?.id ?? null;
+}
+
 function parseState(value: unknown, summary: RunSummary): GameState | null {
-  const saved = object(value);
   const { character: characterId } = summary;
+  const old = object(value);
+  const stage = parseStage(object(old.config).stage);
+  if (!stage) return null;
+  const saved: Record<string, unknown> = { ...old, config: { ...object(old.config), stage } };
   const model = createRun({ seed: 0, characterId, meta: {} });
   const choosing = saved.status === 'choosing';
   if (!choosing && saved.status !== 'running') return null;
   // 고르는 중에만 choices가 목록이다.
   if (!sameShape(saved, { ...model, choices: choosing ? [] : null })) return null;
-  return object(saved.config).characterId === characterId ? (saved as unknown as GameState) : null;
+  return object(old.config).characterId === characterId ? (saved as unknown as GameState) : null;
 }
 
 /** 알아볼 수 없으면 null */
@@ -87,6 +99,7 @@ export function decodeRun(raw: string | null): SavedRun | null {
     level: Math.floor(amount(told.level)),
     character: character.id,
     tier: Math.floor(amount(told.tier)),
+    stage: parseStage(told.stage) ?? 'grid',
     kills: Math.floor(amount(told.kills)),
     loopBest: Math.floor(amount(told.loopBest)),
     gold: Math.floor(amount(told.gold)),

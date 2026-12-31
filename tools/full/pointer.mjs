@@ -46,6 +46,8 @@ export async function pointerMoves(driver) {
   await play((await run('run.time')) + 60, "run.status === 'choosing'");
   for (let count = 0; count < 60 && (await screen()) !== 'choice'; count += 1) await frames(1);
   check('레벨업 카드가 떴다', (await screen()) === 'choice');
+  // 레벨이 한꺼번에 둘 오른 판이면 고른 뒤에 카드가 또 뜬다. 여기서는 한 장만 본다.
+  await run('(run.player.xp = 0)');
   await page.locator('.card').first().click();
   await page.locator('.choice .plain').click();
   const same = (await screen()) === 'choice' && (await run('run.player.rerolls')) > 0;

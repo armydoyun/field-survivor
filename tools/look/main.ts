@@ -3,7 +3,7 @@ import type { WeaponId } from '../../src/sim/types.ts';
 import { measure, showCrowd } from './crowd.ts';
 import { attackSheet, echoSheet, inkSheet, markSheet } from './effect-sheets.ts';
 import { iconSheet } from './icons.ts';
-import { bossSheet, foeSheet, loopSheet, weaponSheet } from './sheets.ts';
+import { bossSheet, foeSheet, loopSheet, staffSheet, weaponSheet } from './sheets.ts';
 import { measureSounds } from './sound.ts';
 
 const FIRST: WeaponId[] = ['pencil', 'ruler', 'compass', 'tack'];
@@ -12,6 +12,7 @@ const SECOND: WeaponId[] = ['band', 'stapler', 'marker', 'plane'];
 const SHEETS = {
   foes: foeSheet,
   bosses: bossSheet,
+  staff: staffSheet,
   weapons1: () => weaponSheet(FIRST),
   weapons2: () => weaponSheet(SECOND),
   loop: loopSheet,

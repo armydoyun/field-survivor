@@ -1,4 +1,4 @@
-/** 감싸기 판정: 고리 안에 몸 전체가 든 보스(펴기 · 종이 걸림)와 웅덩이(닦기). */
+/** 감싸기 판정: 고리 안에 몸 전체가 든 보스와, 보스가 깔아 둔 것(닦기). 보스마다 다른 것은 그 보스 파일에 있다. */
 import { WRAP } from '../../data/bosses.ts';
 import { damageEnemy } from '../damage.ts';
 import { enemyDef } from '../enemies/index.ts';
@@ -33,27 +33,19 @@ function holdBosses(state: GameState, loop: readonly Point[]): void {
   }
 }
 
-/** 고리 안의 웅덩이를 지우고, 하나마다 쏟아진 잉크가 다친다. 제한 시간은 없다. */
-function wipePuddles(state: GameState, loop: readonly Point[]): void {
-  const boss = state.enemies.find((enemy) => enemy.type === 'spill' && enemy.hp > 0);
-  if (!boss) return;
-  const caught = state.hazards.filter(
-    ({ attack, shape, x, y }) =>
-      attack === 'puddle' &&
-      shape.type === 'circle' &&
-      containsCircle({ x, y }, shape.radius, loop),
-  );
-  if (caught.length === 0) return;
-  state.hazards = state.hazards.filter((hazard) => !caught.includes(hazard));
-  for (const { x, y, shape } of caught) {
-    const radius = shape.type === 'circle' ? shape.radius : 0;
-    record(state, 'wipe', boss, { x, y, radius, angle: 0 }, 0);
-    damageEnemy(state, boss, boss.maxHp * WRAP.wipe.bossHp, 'loop');
+/** 보스가 깔아 둔 것을 지우고, 하나마다 그 보스가 다친다. 제한 시간은 없다. */
+function wipeMarks(state: GameState, loop: readonly Point[]): void {
+  for (const boss of state.enemies) {
+    if (boss.hp <= 0 || !boss.wrap) continue;
+    for (const mark of enemyDef(boss.type).wipe?.(state, loop) ?? []) {
+      record(state, 'wipe', boss, mark, 0);
+      damageEnemy(state, boss, boss.maxHp * WRAP.wipe.bossHp, 'loop');
+    }
   }
 }
 
 /** 올가미의 피해를 준 뒤에 부른다. 감싼 그 고리에는 '더 받는 피해'가 붙지 않는다. */
 export function wrapLoop(state: GameState, loop: readonly Point[]): void {
   holdBosses(state, loop);
-  wipePuddles(state, loop);
+  wipeMarks(state, loop);
 }
