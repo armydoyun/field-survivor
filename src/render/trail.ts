@@ -2,12 +2,16 @@
 import { LOOP } from '../data/rules.ts';
 import { findLoop } from '../sim/index.ts';
 import type { Point } from '../sim/types.ts';
-import { COLOR, blend } from './palette.ts';
+import { COLOR } from './palette.ts';
+import { drawPenLine } from './pen-line.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc, polygonPath, smoothPath } from './sketch.ts';
 
+/** 쉬는 점선을 나누는 토막 */
 const CHUNKS = 8;
+/** 머리 쪽이 굵다. 꼬리로 갈수록 말라 간다. */
+const INKED = { tail: 3.5, head: 5.5 };
 /** 이만큼 다가오면 어디에서 닫힐지 미리 보여 준다(px). */
 const HINT_REACH = 60;
 
@@ -17,18 +21,14 @@ function trailPoints(scene: Scene): Point[] {
   return [...trail.points.slice(0, -1), between(player, scene.alpha)];
 }
 
-/** 머리 쪽이 진하고 굵다. 꼬리로 갈수록 말라 간다. */
-function strokeTrail(scene: Scene, points: readonly Point[], ready: boolean): void {
+/** 올가미를 다시 쓸 수 있을 때까지: 옅은 점선 */
+function strokeResting(scene: Scene, points: readonly Point[]): void {
   const { pen } = scene;
   const size = Math.max(1, Math.ceil((points.length - 1) / CHUNKS));
-  const { main, soft } = scene.ink;
-  pen.strokeStyle = ready ? main : soft;
-  pen.setLineDash(ready ? [] : [3, 9]);
+  pen.strokeStyle = scene.ink.soft;
+  pen.setLineDash([3, 9]);
+  pen.lineWidth = 3;
   for (let start = 0; start < points.length - 1; start += size) {
-    const fresh = (start + size) / points.length;
-    // 투명도로 옅게 하면 토막이 겹치는 자리가 얼룩진다. 색을 섞어 옅게 한다.
-    if (ready) pen.strokeStyle = blend(soft, main, fresh * 1.4);
-    pen.lineWidth = ready ? 3.5 + 2 * Math.min(1, fresh) : 3;
     pen.beginPath();
     smoothPath(pen, points.slice(start, start + size + 1));
     pen.stroke();
@@ -95,9 +95,12 @@ export function drawTrail(scene: Scene): void {
   const ready = trail.cooldown <= 0;
   drawGlow(scene, points);
   drawGlue(scene, points);
-  if (ready) drawHint(scene, points[points.length - 1]);
-  strokeTrail(scene, points, ready);
-  if (!ready) return;
+  if (!ready) {
+    strokeResting(scene, points);
+    return;
+  }
+  drawHint(scene, points[points.length - 1]);
+  drawPenLine(scene.pen, points, scene.ink, INKED);
   // 선의 끝. 여기까지는 닿을 수 있다는 표시다.
   const { pen } = scene;
   pen.fillStyle = COLOR.paper;

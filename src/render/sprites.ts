@@ -1,4 +1,5 @@
 /** 미리 구운 그림 보관함. 같은 그림을 다시 그리지 않는다. */
+import { roughenCanvas } from './pen-sprite.ts';
 import { TURN } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
@@ -20,6 +21,10 @@ export interface SpriteCache {
 const TURNS = 32;
 /** 크기가 계속 바뀌는 것이 섞여도 메모리가 늘기만 하지 않게 한다. */
 const SHEET_LIMIT = 3000;
+/** 결을 입힌 바탕은 이만큼 촘촘히 구워, 돌려 찍어도 흐려지지 않게 한다. */
+const FINE = 2;
+/** 바탕은 이 크기(픽셀)를 넘겨 가며 촘촘히 굽지 않는다. 큰 보스에서 굽는 시간이 튀지 않는다. */
+const FINE_LIMIT = 260;
 
 export function createSprites(): SpriteCache {
   return { scale: 1, originX: 0, originY: 0, sheets: new Map() };
@@ -30,45 +35,69 @@ export function rescaleSprites(cache: SpriteCache, scale: number): void {
   cache.sheets.clear();
 }
 
+/** scale 배율의 네모 캔버스에 한 번 그린다. bend가 있으면 펜의 결을 입힌다. */
+function bake({ size, paint, bend = 0 }: Drawn, scale: number): Sheet | undefined {
+  const image = document.createElement('canvas');
+  image.width = Math.max(1, Math.ceil(size * scale));
+  image.height = image.width;
+  const brush = image.getContext('2d', { willReadFrequently: bend > 0 });
+  if (!brush) return undefined;
+  brush.setTransform(scale, 0, 0, scale, image.width / 2, image.height / 2);
+  brush.lineCap = 'round';
+  brush.lineJoin = 'round';
+  paint(brush);
+  roughenCanvas(brush, { scale, bend });
+  return { image, size: image.width / scale };
+}
+
+function keep(cache: SpriteCache, key: string, make: () => Sheet | undefined): Sheet | undefined {
+  const kept = cache.sheets.get(key);
+  if (kept) return kept;
+  const sheet = make();
+  if (!sheet) return undefined;
+  if (cache.sheets.size >= SHEET_LIMIT) cache.sheets.clear();
+  cache.sheets.set(key, sheet);
+  return sheet;
+}
+
+/**
+ * 그 그림을 칠하는 함수. 결이 있는 그림은 결을 입힌 바탕 한 장을 옮겨 찍는다.
+ * 픽셀을 읽고 쓰는 일이 방향마다가 아니라 그림마다 한 번이고, 몸을 돌려도 결이 몸을 따라간다.
+ */
+function painterOf(cache: SpriteCache, drawn: Drawn): (pen: Pen) => void {
+  if (!drawn.bend) return (pen) => drawn.paint(pen);
+  return (pen) => {
+    const fine = Math.min(FINE, Math.max(1, FINE_LIMIT / (drawn.size * cache.scale)));
+    const base = keep(cache, `${drawn.key}|rough`, () => bake(drawn, cache.scale * fine));
+    if (base) pen.drawImage(base.image, -base.size / 2, -base.size / 2, base.size, base.size);
+  };
+}
+
 function sheetFor(
   cache: SpriteCache,
   key: string,
   size: number,
   paint: (pen: Pen) => void,
 ): Sheet | undefined {
-  let sheet = cache.sheets.get(key);
-  if (sheet) return sheet;
-  const image = document.createElement('canvas');
-  image.width = Math.max(1, Math.ceil(size * cache.scale));
-  image.height = image.width;
-  const brush = image.getContext('2d');
-  if (!brush) return undefined;
-  brush.setTransform(cache.scale, 0, 0, cache.scale, image.width / 2, image.height / 2);
-  brush.lineCap = 'round';
-  brush.lineJoin = 'round';
-  paint(brush);
-  sheet = { image, size: image.width / cache.scale };
-  if (cache.sheets.size >= SHEET_LIMIT) cache.sheets.clear();
-  cache.sheets.set(key, sheet);
-  return sheet;
+  return keep(cache, key, () => bake({ key, size, paint }, cache.scale));
 }
 
-/** key의 그림을 (0, 0) 가운데에 찍는다. 지금의 변환(이동 · 확대)을 따른다. */
-export function stamp(
-  pen: Pen,
-  cache: SpriteCache,
-  key: string,
-  size: number,
-  paint: (pen: Pen) => void,
-): void {
-  const sheet = sheetFor(cache, key, size, paint);
-  if (sheet) pen.drawImage(sheet.image, -sheet.size / 2, -sheet.size / 2, sheet.size, sheet.size);
-}
-
-export interface Blit {
+/** 구울 그림 하나 */
+export interface Drawn {
   key: string;
   size: number;
   paint(pen: Pen): void;
+  /** 펜의 결이 선을 휘는 폭(px). 없으면 결 없이 또렷하게 굽는다. */
+  bend?: number;
+}
+
+/** 그림을 (0, 0) 가운데에 찍는다. 지금의 변환(이동 · 확대)을 따른다. */
+export function stamp(pen: Pen, cache: SpriteCache, drawn: Drawn): void {
+  const sheet = sheetFor(cache, drawn.key, drawn.size, painterOf(cache, drawn));
+  if (sheet) pen.drawImage(sheet.image, -sheet.size / 2, -sheet.size / 2, sheet.size, sheet.size);
+}
+
+export interface Blit extends Drawn {
   angle?: number;
   /** 왼쪽을 볼 때 위아래를 뒤집는다. */
   flip?: boolean;
@@ -85,7 +114,7 @@ export function blit(pen: Pen, cache: SpriteCache, at: { x: number; y: number },
   const sheet = sheetFor(cache, `${spec.key}|${turn}|${flip ? 1 : 0}`, spec.size, (brush) => {
     brush.rotate((turn / TURNS) * TURN);
     if (flip) brush.scale(1, -1);
-    spec.paint(brush);
+    painterOf(cache, spec)(brush);
   });
   if (!sheet) return;
   const { scale, originX, originY } = cache;

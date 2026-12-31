@@ -3,9 +3,11 @@ import { LOOP } from '../data/rules.ts';
 import { loopCooldown } from '../sim/index.ts';
 import type { Point } from '../sim/types.ts';
 import { COLOR } from './palette.ts';
+import { bendOf } from './pen-sprite.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc, wobblyCircle } from './sketch.ts';
+import type { Pen } from './sketch.ts';
 import { stamp } from './sprites.ts';
 
 function drawHealth(scene: Scene, at: Point): void {
@@ -48,7 +50,8 @@ function drawGuard(scene: Scene, at: Point): void {
 /** 낙서 더미 속에서도 내 자리를 찾을 수 있게 흰 후광과 파란 테를 두른다. */
 function drawBody(scene: Scene, radius: number): void {
   const { pen, sprites } = scene;
-  stamp(pen, sprites, `player:${radius}`, radius * 2 + 28, (brush) => {
+  const bend = bendOf(radius + 9) / 2;
+  const paint = (brush: Pen) => {
     brush.fillStyle = 'rgba(255, 253, 248, 0.85)';
     disc(brush, 0, 0, radius + 9);
     brush.fill();
@@ -62,7 +65,8 @@ function drawBody(scene: Scene, radius: number): void {
     wobblyCircle(brush, radius, 0.05, 5);
     brush.fill();
     brush.stroke();
-  });
+  };
+  stamp(pen, sprites, { key: `player:${radius}`, size: radius * 2 + 28, bend, paint });
 }
 
 /** 몸과 바라보는 쪽의 작은 점. 제목 화면의 그림도 쓴다. */

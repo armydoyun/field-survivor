@@ -1,4 +1,5 @@
 /** 상태의 발사체를 shot-art.ts의 그림으로 찍는다. */
+import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { shotLook } from './shot-art.ts';
@@ -15,6 +16,12 @@ export function drawShots(scene: Scene): void {
     const angle = look.spin
       ? scene.clock * look.spin + shot.id
       : Math.atan2(shot.vy, shot.vx || 1e-6);
-    blit(pen, sprites, at, { key: `shot:${look.name}`, size: look.size, angle, paint: look.paint });
+    blit(pen, sprites, at, {
+      key: `shot:${look.name}`,
+      size: look.size,
+      angle,
+      bend: bendOf(look.size / 3),
+      paint: look.paint,
+    });
   }
 }
