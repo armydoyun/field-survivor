@@ -3,14 +3,24 @@ import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { bench } from './bench.ts';
 import type { BenchResult, BenchSpec } from './bench.ts';
+import { drill } from './drill.ts';
+import type { DrillResult, DrillSpec } from './drill.ts';
 import { play } from './play.ts';
 import type { PlaySpec, Report } from './play.ts';
 
-type Job = { kind: 'play'; spec: PlaySpec } | { kind: 'bench'; spec: BenchSpec };
+type Job =
+  | { kind: 'play'; spec: PlaySpec }
+  | { kind: 'bench'; spec: BenchSpec }
+  | { kind: 'drill'; spec: DrillSpec };
+
+function run(job: Job): Report | BenchResult | DrillResult {
+  if (job.kind === 'play') return play(job.spec);
+  return job.kind === 'bench' ? bench(job.spec) : drill(job.spec);
+}
 
 if (!isMainThread) {
   parentPort?.on('message', (job: Job) => {
-    parentPort?.postMessage(job.kind === 'play' ? play(job.spec) : bench(job.spec));
+    parentPort?.postMessage(run(job));
   });
 }
 
@@ -44,4 +54,8 @@ export function playAll(specs: readonly PlaySpec[]): Promise<Report[]> {
 
 export function benchAll(specs: readonly BenchSpec[]): Promise<BenchResult[]> {
   return runAll(specs.map((spec) => ({ kind: 'bench', spec })));
+}
+
+export function drillAll(specs: readonly DrillSpec[]): Promise<DrillResult[]> {
+  return runAll(specs.map((spec) => ({ kind: 'drill', spec })));
 }

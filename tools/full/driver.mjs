@@ -1,0 +1,82 @@
+/** 통합 점검의 손과 눈: 페이지를 열고, 누르고, 읽고, 확인한다. */
+import { takeClock } from './clock.mjs';
+
+const SMALL = { width: 1366, height: 768 };
+const WIDE = { width: 1920, height: 1080 };
+
+export async function createDriver(browser, shots) {
+  const page = await browser.newPage({ viewport: SMALL });
+  const errors = [];
+  page.on('console', (message) => {
+    if (['error', 'warning'].includes(message.type())) errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.addInitScript(takeClock);
+  let failed = 0;
+
+  const driver = {
+    page,
+    errors,
+    failed: () => failed,
+    check(name, passed, detail = '') {
+      if (!passed) failed += 1;
+      console.log(`${passed ? '통과' : '실패'}  ${name}${detail ? ` (${detail})` : ''}`);
+    },
+    frames: (count) =>
+      page.evaluate((n) => {
+        for (let index = 0; index < n; index += 1) window.drive.frame();
+      }, count),
+    shoot: (name) => page.screenshot({ path: `${shots}/${name}.png` }),
+    /** 메뉴는 큰 창에서도 본다. 글자가 화면을 벗어나면 실패다. */
+    async shootBoth(name) {
+      await driver.shoot(name);
+      await page.setViewportSize(WIDE);
+      await driver.frames(2);
+      await driver.shoot(`${name}-1080`);
+      const cut = await page.evaluate(
+        () =>
+          [...document.querySelectorAll('.screen, .screen *')].filter((item) => {
+            const { top, left, right, bottom, width } = item.getBoundingClientRect();
+            return (
+              width > 0 &&
+              (top < -1 || left < -1 || right > innerWidth + 1 || bottom > innerHeight + 1)
+            );
+          }).length,
+      );
+      driver.check(`1920×1080에서 잘리지 않는다: ${name}`, cut === 0, cut ? `${cut}곳` : '');
+      await page.setViewportSize(SMALL);
+      await driver.frames(2);
+    },
+    screen: () => page.evaluate(() => window.drive.screen()),
+    focused: () => page.evaluate(() => document.activeElement.textContent),
+    saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('margin.v1') ?? 'null')),
+    async press(...keys) {
+      for (const key of keys) {
+        await page.keyboard.press(key);
+        await driver.frames(2);
+      }
+    },
+    async play(until, stop) {
+      const go = () =>
+        page.evaluate(([time, when]) => window.drive.play(time, when), [until, stop]);
+      while (!(await go()));
+      await page.evaluate(() => window.drive.hold([]));
+    },
+    wrap: (id, find) => page.evaluate(([name, seek]) => window.drive.wrap(name, seek), [id, find]),
+    /** 카드가 떠 있으면 골라서 전투로 돌아온다. */
+    async settle() {
+      for (let count = 0; count < 200 && (await driver.screen()) !== 'play'; count += 1) {
+        await driver.press('1');
+        await driver.frames(20);
+      }
+    },
+    run: (read) => page.evaluate(`(() => { const run = window.marginRun(); return ${read}; })()`),
+    /** 이벤트는 다음 틱에 비워지므로 저장하지 않는다. */
+    snapshot: () => driver.run('JSON.stringify({ ...run, events: [] })'),
+    async reload() {
+      await page.reload();
+      await driver.frames(2);
+    },
+  };
+  return driver;
+}

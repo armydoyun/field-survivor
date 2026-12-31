@@ -30,15 +30,16 @@ npm run check   # 타입 + lint + 형식 + 테스트 + 빌드
 `main`에 합쳐지면 `.github/workflows/pages.yml`이 같은 검사를 통과한 빌드를 GitHub Pages에 올린다.
 저장소 설정의 Pages → Source가 'GitHub Actions'여야 한다.
 
-| 도구                                 | 하는 일                                                                     |
-| ------------------------------------ | --------------------------------------------------------------------------- |
-| `npm run sim -- 12 20`               | 봇 자동 플레이(판 수, 최대 분). `loop` · `kite` · `god` · `meta`            |
-| `npm run sim -- weapons`             | 무기를 하나만 들었을 때의 힘                                                |
-| `npm run play -- 180 test-results/p` | 빌드한 파일을 Chromium에서 실제 키로 진행. Playwright 필요                  |
-| `npm run first -- 6`                 | 첫 올가미 처치와 첫 레벨업까지 걸리는 시간. Playwright 필요                 |
-| `npm run full`                       | 한 판 전체를 보스 셋 · 구매 · 다시 시작까지 빨리 돌려 점검. Playwright 필요 |
-| `node tools/look.mjs`                | 모든 그림 · 소리 점검과 그리기 시간. Playwright 필요                        |
-| `deploy/index.html#debug`            | 콘솔에서 `marginRun()`으로 지금 판의 상태를 읽는다                          |
+| 도구                                 | 하는 일                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `npm run sim -- 12 20`               | 봇 자동 플레이(판 수, 최대 분). `loop` · `kite` · `god` · `meta`                                           |
+| `npm run sim -- weapons`             | 무기를 하나만 들었을 때의 힘                                                                               |
+| `npm run sim -- wraps`               | 보스마다 감싸기가 얼마나 되는지(손의 솜씨 셋)                                                              |
+| `npm run play -- 180 test-results/p` | 빌드한 파일을 Chromium에서 실제 키로 진행. Playwright 필요                                                 |
+| `npm run first -- 6`                 | 첫 올가미 처치와 첫 레벨업까지 걸리는 시간. Playwright 필요                                                |
+| `npm run full`                       | 처음 한 판(보스 셋 · 구매) → 완성형 16 → 덧칠 · 감싸기 · 도장 · 이어하기를 빨리 돌려 점검. Playwright 필요 |
+| `node tools/look.mjs`                | 모든 그림 · 소리 점검과 그리기 시간. Playwright 필요                                                       |
+| `deploy/index.html#debug`            | 콘솔에서 `marginRun()`으로 지금 판의 상태를 읽는다                                                         |
 
 ## 문서
 
