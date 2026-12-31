@@ -9,6 +9,7 @@ import { adjustSetting, setSetting } from './adjust-setting.ts';
 import { Archive } from './archive.ts';
 import { fieldGuide, markGuides } from './guides.ts';
 import { newRun } from './new-run.ts';
+import { pickTier } from './pick-run.ts';
 import type { GameDeps } from './ports.ts';
 import { RunSession } from './run-session.ts';
 import { buy } from './shop.ts';
@@ -133,11 +134,7 @@ export class Game implements UiActions {
 
   setTier(character: CharacterId, tier: number): void {
     if (this.screen !== 'select') return;
-    this.archive.update((profile) => {
-      const shown = allowedTier(profile, character, profile.tier);
-      // 끝에서 더 누르거나 이미 고른 것을 누르면 다른 캐릭터의 단계를 낮추지 않는다.
-      if (tier !== shown && tier === allowedTier(profile, character, tier)) profile.tier = tier;
-    });
+    this.archive.update((profile) => pickTier(profile, character, tier));
     this.show('select');
   }
 

@@ -44,6 +44,15 @@ function buttons(screen: HTMLElement): HTMLButtonElement[] {
   return [...screen.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
 }
 
+/** 좌우로 값을 바꾸는 줄(설정 · 캐릭터의 덧칠)이면 바꾸고 true */
+function turnValue(line: HTMLButtonElement | undefined, turn: -1 | 1, actions: UiActions): boolean {
+  const { adjust, tierOf } = line?.dataset ?? {};
+  if (adjust) actions.adjust(adjust as SettingKey, turn);
+  else if (tierOf) actions.pickTier(tierOf as CharacterId, turn);
+  else return false;
+  return true;
+}
+
 /** 1280×720 논리 크기의 stage 위에 화면을 하나씩 띄운다. */
 export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art, touch = false) {
   const hud = createHud(art.icon, touch ? () => actions().pause() : null);
@@ -84,17 +93,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art,
       const list = buttons(screen);
       const index = list.indexOf(document.activeElement as HTMLButtonElement);
       const sideways = direction === 'left' || direction === 'right';
-      const key = list[index]?.dataset.adjust as SettingKey | undefined;
-      const character = list[index]?.dataset.tierOf as CharacterId | undefined;
-      const turn = direction === 'left' ? -1 : 1;
-      if (sideways && key) {
-        actions().adjust(key, turn);
-        return;
-      }
-      if (sideways && character) {
-        actions().pickTier(character, turn);
-        return;
-      }
+      if (sideways && turnValue(list[index], direction === 'left' ? -1 : 1, actions())) return;
       const step = direction === 'up' || direction === 'left' ? -1 : 1;
       const next = index < 0 ? 0 : (index + step + list.length) % list.length;
       list[next]?.focus();
