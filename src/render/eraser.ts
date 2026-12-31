@@ -43,6 +43,10 @@ export function drawScrub(scene: Scene, box: Box, ratio: number): void {
     pen.lineTo(point.x, point.y);
   }
   pen.stroke();
+  // 획이 꺾이는 가장자리에 남는 쐐기 모양 틈을 메운다.
+  const behind = (box.right - box.left) * (ratio - 1 / STROKES);
+  pen.fillStyle = COLOR.paperBright;
+  if (behind > 0) pen.fillRect(box.left, box.top, behind, box.bottom - box.top);
   pen.restore();
 }
 
