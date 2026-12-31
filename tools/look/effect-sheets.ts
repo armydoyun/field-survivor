@@ -3,11 +3,20 @@ import { LOOP } from '../../src/data/rules.ts';
 import { INKS } from '../../src/data/inks.ts';
 import { DEFAULT_SETTINGS } from '../../src/data/settings.ts';
 import type { FoeAttack, FoeId } from '../../src/data/schema.ts';
-import type { GameEvent, GameState } from '../../src/sim/types.ts';
+import type { GameEvent, GameState, Point } from '../../src/sim/types.ts';
 import { render } from './sheets.ts';
-import { emptyState, foe, hazard, loopEvents, ringPoints, spread } from './state.ts';
+import { emptyState, foe, hazard, loopEvents, spread } from './state.ts';
 
 const circle = (radius: number) => ({ type: 'circle' as const, radius });
+
+/** 네모에 가까운 고리 */
+export function ringPoints(x: number, y: number, radius: number): Point[] {
+  return Array.from({ length: 36 }, (_, index) => {
+    const angle = (index / 36) * Math.PI * 2;
+    const reach = radius * (1 + Math.sin(index * 5) * 0.05);
+    return { x: x + Math.cos(angle) * reach, y: y + Math.sin(angle) * reach * 0.8 };
+  });
+}
 
 export function wrapEvent(
   wrap: 'unfold' | 'wipe' | 'jam',
