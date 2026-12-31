@@ -1,4 +1,5 @@
 import { PLAYER, TICK } from '../../data/rules.ts';
+import { announceHazard } from '../context.ts';
 import { closestOnSegment, distance } from '../geometry.ts';
 import type { GameState, Hazard, Player } from '../types.ts';
 
@@ -26,6 +27,7 @@ function updateHazard(state: GameState, hazard: Hazard): void {
   hazard.py = hazard.y;
   if (hazard.warn > 0) {
     hazard.warn = Math.max(0, hazard.warn - TICK);
+    if (hazard.warn === 0) announceHazard(state, hazard, 'act');
     return;
   }
   hazard.x += hazard.vx * TICK;

@@ -76,7 +76,7 @@ export class Game implements UiActions {
       // Enter · 클릭은 끝에서 처음으로 돌고, 좌우 키는 끝에서 멈춘다.
       const wrapped = direction === 0 && step > VOLUME_STEPS ? 0 : step;
       this.settings.volume = Math.min(VOLUME_STEPS, Math.max(0, wrapped)) / VOLUME_STEPS;
-    } else {
+    } else if (key !== 'ink') {
       this.settings[key] = direction === 0 ? !this.settings[key] : direction > 0;
     }
     this.save();

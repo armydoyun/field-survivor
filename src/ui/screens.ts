@@ -92,12 +92,13 @@ export function pauseScreen(state: Readonly<GameState>, actions: UiActions): HTM
 }
 
 function sourceName(source: DamageSource): string {
-  return source === 'loop' ? '올가미' : weaponData(source).name;
+  if (source === 'loop') return '올가미';
+  return source === 'echo' ? passiveData('echo').name : weaponData(source).name;
 }
 
 function damageRows(state: Readonly<GameState>): [string, string][] {
   const { damage } = state.stats;
-  const sources: DamageSource[] = ['loop', ...WEAPONS.map((weapon) => weapon.id)];
+  const sources: DamageSource[] = ['loop', 'echo', ...WEAPONS.map((weapon) => weapon.id)];
   const total = sources.reduce((sum, source) => sum + (damage[source] ?? 0), 0);
   return sources
     .filter((source) => (damage[source] ?? 0) > 0)
@@ -119,7 +120,13 @@ export function resultScreen(
   actions: UiActions,
 ): HTMLElement {
   const { stats, player, time } = state;
-  const settlement = data.settlement ?? { outcome: 'dead', earned: 0, unlocked: [] };
+  const settlement = data.settlement ?? {
+    outcome: 'dead',
+    earned: 0,
+    unlocked: [],
+    tier: 0,
+    stamps: [],
+  };
   const bosses = stats.bosses.map((id) => bossData(id).name).join(' · ');
   const bonus = stats.bonusGold > 0 ? ` (보스 · 선택 몫 ${stats.bonusGold} 포함)` : '';
   const summary: [string, string][] = [

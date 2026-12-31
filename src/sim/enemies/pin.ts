@@ -2,7 +2,7 @@ import { PIN, enemyData } from '../../data/enemies.ts';
 import { TICK } from '../../data/rules.ts';
 import { distance } from '../geometry.ts';
 import type { Enemy, EnemyDef, SimContext } from '../types.ts';
-import { advance, angleTo } from './steer.ts';
+import { advance, angleTo, announce } from './steer.ts';
 
 function fire(ctx: SimContext, enemy: Enemy): void {
   const angle = angleTo(enemy, ctx.state.player);
@@ -17,7 +17,9 @@ function fire(ctx: SimContext, enemy: Enemy): void {
     damage: (PIN.bulletDamage * enemy.damage) / enemyData('pin').damage,
     life: PIN.bulletLife,
     isBullet: true,
+    attack: 'shot',
   });
+  announce(ctx, enemy, 'shot', 'act');
 }
 
 /** 거리를 두고 빨간 점을 쏜다. 다가오면 물러난다. */

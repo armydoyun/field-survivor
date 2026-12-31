@@ -6,25 +6,31 @@
  * render · ui · audio는 GameState를 읽기만 한다.
  */
 import type { GameEvent } from './events.ts';
+import type { Enemy } from './foes.ts';
 import type {
   BossId,
   Branch,
   CharacterId,
   EnemyId,
+  FoeAttack,
   FoeId,
   MetaId,
   Modifiers,
   PassiveId,
+  StampId,
   WeaponId,
   WeaponStats,
+  WrapId,
 } from '../data/schema.ts';
 
 export type { BossId, Branch, CharacterId, EnemyId, FoeId, MetaId, Modifiers, PassiveId };
-export type { WeaponId, WeaponStats };
+export type { FoeAttack, StampId, WeaponId, WeaponStats, WrapId };
 /** 무기와 적을 만들 때 쓰는 나머지 절반의 계약 */
 export type * from './defs.ts';
 /** step · choose · reroll에서 일어난 일 */
 export type * from './events.ts';
+/** 적과 보스 */
+export type * from './foes.ts';
 
 export interface Point {
   x: number;
@@ -41,12 +47,16 @@ export interface RunConfig {
   characterId: CharacterId;
   /** 영구 강화 레벨. 적지 않은 것은 0이다. */
   meta: Partial<Record<MetaId, number>>;
+  /** 덧칠 단계. 0(적지 않음)은 덧칠 없음 */
+  tier?: number;
+  /** 이미 가진 도장. 이 판에서 다시 알리지 않는다. */
+  stamps?: readonly StampId[];
 }
 
 export type Status = 'running' | 'choosing' | 'dead' | 'won';
 
 export interface GameState {
-  readonly config: Readonly<RunConfig>;
+  readonly config: Readonly<Required<RunConfig>>;
   /** 초 */
   time: number;
   status: Status;
@@ -56,6 +66,8 @@ export interface GameState {
   nextId: number;
   player: Player;
   trail: Trail;
+  /** 덧그리기가 곧 다시 그을 고리. 화면은 옅게 미리 보여 준다. */
+  echoes: Echo[];
   /** 일반 적 · 정예 · 보스가 함께 들어 있다. */
   enemies: Enemy[];
   shots: Shot[];
@@ -105,50 +117,11 @@ export interface Trail {
   cooldown: number;
 }
 
-export type Rank = 'normal' | 'elite' | 'boss';
-
-export interface Enemy extends Body {
-  readonly id: number;
-  type: FoeId;
-  rank: Rank;
-  hp: number;
-  maxHp: number;
-  speed: number;
-  damage: number;
-  xp: number;
-  /** 밀리지 않는다. */
-  heavy: boolean;
-  /** 바라보거나 돌진하는 방향 */
-  angle: number;
-  phase: EnemyPhase;
-  /** 특별한 자세. suck: 파쇄기가 빨아들이는 중 */
-  pose?: 'suck';
-  /** 지금 phase의 남은 시간 */
+/** 닫힌 고리가 한 번 더 그어지기를 기다린다(도구 '덧그리기'). */
+export interface Echo {
+  points: Point[];
+  /** 그어지기까지 남은 시간. 처음 값은 LOOP.echoDelay */
   timer: number;
-  /** 태어난 뒤 지난 시간 */
-  age: number;
-  push: Point;
-  /** 남은 멈칫 시간. 그동안 움직이지 않는다. */
-  stun: number;
-  /** 남은 '표시' 시간(형광펜 완성형 B) */
-  marked: number;
-  /** 몸에 붙은 돌진 예고. 언제나 빨간색으로 그린다. */
-  warning: Warning | null;
-  /** 이 적을 지운 공격. 살아 있으면 null */
-  killer: DamageSource | null;
-  /** 행동 파일이 자유롭게 쓰는 기억 */
-  memory: Record<string, number>;
-}
-
-/** move 다가감 · windup 예고 · act 돌진 등 실행 · rest 숨 고르기 */
-export type EnemyPhase = 'move' | 'windup' | 'act' | 'rest';
-
-export interface Warning {
-  angle: number;
-  length: number;
-  width: number;
-  /** 0에서 시작해 1이 되면 실행한다. */
-  progress: number;
 }
 
 /** 내 발사체 */
@@ -180,6 +153,8 @@ export interface Hazard extends Point {
   readonly id: number;
   /** 만든 쪽. 그림을 고를 때 쓴다. */
   owner: FoeId;
+  /** 이것을 만든 공격. 'puddle'은 감싸서 닦을 수 있다. */
+  attack?: FoeAttack;
   px: number;
   py: number;
   vx: number;
@@ -259,8 +234,8 @@ export interface Director {
   nextEvent: number;
 }
 
-/** 피해를 준 것. 'loop'은 올가미다. */
-export type DamageSource = WeaponId | 'loop';
+/** 피해를 준 것. loop 올가미(닦기 포함) · echo 덧그린 고리. echo로 지운 것은 흡수되지 않는다. */
+export type DamageSource = WeaponId | 'loop' | 'echo';
 
 export interface RunStats {
   kills: number;
@@ -272,4 +247,10 @@ export interface RunStats {
   bosses: BossId[];
   /** 선택지 · 보스에서 얻은 골드. 처치와 시간 몫은 earnedGold()가 더한다. */
   bonusGold: number;
+  /** 감싸기가 통한 횟수 */
+  wraps: Partial<Record<WrapId, number>>;
+  /** 마지막으로 맞은 뒤(또는 시작한 뒤) 지난 시간 */
+  unhurt: number;
+  /** 이 판에서 새로 찍은 도장. 골드는 판이 끝날 때 app이 준다. */
+  stamps: StampId[];
 }

@@ -56,6 +56,18 @@ function dropStar(state: GameState, loop: readonly Point[]): void {
   addPickup(state, 'star', x, y, LOOP.starXp);
 }
 
+/** 안의 적 탄을 없앤다. 자리는 이벤트에 남겨 화면이 지워지는 것을 보여 주게 한다. */
+function eraseBullets(state: GameState, loop: readonly Point[]): number {
+  const caught = state.hazards.filter((hazard) => hazard.isBullet && isInside(hazard, loop));
+  if (caught.length === 0) return 0;
+  state.hazards = state.hazards.filter((hazard) => !caught.includes(hazard));
+  for (const { owner, x, y, vx, vy, shape } of caught) {
+    const radius = shape.type === 'circle' ? shape.radius : shape.width / 2;
+    state.events.push({ type: 'erase', owner, x, y, radius, angle: Math.atan2(vy, vx) });
+  }
+  return caught.length;
+}
+
 function closeLoop(state: GameState, loop: Point[]): void {
   const { stats, trail, player } = state;
   const { hits, kills } = eraseEnemies(state, loop);
@@ -66,9 +78,7 @@ function closeLoop(state: GameState, loop: Point[]): void {
     pickup.absorbed = true;
     absorbed += 1;
   }
-  const before = state.hazards.length;
-  state.hazards = state.hazards.filter((hazard) => !hazard.isBullet || !isInside(hazard, loop));
-  const erased = before - state.hazards.length;
+  const erased = eraseBullets(state, loop);
   if (kills >= LOOP.starKills) dropStar(state, loop);
 
   player.invulnerable = Math.max(player.invulnerable, LOOP.invulnerable);

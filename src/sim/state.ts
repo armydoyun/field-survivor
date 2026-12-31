@@ -2,7 +2,15 @@ import { characterData } from '../data/characters.ts';
 import { LEVELING, LOOP, PLAYER } from '../data/rules.ts';
 import { computeMods } from './mods.ts';
 import { spawnOpening } from './systems/spawn.ts';
-import type { GameState, Modifiers, Player, RunConfig, WeaponId, WeaponSlot } from './types.ts';
+import type {
+  GameState,
+  Modifiers,
+  Player,
+  RunConfig,
+  RunStats,
+  WeaponId,
+  WeaponSlot,
+} from './types.ts';
 
 export function xpToNext(level: number): number {
   return LEVELING.firstXp + (level - 1) * LEVELING.xpStep;
@@ -32,10 +40,25 @@ function createPlayer(mods: Modifiers): Player {
   };
 }
 
+function createStats(): RunStats {
+  return {
+    kills: 0,
+    loops: 0,
+    loopBest: 0,
+    loopKills: 0,
+    damage: {},
+    bosses: [],
+    bonusGold: 0,
+    wraps: {},
+    unhurt: 0,
+    stamps: [],
+  };
+}
+
 export function createRun(config: RunConfig): GameState {
   const mods = computeMods(config, []);
   const state: GameState = {
-    config,
+    config: { tier: 0, stamps: [], ...config },
     time: 0,
     status: 'running',
     rng: config.seed >>> 0,
@@ -47,6 +70,7 @@ export function createRun(config: RunConfig): GameState {
       maxLength: LOOP.length * (1 + mods.trail),
       cooldown: 0,
     },
+    echoes: [],
     enemies: [],
     shots: [],
     hazards: [],
@@ -57,7 +81,7 @@ export function createRun(config: RunConfig): GameState {
     mods,
     choices: null,
     director: { debt: 0, nextEvent: 0 },
-    stats: { kills: 0, loops: 0, loopBest: 0, loopKills: 0, damage: {}, bosses: [], bonusGold: 0 },
+    stats: createStats(),
     events: [],
   };
   spawnOpening(state);

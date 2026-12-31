@@ -43,4 +43,7 @@ export const MODIFIER_LABELS: Record<ModifierId, Label> = {
   loopDamage: { name: '올가미 피해', unit: 'percent' },
   gold: { name: '골드', unit: 'percent' },
   rerolls: { name: '새로고침', unit: 'number' },
+  inkSlow: { name: '선에 닿은 적의 속도', unit: 'percent' },
+  echo: { name: '덧그린 고리의 피해', unit: 'percent' },
+  loopCooldown: { name: '올가미 재사용', unit: 'seconds' },
 };

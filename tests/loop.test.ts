@@ -152,9 +152,15 @@ test('안의 경험치는 바로 먹고 적 탄은 사라진다', () => {
   } as const;
   addHazard(state, { ...bullet, x: 90, y: 90, isBullet: true });
   addHazard(state, { ...bullet, x: 300, y: 80, isBullet: true });
-  const [loop] = only(draw(state, square(175)), 'loop');
+  const events = draw(state, square(175));
+  const [loop] = only(events, 'loop');
   assert.equal(loop.absorbed, 1);
   assert.equal(loop.erased, 1);
+  // 지운 탄의 자리는 이벤트에 남는다.
+  assert.deepEqual(
+    only(events, 'erase').map(({ x, y }) => [x, y]),
+    [[90, 90]],
+  );
   assert.equal(state.player.xp, 2);
   assert.equal(state.pickups.length, 1);
   assert.equal(state.hazards.length, 1);

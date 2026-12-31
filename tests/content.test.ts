@@ -23,8 +23,8 @@ function eventsAt(time: number, index: number): GameState {
   return state;
 }
 
-test('도구 8종과 캐릭터 3명의 특성 · 해금 조건', () => {
-  assert.equal(PASSIVES.length, 8);
+test('도구 11종과 캐릭터 3명의 특성 · 해금 조건', () => {
+  assert.equal(PASSIVES.length, 11);
   assert.equal(passiveData('carbon').maxLevel, 2);
   assert.deepEqual(
     CHARACTERS.map(({ id, weapon, unlockedBy }) => [id, weapon, unlockedBy]),

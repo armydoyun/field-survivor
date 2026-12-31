@@ -1,6 +1,7 @@
 import { SPILL } from '../../data/bosses.ts';
 import { TICK } from '../../data/rules.ts';
 import type { Enemy, EnemyDef, SimContext } from '../types.ts';
+import { announce } from '../enemies/steer.ts';
 import { chase } from './chase.ts';
 
 /** 첫 웅덩이는 발밑에 생겨 서 있는 사람을 쫓아낸다. */
@@ -17,6 +18,7 @@ function pour(ctx: SimContext): void {
       damage: SPILL.puddleDamage,
       warn: SPILL.puddleWarn,
       life: SPILL.puddleLife,
+      attack: 'puddle',
     });
   }
 }
@@ -30,6 +32,7 @@ function summon(ctx: SimContext, enemy: Enemy): void {
     const angle = turn + (index * Math.PI * 2) / SPILL.summons;
     ctx.spawn('blot', enemy.x + Math.cos(angle) * reach, enemy.y + Math.sin(angle) * reach);
   }
+  announce(ctx, enemy, 'summon', 'act');
 }
 
 /** 쏟아진 잉크: 천천히 다가오며 웅덩이를 만들고 방울을 부른다. */

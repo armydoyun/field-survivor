@@ -1,6 +1,6 @@
 import { characterData } from '../data/characters.ts';
 import { META } from '../data/meta.ts';
-import { passiveData } from '../data/passives.ts';
+import { passiveBonus, passiveData } from '../data/passives.ts';
 import type { WeaponData } from '../data/schema.ts';
 import { EMPTY_STATS, weaponData } from '../data/weapons.ts';
 import type { Modifiers, PassiveSlot, RunConfig, WeaponSlot, WeaponStats } from './types.ts';
@@ -20,6 +20,9 @@ function emptyMods(): Modifiers {
     loopDamage: 0,
     gold: 0,
     rerolls: 0,
+    inkSlow: 0,
+    echo: 0,
+    loopCooldown: 0,
   };
 }
 
@@ -36,7 +39,7 @@ export function computeMods(config: RunConfig, passives: readonly PassiveSlot[])
   for (const item of META) {
     add(total, item.perLevel, Math.min(config.meta[item.id] ?? 0, item.maxLevel));
   }
-  for (const slot of passives) add(total, passiveData(slot.id).perLevel, slot.level);
+  for (const slot of passives) add(total, passiveBonus(passiveData(slot.id), slot.level), 1);
   return total;
 }
 

@@ -4,7 +4,8 @@ import { BOSSES, CRUMPLE, SHREDDER, SPILL } from '../src/data/bosses.ts';
 import { addHazard, damageEnemy, spawnEnemy } from '../src/sim/context.ts';
 import { BOSS_DEFS } from '../src/sim/bosses/index.ts';
 import { loopBossDamage } from '../src/sim/index.ts';
-import type { BossId, Enemy, GameState } from '../src/sim/types.ts';
+import type { BossId, Enemy, FoeId, GameState } from '../src/sim/types.ts';
+import { CLIP, PIN } from '../src/data/enemies.ts';
 import { STILL, emptyRun, hold, only, travel } from './helpers.ts';
 
 function facing(id: BossId, x: number, time = 0): { state: GameState; boss: Enemy } {
@@ -164,4 +165,35 @@ test('파쇄기를 잡으면 이긴다. 같은 틱에 죽었으면 진다', () =
   damageEnemy(lose.state, lose.boss, lose.boss.hp, 'loop');
   hold(lose.state, STILL, 1);
   assert.equal(lose.state.status, 'dead');
+});
+
+test('적의 공격은 예고와 시작을 이벤트로 알린다', () => {
+  const heard = (id: FoeId, x: number, time: number) => {
+    const state = emptyRun();
+    state.player.invulnerable = Infinity;
+    spawnEnemy(state, id, x, 0);
+    return only(hold(state, STILL, seconds(time)), 'attack').map(
+      ({ attack, phase }) => `${attack}:${phase}`,
+    );
+  };
+  const { walk, windup, dashTime } = CRUMPLE;
+  assert.deepEqual(heard('crumple', 300, walk + windup + dashTime + 0.1), [
+    'dash:warn',
+    'dash:act',
+    'scatter:act',
+  ]);
+  assert.deepEqual(heard('clip', 200, CLIP.windup + 0.1), ['dash:warn', 'dash:act']);
+  assert.deepEqual(heard('pin', 220, PIN.interval + 0.1), ['shot:act']);
+
+  const spill = heard('spill', 400, SPILL.puddleFirst + SPILL.puddleWarn + 0.1);
+  assert.deepEqual(spill, [
+    ...Array.from({ length: SPILL.puddles }, () => 'puddle:warn'),
+    ...Array.from({ length: SPILL.puddles }, () => 'puddle:act'),
+  ]);
+  assert.ok(heard('spill', 400, SPILL.summonFirst + 0.1).includes('summon:act'));
+
+  const shredder = heard('shredder', 500, SHREDDER.walk + SHREDDER.windup + 0.1);
+  for (const name of ['blade:warn', 'blade:act', 'suck:warn', 'suck:act']) {
+    assert.ok(shredder.includes(name), name);
+  }
 });

@@ -1,6 +1,6 @@
 import { CRUMPLE } from '../../data/bosses.ts';
 import { TICK } from '../../data/rules.ts';
-import { advance } from '../enemies/steer.ts';
+import { advance, announce } from '../enemies/steer.ts';
 import { distance } from '../geometry.ts';
 import type { Enemy, EnemyDef, SimContext } from '../types.ts';
 import { chase } from './chase.ts';
@@ -25,8 +25,10 @@ function scatter(ctx: SimContext, enemy: Enemy): void {
       damage: CRUMPLE.scrapDamage,
       life: CRUMPLE.scrapLife,
       isBullet: true,
+      attack: 'scatter',
     });
   }
+  announce(ctx, enemy, 'scatter', 'act');
 }
 
 function walk(ctx: SimContext, enemy: Enemy): void {
@@ -39,6 +41,7 @@ function walk(ctx: SimContext, enemy: Enemy): void {
     width: enemy.radius * 2,
     progress: 0,
   };
+  announce(ctx, enemy, 'dash', 'warn', CRUMPLE.windup);
 }
 
 /** 구겨진 뭉치: 예고선 → 굴러서 돌진 → 멈추며 조각 */
@@ -56,6 +59,7 @@ export const crumple: EnemyDef = {
       if (enemy.timer > 0) return;
       enemy.warning = null;
       next(enemy, 'act', CRUMPLE.dashTime);
+      announce(ctx, enemy, 'dash', 'act', CRUMPLE.dashTime);
     } else if (enemy.phase === 'act') {
       advance(enemy, enemy.angle, CRUMPLE.dashSpeed);
       if (enemy.timer > 0) return;

@@ -31,7 +31,7 @@ export type ZoneSpec = Pick<Zone, 'weapon' | 'x' | 'y' | 'shape' | 'damage' | 'l
   Partial<Pick<Zone, 'kind'>>;
 
 export type HazardSpec = Pick<Hazard, 'owner' | 'x' | 'y' | 'shape' | 'damage' | 'life'> &
-  Partial<Pick<Hazard, 'vx' | 'vy' | 'warn' | 'isBullet'>>;
+  Partial<Pick<Hazard, 'vx' | 'vy' | 'warn' | 'isBullet' | 'attack'>>;
 
 /** 무기와 적이 쓰는 좁은 도구. 틱마다 새로 만든다. */
 export interface SimContext {

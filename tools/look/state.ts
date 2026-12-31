@@ -61,6 +61,7 @@ export function foe(id: string, x: number, y: number, extra: Partial<Enemy> = {}
     stun: 0,
     marked: 0,
     warning: null,
+    wrap: boss ? { open: false, cooldown: 0, held: 0, heldTotal: 0 } : null,
     killer: null,
     memory: {},
     ...extra,

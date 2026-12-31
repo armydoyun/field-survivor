@@ -92,6 +92,7 @@ export function spawnEnemy(state: GameState, type: FoeId, x: number, y: number):
     stun: 0,
     marked: 0,
     warning: null,
+    wrap: boss ? { open: false, cooldown: 0, held: 0, heldTotal: 0 } : null,
     killer: null,
     memory: {},
   };
@@ -133,6 +134,22 @@ function addZone(state: GameState, spec: ZoneSpec): Zone {
   return zone;
 }
 
+/** 바닥의 예고(웅덩이 · 칼날 띠)가 시작되거나 실제로 아프기 시작했다. */
+export function announceHazard(state: GameState, hazard: Hazard, phase: 'warn' | 'act'): void {
+  if (!hazard.attack) return;
+  state.events.push({
+    type: 'attack',
+    phase,
+    attack: hazard.attack,
+    foe: hazard.owner,
+    target: hazard.id,
+    x: hazard.x,
+    y: hazard.y,
+    angle: hazard.shape.type === 'band' ? hazard.shape.angle : 0,
+    duration: phase === 'warn' ? hazard.warnTotal : hazard.life,
+  });
+}
+
 export function addHazard(state: GameState, spec: HazardSpec): Hazard {
   const warn = spec.warn ?? 0;
   const hazard: Hazard = {
@@ -147,6 +164,7 @@ export function addHazard(state: GameState, spec: HazardSpec): Hazard {
     warnTotal: warn,
   };
   state.hazards.push(hazard);
+  if (warn > 0) announceHazard(state, hazard, 'warn');
   return hazard;
 }
 

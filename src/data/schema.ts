@@ -9,7 +9,18 @@ export type WeaponId =
   'pencil' | 'ruler' | 'compass' | 'tack' | 'band' | 'stapler' | 'marker' | 'plane';
 
 export type PassiveId =
-  'lead' | 'coffee' | 'lens' | 'shoes' | 'magnet' | 'bandage' | 'inkwell' | 'carbon';
+  | 'lead'
+  | 'coffee'
+  | 'lens'
+  | 'shoes'
+  | 'magnet'
+  | 'bandage'
+  | 'inkwell'
+  | 'carbon'
+  // 올가미 도구: 풀 · 덧그리기 · 압지
+  | 'glue'
+  | 'echo'
+  | 'blotter';
 
 export type EnemyId = 'dust' | 'bug' | 'blot' | 'clip' | 'pin' | 'smudge';
 
@@ -26,6 +37,33 @@ export type CharacterId = 'clerk' | 'drafter' | 'librarian';
 export type MetaId = 'paper' | 'stationery' | 'hand' | 'arm' | 'allowance' | 'rewrite';
 
 export type Branch = 'A' | 'B';
+
+/** 보스를 감쌌을 때 통하는 것: 펴기(구겨진 뭉치) · 닦기(쏟아진 잉크) · 종이 걸림(파쇄기) */
+export type WrapId = 'unfold' | 'wipe' | 'jam';
+
+/** 적의 공격: 돌진 · 조각 뿌리기 · 웅덩이 · 소환 · 빨아들이기 · 칼날 띠 · 탄 한 발 */
+export type FoeAttack = 'dash' | 'scatter' | 'puddle' | 'summon' | 'suck' | 'blade' | 'shot';
+
+/** 도장(업적). 이름과 조건은 data/stamps.ts */
+export type StampId =
+  | 'firstLoop'
+  | 'bigLoop'
+  | 'hugeLoop'
+  | 'hundredLoops'
+  | 'evolved'
+  | 'fourEvolved'
+  | 'unfold'
+  | 'wipe'
+  | 'jam'
+  | 'untouched'
+  | 'won'
+  | 'thirdCoat';
+
+/** 선 색. 모습만 바뀐다. */
+export type InkId = 'blue' | 'violet' | 'teal' | 'brown';
+
+/** 처음 한 번만 보이는 안내: 고리 그리기 · 카드 고르기 · 도장 상자 */
+export type GuideId = 'loop' | 'choice' | 'chest';
 
 /** 무기 수치. 무기마다 쓰는 칸만 채우고 나머지는 0이다. */
 export interface WeaponStats {
@@ -116,6 +154,12 @@ export interface Modifiers {
   loopDamage: number;
   gold: number;
   rerolls: number;
+  /** 내 선에 닿아 있는 적의 속도. 음수면 느려진다(보스 제외). */
+  inkSlow: number;
+  /** 덧그리기의 두 번째 고리가 주는 피해의 비율. 0이면 덧그리지 않는다. */
+  echo: number;
+  /** 올가미 재사용 시간에 더하는 초. 음수면 짧아진다. */
+  loopCooldown: number;
 }
 
 export type ModifierId = keyof Modifiers;
@@ -126,6 +170,8 @@ export interface PassiveData {
   text: string;
   maxLevel: number;
   perLevel: Partial<Modifiers>;
+  /** 레벨에 비례하지 않는 도구. levels[n-1]이 Lv n의 합계이고 perLevel은 쓰지 않는다. */
+  levels?: readonly Partial<Modifiers>[];
 }
 
 export interface CharacterData {
@@ -165,6 +211,45 @@ export interface BossData extends EnemyData {
   gold: number;
   /** 이 보스를 잡으면 승리 */
   final?: boolean;
+}
+
+/** 덧칠이 바꾸는 값. 비율은 0.1 = +10%. 고른 단계까지의 것을 모두 더한다(data/tiers.ts). */
+export interface TierRules {
+  /** 일반 적과 정예의 체력. 올가미 피해(보스 제외)에도 같이 곱한다. */
+  enemyHp: number;
+  /** 초당 등장. 동시 상한은 그대로다. */
+  spawnRate: number;
+  /** 회복량(초당 회복 · 회복 카드) */
+  healing: number;
+  /** 보스 패턴의 간격 */
+  bossInterval: number;
+  /** 올가미 재사용에 더하는 초 */
+  loopCooldown: number;
+  gold: number;
+}
+
+export interface TierData {
+  /** 더해지는 조건을 화면에 보이는 한 줄 */
+  text: string;
+  rules: Partial<TierRules>;
+}
+
+export interface StampData {
+  id: StampId;
+  name: string;
+  /** 화면에 보이는 조건. 숫자는 goal에서 만든다. */
+  text: string;
+  /** 판정에 쓰는 수(마리 · 번 · 개 · 초 · 단계) */
+  goal: number;
+}
+
+export interface InkData {
+  id: InkId;
+  name: string;
+  /** #rrggbb. 옅은 색은 render가 섞어 만든다. */
+  color: string;
+  /** 도장이 이만큼 모이면 풀린다. */
+  stamps: number;
 }
 
 /** 한자리에 모여 나타나는 무리 */
