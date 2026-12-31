@@ -75,7 +75,7 @@ export function createLoopFx(
   };
 }
 
-/** 고리가 닫히는 순간 테두리를 따라 튀는 잉크 */
+/** 고리가 닫히는 순간 테두리를 따라 튀는 둥근 잉크 방울 */
 export function splash(fx: LoopFx, particles: Particle[]): void {
   const step = Math.max(1, Math.floor(fx.points.length / (fx.calm ? 8 : 26)));
   for (let index = 0; index < fx.points.length; index += step) {
@@ -83,8 +83,8 @@ export function splash(fx: LoopFx, particles: Particle[]): void {
       count: 2,
       speed: 210,
       color: fx.ink.main,
-      shape: 'spark',
-      size: 2.6,
+      shape: 'crumb',
+      size: 2.8,
     });
   }
 }
