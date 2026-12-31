@@ -2,6 +2,7 @@
 import { createAudio } from '../audio/index.ts';
 import { createIcons } from '../render/icons/index.ts';
 import { createRenderer } from '../render/index.ts';
+import { createTitleDemo } from '../render/title-demo.ts';
 import { createUi } from '../ui/index.ts';
 import type { Ui } from '../ui/index.ts';
 import { createDisguise } from './disguise.ts';
@@ -10,6 +11,7 @@ import { createKeyboard } from './keyboard.ts';
 import type { AudioPort } from './ports.ts';
 import { handleKey } from './shortcuts.ts';
 import { browserStorage, openStore } from './storage.ts';
+import { MAX_FRAME } from './ticker.ts';
 import { unlockOnce } from './unlock-audio.ts';
 import { fitStage } from './viewport.ts';
 
@@ -24,9 +26,10 @@ function main(): void {
   const stage = byId('stage');
   const renderer = createRenderer(canvas);
   const icons = createIcons();
+  const titleDemo = createTitleDemo();
   const audio: AudioPort = createAudio();
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
-  const ui: Ui = createUi(stage, () => game, icons.make);
+  const ui: Ui = createUi(stage, () => game, { icon: icons.make, title: titleDemo.open });
   const game: Game = new Game({
     renderer,
     audio,
@@ -60,6 +63,7 @@ function main(): void {
   fitStage(canvas, stage, (scale) => {
     renderer.resize(scale);
     icons.resize(scale);
+    titleDemo.resize(scale);
   });
   game.openTitle();
 
@@ -72,6 +76,7 @@ function main(): void {
     before = now;
     game.frame(elapsed);
     if (game.run && !game.covered) ui.update(game.run, game.settings, game.waiting, game.guide);
+    if (game.titleShown && !document.hidden) titleDemo.advance(Math.min(elapsed, MAX_FRAME));
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

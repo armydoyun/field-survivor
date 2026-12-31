@@ -5,7 +5,6 @@ import { COLOR } from './palette.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc, line, wobblyCircle } from './sketch.ts';
-import type { Pen } from './sketch.ts';
 import { blit } from './sprites.ts';
 
 const FRAMES = 3;
@@ -35,59 +34,33 @@ export function drawFoe(
   });
 }
 
-/** 정예: 도장을 찍은 듯한 두 겹 테와 위의 작은 왕관 */
-function drawEliteSeal(scene: Scene, enemy: Enemy, at: Point): void {
+/** 정예: 몸을 두른 테 하나 */
+function drawEliteRing(scene: Scene, enemy: Enemy, at: Point): void {
   const reach = enemy.radius + 7;
   blit(scene.pen, scene.sprites, at, {
     key: `elite:${reach}`,
-    size: reach * 2 + 16,
+    size: reach * 2 + 12,
     angle: scene.clock * 0.6 + enemy.id,
     paint(brush) {
       brush.strokeStyle = COLOR.ink;
       brush.lineWidth = 2.5;
       wobblyCircle(brush, reach, 0.04, 3, 18);
       brush.stroke();
-      brush.lineWidth = 1.2;
-      brush.setLineDash([3, 5]);
-      disc(brush, 0, 0, reach + 4);
-      brush.stroke();
     },
   });
 }
 
-const CROWN = [
-  [-7, 4],
-  [-8, -5],
-  [-3, -1],
-  [0, -7],
-  [3, -1],
-  [8, -5],
-  [7, 4],
-];
-
-function paintCrown(pen: Pen): void {
-  pen.fillStyle = COLOR.wood;
-  pen.strokeStyle = COLOR.ink;
-  pen.lineWidth = 1.5;
-  pen.beginPath();
-  for (const [x, y] of CROWN) pen.lineTo(x, y);
-  pen.closePath();
-  pen.fill();
-  pen.stroke();
-}
-
 function drawEliteBar(scene: Scene, enemy: Enemy, at: Point): void {
-  const { pen, sprites } = scene;
+  const { pen } = scene;
   const width = Math.max(36, enemy.radius * 2);
-  const top = at.y - enemy.radius - 18;
+  const [left, top] = [at.x - width / 2, at.y - enemy.radius - 20];
   pen.fillStyle = COLOR.paperBright;
-  pen.fillRect(at.x - width / 2, top, width, 5);
+  pen.fillRect(left, top, width, 5);
   pen.fillStyle = COLOR.ink;
-  pen.fillRect(at.x - width / 2, top, (width * Math.max(0, enemy.hp)) / enemy.maxHp, 5);
+  pen.fillRect(left, top, (width * Math.max(0, enemy.hp)) / enemy.maxHp, 5);
   pen.strokeStyle = COLOR.ink;
   pen.lineWidth = 1;
-  pen.strokeRect(at.x - width / 2, top, width, 5);
-  blit(pen, sprites, { x: at.x, y: top - 8 }, { key: 'crown', size: 20, paint: paintCrown });
+  pen.strokeRect(left, top, width, 5);
 }
 
 /** 멈칫한 적에는 심이 박힌다. */
@@ -169,7 +142,7 @@ function drawEnemy(scene: Scene, enemy: Enemy, flashes: ReadonlyMap<number, numb
   drawFoe(scene, enemy.type, look, enemy.id, ink);
   drawStatus(scene, enemy, at);
   if (enemy.rank !== 'elite') return;
-  drawEliteSeal(scene, enemy, at);
+  drawEliteRing(scene, enemy, at);
   drawEliteBar(scene, enemy, at);
 }
 

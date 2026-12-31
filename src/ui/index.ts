@@ -12,9 +12,9 @@ import { upgradeScreen } from './screens/upgrade.ts';
 import { choiceScreen } from './screens/choice.ts';
 import { pauseScreen } from './screens/pause.ts';
 import { resultScreen } from './screens/result.ts';
-import type { MakeIcon, ScreenData, ScreenName, SettingKey, UiActions } from './view.ts';
+import type { Art, ScreenData, ScreenName, SettingKey, UiActions } from './view.ts';
 
-export type { MakeIcon, ScreenData, ScreenName, UiActions } from './view.ts';
+export type { Art, ScreenData, ScreenName, UiActions } from './view.ts';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -24,9 +24,9 @@ function build(
   name: ScreenName,
   data: ScreenData,
   actions: UiActions,
-  makeIcon: MakeIcon,
+  art: Art,
 ): HTMLElement | null {
-  if (name === 'title') return titleScreen(data, actions);
+  if (name === 'title') return titleScreen(data, actions, art);
   if (name === 'discard') return discardScreen(data, actions);
   if (name === 'select') return selectScreen(data, actions);
   if (name === 'upgrade') return upgradeScreen(data, actions);
@@ -34,7 +34,7 @@ function build(
   if (name === 'stamps') return stampsScreen(data, actions);
   const { state } = data;
   if (!state || name === 'play') return null;
-  if (name === 'choice') return choiceScreen(state, data, actions, makeIcon);
+  if (name === 'choice') return choiceScreen(state, data, actions, art.icon);
   if (name === 'pause') return pauseScreen(state, actions);
   return resultScreen(state, data, actions);
 }
@@ -44,8 +44,8 @@ function buttons(screen: HTMLElement): HTMLButtonElement[] {
 }
 
 /** 1280×720 논리 크기의 stage 위에 화면을 하나씩 띄운다. */
-export function createUi(stage: HTMLElement, actions: () => UiActions, makeIcon: MakeIcon) {
-  const hud = createHud(makeIcon);
+export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art) {
+  const hud = createHud(art.icon);
   let screen: HTMLElement | null = null;
   let current: ScreenName | null = null;
 
@@ -58,7 +58,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, makeIcon:
           ? buttons(screen).indexOf(document.activeElement as HTMLButtonElement)
           : -1;
       screen?.remove();
-      screen = build(name, data, actions(), makeIcon);
+      screen = build(name, data, actions(), art);
       const arriving = current !== name;
       current = name;
       stage.dataset.screen = name;

@@ -22,7 +22,8 @@ function list(value: unknown): unknown[] {
 function parseSettings(value: unknown, stamps: number): Settings {
   const saved = object(value);
   const settings: Settings = { ...DEFAULT_SETTINGS };
-  for (const key of ['sound', 'shake', 'damageNumbers', 'reducedEffects'] as const) {
+  const flags = ['sound', 'shake', 'damageNumbers', 'allNumbers', 'reducedEffects'] as const;
+  for (const key of flags) {
     const item = saved[key];
     if (typeof item === 'boolean') settings[key] = item;
   }

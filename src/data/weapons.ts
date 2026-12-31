@@ -27,7 +27,7 @@ export const EMPTY_STATS: Readonly<WeaponStats> = {
 };
 
 /** '끝까지 관통'. 한 화면에 있을 수 있는 적보다 크다. */
-const THROUGH = 99;
+export const THROUGH = 99;
 
 export const WEAPONS: readonly WeaponData[] = [
   {

@@ -65,6 +65,19 @@ function drawBody(scene: Scene, radius: number): void {
   });
 }
 
+/** 몸과 바라보는 쪽의 작은 점. 제목 화면의 그림도 쓴다. */
+export function drawDot(scene: Scene, at: Point): void {
+  const { pen, state } = scene;
+  const { radius, facing } = state.player;
+  pen.save();
+  pen.translate(at.x, at.y);
+  drawBody(scene, radius);
+  pen.restore();
+  pen.fillStyle = COLOR.paperBright;
+  disc(pen, at.x + facing.x * 4, at.y + facing.y * 4, 2.4);
+  pen.fill();
+}
+
 export function drawPlayer(scene: Scene): void {
   const { pen, state } = scene;
   const { player } = state;
@@ -74,14 +87,7 @@ export function drawPlayer(scene: Scene): void {
   if (guarded) drawGuard(scene, at);
   const blinking = !guarded && player.invulnerable > 0 && Math.floor(scene.clock * 16) % 2 === 0;
   pen.globalAlpha = blinking ? 0.35 : 1;
-  pen.save();
-  pen.translate(at.x, at.y);
-  drawBody(scene, player.radius);
-  pen.restore();
-  // 바라보는 쪽의 작은 점
-  pen.fillStyle = COLOR.paperBright;
-  disc(pen, at.x + player.facing.x * 4, at.y + player.facing.y * 4, 2.4);
-  pen.fill();
+  drawDot(scene, at);
   pen.globalAlpha = 1;
   drawRecharge(scene, at);
   drawHealth(scene, at);

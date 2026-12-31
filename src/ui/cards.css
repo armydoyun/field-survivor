@@ -39,7 +39,8 @@
   width: 290px;
   min-height: 220px;
   padding: 24px 22px;
-  border: 2px solid var(--ink);
+  border: var(--edge);
+  box-shadow: var(--lift);
   border-radius: 10px;
   background: var(--bright);
   text-align: left;
@@ -56,7 +57,7 @@
   right: 18px;
   width: 30px;
   height: 30px;
-  border: 1.5px solid var(--ink);
+  border: var(--edge);
   border-radius: 6px;
   line-height: 27px;
   text-align: center;
@@ -83,13 +84,14 @@
 
 .card.locked {
   border-style: dashed;
+  box-shadow: none;
   background: none;
   color: var(--soft);
   cursor: default;
 }
 
 .card.locked:hover {
-  border-color: var(--ink);
+  border-color: var(--line);
   transform: none;
 }
 
@@ -116,10 +118,11 @@
 
 /* 완성형 두 장: 파란 겹테두리 */
 .choice .card.evolve {
-  border: 3px solid var(--mine);
+  border: 2px solid var(--mine);
   box-shadow:
     inset 0 0 0 4px var(--bright),
-    inset 0 0 0 5.5px var(--mine);
+    inset 0 0 0 5px var(--mine),
+    var(--lift);
 }
 
 /* 첫 판 안내 한 줄 */

@@ -20,6 +20,17 @@ export async function firstRun(driver) {
     reload,
   } = driver;
   check('제목 화면', (await screen()) === 'title');
+  const picture = () => page.evaluate(() => document.querySelector('.title-demo').toDataURL());
+  const first = await picture();
+  await frames(150);
+  const later = await picture();
+  check('제목의 그림이 움직인다', first !== later);
+  await page.keyboard.press('F9');
+  const hidden = await picture();
+  await frames(30);
+  check('F9로 숨기면 제목의 그림도 멈춘다', (await picture()) === hidden);
+  await page.keyboard.press('F9');
+  await frames(150);
   await shootBoth('01-title');
   await press('Enter');
   await shootBoth('02-select');
@@ -102,7 +113,7 @@ export async function firstRun(driver) {
   const left = await snapshot();
   await reload();
   const label = await page.evaluate(() => document.activeElement.textContent);
-  await shoot('06-resume');
+  await shootBoth('06-resume');
   check('새로고침하면 이어하기가 첫 선택이다', label.startsWith('이어하기'), label);
   await press('d', 'Enter');
   await shoot('06-discard');
@@ -133,11 +144,11 @@ export async function firstRun(driver) {
   await frames(90);
   check('승리 결과 화면', (await screen()) === 'result' && (await run('run.status')) === 'won');
   await shootBoth('10-result');
-  const first = await saved();
+  const won = await saved();
   check(
     '골드 · 보스 · 승리가 저장된다',
-    first.gold > 0 && first.bosses.length === 3 && first.records.wins === 1,
-    `골드 ${first.gold}`,
+    won.gold > 0 && won.bosses.length === 3 && won.records.wins === 1,
+    `골드 ${won.gold}`,
   );
   console.log(
     `  레벨 ${await run('run.player.level')} · 처치 ${await run('run.stats.kills')} · 올가미 ${await run('run.stats.loops')}번`,
@@ -150,7 +161,7 @@ export async function firstRun(driver) {
   const second = await saved();
   check(
     '구매하면 골드가 줄고 레벨이 오른다',
-    second.gold === first.gold - 100 && second.upgrades.paper === 1,
+    second.gold === won.gold - 100 && second.upgrades.paper === 1,
   );
 
   await reload();

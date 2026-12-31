@@ -1,5 +1,6 @@
 /** 모든 모습을 한 장에 늘어놓는 장면들 */
 import { DEFAULT_SETTINGS } from '../../src/data/settings.ts';
+import type { Settings } from '../../src/data/settings.ts';
 import { createRenderer } from '../../src/render/index.ts';
 import type { Branch, GameEvent, GameState, WeaponId } from '../../src/sim/types.ts';
 import {
@@ -23,7 +24,7 @@ export function render(
   state: GameState,
   events: GameEvent[] = [],
   time = 0.05,
-  settings = DEFAULT_SETTINGS,
+  settings: Settings = { ...DEFAULT_SETTINGS, allNumbers: true },
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   const renderer = createRenderer(canvas);

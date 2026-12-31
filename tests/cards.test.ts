@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PASSIVES, passiveData } from '../src/data/passives.ts';
-import { WEAPONS } from '../src/data/weapons.ts';
+import { THROUGH, WEAPONS } from '../src/data/weapons.ts';
 import { levelStats } from '../src/sim/index.ts';
 import { cardText, formatValue } from '../src/ui/cards.ts';
 
@@ -51,4 +51,16 @@ test('모든 무기와 도구의 모든 레벨에 바뀌는 수치가 적힌다'
       assert.notEqual(cardText({ kind: 'passive', id, level }).change, '', id);
     }
   }
+});
+
+test('완성형 카드는 수치를 셋까지만 적고, 끝까지 뚫는 것은 말로 적는다', () => {
+  for (const { id } of WEAPONS) {
+    for (const branch of ['A', 'B'] as const) {
+      const { change, text } = cardText({ kind: 'evolve', id, branch });
+      const parts = change.split(' · ');
+      assert.ok(change !== '' && parts.length <= 3 && text !== '', `${id} ${branch}: ${change}`);
+      assert.ok(!change.includes(String(THROUGH)), change);
+    }
+  }
+  assert.ok(cardText({ kind: 'evolve', id: 'pencil', branch: 'B' }).change.includes('끝까지'));
 });
