@@ -30,7 +30,8 @@ export async function phone(browser, shots, url, { width, height, density }) {
   const at = (x, y) => [width / 2 + x * scale, height / 2 + y * scale];
   const tap = async (target) => {
     await target.tap();
-    await frames(20);
+    // 저절로 뜬 화면은 0.35초 뒤부터 눌린다.
+    await frames(25);
   };
   /** 창 크기 신호는 조금 늦게 온다. */
   const resize = async (size) => {
@@ -141,8 +142,11 @@ export async function phone(browser, shots, url, { width, height, density }) {
   await fingers('touchStart', at(150, 100));
   await driver.play((await run('run.time')) + 90, "run.status === 'choosing'");
   await fingers('touchEnd');
-  await frames(60);
+  for (let count = 0; count < 60 && (await screen()) !== 'choice'; count += 1) await frames(1);
   check('레벨업 카드', (await screen()) === 'choice');
+  await page.locator('.card').first().tap();
+  check('카드가 뜬 직후의 터치는 무시한다', (await screen()) === 'choice');
+  await frames(25);
   await look('레벨업');
   await tap(button('새로고침'));
   check('새로고침', (await run('run.player.rerolls')) === 0);

@@ -19,6 +19,7 @@ import { browserStorage, openStore } from './storage.ts';
 import { MAX_FRAME } from './ticker.ts';
 import { guardGestures, isTouchDevice, touchPixels } from './touch-device.ts';
 import { unlockOnce } from './unlock-audio.ts';
+import { ignoreStrayPresses } from './stray-press.ts';
 import { fitStage } from './viewport.ts';
 
 function byId<T extends HTMLElement>(id: string): T {
@@ -39,6 +40,22 @@ function onLeave(leave: () => void): void {
 function prepareTouch(): void {
   guardGestures(document.documentElement);
   clickSecondTaps(window, () => performance.now());
+}
+
+type TitleDemo = ReturnType<typeof createTitleDemo>;
+
+/** 화면이 갱신될 때마다 판과 정보, 제목의 그림을 진행한다. */
+function runFrames(game: Game, ui: Ui, titleDemo: TitleDemo): void {
+  let before = performance.now();
+  const frame = (now: number) => {
+    const elapsed = Math.max(0, now - before) / 1000;
+    before = now;
+    game.frame(elapsed);
+    if (game.run && !game.covered) ui.update(game.run, game.settings, game.waiting, game.guide);
+    if (game.titleShown && !document.hidden) titleDemo.advance(Math.min(elapsed, MAX_FRAME));
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 
 function main(): void {
@@ -63,10 +80,14 @@ function main(): void {
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
   const art = { icon: icons.make, pen: chrome.draw, grain: chrome.grain, title: titleDemo.open };
   const ui: Ui = createUi(stage, () => game, art, touch);
+  const arrived = ignoreStrayPresses(window, () => performance.now());
   const game: Game = new Game({
     renderer,
     audio,
-    show: ui.show,
+    show(name, data) {
+      ui.show(name, data);
+      arrived(name);
+    },
     notify: ui.notify,
     readInput: () => steering.read(),
     pointer,
@@ -98,16 +119,7 @@ function main(): void {
   // 자동 점검 도구가 상태를 읽는 창구. 주소 끝에 #debug를 붙였을 때만 연다.
   if (location.hash === '#debug') Object.assign(window, { marginRun: () => game.run });
 
-  let before = performance.now();
-  const frame = (now: number) => {
-    const elapsed = Math.max(0, now - before) / 1000;
-    before = now;
-    game.frame(elapsed);
-    if (game.run && !game.covered) ui.update(game.run, game.settings, game.waiting, game.guide);
-    if (game.titleShown && !document.hidden) titleDemo.advance(Math.min(elapsed, MAX_FRAME));
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
+  runFrames(game, ui, titleDemo);
 }
 
 main();
