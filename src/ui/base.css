@@ -5,9 +5,6 @@
   --ink: #23303f;
   --soft: #6b7684;
   --line: #d9d3c4;
-  /* 버튼과 카드의 옅은 테두리와 그림자 */
-  --edge: 1px solid #cdc6b5;
-  --lift: 0 1px 2px rgb(35 48 63 / 8%), 0 3px 8px rgb(35 48 63 / 7%);
   --mine: #2f6fed;
   --xp: #2e9e6b;
   --danger: #d64545;

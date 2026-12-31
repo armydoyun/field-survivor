@@ -1,0 +1,58 @@
+/** 화면(DOM)의 버튼 · 카드 · 선택지에 입히는 펜 그림의 입구. ui는 자리와 크기만 알려 준다. */
+import { GRAIN_TILE, grainUrl } from '../paper-grain.ts';
+import { createRedraws } from '../redraws.ts';
+import type { Pen } from '../sketch.ts';
+import { paintFocus, paintFrame } from './frame.ts';
+import { paintBar, paintDot, paintRing } from './marks.ts';
+
+/**
+ * frame 두 번 덧그은 테 · filled 진하게 칠한 면과 테 · bold 굵은 겹테 · faint 잠긴 것의 흐린 테
+ * focus 초점 · ring 고른 것의 동그라미 · dot 색 점 · bar 음량 막대
+ */
+export type Shape = 'frame' | 'filled' | 'bold' | 'faint' | 'focus' | 'ring' | 'dot' | 'bar';
+
+export interface Drawing {
+  shape: Shape;
+  /** 입힐 요소의 크기(논리 px) */
+  width: number;
+  height: number;
+  color: string;
+  /** 같은 크기라도 저마다 다른 결 */
+  seed: number;
+}
+
+/** 요소 밖으로 삐져나온 획을 담는 둘레(px). 네 변이 같아 그림은 언제나 요소의 한가운데에 온다. */
+const MARGIN = 12;
+
+function paintShape(pen: Pen, drawing: Drawing): void {
+  pen.fillStyle = drawing.color;
+  pen.strokeStyle = drawing.color;
+  if (drawing.shape === 'ring') paintRing(pen, drawing);
+  else if (drawing.shape === 'dot') paintDot(pen, drawing);
+  else if (drawing.shape === 'bar') paintBar(pen, drawing);
+  else if (drawing.shape === 'focus') paintFocus(pen, drawing);
+  else paintFrame(pen, drawing);
+}
+
+function paint(canvas: HTMLCanvasElement, drawing: Drawing, scale: number): void {
+  const { width, height } = drawing;
+  canvas.width = Math.ceil((width + MARGIN * 2) * scale);
+  canvas.height = Math.ceil((height + MARGIN * 2) * scale);
+  Object.assign(canvas.style, {
+    width: `${canvas.width / scale}px`,
+    height: `${canvas.height / scale}px`,
+    left: `${-MARGIN}px`,
+    top: `${-MARGIN}px`,
+  });
+  const pen = canvas.getContext('2d');
+  if (!pen) return;
+  pen.setTransform(scale, 0, 0, scale, MARGIN * scale, MARGIN * scale);
+  pen.lineCap = 'round';
+  pen.lineJoin = 'round';
+  paintShape(pen, drawing);
+}
+
+export function createChrome() {
+  const { resize, draw } = createRedraws<Drawing>(paint);
+  return { resize, draw, grain: { url: grainUrl(), size: GRAIN_TILE } };
+}

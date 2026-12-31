@@ -4,6 +4,7 @@ import { EVOLUTION_ICONS } from './evolutions.ts';
 import { ICON_BOX, paintDrawing } from './layers.ts';
 import type { Drawing } from './layers.ts';
 import { bendOf, roughenCanvas } from '../pen-sprite.ts';
+import { createRedraws } from '../redraws.ts';
 import { PASSIVE_ICONS } from './passives.ts';
 import { GOLD_ICON, HEAL_ICON } from './rests.ts';
 import { WEAPON_ICONS } from './weapons.ts';
@@ -28,47 +29,35 @@ function lineOf(size: number): number {
   return 1.2 + size * 0.018;
 }
 
-interface Drawn {
-  canvas: WeakRef<HTMLCanvasElement>;
+interface Icon {
   choice: Choice;
+  /** 논리 px */
   size: number;
 }
 
+function paint(canvas: HTMLCanvasElement, { choice, size }: Icon, scale: number): void {
+  canvas.width = Math.max(1, Math.round(size * scale));
+  canvas.height = canvas.width;
+  const pen = canvas.getContext('2d', { willReadFrequently: true });
+  if (!pen) return;
+  const zoom = canvas.width / ICON_BOX;
+  pen.setTransform(zoom, 0, 0, zoom, canvas.width / 2, canvas.width / 2);
+  pen.lineCap = 'round';
+  pen.lineJoin = 'round';
+  paintDrawing(pen, iconDrawing(choice), (lineOf(size) * ICON_BOX) / size);
+  roughenCanvas(pen, { scale, bend: bendOf(size / 3) });
+}
+
 export function createIcons() {
-  /** 논리 1px이 실제 화면의 몇 픽셀인지 */
-  let scale = 1;
-  /** 창 크기가 바뀌면 다시 그릴 것들. 버려진 화면의 것은 저절로 빠진다. */
-  let drawn: Drawn[] = [];
-
-  function paint(canvas: HTMLCanvasElement, { choice, size }: Omit<Drawn, 'canvas'>): void {
-    canvas.width = Math.max(1, Math.round(size * scale));
-    canvas.height = canvas.width;
-    const pen = canvas.getContext('2d', { willReadFrequently: true });
-    if (!pen) return;
-    const zoom = canvas.width / ICON_BOX;
-    pen.setTransform(zoom, 0, 0, zoom, canvas.width / 2, canvas.width / 2);
-    pen.lineCap = 'round';
-    pen.lineJoin = 'round';
-    paintDrawing(pen, iconDrawing(choice), (lineOf(size) * ICON_BOX) / size);
-    roughenCanvas(pen, { scale, bend: bendOf(size / 3) });
-  }
-
+  const { resize, draw } = createRedraws<Icon>(paint);
   return {
-    resize(next: number): void {
-      scale = next;
-      for (const item of drawn) {
-        const canvas = item.canvas.deref();
-        if (canvas) paint(canvas, item);
-      }
-    },
+    resize,
     /** size는 논리 px */
     make(choice: Choice, size: number): HTMLCanvasElement {
       const canvas = document.createElement('canvas');
       canvas.style.width = `${size}px`;
       canvas.style.height = `${size}px`;
-      paint(canvas, { choice, size });
-      drawn = drawn.filter((item) => item.canvas.deref());
-      drawn.push({ canvas: new WeakRef(canvas), choice, size });
+      draw(canvas, { choice, size });
       return canvas;
     },
   };

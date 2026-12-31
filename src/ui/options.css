@@ -36,12 +36,6 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-3deg);
-  fill: none;
-  stroke: var(--mine);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  overflow: visible;
   pointer-events: none;
 }
 
@@ -65,12 +59,6 @@
 
 .bar i {
   width: 100%;
-  border-radius: 2px;
-  background: #ddd7c8;
-}
-
-.bar.on i {
-  background: var(--ink);
 }
 
 .bars small {

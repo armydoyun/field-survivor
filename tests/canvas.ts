@@ -33,7 +33,7 @@ export function installCanvas(): { canvas: HTMLCanvasElement; painted: Painted }
   const painted: Painted = { colors: new Set(), moves: [] };
   const make = () => {
     const pen = fakePen(painted);
-    return { width: 0, height: 0, style: {}, getContext: () => pen };
+    return { width: 0, height: 0, style: {}, getContext: () => pen, toDataURL: () => 'data:,' };
   };
   Object.assign(globalThis, { document: { createElement: make }, Path2D: class {} });
   return { canvas: make() as unknown as HTMLCanvasElement, painted };

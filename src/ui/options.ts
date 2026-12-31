@@ -10,38 +10,19 @@ export interface Option {
   locked?: boolean;
 }
 
-const SVG = 'http://www.w3.org/2000/svg';
 /** 동그라미의 크기(px): 글자 하나 · 빈칸의 폭과 둘레의 여유 */
 const LETTER = 16;
 const SPACE = 5;
 const MARGIN = 25;
 const HEIGHT = 30;
-const STEPS = 48;
 
-/** 한 획으로 그은 타원. 한 바퀴를 조금 넘겨 끝이 처음과 살짝 겹친다. */
-function strokePath(width: number): string {
-  const points = Array.from({ length: STEPS + 1 }, (_, index) => {
-    const ratio = index / STEPS;
-    const angle = -2.3 + ratio * (Math.PI * 2 + 0.55);
-    const reach = 0.8 + 0.24 * ratio + 0.025 * Math.sin(angle * 2 + 1);
-    const x = width / 2 + Math.cos(angle) * reach * (width / 2);
-    const y = HEIGHT / 2 + Math.sin(angle) * reach * (HEIGHT / 2);
-    return `${x.toFixed(1)} ${y.toFixed(1)}`;
-  });
-  return `M${points.join('L')}`;
-}
-
-function ring(face: Option['face']): SVGSVGElement {
+/** 동그라미의 자리. 그림은 penned.ts가 입힌다. */
+function ring(face: Option['face']): HTMLElement {
   const letters = typeof face === 'string' ? [...face] : ['점'];
   const text = letters.reduce((sum, letter) => sum + (letter === ' ' ? SPACE : LETTER), 0);
-  const width = Math.max(HEIGHT + 2, text + MARGIN);
-  const root = document.createElementNS(SVG, 'svg');
-  root.setAttribute('class', 'ring');
-  root.setAttribute('width', String(width));
-  root.setAttribute('height', String(HEIGHT));
-  const stroke = document.createElementNS(SVG, 'path');
-  stroke.setAttribute('d', strokePath(width));
-  root.append(stroke);
+  const root = h('span', { class: 'ring' });
+  root.style.width = `${Math.max(HEIGHT + 2, text + MARGIN)}px`;
+  root.style.height = `${HEIGHT}px`;
   return root;
 }
 

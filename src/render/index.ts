@@ -15,7 +15,6 @@ import { drawLoopFloor, drawLoopTop } from './loop-effect.ts';
 import { inkOf } from './ink.ts';
 import { drawHurt } from './overlays.ts';
 import { drawRings } from './rings.ts';
-import { COLOR } from './palette.ts';
 import { drawPaper } from './paper.ts';
 import { drawParticles } from './particles.ts';
 import { drawPickups } from './pickups.ts';
@@ -104,8 +103,6 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const ink = inkOf(settings.ink);
       const scene: Scene = { pen, sprites, state, settings, alpha, clock: fx.clock, ink, camera };
       pen.setTransform(sprites.scale, 0, 0, sprites.scale, 0, 0);
-      pen.fillStyle = COLOR.paper;
-      pen.fillRect(0, 0, VIEW.width, VIEW.height);
       drawWorld(scene, fx);
       drawHurt(scene, fx.hurt);
       drawBossArrows(scene);

@@ -33,7 +33,8 @@ export function createHud(makeIcon: MakeIcon): Hud {
   const time = h('div', { class: 'time' });
   const level = h('span', { class: 'level' });
   const kills = h('div', { class: 'kills' });
-  const coach = h('div', { class: 'coach' });
+  const hintText = h('span');
+  const coach = h('div', { class: 'coach' }, hintText);
   const ready = h('div', { class: 'ready' }, READY);
   const keys = h('div', { class: 'keys' });
   const loadout = createLoadout(makeIcon);
@@ -58,7 +59,7 @@ export function createHud(makeIcon: MakeIcon): Hud {
       toast.update(state);
       ready.hidden = !waiting;
       const hint = guide ? (GUIDES[guide] ?? '') : '';
-      setText(coach, hint);
+      setText(hintText, hint);
       coach.hidden = hint === '';
       const sound = settings.sound ? '켜짐' : '꺼짐';
       setText(keys, `ESC 일시정지 · F9 숨기기 · M 소리 ${sound}`);
