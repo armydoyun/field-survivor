@@ -1,0 +1,46 @@
+/** 감싸기가 통한 소리: 펴기 · 닦기 · 종이 걸림. */
+import { notes, tap } from './sound-shape.ts';
+import type { Sound } from './sound-shape.ts';
+import { noise, tone } from './synth.ts';
+
+/** 구겨진 종이가 바스락 펴진다. */
+const unfold: Sound = {
+  length: 0.7,
+  rule: { max: 1, gap: 0.3, vital: true },
+  play(kit, at) {
+    for (let crackle = 0; crackle < 7; crackle += 1) {
+      tap(kit, at + crackle * 0.045, 1600 + ((crackle * 977) % 2400), 0.3, 0.035);
+    }
+    noise(kit, { at: at + 0.25, length: 0.3, gain: 0.3, filter: 'highpass', freq: 900, to: 3000 });
+    notes(kit, at + 0.3, [587.33, 880], 0.08, { gain: 0.22, length: 0.3 });
+  },
+};
+
+/** 젖은 바닥을 뽀드득 닦는다. */
+const wipe: Sound = {
+  length: 0.5,
+  rule: { max: 1, gap: 0.15, vital: true },
+  play(kit, at) {
+    for (const delay of [0, 0.14]) {
+      const spec = { at: at + delay, length: 0.13, attack: 0.03, q: 7 };
+      noise(kit, { ...spec, gain: 0.42, filter: 'bandpass', freq: 800, to: 2300 });
+    }
+    tone(kit, { at: at + 0.26, length: 0.2, gain: 0.2, wave: 'sine', freq: 660, to: 990 });
+  },
+};
+
+/** 톱니에 종이가 끼어 덜컥 멈춘다. */
+const jam: Sound = {
+  length: 0.8,
+  rule: { max: 1, gap: 0.3, vital: true },
+  play(kit, at) {
+    for (let grind = 0; grind < 5; grind += 1) {
+      const from = at + grind * (0.055 + grind * 0.012);
+      tone(kit, { at: from, length: 0.05, gain: 0.3, wave: 'square', freq: 130 - grind * 14 });
+      tap(kit, from, 2400, 0.22, 0.03);
+    }
+    tone(kit, { at: at + 0.45, length: 0.3, gain: 0.42, wave: 'sine', freq: 130, to: 50 });
+  },
+};
+
+export const WRAP_SOUNDS = { unfold, wipe, jam } satisfies Record<string, Sound>;

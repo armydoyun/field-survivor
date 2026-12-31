@@ -1,4 +1,4 @@
-/** 올가미의 소리. 가장 크고 또렷하다. */
+/** 올가미의 소리: 닫힘(가장 크고 또렷하다) · 덧그리기 · 탄 지우기. */
 import { CHIME, notes } from './sound-shape.ts';
 import type { Sound } from './sound-shape.ts';
 import { noise, tone } from './synth.ts';
@@ -36,5 +36,26 @@ export const swish: Sound = {
   play(kit, at) {
     noise(kit, { at, length: 0.22, gain: 0.25, filter: 'bandpass', freq: 700, to: 2600 });
     tone(kit, { at, length: 0.12, gain: 0.12, wave: 'triangle', freq: 392 });
+  },
+};
+
+/** 덧그린 고리: 올가미 소리를 한 번 더, 작고 얇게 */
+export const echo: Sound = {
+  length: 0.4,
+  rule: { max: 2, gap: 0.1, vital: true },
+  play(kit, at, kills) {
+    noise(kit, { at, length: 0.16, gain: 0.2, filter: 'bandpass', freq: 1400, to: 3200 });
+    const count = kills > 0 ? Math.min(CHIME.length, 2 + Math.floor(kills / 3)) : 0;
+    const picked = CHIME.slice(0, count).map((freq) => freq * 2);
+    notes(kit, at + 0.03, picked, 0.05, { gain: 0.12, length: 0.22 });
+  },
+};
+
+/** 적 탄이 지워진다: 지우개가 짧게 뽀득 */
+export const erase: Sound = {
+  length: 0.09,
+  rule: { max: 2, gap: 0.06 },
+  play(kit, at) {
+    noise(kit, { at, length: 0.08, gain: 0.34, filter: 'bandpass', freq: 1100, to: 1900, q: 3 });
   },
 };

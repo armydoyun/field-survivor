@@ -2,6 +2,7 @@
 import { VIEW } from '../data/rules.ts';
 import type { Settings } from '../data/settings.ts';
 import type { GameState, Point } from '../sim/types.ts';
+import type { Ink } from './ink.ts';
 import type { Pen } from './sketch.ts';
 import type { SpriteCache } from './sprites.ts';
 
@@ -15,6 +16,8 @@ export interface Scene {
   alpha: number;
   /** 화면 연출용 시계(초). 규칙의 시간과 다르다. */
   clock: number;
+  /** 내 선의 색 */
+  ink: Ink;
   /** 화면 가운데에 오는 세계 좌표 */
   camera: Point;
 }

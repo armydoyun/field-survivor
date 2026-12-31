@@ -16,6 +16,20 @@ export interface Ring {
   color: string;
   age: number;
   total: number;
+  /** 밖에서 안으로 오므라든다(적의 예고). */
+  inward?: boolean;
+}
+
+/** (x, y)에서 angle 쪽으로 뻗은 번쩍임(칼날) */
+export interface Slash {
+  x: number;
+  y: number;
+  angle: number;
+  length: number;
+  width: number;
+  color: string;
+  age: number;
+  total: number;
 }
 
 const HURT_TIME = 0.35;
@@ -29,6 +43,7 @@ export interface Effects {
   loops: LoopFx[];
   swings: Swing[];
   rings: Ring[];
+  slashes: Slash[];
   /** 방금 맞은 적 id → 남은 번쩍임 시간 */
   flashes: Map<number, number>;
   /** 다친 뒤 남은 시간 비율(1 → 0) */
@@ -47,6 +62,7 @@ export function createEffects(): Effects {
     loops: [],
     swings: [],
     rings: [],
+    slashes: [],
     flashes: new Map(),
     hurt: 0,
     tint: 0,
@@ -64,6 +80,8 @@ export function advanceEffects(fx: Effects, dt: number): void {
   fx.swings = fx.swings.filter((swing) => swing.age < SWING_TIME);
   for (const ring of fx.rings) ring.age += dt;
   fx.rings = fx.rings.filter((ring) => ring.age < ring.total);
+  for (const slash of fx.slashes) slash.age += dt;
+  fx.slashes = fx.slashes.filter((slash) => slash.age < slash.total);
   for (const [id, left] of fx.flashes) {
     if (left <= dt) fx.flashes.delete(id);
     else fx.flashes.set(id, left - dt);

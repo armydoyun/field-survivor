@@ -4,6 +4,7 @@ import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { drawBossArrows } from './boss-arrows.ts';
 import { drawDashFloor } from './dash-warning.ts';
+import { drawEchoHints } from './echo-hint.ts';
 import { consumeEvents } from './effect-events.ts';
 import { advanceEffects, createEffects } from './effects.ts';
 import type { Effects } from './effects.ts';
@@ -11,7 +12,9 @@ import { drawEnemies } from './enemies.ts';
 import { drawLabels } from './float-text.ts';
 import { drawDangerTop, drawHazardFloor } from './hazards.ts';
 import { drawLoopFloor, drawLoopTop } from './loop-effect.ts';
-import { drawHurt, drawRings, drawTint } from './overlays.ts';
+import { inkOf } from './ink.ts';
+import { drawHurt, drawTint } from './overlays.ts';
+import { drawRings } from './rings.ts';
 import { COLOR } from './palette.ts';
 import { drawPaper } from './paper.ts';
 import { drawParticles } from './particles.ts';
@@ -23,6 +26,7 @@ import { drawShots } from './shots.ts';
 import { createSprites, rescaleSprites } from './sprites.ts';
 import { drawSwings } from './swings.ts';
 import { drawTrail, drawTrailOver } from './trail.ts';
+import { drawWrapMarks } from './wrap-marks.ts';
 import { drawTacks, drawZoneFloor, drawZoneTop } from './zones.ts';
 
 /** 아래부터 쌓는다. 위험은 내 연출 위에, 내 자리는 맨 위에. */
@@ -30,6 +34,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawPaper(scene);
   drawZoneFloor(scene);
   for (const loop of fx.loops) drawLoopFloor(scene, loop);
+  drawEchoHints(scene);
   drawPickups(scene);
   drawTrail(scene);
   drawHazardFloor(scene);
@@ -41,6 +46,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawShots(scene);
   drawZoneTop(scene);
   for (const loop of fx.loops) drawLoopTop(scene, loop);
+  drawWrapMarks(scene);
   drawRings(scene, fx);
   drawParticles(scene, fx.particles);
   drawLabels(scene, fx.labels);
@@ -95,7 +101,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     },
     draw(state: Readonly<GameState>, alpha: number, settings: Settings): void {
       const camera = between(state.player, alpha);
-      const scene: Scene = { pen, sprites, state, settings, alpha, clock: fx.clock, camera };
+      const ink = inkOf(settings.ink);
+      const scene: Scene = { pen, sprites, state, settings, alpha, clock: fx.clock, ink, camera };
       pen.setTransform(sprites.scale, 0, 0, sprites.scale, 0, 0);
       pen.fillStyle = COLOR.paper;
       pen.fillRect(0, 0, VIEW.width, VIEW.height);

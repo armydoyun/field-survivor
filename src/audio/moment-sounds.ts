@@ -1,4 +1,4 @@
-/** 판의 순간: 피격 · 줍기 · 레벨업 · 보스 · 끝. */
+/** 판의 순간: 피격 · 줍기 · 레벨업 · 도장 · 보스 · 끝. */
 import { CHIME, notes } from './sound-shape.ts';
 import type { Sound } from './sound-shape.ts';
 import { noise, tone } from './synth.ts';
@@ -38,6 +38,15 @@ export const MOMENT_SOUNDS = {
     length: 0.45,
     rule: { max: 1, gap: 0.2, vital: true },
     play: (kit, at) => notes(kit, at, [392, 523.25, 659.25], 0.09, { gain: 0.2, length: 0.26 }),
+  },
+  stamp: {
+    length: 0.5,
+    rule: { max: 1, gap: 0.3, vital: true },
+    play(kit, at) {
+      tone(kit, { at, length: 0.14, gain: 0.34, wave: 'sine', freq: 170, to: 70 });
+      noise(kit, { at, length: 0.05, gain: 0.3, filter: 'lowpass', freq: 1200 });
+      notes(kit, at + 0.14, [783.99, 1174.66], 0.09, { gain: 0.2, length: 0.28 });
+    },
   },
   bossSpawn: {
     length: 1,

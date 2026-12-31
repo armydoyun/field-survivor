@@ -1,7 +1,8 @@
 /** 싸움의 이벤트 → 연출: 피해 숫자 · 처치 가루 · 휘두르기. */
 import type { Settings } from '../data/settings.ts';
-import type { GameEvent, GameState } from '../sim/types.ts';
+import type { DamageSource, GameEvent, GameState } from '../sim/types.ts';
 import type { Effects } from './effects.ts';
+import type { Ink } from './ink.ts';
 import { COLOR } from './palette.ts';
 import { burstCalm } from './particles.ts';
 import { swingStyle } from './swings.ts';
@@ -11,14 +12,19 @@ type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
 /** 피해 숫자는 이만큼까지만 띄운다. 그보다 많으면 읽히지도 않고 느려지기만 한다. */
 const NUMBER_LIMIT = 60;
 
-export function addHit(fx: Effects, event: EventOf<'hit'>, settings: Settings): void {
+/** 올가미와 덧그린 고리의 피해. 지우개가 그린다. */
+export function isLoopDamage(source: DamageSource): boolean {
+  return source === 'loop' || source === 'echo';
+}
+
+export function addHit(fx: Effects, event: EventOf<'hit'>, settings: Settings, ink: Ink): void {
   if (!settings.damageNumbers || fx.labels.length >= NUMBER_LIMIT) return;
   fx.labels.push({
     x: event.x + (Math.random() - 0.5) * 14,
     y: event.y - 16,
     text: String(Math.round(event.amount)),
     size: 14,
-    color: event.source === 'loop' ? COLOR.mine : COLOR.inkSoft,
+    color: isLoopDamage(event.source) ? ink.main : COLOR.inkSoft,
     age: 0,
     total: 0.5,
   });
@@ -27,7 +33,7 @@ export function addHit(fx: Effects, event: EventOf<'hit'>, settings: Settings): 
 /** 올가미로 지운 것은 지우개가 처리한다. 나머지는 여기서 흩어진다. */
 export function addKill(fx: Effects, event: EventOf<'kill'>, calm: boolean): void {
   const elite = event.rank !== 'normal';
-  if (event.source === 'loop' && !elite) return;
+  if (isLoopDamage(event.source) && !elite) return;
   burstCalm(
     fx.particles,
     event,

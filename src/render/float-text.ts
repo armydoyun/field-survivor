@@ -39,7 +39,8 @@ export function drawLabels(scene: Scene, labels: readonly Label[]): void {
       pen.strokeStyle = COLOR.ink;
       pen.lineWidth = 2;
       pen.save();
-      pen.scale(1.6, 0.85);
+      // 긴 글('종이 걸림!')은 바탕을 옆으로 더 늘린다.
+      pen.scale(1.6 + Math.max(0, label.text.length - 4) * 0.35, 0.85);
       spikes(pen, label.size * 1.25, 0.72, 12, 3, 0.08);
       pen.restore();
       pen.fill();
