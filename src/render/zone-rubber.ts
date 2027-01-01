@@ -2,7 +2,8 @@
 import type { Branch, Zone } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
-import { traceRing, traceStroke, wobbledArc } from './pen-shapes.ts';
+import { CRUMB_LINE, paintCrumb } from './eraser-crumb.ts';
+import { traceRing, traceStroke } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -17,7 +18,7 @@ const TILT = -0.3;
 /** 사라지기 전에 옅어지는 시간 */
 const FADE = 0.12;
 const DUST_FADE = 0.6;
-/** 가루 한 무더기의 부스러기 수 */
+/** 가루 한 무더기의 조각 수 */
 const CURLS = 16;
 
 const radiusOf = (zone: Zone): number => (zone.shape.type === 'circle' ? zone.shape.radius : 0);
@@ -131,21 +132,22 @@ export function drawRubPatch(scene: Scene, zone: Zone): void {
   drawPatch(scene, zone, Math.min(1, zone.life / FADE));
 }
 
-/** 가루: 말린 부스러기들. 장마다 구워 둔다. */
+/** 가루: 말린 조각들과 아주 작은 부스러기. 장마다 구워 둔다. */
 function paintCurls(pen: Pen, radius: number, frame: number): void {
-  pen.globalAlpha = 0.85;
+  pen.globalAlpha = 0.9;
   for (let index = 0; index < CURLS; index += 1) {
     const angle = ((index + jitter(index) * 0.4) / CURLS) * TURN * 3;
     const reach = radius * 0.86 * Math.sqrt((index + 0.6) / CURLS);
-    const size = 3.4 + jitter(index + 4) * 1.1;
-    const from = jitter(index + 11) * Math.PI;
+    const [x, y] = [Math.cos(angle) * reach, Math.sin(angle) * reach];
     pen.save();
-    pen.translate(Math.cos(angle) * reach, Math.sin(angle) * reach);
-    pen.fillStyle = index % 2 === 0 ? COLOR.ink : COLOR.inkSoft;
-    pen.beginPath();
-    traceStroke(pen, wobbledArc(size, from, from + 4.2, frame, 0.4), 2.1);
-    pen.fill();
+    pen.translate(x, y);
+    pen.rotate(jitter(index + 11) * Math.PI + jitter(index + frame * 5) * 0.06);
+    const size = 0.85 + jitter(index + 4) * 0.15;
+    pen.scale(size, size);
+    paintCrumb(pen, index, frame);
     pen.restore();
+    pen.fillStyle = CRUMB_LINE;
+    pen.fillRect(x + jitter(index + 21) * 9, y + jitter(index + 33) * 9, 1.6, 1.4);
   }
 }
 

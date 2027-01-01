@@ -1,5 +1,6 @@
 /** 완성형 무기의 아이콘. 게임 속 모습과 같은 색과 모양을 쓴다. */
 import type { Branch, WeaponId } from '../../sim/types.ts';
+import { CRUMB_FILL } from '../eraser-crumb.ts';
 import { COLOR } from '../palette.ts';
 import { box, circle, cord, flat, place, solid, stroke } from './layers.ts';
 import type { Drawing } from './layers.ts';
@@ -148,11 +149,12 @@ export const EVOLUTION_ICONS: Record<WeaponId, Record<Branch, Drawing>> = {
     // 지우개 가루
     A: [
       place(rubberBlock(COLOR.paperBright), { turn: -30, x: -3, y: -9, scale: 0.78 }),
-      stroke('M-15 9q5 -5 7 0t-4 2', COLOR.ink),
-      stroke('M-1 16q4 -6 7 -1t-4 3', COLOR.ink),
-      stroke('M11 8q5 -4 6 1t-5 1', COLOR.ink),
-      flat(circle(-5, 7, 1.6), COLOR.inkSoft),
-      flat(circle(9, 18, 1.6), COLOR.inkSoft),
+      // 말린 지우개 똥 세 덩이와 부스러기
+      solid('M-19 13Q-18 5 -10 5Q-3 5 -2 11Q-6 14 -8 11Q-10 9 -13 11Q-15 15 -19 13Z', CRUMB_FILL),
+      solid('M-5 20Q-3 12 5 14Q12 16 11 22Q7 23 6 20Q3 17 0 19Q-2 23 -5 20Z', CRUMB_FILL),
+      solid('M8 8Q12 2 18 5Q23 9 19 14Q15 13 16 11Q16 8 13 9Q9 12 8 8Z', CRUMB_FILL),
+      flat(circle(-4, 7, 1.4), COLOR.inkSoft),
+      flat(circle(15, 19, 1.4), COLOR.inkSoft),
     ],
     // 모래 지우개
     B: [
