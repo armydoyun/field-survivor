@@ -31,7 +31,7 @@ export async function coatRun(driver) {
     page.evaluate((time) => {
       const state = window.marginRun();
       // 모눈의 사건 가운데 그 보스의 순번(data/stages/grid.ts)
-      const event = { 300: 4, 600: 9, 900: 16 }[time];
+      const event = { 300: 5, 600: 11, 900: 19 }[time];
       Object.assign(state, { time: time - 0.1, enemies: [], hazards: [], shots: [], weapons: [] });
       state.player.xpNeed = 1e9;
       state.director.debt = -1e6;

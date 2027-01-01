@@ -37,7 +37,7 @@ test('포위 · 떼 · 줄지어 오기 · 보스는 2초 전에 한 번 예고�
       heard.push(...only(hold(state, STILL, 3), 'forewarn').map((item) => item.kind));
     }
     const expected = events
-      .filter((event) => event.type !== 'elite' && event.type !== 'box')
+      .filter((event) => ['ring', 'swarm', 'march', 'boss'].includes(event.type))
       .map((event) => event.type);
     assert.deepEqual(heard, expected, id);
   }

@@ -24,14 +24,15 @@ function place({ state, random }: SimContext): void {
   announce(state, 'drop', box);
 }
 
-/** 시간이 다 된 것을 지우고, 밀린 것을 하나 놓는다. 보스가 살아 있으면 기다린다. */
+/** 시간이 다 된 것을 지우고, 밀린 것을 하나 놓는다. 보스가 살아 있거나 지면 사건 중이면 기다린다. */
 export function updateBoxes(ctx: SimContext): void {
   const { state } = ctx;
   for (const box of state.boxes) box.left -= TICK;
   for (const box of state.boxes) if (box.left <= 0) announce(state, 'gone', box);
   state.boxes = state.boxes.filter((box) => box.left > 0);
   const { director } = state;
-  if (director.boxesDue === 0 || state.enemies.some(({ rank }) => rank === 'boss')) return;
+  if (director.boxesDue === 0 || state.challenges.length > 0) return;
+  if (state.enemies.some(({ rank }) => rank === 'boss')) return;
   place(ctx);
   director.boxesDue -= 1;
   director.boxed += 1;

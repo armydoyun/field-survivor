@@ -12,6 +12,11 @@ function apply(ctx: SimContext, event: WaveEventData, index: number): void {
     director.boxesDue += 1;
     return;
   }
+  if (event.type === 'quiz' || event.type === 'beat') {
+    // 시작할 수 있을 때 challenge.ts가 시작한다.
+    director.challengesDue.push(event.type);
+    return;
+  }
   if (event.type === 'elite') {
     for (let count = 0; count < event.count; count += 1) spawnElite(ctx, event.enemy);
     return;

@@ -1,6 +1,7 @@
 /**
  * 사람 흉내를 내는 봇 둘.
  *   loop  무리를 네모나 마름모로 둘러쌀 수 있어 보이면 올가미를 그린다. 보스가 멈추면 감싼다(wrapping.ts).
+ *         낙서 상자와 빈칸도 감싸고, 박자 맞추기 중에는 박에 닫히는 길을 고른다.
  *   kite  똑같이 피하고 줍지만 올가미는 쓰지 않는다(판정을 막아 둔다).
  * 둘의 차이는 올가미뿐이다. 피하는 눈, 줍는 순서, 카드 고르는 법은 같은 코드를 쓴다.
  *
@@ -10,7 +11,9 @@
  *   - 그리는 변의 길이가 ±SLIP만큼 어긋난다.
  *   - 앞일은 foresee.ts의 어림과 habits.ts의 버릇으로만 안다. 감쌀 때의 손은 wrapping.ts의 Hand
  */
+import { BEAT_GAME } from '../../src/data/events.ts';
 import { PLAYER, TICK } from '../../src/data/rules.ts';
+import { offBeat } from '../../src/sim/systems/beat-game.ts';
 import type { Choice, GameState, Input } from '../../src/sim/types.ts';
 import { along, foresee, watch } from './foresee.ts';
 import type { Leg } from './foresee.ts';
@@ -24,6 +27,8 @@ export type BotKind = 'loop' | 'kite';
 /** 올가미를 그릴지 살피는 간격(판단 횟수) */
 const PLAN_EVERY = 1;
 const SLIP = 0.15;
+/** 어떤 길보다도 긴 시간(초) */
+const LONG = 10;
 /** 적어도 이만큼은 지울 수 있어야 그린다. 정예는 WORTH_ELITE마리로 친다. */
 const WORTH = 3;
 /** 그리다가 이만큼 아프겠으면 그만둔다. */
@@ -45,6 +50,18 @@ export interface Bot {
   /** 올가미를 그리는 중인가 */
   drawing(): boolean;
   pick(state: GameState): number;
+}
+
+function beating(state: GameState): boolean {
+  return state.challenges.some((item) => item.kind === 'beat');
+}
+
+/**
+ * 박자 맞추기 중이면 닫히는 때가 박에 가까운 길만 고른다. 변의 길이가 어긋나는 만큼(SLIP)
+ * 실제로는 빗나가기도 한다.
+ */
+function missesBeat(state: GameState, close: number): boolean {
+  return beating(state) && offBeat(state.time + close) > BEAT_GAME.window / 2;
 }
 
 /** 완성형 → 가진 것 키우기 → 새것. 어느 무기가 센지는 모른다. */
@@ -69,16 +86,19 @@ export function createBot(kind: BotKind, seed: number, hand: Hand = HANDS.usual)
   /** 가장 많이 지우는 길. 아플 것 같으면 그만큼 깎는다. */
   function design(state: GameState): Leg[] {
     const seen = watch(state);
-    if (seen.length < WORTH && !seen.some((enemy) => enemy.rank !== 'normal')) return [];
+    // 박에 맞출 때는 하나만 가둬도 센다.
+    const enough = beating(state) ? 1 : WORTH;
+    if (seen.length < enough && !seen.some((enemy) => enemy.rank !== 'normal')) return [];
     const speed = PLAYER.speed * (1 + state.mods.speed);
     let best: Leg[] = [];
     let bestScore = 0;
     for (const path of shapes(speed, state.trail.maxLength)) {
       const forecast = foresee(state, seen, along(path), RISK, [...state.trail.points]);
-      if (forecast.cost > RISK) continue;
+      if (forecast.cost > RISK || missesBeat(state, forecast.time)) continue;
       const value = catchValue(state, forecast);
-      const score = value - forecast.close / 5;
-      if (value < WORTH || score <= bestScore) continue;
+      // 박에 맞출 때는 많이보다 자주다. 짧은 고리를 고른다.
+      const score = beating(state) ? LONG - forecast.time : value - forecast.close / 5;
+      if (value < enough || score <= bestScore) continue;
       best = path;
       bestScore = score;
     }

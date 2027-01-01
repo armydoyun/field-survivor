@@ -1,18 +1,17 @@
 /** 고리가 닫힐 때의 덤: 별 · 경험치 흡수 · 적 탄 지우기. */
-import { LOOP } from '../../data/rules.ts';
 import { addPickup, isWalkedTo } from '../drops.ts';
 import { isInside, touchesPolygon } from '../geometry.ts';
 import type { GameState, Point } from '../types.ts';
 
 /** 보상 별은 주우러 갈 것 없이 이 틱에 먹는다. */
-export function dropStar(state: GameState, loop: readonly Point[]): void {
+export function dropStar(state: GameState, loop: readonly Point[], value: number): void {
   let x = 0;
   let y = 0;
   for (const point of loop) {
     x += point.x / loop.length;
     y += point.y / loop.length;
   }
-  addPickup(state, 'star', x, y, LOOP.starXp).absorbed = true;
+  addPickup(state, 'star', x, y, value).absorbed = true;
 }
 
 /** 안의 경험치를 이 틱에 먹게 표시한다. 표시한 수를 돌려준다. */

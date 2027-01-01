@@ -2,10 +2,11 @@
 import { VIEW } from '../data/rules.ts';
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState, Point } from '../sim/types.ts';
-import { drawBossArrows } from './boss-arrows.ts';
+import { drawBeatRing } from './beat-ring.ts';
+import { drawBossArrows, drawMineArrows } from './boss-arrows.ts';
 import { drawBossNames } from './boss-entrance.ts';
 import { drawBossExits, drawExitWords } from './boss-exit.ts';
-import { drawBoxArrows, drawBoxes, drawOpened } from './doodle-box.ts';
+import { drawBoxes, drawOpened } from './doodle-box.ts';
 import { drawDashFloor } from './dash-warning.ts';
 import { drawEchoHints } from './echo-hint.ts';
 import { consumeEvents } from './effect-events.ts';
@@ -25,6 +26,7 @@ import { drawPaper } from './paper.ts';
 import { drawParticles } from './particles.ts';
 import { drawPickups } from './pickups.ts';
 import { drawPlayer } from './player.ts';
+import { drawQuiz, openBlanks } from './quiz-marks.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { drawShots } from './shots.ts';
@@ -46,6 +48,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   for (const loop of fx.loops) drawLoopFloor(scene, loop);
   drawEchoHints(scene);
   drawGoalMark(scene, fx.goal);
+  drawQuiz(scene, fx.solved);
   drawBoxes(scene);
   drawOpened(scene, fx.opened);
   drawPickups(scene);
@@ -71,6 +74,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawLabels(scene, fx.labels);
   drawBossNames(scene);
   drawExitWords(scene, fx.exits);
+  drawBeatRing(scene);
   drawDangerTop(scene);
   drawPlayer(scene);
 }
@@ -136,7 +140,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       drawHurt(scene, fx.hurt);
       drawBossArrows(scene);
       drawForewarnArrows(scene);
-      drawBoxArrows(scene);
+      drawMineArrows(scene, [...state.boxes, ...openBlanks(scene)]);
     },
   };
 }

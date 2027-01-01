@@ -16,7 +16,10 @@ const SHAPES: readonly [string, PenShape][] = [
   ['.pick', 'wash'],
   ['.hud-pause i', 'bar'],
   ['.primary', 'filled'],
-  ['.plain, .card, .line, .facts, .panel, .tip, .stamp-card, .toast, .coach, .coach-line', 'frame'],
+  [
+    '.plain, .card, .line, .facts, .panel, .tip, .stamp-card, .toast, .coach, .coach-line, .event-title',
+    'frame',
+  ],
   ['.ring', 'ring'],
   ['.option:not(.locked) .ink-dot, .ink-goal i', 'dot'],
   ['.bar i', 'bar'],

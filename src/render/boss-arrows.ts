@@ -1,4 +1,4 @@
-/** 화면 밖 보스의 방향 화살표. */
+/** 화면 밖의 것의 방향 화살표: 보스(빨강) · 낙서 상자와 빈칸(파랑). */
 import { bossData } from '../data/bosses.ts';
 import { VIEW } from '../data/rules.ts';
 import type { BossId, Enemy, Point } from '../sim/types.ts';
@@ -89,5 +89,27 @@ export function drawBossArrows(scene: Scene): void {
       Math.abs(dx) < VIEW.width / 2 + enemy.radius * 0.3 &&
       Math.abs(dy) < VIEW.height / 2 + enemy.radius * 0.3;
     if (!inside) drawArrow(scene, enemy, dx, dy);
+  }
+}
+
+/** 화면 밖의 상자 · 빈칸 쪽에 작은 파란 화살표. 화면 좌표에 그린다. */
+export function drawMineArrows(scene: Scene, targets: readonly Point[]): void {
+  const { pen, camera } = scene;
+  const frame = boilFrame(scene);
+  for (const target of targets) {
+    const [dx, dy] = [target.x - camera.x, target.y - camera.y];
+    if (Math.abs(dx) < VIEW.width / 2 && Math.abs(dy) < VIEW.height / 2) continue;
+    const at = edgePoint(dx, dy);
+    pen.save();
+    pen.translate(at.x, at.y);
+    pen.rotate(Math.atan2(dy, dx));
+    pen.fillStyle = COLOR.mine;
+    pen.beginPath();
+    for (const wing of [-1, 1]) {
+      traceStroke(pen, wobbledLine({ x: 2, y: wing * 9 }, { x: 14, y: 0 }, frame), 3);
+    }
+    traceStroke(pen, wobbledLine({ x: -8, y: 0 }, { x: 12, y: 0 }, frame), 3);
+    pen.fill();
+    pen.restore();
   }
 }

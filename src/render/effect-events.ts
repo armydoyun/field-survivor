@@ -2,6 +2,7 @@
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState, Rank } from '../sim/types.ts';
 import { addAttack } from './attack-events.ts';
+import { addChallenge } from './challenge-events.ts';
 import { addFire, addHit, addKill, bigFoes, isLoopDamage, showsNumber } from './combat-events.ts';
 import type { Effects } from './effects.ts';
 import { addBox, addErased } from './item-events.ts';
@@ -50,6 +51,7 @@ export function consumeEvents(
     else if (event.type === 'erase') addErase(fx, event, calm);
     else if (event.type === 'peel') addPeel(fx, event, calm);
     else if (event.type === 'box') addBox(fx, event);
+    else if (event.type === 'challenge') addChallenge(fx, event, events, calm);
     else if (event.type === 'cut') addCut(fx, event, ink, calm);
     else if (event.type === 'wrap') addWrap(fx, event, calm);
     else if (event.type === 'attack') addAttack(fx, event, state, calm);

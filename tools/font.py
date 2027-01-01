@@ -97,8 +97,14 @@ def drawn(font):
     def close_mark(pen):
         polygon(pen, [(40, -20), (40, 55), (160, 55), (160, 420), (240, 420), (240, -20)])
 
+    def note(pen):
+        circle(pen, 190, 110, 130)
+        polygon(pen, [(255, 100), (255, 700), (325, 700), (325, 100)])
+        polygon(pen, [(325, 700), (480, 590), (520, 470), (450, 400), (470, 470), (325, 590)])
+
     return {
         "·": (glyphs[names[ord(".")]].width, middot),
+        "♪": (580, note),
         "●": (560, lambda pen: circle(pen, 280, 300, 210)),
         "○": (560, ring),
         "°": (320, degree),
