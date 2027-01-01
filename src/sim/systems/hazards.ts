@@ -2,6 +2,7 @@
 import { PLAYER, TICK } from '../../data/rules.ts';
 import { enemyDef } from '../enemies/index.ts';
 import { announceHazard } from '../entities.ts';
+import { isEntering } from '../entrance.ts';
 import { closestOnSegment, distance, touchesFan } from '../geometry.ts';
 import type { FoeId, GameState, Hazard, Player } from '../types.ts';
 import { isHeld } from '../wrap-state.ts';
@@ -52,8 +53,8 @@ export function updateHazards(state: GameState): void {
   for (const hazard of state.hazards) updateHazard(state, hazard);
   state.hazards = state.hazards.filter((hazard) => hazard.life > 0);
   for (const enemy of state.enemies) {
-    // 감싸기에 걸린 보스는 몸으로도 때리지 않는다.
-    if (enemy.hp <= 0 || isHeld(enemy)) continue;
+    // 감싸기에 걸린 보스와 아직 그려지는 보스는 몸으로도 때리지 않는다.
+    if (enemy.hp <= 0 || isHeld(enemy) || isEntering(enemy)) continue;
     const bumped = distance(enemy, player) <= enemy.radius + player.radius;
     if (bumped || enemyDef(enemy.type).touches?.(state, enemy)) {
       hurt(state, enemy.damage, enemy.type);

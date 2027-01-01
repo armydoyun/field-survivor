@@ -83,7 +83,7 @@ export function createRun(config: RunConfig): GameState {
     passives: [],
     mods,
     choices: null,
-    director: { debt: 0, nextEvent: 0 },
+    director: { debt: 0, nextEvent: 0, nextWarn: 0, plans: [] },
     stats: createStats(),
     doodle: { path: [0, 0], merged: [], loops: [], bosses: [] },
     events: [],

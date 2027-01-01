@@ -1,7 +1,9 @@
 /** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. 형광펜 칠은 몸에만 입힌다. */
+import { isEntering } from '../sim/index.ts';
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { boilFrame } from './boil.ts';
+import { drawEntrance } from './boss-entrance.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { grain } from './grain.ts';
 import { coatFor, putCoated } from './marker-coat.ts';
@@ -59,6 +61,20 @@ export function drawFoe(
 
 /** 몸이 좌우로 뻗는 폭. 형광펜은 이 폭을 왼쪽부터 긋는다. */
 const reachOf = (radius: number): number => radius * 1.5 + 3;
+
+/** 몸 하나. 메트로놈은 추까지. coat는 몸이 입은 형광펜 칠이다. */
+export function drawBody(
+  scene: Scene,
+  id: FoeId,
+  look: Mark,
+  seed: number,
+  ink: string,
+  tilt = 0,
+  coat: Coat | null = null,
+): void {
+  drawFoe(scene, id, look, seed, ink, coat);
+  if (id === 'metronome') drawPendulum(scene, look, tilt, ink, coat);
+}
 
 /** 정예: 몸을 두른 테 하나 */
 function drawEliteRing(scene: Scene, enemy: Enemy, at: Point): void {
@@ -183,14 +199,17 @@ function drawEnemy(scene: Scene, enemy: Enemy, { flashes, paints }: FoeEffects):
   const boss = enemy.rank === 'boss';
   const reach = enemy.radius * (boss ? 2.2 : (foeLook(enemy.type).sheet ?? 2));
   if (!isVisible(scene, at, reach)) return;
+  if (isEntering(enemy)) {
+    drawEntrance(scene, enemy, at);
+    return;
+  }
   if (enemy.marked > 0) drawMarked(scene, enemy, at);
   const ink = flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
   const look = { ...at, radius: enemy.radius, angle: enemy.angle };
   const { time } = scene.state;
   const calm = scene.settings.reducedEffects;
   const coat = coatFor(paints, enemy.id, { boss, time, calm });
-  drawFoe(scene, enemy.type, look, enemy.id, ink, coat);
-  if (enemy.type === 'metronome') drawPendulum(scene, enemy, at, ink, coat);
+  drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt, coat);
   drawStatus(scene, enemy, at);
   if (enemy.rank !== 'elite') return;
   drawEliteRing(scene, enemy, at);

@@ -47,6 +47,13 @@ export function addHit(fx: Effects, event: EventOf<'hit'>, ink: Ink): void {
 
 /** 올가미로 지운 것은 지우개가 처리한다. 나머지는 여기서 흩어진다. */
 export function addKill(fx: Effects, event: EventOf<'kill'>, calm: boolean): void {
+  // 보스는 터지지 않고 지워진다(boss-exit.ts).
+  if (event.rank === 'boss') {
+    const { x, y, radius, angle, enemy, target } = event;
+    fx.exits.push({ x, y, radius, angle, foe: enemy, seed: target, age: 0 });
+    fx.shake = Math.max(fx.shake, 6);
+    return;
+  }
   const elite = event.rank !== 'normal';
   if (isLoopDamage(event.source) && !elite) return;
   burstCalm(
@@ -62,10 +69,9 @@ export function addKill(fx: Effects, event: EventOf<'kill'>, calm: boolean): voi
     calm,
   );
   if (!elite) return;
-  const boss = event.rank === 'boss';
-  const reach = event.radius * (boss ? 5 : 3.5);
+  const reach = event.radius * 3.5;
   fx.rings.push({ x: event.x, y: event.y, radius: reach, color: COLOR.ink, age: 0, total: 0.6 });
-  fx.shake = Math.max(fx.shake, boss ? 12 : 6);
+  fx.shake = Math.max(fx.shake, 6);
 }
 
 /** 발사체가 아닌 휘두르기는 잠깐 남는 모양으로 그린다. */

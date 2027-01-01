@@ -62,6 +62,15 @@ function pickEntry(ctx: SimContext, wave: WaveData): WaveEntry {
   return enemies[0];
 }
 
+/** 원 안에 고르게 흩은 자리 */
+export function packSpots(state: GameState, center: Point, count: number, radius: number): Point[] {
+  return Array.from({ length: count }, () => {
+    const angle = nextRandom(state) * Math.PI * 2;
+    const reach = Math.sqrt(nextRandom(state)) * radius;
+    return { x: center.x + Math.cos(angle) * reach, y: center.y + Math.sin(angle) * reach };
+  });
+}
+
 /** 원 안에 고르게 흩어 놓는다. */
 export function spawnPack(
   state: GameState,
@@ -70,11 +79,7 @@ export function spawnPack(
   count: number,
   radius: number,
 ): void {
-  for (let index = 0; index < count; index += 1) {
-    const angle = nextRandom(state) * Math.PI * 2;
-    const reach = Math.sqrt(nextRandom(state)) * radius;
-    spawnEnemy(state, type, center.x + Math.cos(angle) * reach, center.y + Math.sin(angle) * reach);
-  }
+  for (const { x, y } of packSpots(state, center, count, radius)) spawnEnemy(state, type, x, y);
 }
 
 /** 판을 시작할 때 한 번. 어느 쪽에 있을지는 시드가 정한다. */

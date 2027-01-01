@@ -89,6 +89,8 @@ export function cueFor(event: GameEvent, streak: Streak, now: number): Cue | nul
       return isLoopDamage(event.source) ? null : { name: 'kill', amount: 0 };
     case 'pickup':
       return pickupCue(event.kind, streak, now);
+    case 'forewarn':
+      return { name: 'sketch', amount: 0 };
     case 'boss':
       return { name: event.phase === 'spawn' ? 'bossSpawn' : 'bossDown', amount: 0 };
     case 'end':

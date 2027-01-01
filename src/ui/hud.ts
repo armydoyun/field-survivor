@@ -54,7 +54,7 @@ export function createHud(makeIcon: MakeIcon, peek: Peek, onPause: (() => void) 
   const bosses = createBossBars();
   const toast = createToast();
   const root = h('div', { class: 'hud' }, xp.root, time, kills, left, bosses.root);
-  root.append(toast.root, ready, coach, onPause ? pauseButton(onPause) : keys);
+  root.append(...toast.roots, ready, coach, onPause ? pauseButton(onPause) : keys);
   return {
     root,
     notify: toast.notify,

@@ -2,6 +2,7 @@
 import { CROWD, TICK } from '../../data/rules.ts';
 import { ERASER } from '../../data/weapon-rules.ts';
 import { enemyDef } from '../enemies/index.ts';
+import { isEntering, tickEntrance } from '../entrance.ts';
 import { tickPull } from '../pull.ts';
 import type { Enemy, SimContext } from '../types.ts';
 import { tickWrap } from '../wrap-state.ts';
@@ -55,6 +56,9 @@ export function updateEnemies(ctx: SimContext): void {
     enemy.px = enemy.x;
     enemy.py = enemy.y;
     enemy.age += TICK;
+    tickEntrance(enemy);
+    // 그려지는 중인 보스는 서 있기만 한다.
+    if (isEntering(enemy)) continue;
     // 지워진 적의 '표시'는 죽음 정리가 경험치를 셀 때까지 남겨 둔다.
     if (enemy.hp <= 0) continue;
     enemy.marked = Math.max(0, enemy.marked - TICK);

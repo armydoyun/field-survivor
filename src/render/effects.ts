@@ -1,4 +1,6 @@
 /** 돌고 있는 연출의 상태(가루 · 글자 · 흔들림 등)와 시간에 따른 진행. */
+import { advanceExits } from './boss-exit.ts';
+import type { Exit } from './boss-exit.ts';
 import { advanceLabels } from './float-text.ts';
 import type { Label } from './float-text.ts';
 import { advanceGoalMark, createGoalMark } from './goal-mark.ts';
@@ -49,6 +51,8 @@ export interface Effects {
   swings: Swing[];
   rings: Ring[];
   slashes: Slash[];
+  /** 지워지는 중인 보스 */
+  exits: Exit[];
   /** 방금 맞은 적 id → 남은 번쩍임 시간 */
   flashes: Map<number, number>;
   /** 형광펜에 칠해진 적. 실제 시간이 아니라 판의 시계로 센다. */
@@ -70,6 +74,7 @@ export function createEffects(): Effects {
     swings: [],
     rings: [],
     slashes: [],
+    exits: [],
     flashes: new Map(),
     paints: new Map(),
     hurt: 0,
@@ -96,6 +101,7 @@ export function advanceEffects(fx: Effects, dt: number): void {
   fx.particles = advanceParticles(fx.particles, dt);
   fx.labels = advanceLabels(fx.labels, dt);
   advanceLoops(fx, dt);
+  fx.exits = advanceExits(fx.exits, dt);
   for (const swing of fx.swings) swing.age += dt;
   fx.swings = fx.swings.filter((swing) => swing.age < SWING_TIME);
   for (const ring of fx.rings) ring.age += dt;

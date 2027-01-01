@@ -1,6 +1,7 @@
 /** 지우개: 적 탄이나 적에게 날아가 문지른다. 닿은 적 탄은 지워지고 적은 밀려난다. */
 import { TICK } from '../../data/rules.ts';
 import { ERASER } from '../../data/weapon-rules.ts';
+import { isEntering } from '../entrance.ts';
 import { distance, mix } from '../geometry.ts';
 import type {
   Enemy,
@@ -77,7 +78,7 @@ const rankOf = (enemy: Enemy): number =>
 function biggest(ctx: SimContext, zone: Zone): Enemy | undefined {
   const { player, enemies } = ctx.state;
   const around = enemies.filter(
-    (item) => item.hp > 0 && distance(item, player) <= zone.memory.range,
+    (item) => item.hp > 0 && !isEntering(item) && distance(item, player) <= zone.memory.range,
   );
   const best = around.sort(
     (a, b) => rankOf(b) - rankOf(a) || b.radius - a.radius || distance(a, zone) - distance(b, zone),

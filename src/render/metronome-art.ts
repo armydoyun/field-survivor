@@ -1,5 +1,5 @@
 /** 오선지의 최종 보스 '메트로놈'의 그림. 몸은 구워 두고, 추는 기울기대로 돌려 찍는다. */
-import type { Enemy, Point } from '../sim/types.ts';
+import type { Point } from '../sim/types.ts';
 import type { FoePainter } from './enemy-art.ts';
 import { putCoated } from './marker-coat.ts';
 import type { Coat } from './marker-coat.ts';
@@ -63,16 +63,15 @@ export const metronome: FoePainter = (pen, radius, frame, ink) => {
 /** 추. 결이 몸과 같도록 한 번 구워 돌린다. coat는 몸이 입은 형광펜 칠이다. */
 export function drawPendulum(
   scene: Scene,
-  enemy: Enemy,
-  at: Point,
+  { x, y, radius }: Point & { radius: number },
+  tilt: number,
   ink: string,
   coat: Coat | null,
 ): void {
   const { pen, sprites } = scene;
-  const { radius } = enemy;
   pen.save();
-  pen.translate(at.x, at.y + PIVOT * radius);
-  pen.rotate((enemy.memory.tilt ?? 0) * FULL_TILT);
+  pen.translate(x, y + PIVOT * radius);
+  pen.rotate(tilt * FULL_TILT);
   const rod = {
     key: `pendulum:${radius}:${ink}`,
     size: radius * ROD * 2 + 12,

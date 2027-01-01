@@ -2,6 +2,7 @@
 import { LOOP } from '../../data/rules.ts';
 import { tierRules } from '../../data/tiers.ts';
 import { damageEnemy } from '../damage.ts';
+import { isEntering } from '../entrance.ts';
 import { touchesPolygon } from '../geometry.ts';
 import { hpScale } from '../scaling.ts';
 import type { DamageSource, GameState, Point } from '../types.ts';
@@ -33,7 +34,7 @@ export function eraseEnemies(
   let kills = 0;
   let stuck = 0;
   for (const enemy of state.enemies) {
-    if (enemy.hp <= 0 || !touchesPolygon(enemy, enemy.radius, loop)) continue;
+    if (enemy.hp <= 0 || isEntering(enemy) || !touchesPolygon(enemy, enemy.radius, loop)) continue;
     const amount = enemy.rank === 'boss' ? boss : normal;
     damageEnemy(state, enemy, amount * (enemy.marked > 0 ? LOOP.markedRate : 1), source);
     hits += 1;

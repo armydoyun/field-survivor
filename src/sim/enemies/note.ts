@@ -5,15 +5,17 @@ import { spawnEnemy } from '../entities.ts';
 import type { Enemy, EnemyDef, GameState, Point } from '../types.ts';
 import { advance, angleTo } from './steer.ts';
 
+/** head에서 angle 쪽을 보고 뒤로 늘어선 자리 */
+function behind(head: Point, angle: number, index: number): Point {
+  const back = index * NOTE.gap;
+  return { x: head.x - Math.cos(angle) * back, y: head.y - Math.sin(angle) * back };
+}
+
 /** 앞에서부터 한 줄로 세우고 모두 같은 쪽을 보게 한다. */
 function lineUp(notes: readonly Enemy[], head: Point, angle: number): void {
   notes.forEach((note, index) => {
-    const back = index * NOTE.gap;
-    note.x = head.x - Math.cos(angle) * back;
-    note.y = head.y - Math.sin(angle) * back;
-    note.px = note.x;
-    note.py = note.y;
-    note.angle = angle;
+    const { x, y } = behind(head, angle, index);
+    Object.assign(note, { x, y, px: x, py: y, angle });
   });
 }
 
@@ -29,6 +31,10 @@ export const note: EnemyDef = {
     lineUp(row, at, angleTo(at, state.player));
     for (const member of row) member.memory.row = row[0].id;
     return row;
+  },
+  spots(head, toward, count) {
+    const angle = angleTo(head, toward);
+    return Array.from({ length: count }, (_, index) => behind(head, angle, index));
   },
   /** 화면을 벗어난 같은 줄도 데려와 다시 한 줄로 들어온다. */
   recalled(state, enemy) {
