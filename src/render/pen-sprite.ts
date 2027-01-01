@@ -12,11 +12,24 @@ const SPECK_FADE = 1.8;
 /** 이 크기(논리 px)를 넘는 그림은 떨림이 느긋하고 낱알이 옅다. 보스의 넓은 먹칠이 별밤처럼 보이지 않는다. */
 const CALM_SIZE = 55;
 
+/** 작은 그림의 라인 보일에서 윤곽이 흔들리는 폭(논리 px) */
+const BOIL = 0.3;
+/** 반지름 1에 맞춘 물결의 촘촘함. 이 값이면 둥근 그림의 떨림이 서로 지워져 중심이 옮지 않는다(J1의 첫 0). */
+const BOIL_WAVE = 3.83;
+
+/** 라인 보일의 한 장: 결에 더해 윤곽을 장마다 다르게 흔든다. 크기와 중심은 그대로다. */
+export interface Boil {
+  frame: number;
+  /** 그림이 실제로 차지하는 반지름(논리 px) */
+  reach: number;
+}
+
 export interface Rough {
   /** 논리 1px이 그림의 몇 픽셀인지 */
   scale: number;
   /** 휘는 폭(논리 px). 작으면 낱알도 옅다. */
   bend: number;
+  boil?: Boil;
 }
 
 /** 반지름에 맞는 휘는 폭 */
@@ -75,6 +88,14 @@ function bendField(size: number, pitch: number, seed: number): (x: number, y: nu
     (bx.sin[x] * by.cos[y] + bx.cos[x] * by.sin[y]) * 0.45;
 }
 
+/** 라인 보일의 흔들림(픽셀). 가로는 세로 자리에, 세로는 가로 자리에 따라 물결친다. */
+function boilShift(size: number, scale: number, boil: Boil | undefined): Float32Array {
+  if (!boil) return new Float32Array(size);
+  const step = BOIL_WAVE / (boil.reach * scale);
+  const { sin } = wave(size, step, (boil.frame * Math.PI * 2) / 3);
+  return sin.map((value) => value * BOIL * scale);
+}
+
 /** 낱알을 뺄 진한 잉크인가. 위험의 빨강과 옅은 색은 아니다. */
 const isInk = (red: number, blue: number): boolean => red < 150 && blue >= red;
 
@@ -85,7 +106,7 @@ const isInk = (red: number, blue: number): boolean => red < 150 && blue >= red;
 export function roughen(
   source: Uint8ClampedArray,
   size: number,
-  { scale, bend }: Rough,
+  { scale, bend, boil }: Rough,
 ): Uint8ClampedArray {
   const result = new Uint8ClampedArray(source.length);
   const from = new Uint32Array(source.buffer, source.byteOffset, size * size);
@@ -93,13 +114,14 @@ export function roughen(
   const calm = Math.min(1, (CALM_SIZE * scale) / size);
   const pitch = Math.sqrt(calm) / scale;
   const [fieldX, fieldY] = [bendField(size, pitch, 1.7), bendField(size, pitch, 5.3)];
+  const shift = boilShift(size, scale, boil);
   const reach = bend * scale;
   const cell = 1 / (SPECK * scale);
   const fade = (SPECK_FADE * calm * bend) / BEND;
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
-      const fromX = x + fieldX(x, y) * reach;
-      const fromY = y + fieldY(x, y) * reach;
+      const fromX = x + fieldX(x, y) * reach + shift[y];
+      const fromY = y + fieldY(x, y) * reach + shift[x];
       const left = Math.floor(fromX);
       const top = Math.floor(fromY);
       if (left < 0 || top < 0 || left > size - 2 || top > size - 2) continue;

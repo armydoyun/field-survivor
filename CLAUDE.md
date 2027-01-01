@@ -44,7 +44,7 @@
 - **질감**: 내 선 `src/render/pen-line.ts`, 적 · 보스 · 내 점 · 발사체 · 아이콘 `src/render/pen-sprite.ts`(입힐 그림은 `blit` · `stamp`에 `bend`를 준다)
 - **형광펜 · 도장 · 띠의 모양**: `src/render/highlighter.ts` · `src/render/chrome/stamp.ts` · `src/render/chrome/gauge.ts`(자르기 `src/ui/gauge.ts`)
 - **큰 글자의 글을 바꿀 때**: 새 글자가 있으면 `tools/font.mjs`에 더하고 `node tools/font.mjs`(글꼴 다시 받기). 어디에 쓰나 `src/ui/lettering.css` · 전장은 `src/render/float-text.ts`
-- **흔들리는 그림(라인 보일)**: 화면 `src/ui/penned.ts` · `src/ui/penned.css`, 내 점 `src/render/player.ts`, 적 `src/render/enemies.ts`
+- **흔들리는 그림(라인 보일)**: 화면 `src/ui/penned.ts` · `src/ui/penned.css`, 내 점 `src/render/player.ts`, 적 `src/render/enemies.ts`, 발사체 · 적 탄 · 줍는 것은 박자 `src/render/boil.ts` + 윤곽 흔들림 `src/render/pen-sprite.ts`
 - **선 색**: 색 `src/data/inks.ts` → 농도 `src/render/ink.ts`, 고르기 `src/ui/screens/settings.ts`
 - **지면**: 웨이브 · 사건 · 바탕 · 최종 보스는 `src/data/stages/`의 그 지면 파일 하나. 새 지면은 id(`src/data/schema/ids.ts`) + 파일 + `stages/index.ts` 한 줄, 새 바탕은 `src/render/paper-staff.ts`처럼 파일 하나 + `src/render/paper.ts` 한 줄. 여는 조건은 그 파일의 `needs`, 잠긴 것을 바로 보려면 주소 끝의 `#debug=staff`(`src/app/debug.ts`)
 - **지면 고르기 · 잠김**: 줄 `src/ui/screens/select.ts`, 고르기 `src/app/pick-run.ts`, 열렸나 `src/app/unlocks.ts`, 지면마다 따로 세는 덧칠 `src/app/profile.ts`의 `coatsOf`
@@ -114,7 +114,7 @@
 - `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
 - `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `eraser.ts` 그 지우개 · `trail.ts` 잉크 선과 '곧 닫힘' 예고
-- 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결
+- 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결 · `boil.ts` 라인 보일의 박자
 - `enemies.ts` 적과 그 표시 · `enemy-art.ts` 1지면 적의 그림 · `staff-art.ts` 오선지 적의 그림 · `staff-marks.ts` 쌍음표의 보 · 쉼표의 둘레 · 착지 자리 · `boss-art.ts` 1지면 보스의 그림 · `metronome-art.ts` 메트로놈의 몸과 추 · `boss-arrows.ts` 화면 밖 보스 화살표
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
 - `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결

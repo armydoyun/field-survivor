@@ -8,6 +8,8 @@ import { hatchLines } from '../src/render/loop-hatch.ts';
 import { RESIDUE_LIMIT, RESIDUE_TIME } from '../src/render/loop-residue.ts';
 import { isInside } from '../src/sim/geometry.ts';
 import { foe, loopEvents } from '../tools/look/state.ts';
+import { boilFrame } from '../src/render/boil.ts';
+import type { Scene } from '../src/render/scene.ts';
 import { drawHighlight } from '../src/render/highlighter.ts';
 import { COLOR } from '../src/render/palette.ts';
 import { inkPools } from '../src/render/pen-line.ts';
@@ -118,6 +120,47 @@ test('결은 윤곽을 1px 안에서만 휘고 색을 바꾸지 않는다', () =
     if (alpha > 200) assert.ok(Math.abs(data[index * 4] - 0x23) <= 1);
   }
   assert.ok(edges > 0);
+});
+
+test('라인 보일의 세 장은 윤곽만 다르고 크기와 중심은 같다', () => {
+  const disc = new Uint8ClampedArray(SIZE * SIZE * 4);
+  for (let y = 0; y < SIZE; y += 1) {
+    for (let x = 0; x < SIZE; x += 1) {
+      if (Math.hypot(x + 0.5 - SIZE / 2, y + 0.5 - SIZE / 2) <= 9) {
+        disc.set([214, 69, 69, 255], (y * SIZE + x) * 4);
+      }
+    }
+  }
+  const measure = (data: Uint8ClampedArray) => {
+    let [area, sumX, sumY] = [0, 0, 0];
+    for (let index = 0; index < SIZE * SIZE; index += 1) {
+      const alpha = data[index * 4 + 3] / 255;
+      area += alpha;
+      sumX += alpha * (index % SIZE);
+      sumY += alpha * Math.floor(index / SIZE);
+    }
+    return { area, x: sumX / area, y: sumY / area };
+  };
+  const frames = [0, 1, 2].map((frame) =>
+    roughen(disc, SIZE, { scale: 1, bend: 0.01, boil: { frame, reach: 9 } }),
+  );
+  const still = measure(disc);
+  for (const [index, data] of frames.entries()) {
+    assert.notDeepEqual(data, frames[(index + 1) % 3]);
+    const now = measure(data);
+    assert.ok(Math.abs(now.area / still.area - 1) < 0.03, `${now.area}`);
+    assert.ok(Math.hypot(now.x - still.x, now.y - still.y) < 0.15, `${now.x} ${now.y}`);
+  }
+});
+
+test('라인 보일은 개체마다 박자가 어긋나고, 이펙트 줄이기면 멈춘다', () => {
+  const at = (clock: number, reducedEffects: boolean, seed: number) => {
+    const settings = { ...DEFAULT_SETTINGS, reducedEffects };
+    return boilFrame({ clock, settings } as Scene, seed);
+  };
+  assert.deepEqual(new Set([0, 0.2, 0.4].map((clock) => at(clock + 0.01, false, 0))).size, 3);
+  assert.ok(new Set([0, 1, 2, 3, 4].map((seed) => at(0.1, false, seed))).size > 1);
+  assert.deepEqual(new Set([0, 0.2, 0.4].map((clock) => at(clock, true, 5))), new Set([0]));
 });
 
 test('작은 낙서는 덜 휜다', () => {

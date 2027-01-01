@@ -2,6 +2,7 @@
 import { LOOP } from '../data/rules.ts';
 import { loopCooldown } from '../sim/index.ts';
 import type { Point } from '../sim/types.ts';
+import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between } from './scene.ts';
@@ -48,13 +49,6 @@ function drawGuard(scene: Scene, at: Point): void {
 }
 
 /** 조금씩 다른 그림 세 장을 번갈아 보여 준다. '이펙트 줄이기'면 멈춘다. 자리와 판정은 그대로다. */
-const FRAMES = 3;
-const FRAMES_PER_SECOND = 5;
-
-function boilFrame({ clock, settings }: Scene): number {
-  return settings.reducedEffects ? 0 : Math.floor(clock * FRAMES_PER_SECOND) % FRAMES;
-}
-
 /** 낙서 더미 속에서도 내 자리를 찾을 수 있게 흰 후광과 파란 테를 두른다. */
 function drawBody(scene: Scene, radius: number): void {
   const { pen, sprites } = scene;
