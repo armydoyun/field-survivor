@@ -11,6 +11,6 @@ export function neat(state: GameState, drawn: Point[]): Point[] {
     x: center.x + (x - center.x) * NEAT.scale,
     y: center.y + (y - center.y) * NEAT.scale,
   }));
-  state.events.push({ type: 'neat', points });
+  state.events.push({ type: 'neat', points, drawn });
   return points;
 }

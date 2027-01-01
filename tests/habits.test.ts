@@ -226,7 +226,7 @@ test('버릇의 연출(반듯 · 쉿)과 멈춘 적을 그리고, 연출은 끝�
   enemy.memory.hushed = state.time + 1;
   const points = ring(36, 90);
   const events: GameEvent[] = [
-    { type: 'neat', points },
+    { type: 'neat', points: ring(36, 90 * NEAT.scale), drawn: points },
     { type: 'hush', points, x: 0, y: 0 },
   ];
   const fx = createEffects();
@@ -241,6 +241,31 @@ test('버릇의 연출(반듯 · 쉿)과 멈춘 적을 그리고, 연출은 끝�
   renderer.draw(state, 1, DEFAULT_SETTINGS);
   for (let frame = 0; frame < 90; frame += 1) advanceEffects(fx, 1 / 60);
   assert.equal(fx.habits.length, 0);
+});
+
+test('반듯!은 몇 지움보다 아래에, 둘레 바깥에 뜬다', () => {
+  // 손글씨 한 줄의 위아래 절반(형광펜까지). 글자 크기의 이만큼이면 넉넉하다.
+  const half = 0.6;
+  for (const radius of [40, 60, 150]) {
+    for (const kills of [4, 30]) {
+      for (const reducedEffects of [false, true]) {
+        const drawn = ring(64, radius);
+        const points = ring(64, radius * NEAT.scale);
+        const loop = { type: 'loop', points: drawn, kills, hits: kills } as const;
+        const fx = createEffects();
+        const settings = { ...DEFAULT_SETTINGS, reducedEffects };
+        const events: GameEvent[] = [
+          { type: 'neat', points, drawn },
+          { ...loop, absorbed: 0, erased: 0 },
+        ];
+        consumeEvents(fx, events, runAs('drafter'), settings);
+        const [word, count] = fx.labels;
+        assert.equal(word.text, '반듯!');
+        assert.ok(word.y - word.size * half > count.y + count.size * half, `${radius} ${kills}`);
+        assert.ok(word.x > Math.sqrt((radius * NEAT.scale) ** 2 - word.y ** 2));
+      }
+    }
+  }
 });
 
 test('버릇이 생겨 규칙의 판이 올랐다', () => {

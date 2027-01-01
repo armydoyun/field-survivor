@@ -15,6 +15,9 @@ const NEAT_STEP = 24;
 /** 바깥 둘레를 다시 긋는 데 걸리는 시간 · 남아 있는 시간 */
 const DRAW_TIME = 0.16;
 const NEAT_TIME = 1;
+/** '반듯!'을 그은 고리의 위쪽 끝에서 내리는 거리 · 둘레에서 바깥으로 띄우는 거리(px) */
+const WORD_DROP = 28;
+const WORD_OUT = 44;
 /** 범위 점선이 보이는 시간 */
 const REACH_TIME = 0.6;
 /** 둘레를 이만큼씩 잘라 밖으로 밀어 점선을 만든다(px). */
@@ -69,16 +72,23 @@ export function outline(points: readonly Point[], reach: number): Point[] {
   });
 }
 
-/** 위쪽의 오른쪽 끝. 가운데 위의 '몇 지움'을 피한다. */
-function upperRight(points: readonly Point[]): Point {
-  return points.reduce((best, point) => (point.x - point.y > best.x - best.y ? point : best));
+/**
+ * '반듯!'의 자리: 넓힌 둘레의 오른쪽 바깥, 그은 고리의 위쪽 끝보다 아래.
+ * '몇 지움'은 그 끝보다 위에 쓰므로 고리 크기와 글 폭에 상관없이 겹치지 않는다.
+ */
+function wordSpot(wide: readonly Point[], drawn: readonly Point[]): Point {
+  const y = Math.min(...drawn.map((point) => point.y)) + WORD_DROP;
+  const level = wide.filter((point) => Math.abs(point.y - y) <= WORD_DROP);
+  return {
+    x: Math.max(...(level.length > 0 ? level : wide).map((point) => point.x)) + WORD_OUT,
+    y,
+  };
 }
 
-export function addNeat(fx: Effects, { points }: EventOf<'neat'>, ink: Ink): void {
+export function addNeat(fx: Effects, { points, drawn }: EventOf<'neat'>, ink: Ink): void {
   const knots = resample(points, NEAT_STEP);
   fx.habits.push({ kind: 'neat', points: [...knots, knots[0]], age: 0, total: NEAT_TIME });
-  const { x, y } = upperRight(points);
-  const word = { x: x + 16, y: y - 6, text: '반듯!', size: 26, color: ink.main };
+  const word = { ...wordSpot(points, drawn), text: '반듯!', size: 26, color: ink.main };
   fx.labels.push({ ...word, age: 0, total: 1.1, badge: true });
 }
 
