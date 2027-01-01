@@ -24,6 +24,7 @@ const STYLES = [
   'menus',
   'options',
   'penned',
+  'boil',
   'touch',
 ];
 const [template, ...styles] = await Promise.all(

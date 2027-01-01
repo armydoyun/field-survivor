@@ -2,6 +2,7 @@
 import type { Settings } from '../data/settings.ts';
 import type { CharacterId, GuideId } from '../data/schema.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
+import { startBoil } from './boil-beat.ts';
 import { createHud } from './hud.ts';
 import { createPenned } from './penned.ts';
 import { discardScreen } from './screens/discard.ts';
@@ -61,6 +62,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art,
   let current: ScreenName | null = null;
 
   const pen = createPenned(art.pen);
+  startBoil(stage);
 
   stage.style.setProperty('--grain', `url(${art.grain.url})`);
   stage.style.setProperty('--grain-size', `${art.grain.size}px`);

@@ -42,10 +42,10 @@ function sprinkle(pen: Pen, { width, height, seed }: Drawing): void {
 
 /** 펜으로 동그랗게 문질러 칠한 점 */
 export function paintDot(pen: Pen, drawing: Drawing): void {
-  const { width, height, seed } = drawing;
+  const { width, height, seed, frame = 0 } = drawing;
   pen.save();
   pen.translate(width / 2, height / 2);
-  wobblyCircle(pen, width / 2, 0.09, seed * 11 + 2);
+  wobblyCircle(pen, width / 2, 0.09, seed * 11 + 2 + frame * 31);
   pen.fill();
   pen.restore();
   sprinkle(pen, drawing);
@@ -53,8 +53,8 @@ export function paintDot(pen: Pen, drawing: Drawing): void {
 
 /** 위아래로 그어 채운 막대 */
 export function paintBar(pen: Pen, drawing: Drawing): void {
-  const { width, height, seed } = drawing;
-  const lean = (index: number) => jitter(seed * 5 + index) * 0.7;
+  const { width, height, seed, frame = 0 } = drawing;
+  const lean = (index: number) => jitter(seed * 5 + index + frame * 17) * 0.7;
   pen.beginPath();
   pen.moveTo(1 + lean(0), 1 + lean(1));
   pen.lineTo(width - 1 + lean(2), 1 + lean(3));

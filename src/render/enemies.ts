@@ -24,7 +24,9 @@ export function drawFoe(
   seed: number,
   ink: string = COLOR.ink,
 ): void {
-  const frame = Math.floor(scene.clock * FRAMES_PER_SECOND + seed) % FRAMES;
+  // '이펙트 줄이기'면 적 · 보스도 첫 장에서 멈춘다.
+  const beat = Math.floor(scene.clock * FRAMES_PER_SECOND + seed) % FRAMES;
+  const frame = scene.settings.reducedEffects ? 0 : beat;
   const look = foeLook(id);
   const angle = look.upright ? 0 : at.angle;
   const rise = (look.rise ?? 0) * at.radius;

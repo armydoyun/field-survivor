@@ -65,7 +65,9 @@ export function rimPoints(width: number, height: number, stroke: Stroke): Point[
   });
 }
 
-export function strokeRim(pen: Pen, { width, height }: Drawing, stroke: Stroke): void {
+/** 라인 보일의 장마다 손의 흔들림이 다르다. 획이 시작하고 끝나는 자리는 그대로다. */
+export function strokeRim(pen: Pen, { width, height, frame = 0 }: Drawing, line: Stroke): void {
+  const stroke = { ...line, seed: line.seed + frame * 1.9 };
   // 필압과 낱알은 좌표로 정해지므로, 옮긴 자리에서 그어 테마다 결이 다르게 한다.
   const [shiftX, shiftY] = [stroke.seed * 97, stroke.seed * 61];
   const points = rimPoints(width, height, stroke).map(({ x, y }) => ({
@@ -150,6 +152,6 @@ export function paintFrame(pen: Pen, drawing: Drawing): void {
 
 /** 초점: 파란 펜 한 줄 */
 export function paintFocus(pen: Pen, drawing: Drawing): void {
-  const seed = drawing.seed + 3 + (drawing.frame ?? 0) * 1.9;
+  const seed = drawing.seed + 3;
   strokeRim(pen, drawing, { ...whole(seed, 2.7, FOCUS_OUT), alpha: 1, wobble: 0.7 });
 }

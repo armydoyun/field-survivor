@@ -10,58 +10,26 @@ export async function lettering({ page, check, centered }) {
   );
   check('바깥으로 나간 요청이 없다', outside.length === 0, outside.join());
 
-  /** 움직이고 있는 그림의 수와, 한 바퀴 동안 언제나 한 장만 보이는가 */
-  const boil = () =>
-    page.evaluate(() => {
-      const moving = document
-        .getAnimations()
-        .filter((item) => item.animationName?.startsWith('boil'));
-      const layers = [...document.querySelectorAll('.title h1 > .boil')];
-      const shown = [];
-      for (const time of [10, 210, 410]) {
-        for (const item of moving) item.currentTime = time;
-        const visible = layers.map((layer) => getComputedStyle(layer).opacity);
-        shown.push(visible.indexOf('1') + visible.lastIndexOf('1') === visible.indexOf('1') * 2);
-        shown.push(visible.indexOf('1'));
-      }
-      return { moving: moving.length, shown: shown.join() };
+  /** 1초 남짓 동안 지나간 장들 */
+  const beats = () =>
+    page.evaluate(async () => {
+      const stage = document.getElementById('stage');
+      const seen = [stage.dataset.boil];
+      const watch = new MutationObserver(() => seen.push(stage.dataset.boil));
+      watch.observe(stage, { attributeFilter: ['data-boil'] });
+      await new Promise((done) => setTimeout(done, 1100));
+      watch.disconnect();
+      return seen.join('');
     });
-  const usual = await boil();
+  const usual = await beats();
   check(
-    '제목의 글자와 초점의 테만 석 장이 번갈아 보인다',
-    usual.moving === 6 && usual.shown === 'true,0,true,1,true,2',
-    `${usual.moving}개, ${usual.shown}`,
+    '화면의 라인 보일은 1초에 5번쯤 석 장을 차례로 돈다',
+    /^[012]{4,7}$/.test(usual) && '012012012'.includes(usual),
+    usual,
   );
-  /** 장이 바뀌는 순간 앞뒤에서, 석 장 묶음마다 보이는 장이 하나가 아닌 때 */
-  const gaps = await page.evaluate(() => {
-    const moving = document
-      .getAnimations()
-      .filter((item) => item.animationName?.startsWith('boil'));
-    const groups = new Set(moving.map((item) => item.effect.target.parentElement));
-    const wrong = [];
-    for (const edge of [200, 400, 600]) {
-      for (const offset of [-0.01, -0.002, 0, 0.002, 0.01]) {
-        for (const item of moving) item.currentTime = edge + offset;
-        for (const group of groups) {
-          const layers = [...group.querySelectorAll(':scope > .boil')];
-          const count = layers.filter((layer) => getComputedStyle(layer).opacity === '1').length;
-          if (count !== 1) wrong.push(`${edge + offset}ms ${count}장`);
-        }
-      }
-    }
-    return { groups: groups.size, wrong };
-  });
-  check(
-    '장이 바뀌는 순간에도 정확히 한 장만 보인다',
-    gaps.groups === 2 && gaps.wrong.length === 0,
-    `${gaps.groups}묶음, ${gaps.wrong.slice(0, 4).join(' / ')}`,
-  );
-  await page.evaluate(() => document.querySelector('.screen').classList.add('calm'));
-  const calm = await boil();
-  check('이펙트를 줄이면 첫 장에서 멈춘다', calm.moving === 0 && calm.shown.endsWith('true,0'));
-  await page.evaluate(() => document.querySelector('.screen').classList.remove('calm'));
   await page.keyboard.press('F9');
-  check('F9로 숨기면 흔들리지 않는다', (await boil()).moving === 0);
+  const hidden = await beats();
+  check('F9로 숨기면 흔들리지 않는다', hidden.length === 1, hidden);
   await page.keyboard.press('F9');
 
   // 글꼴이 늦게 온 것처럼 다른 글꼴로 바꿨다가 되돌린다.

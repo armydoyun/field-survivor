@@ -8,7 +8,7 @@ const SHAPES: readonly [string, PenShape][] = [
   ['.card.evolve', 'bold'],
   ['.seal.empty, .stamp-card:not(.stamped) .mark', 'blank'],
   ['.seal, .mark, .stamp-toast', 'stamp'],
-  ['.title h1', 'title'],
+  ['.title h1, h2', 'title'],
   ['.gauge', 'gauge'],
   ['.gauge-fill', 'hatch'],
   ['.owned.evolve', 'frame'],
@@ -20,8 +20,8 @@ const SHAPES: readonly [string, PenShape][] = [
   ['.bar i', 'bar'],
 ];
 
-/** 조금씩 다른 장을 번갈아 보여 주는 모양. 언제 움직이는지는 penned.css가 정한다. */
-const BOILING: readonly PenShape[] = ['focus', 'ring', 'title'];
+/** 손으로 그은 것은 조금씩 다른 석 장이다(ui/boil-beat.ts). 띠의 속만 길이를 읽는 것이라 멈춰 있다. */
+const STILL: readonly PenShape[] = ['hatch'];
 const FRAMES = 3;
 
 /**
@@ -41,8 +41,8 @@ export function createPenned(draw: DrawPen) {
     let [width, height] = [0, 0];
     /** 겹쳐 놓은 그림. 흔들리는 모양은 여러 장이고 첫 장만 보인다. */
     const layers = (kind: PenShape) =>
-      Array.from({ length: BOILING.includes(kind) ? FRAMES : 1 }, (_, frame) => {
-        const boil = BOILING.includes(kind) ? ` boil boil-${frame}` : '';
+      Array.from({ length: STILL.includes(kind) ? 1 : FRAMES }, (_, frame) => {
+        const boil = STILL.includes(kind) ? '' : ` boil boil-${frame}`;
         const canvas = h('canvas', { class: `pen${kind === 'focus' ? ' pen-focus' : ''}${boil}` });
         canvas.setAttribute('aria-hidden', 'true');
         return canvas;

@@ -1,4 +1,5 @@
 /** 통합 점검의 손과 눈: 페이지를 열고, 누르고, 읽고, 확인한다. */
+import { boiling } from './boil.mjs';
 import { takeClock } from './clock.mjs';
 
 const SMALL = { width: 1366, height: 768 };
@@ -30,6 +31,7 @@ export async function createDriver(browser, shots, options = {}) {
     /** 나타나는 움직임은 끝난 모습으로 찍는다. */
     async shoot(name) {
       await driver.centered(name);
+      await boiling(driver, name);
       await page.screenshot({ path: `${shots}/${name}.png`, animations: 'disabled' });
     },
     /** 펜으로 그은 테 · 칠 · 표시의 한가운데가 요소의 한가운데와 1px 안에서 맞는가 */

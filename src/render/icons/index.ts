@@ -35,17 +35,44 @@ interface Icon {
   size: number;
 }
 
-function paint(canvas: HTMLCanvasElement, { choice, size }: Icon, scale: number): void {
-  canvas.width = Math.max(1, Math.round(size * scale));
-  canvas.height = canvas.width;
+/** 라인 보일의 장 수와 윤곽이 흔들리는 폭(px) */
+const FRAMES = 3;
+const BOIL = 0.7;
+
+/** 한 장: 네모 캔버스에 아이콘을 그리고 펜의 결과 그 장의 흔들림을 입힌다. */
+function paintFrame(
+  canvas: HTMLCanvasElement,
+  { choice, size }: Icon,
+  scale: number,
+  frame: number,
+) {
   const pen = canvas.getContext('2d', { willReadFrequently: true });
   if (!pen) return;
   const zoom = canvas.width / ICON_BOX;
+  pen.setTransform(1, 0, 0, 1, 0, 0);
+  pen.clearRect(0, 0, canvas.width, canvas.height);
   pen.setTransform(zoom, 0, 0, zoom, canvas.width / 2, canvas.width / 2);
   pen.lineCap = 'round';
   pen.lineJoin = 'round';
   paintDrawing(pen, iconDrawing(choice), (lineOf(size) * ICON_BOX) / size);
-  roughenCanvas(pen, { scale, bend: bendOf(size / 3) });
+  const boil = { frame, reach: size * 0.4, amp: BOIL };
+  roughenCanvas(pen, { scale, bend: bendOf(size / 3), boil });
+}
+
+/** 석 장을 옆으로 붙인 캔버스 하나. 어느 장이 보일지는 ui/boil.css가 자리(object-position)로 고른다. */
+function paint(canvas: HTMLCanvasElement, icon: Icon, scale: number): void {
+  const side = Math.max(1, Math.round(icon.size * scale));
+  canvas.width = side * FRAMES;
+  canvas.height = side;
+  const sheet = canvas.getContext('2d');
+  const one = document.createElement('canvas');
+  one.width = side;
+  one.height = side;
+  if (!sheet) return;
+  for (let frame = 0; frame < FRAMES; frame += 1) {
+    paintFrame(one, icon, scale, frame);
+    sheet.drawImage(one, frame * side, 0);
+  }
 }
 
 export function createIcons() {
@@ -55,6 +82,7 @@ export function createIcons() {
     /** size는 논리 px */
     make(choice: Choice, size: number): HTMLCanvasElement {
       const canvas = document.createElement('canvas');
+      canvas.className = 'icon';
       canvas.style.width = `${size}px`;
       canvas.style.height = `${size}px`;
       draw(canvas, { choice, size });

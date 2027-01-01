@@ -129,7 +129,9 @@ function main(): void {
   if (debug.open) Object.assign(window, { marginRun: () => game.run });
 
   const stickMark = createStickMark(byId('stick'), STICK.radius);
-  runFrames(game, ui, titleDemo, () => stickMark(pointer.stick, game.settings.ink));
+  // 조이스틱은 stage 밖에 있어 화면의 박자(data-boil)를 읽어 맞춘다.
+  const beat = () => (game.settings.reducedEffects ? 0 : Number(stage.dataset.boil ?? 0));
+  runFrames(game, ui, titleDemo, () => stickMark(pointer.stick, game.settings.ink, beat()));
 }
 
 main();
