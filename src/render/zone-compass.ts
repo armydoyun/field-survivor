@@ -1,6 +1,8 @@
 /** 컴퍼스의 바늘과 바늘이 도는 자취. */
 import type { Zone } from '../sim/types.ts';
+import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
+import { traceRing } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -18,21 +20,25 @@ export function drawOrbits(scene: Scene, needles: readonly Zone[]): void {
   });
   // 거의 같은 반지름은 한 겹으로 본다.
   const orbits = radii.sort((a, b) => a - b).filter((r, index) => r - (radii[index - 1] ?? 0) > 8);
-  pen.strokeStyle = COLOR.mineSoft;
   // 컴퍼스로 두 번 돌린 선: 옅게 끊긴 원에 살짝 어긋난 가는 원이 겹친다.
-  for (const [dash, width, off] of [
-    [[16, 7], 1.7, 0],
-    [[41, 29], 0.9, 1.6],
+  const frame = boilFrame(scene);
+  pen.fillStyle = COLOR.mineSoft;
+  pen.save();
+  pen.translate(player.x, player.y);
+  for (const [dash, gap, width, off] of [
+    [16, 7, 1.7, 0],
+    [41, 29, 0.9, 1.6],
   ] as const) {
-    pen.lineWidth = width;
-    pen.setLineDash(dash);
+    pen.save();
+    pen.translate(off * 0.6, -off * 0.4);
+    pen.beginPath();
     for (const radius of orbits) {
-      if (radius < 8) continue;
-      disc(pen, player.x + off * 0.6, player.y - off * 0.4, radius + off);
-      pen.stroke();
+      if (radius >= 8) traceRing(pen, radius + off, { dash, gap, width, frame });
     }
+    pen.fill();
+    pen.restore();
   }
-  pen.setLineDash([]);
+  pen.restore();
 }
 
 /** 컴퍼스 다리: 앞이 뾰족한 금속 바늘. 오른쪽을 본다. */
@@ -69,6 +75,7 @@ export function drawNeedle(scene: Scene, zone: Zone, radius: number): void {
     size: radius * 3 + 8,
     angle,
     bend: bendOf(radius),
+    boil: { frame: boilFrame(scene, zone.id), reach: radius },
     paint: (brush) => paintNeedle(brush, radius),
   });
 }

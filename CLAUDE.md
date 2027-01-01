@@ -41,7 +41,7 @@
 - **덧칠**: 수치 `src/data/tiers.ts`. 쓰는 곳 — 체력 `src/sim/entities.ts` · 올가미 피해 `systems/loop-damage.ts` · 등장 `systems/spawn.ts` · 회복 `healing.ts` · 보스 간격 `bosses/pace.ts` · 재사용 `systems/lasso.ts` · 골드 `gold.ts`
 - **올가미 도구**: 풀 `src/sim/systems/ink-slow.ts`, 덧그리기 `echo.ts`, 압지(재사용 시간) `lasso.ts`의 `loopCooldown`
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가와 닦을 것은 그 보스 파일, 표시와 늘임표의 예고 `src/render/wrap-marks.ts`, 수치 `WRAP`(`src/data/bosses.ts`)
-- **질감**: 내 선 `src/render/pen-line.ts`, 적 · 보스 · 내 점 · 발사체 · 아이콘 `src/render/pen-sprite.ts`(입힐 그림은 `blit` · `stamp`에 `bend`를 준다)
+- **질감**: 획으로 바로 그리는 이펙트 `src/render/pen-shapes.ts`, 내 선 `src/render/pen-line.ts`, 적 · 보스 · 내 점 · 발사체 · 아이콘 `src/render/pen-sprite.ts`(입힐 그림은 `blit` · `stamp`에 `bend`를 준다)
 - **형광펜 · 도장 · 띠의 모양**: `src/render/highlighter.ts` · `src/render/chrome/stamp.ts` · `src/render/chrome/gauge.ts`(자르기 `src/ui/gauge.ts`)
 - **화면의 글을 바꿀 때 · 글꼴**: 모든 글은 손글씨 석 벌(`assets/fonts/`)이고 게임의 글자만 담겨 있다. 새 글자가 생기면(`tests/lettering.test.ts`가 잡는다) `python3 tools/font.py`(필요한 것은 그 파일 맨 위). Gaegu에 없는 기호는 그 파일의 `drawn()`, 흔들림 · 크기도 거기서. 화면의 글꼴 `src/ui/lettering.css`, 캔버스는 `src/render/palette.ts`의 `penFont`
 - **흔들리는 그림(라인 보일)**: 화면의 박자 `src/ui/boil-beat.ts`, 보이는 장 `src/ui/boil.css`, 장마다의 그림 `src/ui/penned.ts` · `src/render/chrome/` · `src/render/icons/index.ts` · `src/render/stick-mark.ts`, 내 점 `src/render/player.ts`, 적 `src/render/enemies.ts`, 발사체 · 적 탄 · 줍는 것은 박자 `src/render/boil.ts` + 윤곽 흔들림 `src/render/pen-sprite.ts`
@@ -120,7 +120,7 @@
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
 - `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림
-- `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
+- `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
 
 ### `src/render/icons/` — 카드와 HUD의 아이콘

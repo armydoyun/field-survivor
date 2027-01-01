@@ -1,12 +1,15 @@
 /** 휘두르는 무기(자 · 줄자 · 삼각자)의 그림. */
 import type { Branch, WeaponId } from '../sim/types.ts';
+import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
-import { fillRibbon, penSpots } from './pen-stroke.ts';
+import { tracePolygon, wobbledArc, wobbledLine } from './pen-shapes.ts';
+import { fillRibbon, penSpots, strokeFlecks } from './pen-stroke.ts';
 import type { Scene } from './scene.ts';
-import { disc, line } from './sketch.ts';
+import { line } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { stamp } from './sprites.ts';
+import { drawTape } from './swing-tape.ts';
 
 /** 자처럼 한 번 휘두르는 공격 */
 export interface Swing {
@@ -28,23 +31,25 @@ export function swingStyle(weapon: WeaponId, evolution: Branch | null): SwingSty
   return evolution === 'B' ? 'square' : 'ruler';
 }
 
-/** 지나간 부채꼴. 바깥 끝은 펜으로 그은 호다. */
+/** 지나간 부채꼴. 가장자리는 손으로 그은 것처럼 흔들리고 바깥 끝은 펜으로 그은 호다. */
 function sweep(pen: Pen, swing: Swing, start: number, now: number, alpha: number): void {
+  const rim = wobbledArc(swing.radius, start, now, 0);
+  const center = { x: 0, y: 0 };
   pen.globalAlpha = alpha;
   pen.fillStyle = COLOR.mine;
   pen.beginPath();
-  pen.moveTo(0, 0);
-  pen.arc(0, 0, swing.radius, start, now);
-  pen.closePath();
+  tracePolygon(pen, [
+    ...wobbledLine(center, rim[0], 0),
+    ...rim,
+    ...wobbledLine(rim[rim.length - 1], center, 0),
+  ]);
   pen.fill();
   pen.globalAlpha = Math.min(1, alpha * 3.5);
-  const steps = Math.max(2, Math.ceil(((now - start) * swing.radius) / 12));
-  const rim = Array.from({ length: steps + 1 }, (_, index) => {
-    const angle = start + ((now - start) * index) / steps;
-    return { x: Math.cos(angle) * swing.radius, y: Math.sin(angle) * swing.radius };
-  });
   const spots = penSpots(rim, { tail: 1, head: 3 });
   fillRibbon(pen, spots, 0, spots.length - 1);
+  pen.strokeStyle = COLOR.paper;
+  pen.lineWidth = 0.8;
+  strokeFlecks(pen, spots);
   pen.globalAlpha = 1;
 }
 
@@ -88,44 +93,9 @@ function square(pen: Pen, length: number): void {
   pen.stroke();
 }
 
-/** 줄자: 낭창하게 휘며 뻗는 노란 띠와 끝의 쇠고리 */
-function tape(pen: Pen, swing: Swing, ratio: number): void {
-  const length = swing.radius * Math.min(1, 0.35 + ratio);
-  const bend = (1 - ratio) * 0.5;
-  const mid = { x: Math.cos(-bend) * length * 0.55, y: Math.sin(-bend) * length * 0.55 };
-  for (const [width, color] of [
-    [13, COLOR.ink],
-    [10, COLOR.highlight],
-  ] as const) {
-    pen.strokeStyle = color;
-    pen.lineWidth = width;
-    pen.lineCap = 'butt';
-    pen.beginPath();
-    pen.moveTo(10, 0);
-    pen.quadraticCurveTo(mid.x, mid.y, length, 0);
-    pen.stroke();
-  }
-  pen.strokeStyle = COLOR.ink;
-  pen.lineWidth = 1.2;
-  for (let step = 1; step < 16; step += 1) {
-    const t = step / 16;
-    const x = 10 * (1 - t) ** 2 + 2 * mid.x * t * (1 - t) + length * t * t;
-    const y = 2 * mid.y * t * (1 - t);
-    line(pen, x, y - 5, x, y);
-  }
-  pen.fillStyle = COLOR.steel;
-  pen.beginPath();
-  pen.rect(length - 3, -9, 6, 18);
-  pen.fill();
-  pen.stroke();
-  pen.fillStyle = COLOR.mine;
-  disc(pen, 10, 0, 7);
-  pen.fill();
-  pen.stroke();
-}
-
 /** 결을 입혀 구운 자. 몸통의 한가운데가 그림의 한가운데다. */
-function stampRuler({ pen, sprites }: Scene, style: 'ruler' | 'square', radius: number): void {
+function stampRuler(scene: Scene, style: 'ruler' | 'square', radius: number): void {
+  const { pen, sprites } = scene;
   const length = Math.round(radius);
   const drop = style === 'square' ? length * 0.26 : 0;
   pen.translate(length / 2, drop);
@@ -133,6 +103,7 @@ function stampRuler({ pen, sprites }: Scene, style: 'ruler' | 'square', radius: 
     key: `swing:${style}:${length}`,
     size: length + 16,
     bend: bendOf(length),
+    boil: { frame: boilFrame(scene), reach: length / 2 },
     paint(brush) {
       brush.translate(-length / 2, -drop);
       if (style === 'square') square(brush, length);
@@ -152,8 +123,9 @@ function drawSwing(scene: Scene, swing: Swing): void {
   if (!scene.settings.reducedEffects) sweep(pen, swing, start, now, 0.14 * left + 0.04);
   pen.rotate(now);
   pen.globalAlpha = Math.min(1, left * 2.5);
-  if (swing.style === 'tape') tape(pen, swing, ratio);
-  else if (swing.style !== 'plain') stampRuler(scene, swing.style, swing.radius);
+  if (swing.style === 'tape') {
+    drawTape(pen, { radius: swing.radius, ratio, frame: boilFrame(scene) });
+  } else if (swing.style !== 'plain') stampRuler(scene, swing.style, swing.radius);
   else {
     pen.strokeStyle = COLOR.mine;
     pen.lineWidth = 4;
