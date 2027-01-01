@@ -4,7 +4,7 @@
  * 규칙 판 번호. 저장된 판(margin.v1.run)과 다르면 이어하지 않고 골드만 준다.
  * 배포된 뒤에 규칙 · data/ 수치 · GameState 모양을 바꾸면 하나 올린다.
  */
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 
 /** 한 틱 */
 export const TICK = 1 / 60;
@@ -113,3 +113,17 @@ export const PICKUP = {
 } as const;
 
 export const GOLD = { killsPerGold: 10, perMinute: 10 } as const;
+
+/**
+ * 이번 판의 낙서. 길은 every초마다 보고 straight px 안으로 곧은 점들은 합친다(한 토막에 tail개까지).
+ * path개를 넘으면 성기게 줄인다. 저장이 60KB 넘게 커지지 않는다.
+ */
+export const DOODLE = {
+  every: 0.25,
+  straight: 3,
+  tail: 40,
+  path: 2500,
+  thinned: 1900,
+  loops: 150,
+  loopPoints: 12,
+} as const;

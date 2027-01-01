@@ -73,6 +73,22 @@
   font-size: 15px;
 }
 
+/* 이번 판의 낙서: 결과 표 옆의 작은 그림과 저장 버튼 */
+.doodle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.doodle-picture {
+  width: 280px;
+  height: 226px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--soft);
+}
+
 .pause {
   gap: 12px;
 }

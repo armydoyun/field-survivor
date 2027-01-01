@@ -10,3 +10,4 @@ export { choose, reroll } from './systems/progression.ts';
 export { earnedGold } from './gold.ts';
 export { loopBossDamage, loopDamage } from './systems/loop-damage.ts';
 export { loopCooldown } from './systems/lasso.ts';
+export { loopPoints } from './doodle.ts';

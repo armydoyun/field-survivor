@@ -85,6 +85,7 @@ export function createRun(config: RunConfig): GameState {
     choices: null,
     director: { debt: 0, nextEvent: 0 },
     stats: createStats(),
+    doodle: { path: [0, 0], merged: [], loops: [], bosses: [] },
     events: [],
   };
   spawnOpening(state);

@@ -43,7 +43,7 @@ function build(
   if (!state || name === 'play') return null;
   if (name === 'choice') return choiceScreen(state, data, actions, art.icon);
   if (name === 'pause') return pauseScreen(state, data, actions, art.icon, picks);
-  return resultScreen(state, data, actions);
+  return resultScreen(state, data, actions, art);
 }
 
 /** 1280×720 논리 크기의 stage 위에 화면을 하나씩 띄운다. */

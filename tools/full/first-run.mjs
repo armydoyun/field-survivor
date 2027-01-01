@@ -1,3 +1,4 @@
+import { readFile, writeFile } from 'node:fs/promises';
 import { lettering } from './lettering.mjs';
 
 /**
@@ -151,6 +152,20 @@ export async function firstRun(driver) {
   await frames(90);
   check('승리 결과 화면', (await screen()) === 'result' && (await run('run.status')) === 'won');
   await shootBoth('10-result');
+  const download = page.waitForEvent('download');
+  await page.locator('button', { hasText: '그림 저장' }).click();
+  const file = await download;
+  const png = await readFile(await file.path());
+  check(
+    '낙서를 1240×1000 PNG로 내려받는다',
+    file.suggestedFilename() === 'margin-doodle.png' &&
+      png.readUInt32BE(16) === 1240 &&
+      png.readUInt32BE(20) === 1000,
+    `${png.length} 바이트`,
+  );
+  await writeFile(`${driver.shots}/10-doodle.png`, png);
+  // 아래의 방향키는 '다시 시작'에서 출발한다.
+  await page.locator('.screen .primary').focus();
   const opened = await page.locator('.unlock').allTextContents();
   check('오선지가 열렸다고 알린다', opened.join().includes('새 지면이 열렸습니다: 오선지'));
   const won = await saved();

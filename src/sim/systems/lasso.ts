@@ -1,6 +1,7 @@
 /** 올가미가 닫힌 순간에 일어나는 일의 순서. */
 import { LOOP } from '../../data/rules.ts';
 import { tierRules } from '../../data/tiers.ts';
+import { recordLoop } from '../doodle.ts';
 import type { GameState, Point } from '../types.ts';
 import { queueEcho } from './echo.ts';
 import { eraseEnemies } from './loop-damage.ts';
@@ -28,6 +29,7 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   stats.loops += 1;
   stats.loopKills += kills;
   stats.loopBest = Math.max(stats.loopBest, kills);
+  if (kills > 0) recordLoop(state, loop);
   trail.points = [{ x: player.x, y: player.y }];
   trail.length = 0;
   trail.cooldown = loopCooldown(state);

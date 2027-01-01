@@ -74,6 +74,10 @@ export function voiced(game: Game, audio: AudioPort) {
       else go('press', () => game.inspect());
     },
     quit: () => go('press', () => game.quit()),
+    saveDoodle(picture: HTMLCanvasElement) {
+      audio.ui('press');
+      game.saveDoodle(picture);
+    },
     start: (character, tier) =>
       change(
         () => game.run,
