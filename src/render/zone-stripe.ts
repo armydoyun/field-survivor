@@ -1,6 +1,7 @@
 /** 형광펜 띠의 그림. */
 import type { Branch, Point, Zone } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
+import { grain } from './grain.ts';
 import { drawHighlight } from './highlighter.ts';
 import { COLOR } from './palette.ts';
 import { traceStroke, wobbledLine } from './pen-shapes.ts';
@@ -29,7 +30,11 @@ function dashedFrame(pen: Pen, length: number, width: number, frame: number): vo
         x: from.x + ((to.x - from.x) * d) / side,
         y: from.y + ((to.y - from.y) * d) / side,
       });
-      traceStroke(pen, wobbledLine(point(at), point(Math.min(side, at + 3)), frame), 2.2);
+      // 토막마다 번갈아 살짝 휜다.
+      const lean = (at / 14) % 2 === 0 ? 0.5 : -0.5;
+      const [a, b] = [point(at), point(Math.min(side, at + 8))];
+      const bend = { x: (a.x + b.x) / 2 + lean, y: (a.y + b.y) / 2 + lean };
+      traceStroke(pen, wobbledLine(a, bend, frame).concat(wobbledLine(bend, b, frame)), 2.1);
     }
   });
   pen.fill();
@@ -52,7 +57,7 @@ export function drawStripe(scene: Scene, zone: Zone, evolution: Branch | null): 
   drawHighlight(pen, { length, width, drawn: painted, alpha: 0.46 * fade, seed: zone.id, frame });
   if (evolution === 'B') {
     pen.globalAlpha = 0.8 * fade;
-    pen.fillStyle = COLOR.mine;
+    pen.fillStyle = grain(pen, COLOR.mine, 0.34);
     dashedFrame(pen, length * painted, width, frame);
   }
   pen.restore();
