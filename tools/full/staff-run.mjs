@@ -1,5 +1,11 @@
 /** 오선지: 캐릭터 선택에서 골라 새로고침 · 이어하기 뒤에도 오선지이고, 최종 보스를 감싸고 잡아 이긴다. 휴대폰 크기에서도. */
 
+/**
+ * 오선지 판의 시드를 고정한다(판의 시드는 시작한 시각이다). 메트로놈은 2초만 열리는데 점검의 손은 그때에 맞춰
+ * 고리를 닫지 않고 계속 돌 뿐이라, 판에 따라 두 번의 기회를 모두 비껴갈 수 있다. 늘 같은 판을 본다.
+ */
+const SEED = 1;
+
 /** 다른 적 없이 메트로놈만 불러낸다. 무기를 내려놓아 감싸기 전에 죽지 않게 한다. */
 async function summon({ page, play, settle }) {
   await page.evaluate(() => {
@@ -48,6 +54,8 @@ export async function staffRun(driver) {
   await press('Enter');
   const chosen = await page.locator('.line.stage [aria-current]').textContent();
   check('고른 지면을 기억한다', chosen === '오선지', chosen);
+  // 이어 아래에서 새로 고치면 시계는 원래대로 돌아온다.
+  await page.evaluate((seed) => (Date.now = () => seed), SEED);
   await press('Enter');
   check('오선지에서 시작한다', (await run('run?.config.stage')) === 'staff', await screen());
   await play(40);
