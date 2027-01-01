@@ -20,6 +20,9 @@ const SHAPES: readonly [string, PenShape][] = [
   ['.ring', 'ring'],
   ['.option:not(.locked) .ink-dot, .ink-goal i', 'dot'],
   ['.bar i', 'bar'],
+  ['.dots i.on', 'pip-full'],
+  ['.dots i', 'pip'],
+  ['.option.locked .ink-dot', 'hollow'],
 ];
 
 /** 손으로 그은 것은 조금씩 다른 석 장이다(ui/boil-beat.ts). 띠의 속만 길이를 읽는 것이라 멈춰 있다. */

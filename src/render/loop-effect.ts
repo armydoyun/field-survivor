@@ -1,7 +1,7 @@
 /** 올가미가 닫힌 뒤의 연출: 번쩍임 → 지우개 → 사라짐. */
 import type { FoeId, Mark, Point } from '../sim/types.ts';
 import { drawFoe } from './enemies.ts';
-import { drawEraser, drawScrub, eraserAt } from './eraser.ts';
+import { drawEraser, drawScrub, eraserAt } from './loop-eraser.ts';
 import type { Ink } from './ink.ts';
 import { hatchLines, strokeHatch } from './loop-hatch.ts';
 import type { Hatch } from './loop-hatch.ts';

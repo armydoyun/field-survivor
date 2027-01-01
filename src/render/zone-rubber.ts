@@ -1,4 +1,4 @@
-/** 무기 지우개와 그 가루의 그림. 올가미가 닫힐 때의 파란 지우개(eraser.ts)와 다른 흰 고무 · 남색 띠다. */
+/** 무기 지우개와 그 가루의 그림. 올가미가 닫힐 때의 파란 지우개(loop-eraser.ts)와 다른 흰 고무 · 남색 띠다. */
 import type { Branch, Zone } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
