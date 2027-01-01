@@ -1,6 +1,7 @@
 /** 마우스로 움직이기: 누르고 있기 · 짧게 누르기 · 버리기 · 키보드와 합치기. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { blockContextMenu } from '../src/app/context-menu.ts';
 import { createPointer } from '../src/app/pointer.ts';
 import type { PointerControl } from '../src/app/pointer.ts';
 import { createSteering } from '../src/app/steering.ts';
@@ -107,6 +108,22 @@ test('왼쪽 버튼만, 판을 하는 화면에서만, 버튼 밖에서만 움�
   send('pointerup', 200, 0, { buttons: 0 });
   assert.deepEqual(pointer.read(), STILL);
   assert.equal(pointer.goal, null);
+});
+
+test('우클릭 메뉴는 뜨지 않고, 누른 채 걷던 것은 오른쪽을 눌렀다 떼도 이어진다', () => {
+  const { pointer, send } = hand();
+  send('pointerdown', 200, 0);
+  // 다른 버튼을 함께 누르고 떼는 것은 pointerdown · up이 아니라 pointermove로 온다.
+  send('pointermove', 200, 0, { button: 2, buttons: 3 });
+  assert.deepEqual(pointer.read(), { x: 200, y: 0 });
+  send('pointermove', 200, 0, { button: 2, buttons: 1 });
+  assert.deepEqual(pointer.read(), { x: 200, y: 0 });
+
+  const page = new EventTarget();
+  blockContextMenu(page);
+  const menu = new Event('contextmenu', { cancelable: true });
+  page.dispatchEvent(menu);
+  assert.ok(menu.defaultPrevented);
 });
 
 test('다른 손가락은 무시하고, 창 밖에서 뗀 것도 안다', () => {

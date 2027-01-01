@@ -1,6 +1,6 @@
 # 1.7 설계 — 조작이 끊기지 않게, 가진 것 자세히 보기
 
-**승인 대기.** 규칙 · 수치 · 저장은 바뀌지 않는다(`RULES_VERSION` 그대로).
+규칙 · 수치 · 저장은 바뀌지 않는다(`RULES_VERSION` 그대로).
 
 ## 1. 우클릭 메뉴를 띄우지 않는다
 
@@ -47,7 +47,7 @@
 
 | 단위 | 내용 | 손댈 곳 |
 |---|---|---|
-| 1.7-1 | 우클릭 메뉴 막기 | `src/app/main.ts` · `src/app/touch-device.ts` |
+| 1.7-1 | 우클릭 메뉴 막기 | `src/app/context-menu.ts`(`main.ts`가 건다) · `src/app/touch-device.ts` |
 | 1.7-2 | 가진 것 자세히 보기 | 설명 글 한 곳(`src/ui/`의 새 파일 하나를 작은 설명과 일시정지 화면이 함께 쓴다), `src/ui/loadout.ts`, `src/ui/screens/pause.ts`, 동작 `src/app/game.ts` |
 
 `sim` · `data`의 수치는 건드리지 않는다. '준 피해'는 이미 세는 값(`stats.damage`)을 읽는다.

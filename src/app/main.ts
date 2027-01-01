@@ -8,6 +8,7 @@ import { createTitleDemo } from '../render/title-demo.ts';
 import { createUi } from '../ui/index.ts';
 import type { Ui } from '../ui/index.ts';
 import { readDebug } from './debug.ts';
+import { blockContextMenu } from './context-menu.ts';
 import { createDisguise } from './disguise.ts';
 import { Game } from './game.ts';
 import { STICK } from './joystick.ts';
@@ -46,6 +47,14 @@ function prepareTouch(): void {
   clickSecondTaps(window, () => performance.now());
 }
 
+/** 어느 기기에서나 우클릭 메뉴를 막는다. 손가락 기기인지 돌려준다. */
+function preparePage(): boolean {
+  blockContextMenu(window);
+  const touch = isTouchDevice();
+  if (touch) prepareTouch();
+  return touch;
+}
+
 type TitleDemo = ReturnType<typeof createTitleDemo>;
 
 /** 화면이 갱신될 때마다 판과 정보, 제목의 그림을 진행한다. */
@@ -65,8 +74,7 @@ function runFrames(game: Game, ui: Ui, titleDemo: TitleDemo, drawStick: () => vo
 
 function main(): void {
   const debug = readDebug(location.hash);
-  const touch = isTouchDevice();
-  if (touch) prepareTouch();
+  const touch = preparePage();
   const canvas = byId<HTMLCanvasElement>('paper');
   const stage = byId('stage');
   const renderer = createRenderer(canvas);
