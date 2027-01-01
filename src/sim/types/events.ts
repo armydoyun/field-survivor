@@ -58,6 +58,10 @@ export type GameEvent =
   | ({ type: 'wrap'; wrap: WrapId; boss: BossId; target: number; held: number } & Mark)
   /** 덧그린 고리가 그어졌다. 처음 고리의 loop와 따로 온다. */
   | { type: 'echo'; points: Point[]; kills: number; hits: number }
+  /** 제도사의 '반듯!'. points는 넓힌 고리, drawn은 그은 고리. 같은 틱의 loop보다 먼저 온다. */
+  | { type: 'neat'; points: Point[]; drawn: Point[] }
+  /** 사서의 '정숙'. points는 그은 고리, (x, y)는 그 가운데. 같은 틱의 loop보다 먼저 온다. */
+  | { type: 'hush'; points: Point[]; x: number; y: number }
   /** 새 도장. 이미 가진 것은 오지 않는다. 화면은 멈추지 않고 알림만 띄운다. */
   | { type: 'stamp'; stamp: StampId }
   | { type: 'end'; result: 'dead' | 'won' };

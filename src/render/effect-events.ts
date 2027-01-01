@@ -5,6 +5,7 @@ import { addAttack } from './attack-events.ts';
 import { addChallenge } from './challenge-events.ts';
 import { addFire, addHit, addKill, bigFoes, isLoopDamage, showsNumber } from './combat-events.ts';
 import type { Effects } from './effects.ts';
+import { addHush, addNeat } from './habit-marks.ts';
 import { addBox, addErased } from './item-events.ts';
 import { inkOf } from './ink.ts';
 import { addCut, addEcho, addErase, addLoop } from './loop-events.ts';
@@ -49,6 +50,8 @@ export function consumeEvents(
     if (event.type === 'loop') addLoop(fx, event, events, ink, calm, wornBy);
     else if (event.type === 'echo') addEcho(fx, event, events, ink, calm, wornBy);
     else if (event.type === 'erase') addErase(fx, event, calm);
+    else if (event.type === 'neat') addNeat(fx, event, ink);
+    else if (event.type === 'hush') addHush(fx, event, ink);
     else if (event.type === 'peel') addPeel(fx, event, calm);
     else if (event.type === 'box') addBox(fx, event);
     else if (event.type === 'challenge') addChallenge(fx, event, events, calm);

@@ -1,11 +1,12 @@
 /** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. 입히는 것은 몸에만 입힌다. */
-import { isEntering } from '../sim/index.ts';
+import { isEntering, isHushed } from '../sim/index.ts';
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { boilFrame } from './boil.ts';
 import { drawEntrance } from './boss-entrance.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { grain } from './grain.ts';
+import { drawEllipsis } from './habit-marks.ts';
 import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
@@ -77,6 +78,9 @@ export function drawBody(
   drawFoe(scene, id, look, seed, ink, worn);
   if (id === 'metronome') drawPendulum(scene, look, tilt, ink, worn);
 }
+
+/** 멈춘 적의 진하기 */
+const HUSHED_ALPHA = 0.45;
 
 /** 정예: 몸을 두른 테 하나 */
 function drawEliteRing(scene: Scene, enemy: Enemy, at: Point): void {
@@ -205,6 +209,9 @@ function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
     return;
   }
   if (enemy.marked > 0) drawMarked(scene, enemy, at);
+  // '정숙'에 멈춘 적은 옅어지고 머리 위에 '…'가 뜬다.
+  const hushed = isHushed(enemy, scene.state.time);
+  if (hushed) scene.pen.globalAlpha = HUSHED_ALPHA;
   const ink = effects.flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
   const look = { ...at, radius: enemy.radius, angle: enemy.angle };
   const { time } = scene.state;
@@ -213,6 +220,8 @@ function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   if (worn?.rub) drawRubCrumbs(scene, at, enemy.radius, worn.rub);
   drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt, worn);
   drawStatus(scene, enemy, at);
+  scene.pen.globalAlpha = 1;
+  if (hushed) drawEllipsis(scene, at, enemy.radius);
   if (enemy.rank !== 'elite') return;
   drawEliteRing(scene, enemy, at);
   drawEliteBar(scene, enemy, at);

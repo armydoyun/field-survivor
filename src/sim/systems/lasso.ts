@@ -3,6 +3,7 @@ import { BEAT_GAME } from '../../data/events.ts';
 import { LOOP } from '../../data/rules.ts';
 import { tierRules } from '../../data/tiers.ts';
 import { recordLoop } from '../doodle.ts';
+import { habitOf } from '../habits/index.ts';
 import type { GameState, Point } from '../types.ts';
 import { healByStar } from '../healing.ts';
 import { onBeat, scoreBeat } from './beat-game.ts';
@@ -28,7 +29,11 @@ function doubleXp(state: GameState): void {
 export function closeLoop(state: GameState, loop: Point[]): void {
   const { stats, trail, player } = state;
   const beat = onBeat(state);
-  const { hits, kills } = eraseEnemies(state, loop, beat ? BEAT_GAME.damage : 1);
+  const habit = habitOf(state);
+  // 지우는 것만 버릇이 넓힐 수 있다. 감싸기 · 상자 · 빈칸 · 바닥의 경험치는 그은 고리다.
+  const wiped = habit.widen?.(state, loop) ?? loop;
+  const { hits, kills } = eraseEnemies(state, wiped, beat ? BEAT_GAME.damage : 1);
+  habit.after?.(state, loop);
   wrapLoop(state, loop);
   if (beat && hits > 0) {
     doubleXp(state);
@@ -36,7 +41,7 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   }
   // 지운 적의 경험치는 죽음 정리에서 떨어지자마자 흡수된다.
   let absorbed = kills + absorbPickups(state, loop);
-  const erased = eraseBullets(state, loop);
+  const erased = eraseBullets(state, wiped);
   openBoxes(state, loop);
   fillBlanks(state, loop);
   if (kills >= LOOP.starKills) {

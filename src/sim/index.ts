@@ -1,4 +1,5 @@
 /** 바깥(render · ui · audio · app)이 부르는 규칙의 전부. 타입은 types.ts에 있다. */
+export { isHushed } from './habits/librarian.ts';
 export { findLoop } from './loop-geometry.ts';
 export { levelStats, weaponStats } from './weapon-stats.ts';
 export { createRun } from './create-run.ts';
