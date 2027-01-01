@@ -77,6 +77,22 @@
   gap: 8px;
 }
 
+.warnings {
+  position: absolute;
+  top: 116px;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.toast.forewarn {
+  min-width: 0;
+  padding: 6px 18px;
+  font-size: 18px;
+}
+
 .toast {
   display: grid;
   gap: 4px;

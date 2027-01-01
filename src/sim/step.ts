@@ -7,6 +7,7 @@ import { clearDead } from './systems/deaths.ts';
 import { runEvents } from './systems/director.ts';
 import { updateEchoes } from './systems/echo.ts';
 import { updateEnemies } from './systems/enemies.ts';
+import { forewarn } from './systems/forewarn.ts';
 import { updateHazards } from './systems/hazards.ts';
 import { movePlayer } from './systems/movement.ts';
 import { collectPickups } from './systems/pickups.ts';
@@ -32,6 +33,7 @@ export function step(state: GameState, input: Input): void {
 
   const before = createContext(state, buildGrid(state.enemies));
   spawnWave(before);
+  forewarn(before);
   runEvents(before);
   updateEnemies(before);
 

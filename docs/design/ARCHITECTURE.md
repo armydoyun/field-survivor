@@ -91,6 +91,7 @@ export type GameEvent =
   | { type: 'levelup'; level: number }
   | { type: 'chest'; gains: Choice[] }
   | { type: 'boss'; boss: BossId; phase: 'spawn' | 'down' }
+  | { type: 'forewarn'; kind: 'ring' | 'swarm' | 'march' | 'boss'; foe: FoeId }
   | { type: 'end'; result: 'dead' | 'won' };
 
 export interface WeaponDef {
@@ -106,7 +107,7 @@ export interface WeaponDef {
 
 ## 5. 틱 순서
 
-`movement → echo(덧그린 고리) → trail(올가미) → spawn → enemies/bosses → weapons → projectiles/zones → hazards(피격) → 죽음 정리 → 도장 판정 → pickups → progression(레벨업)`
+`movement → echo(덧그린 고리) → trail(올가미) → forewarn(2초 전의 예고) → 사건 → spawn → enemies/bosses → weapons → projectiles/zones → hazards(피격) → 죽음 정리 → 도장 판정 → pickups → progression(레벨업)`
 
 같은 틱에 죽으면 그 틱의 경험치로 되살아나지 않는다.
 

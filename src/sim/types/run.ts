@@ -10,6 +10,7 @@ import type {
   WrapId,
 } from '../../data/schema.ts';
 import type { Hazard, Shot, Zone } from './attacks.ts';
+import type { Director } from './director.ts';
 import type { GameEvent } from './events.ts';
 import type { Enemy } from './foes.ts';
 import type { Choice, PassiveSlot, Pickup, WeaponSlot } from './growth.ts';
@@ -78,13 +79,6 @@ export interface GameState {
   doodle: Doodle;
   /** step · choose · reroll이 시작할 때 비운다. 부른 쪽은 돌아온 직후에 읽는다. */
   events: GameEvent[];
-}
-
-export interface Director {
-  /** 쌓인 등장량. 1이 넘을 때마다 하나 나온다. */
-  debt: number;
-  /** 이 지면의 사건 가운데 다음에 일어날 것의 순번 */
-  nextEvent: number;
 }
 
 /** 피해를 준 것. loop 올가미(닦기 포함) · echo 덧그린 고리. echo로 지운 것은 흡수되지 않는다. */

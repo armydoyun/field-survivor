@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { CHARACTERS } from '../src/data/characters.ts';
 import { ELITE, PIN } from '../src/data/enemies.ts';
 import { PASSIVES, passiveData } from '../src/data/passives.ts';
-import { SPAWN } from '../src/data/rules.ts';
+import { SPAWN, VIEW } from '../src/data/rules.ts';
 import { EVENTS } from '../src/data/stages/grid.ts';
 import { weaponData } from '../src/data/weapons.ts';
 import { damageEnemy } from '../src/sim/damage.ts';
@@ -116,13 +116,13 @@ test('포위는 사방을 둘러싸고, 떼는 한쪽에서 몰려온다', () =>
   assert.equal(swarm.enemies.filter((enemy) => enemy.type === 'bug').length, 60);
 });
 
-test('보스는 화면 밖에 나타나고, 보스가 있는 동안 일반 등장은 절반이 된다', () => {
+test('보스는 화면 안에 나타나고, 보스가 있는 동안 일반 등장은 절반이 된다', () => {
   const index = EVENTS.findIndex((event) => event.type === 'boss');
   const state = eventsAt(EVENTS[index].at, index);
   const events = hold(state, STILL, 1);
   assert.deepEqual(only(events, 'boss'), [{ type: 'boss', boss: 'crumple', phase: 'spawn' }]);
   const [boss] = state.enemies;
-  assert.ok(Math.abs(boss.x) > 640 || Math.abs(boss.y) > 360);
+  assert.ok(Math.abs(boss.x) < VIEW.width / 2 && Math.abs(boss.y) < VIEW.height / 2);
 
   const born = (withBoss: boolean) => {
     const run = newRun();
