@@ -42,7 +42,7 @@ export const PASSIVES: readonly PassiveData[] = [
     name: '반창고',
     text: '더 튼튼해지고 천천히 낫는다.',
     maxLevel: 5,
-    perLevel: { maxHp: 20, regen: 0.5 },
+    perLevel: { maxHp: 15, regen: 0.05 },
   },
   {
     id: 'inkwell',
@@ -80,7 +80,7 @@ export const PASSIVES: readonly PassiveData[] = [
     text: '올가미를 더 빨리 다시 쓴다.',
     maxLevel: 3,
     perLevel: {},
-    levels: [{ loopCooldown: -0.25 }, { loopCooldown: -0.5 }, { loopCooldown: -0.7 }],
+    levels: [{ loopCooldown: -0.2 }, { loopCooldown: -0.35 }, { loopCooldown: -0.5 }],
   },
 ];
 

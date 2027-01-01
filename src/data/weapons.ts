@@ -47,7 +47,7 @@ export const WEAPONS: readonly WeaponData[] = [
       A: {
         name: '샤프',
         text: '가는 심을 쉬지 않고 쏟아 낸다.',
-        stats: { interval: 0.2, damage: 17 },
+        stats: { interval: 0.2, damage: 18 },
       },
       B: {
         name: '색연필',
@@ -61,9 +61,9 @@ export const WEAPONS: readonly WeaponData[] = [
     name: '자',
     text: '가는 쪽으로 넓게 휘두른다.',
     levels: [
-      { damage: 13, interval: 1.3, count: 1, radius: 95, arc: 150, push: 24 },
-      { damage: 21 },
-      { radius: 115 },
+      { damage: 10, interval: 1.3, count: 1, radius: 110, arc: 150, push: 24 },
+      { damage: 15 },
+      { radius: 140 },
       { interval: 1.1 },
       { count: 2 },
     ],
@@ -73,12 +73,12 @@ export const WEAPONS: readonly WeaponData[] = [
       A: {
         name: '줄자',
         text: '길게 뽑아 채찍처럼 후려친다.',
-        stats: { radius: 300, arc: 34, damage: 32 },
+        stats: { radius: 300, arc: 50, damage: 26 },
       },
       B: {
         name: '삼각자',
         text: '세 방향을 한꺼번에 휘두른다.',
-        stats: { count: 3, arc: 120, damage: 31, radius: 125 },
+        stats: { count: 3, arc: 120, damage: 23, radius: 155 },
       },
     },
   },
@@ -87,11 +87,11 @@ export const WEAPONS: readonly WeaponData[] = [
     name: '컴퍼스',
     text: '바늘이 주위를 돌며 찌른다.',
     levels: [
-      { damage: 11, interval: 0.5, count: 2, radius: 70, speed: 2.8, rings: 1 },
+      { damage: 11, interval: 0.5, count: 2, radius: 75, speed: 2.8, rings: 1 },
       { damage: 18 },
       { count: 3 },
       { radius: 90 },
-      { count: 4, damage: 22 },
+      { count: 4, damage: 24 },
     ],
     areaStats: ['radius'],
     countStats: ['count'],
@@ -101,7 +101,7 @@ export const WEAPONS: readonly WeaponData[] = [
         text: '크게 돌며 밀어낸다.',
         stats: { radius: 150, push: 36, damage: 32 },
       },
-      B: { name: '겹원', text: '안팎 두 겹이 거꾸로 돈다.', stats: { rings: 2, damage: 38 } },
+      B: { name: '겹원', text: '안팎 두 겹이 거꾸로 돈다.', stats: { rings: 2, damage: 40 } },
     },
   },
   {
@@ -110,7 +110,7 @@ export const WEAPONS: readonly WeaponData[] = [
     text: '지나간 자리에 놓고, 밟으면 터진다.',
     levels: [
       { damage: 15, interval: 1.1, count: 1, limit: 6, radius: 40 },
-      { damage: 30 },
+      { damage: 32 },
       { limit: 9 },
       { radius: 55 },
       { interval: 0.7 },
@@ -136,7 +136,7 @@ export const WEAPONS: readonly WeaponData[] = [
     text: '적과 적 사이를 튕겨 다닌다.',
     levels: [
       { damage: 12, interval: 1.6, count: 1, bounce: 3, range: 360, speed: 480, radius: 5 },
-      { damage: 18 },
+      { damage: 20 },
       { bounce: 5 },
       { count: 2 },
       { interval: 1.35 },
@@ -192,7 +192,7 @@ export const WEAPONS: readonly WeaponData[] = [
       B: {
         name: '제본기',
         text: '맞은 무리를 한데 묶는다.',
-        stats: { pull: 90, damage: 65, pierce: 3 },
+        stats: { pull: 90, damage: 70, pierce: 3 },
       },
     },
   },
@@ -203,7 +203,7 @@ export const WEAPONS: readonly WeaponData[] = [
     levels: [
       {
         damage: 4,
-        interval: 3.4,
+        interval: 3.7,
         count: 1,
         range: 320,
         length: 220,
@@ -211,7 +211,7 @@ export const WEAPONS: readonly WeaponData[] = [
         duration: 0.9,
         tick: 0.3,
       },
-      { damage: 5 },
+      { damage: 5, interval: 3.4 },
       { duration: 2.1 },
       { count: 2 },
       { width: 42, damage: 6 },
@@ -227,7 +227,7 @@ export const WEAPONS: readonly WeaponData[] = [
       B: {
         name: '표시',
         text: '칠해진 적은 올가미에 두 배로 아프다.',
-        stats: { mark: 4, damage: 9 },
+        stats: { mark: 4, damage: 10 },
       },
     },
   },
@@ -249,7 +249,7 @@ export const WEAPONS: readonly WeaponData[] = [
       B: {
         name: '폭격기',
         text: '한 대가 크게 터뜨린다.',
-        stats: { count: 1, damage: 65, radius: 125 },
+        stats: { count: 1, damage: 68, radius: 125 },
       },
     },
   },

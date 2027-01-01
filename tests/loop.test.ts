@@ -1,7 +1,7 @@
 /** 잉크 선과 올가미. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LOOP } from '../src/data/rules.ts';
+import { LOOP, PLAYER, TICK } from '../src/data/rules.ts';
 import { damageEnemy } from '../src/sim/damage.ts';
 import { spawnEnemy, addHazard } from '../src/sim/entities.ts';
 import { addPickup } from '../src/sim/drops.ts';
@@ -186,7 +186,7 @@ test('올가미로 지운 적의 경험치는 바로 들어오고, 무기로 지
   );
 });
 
-test('고리가 닫히면 0.5초 동안 맞지 않는다', () => {
+test('고리가 닫히면 잠깐 맞지 않는다', () => {
   const state = emptyRun();
   while (state.stats.loops === 0) {
     draw(state, [
@@ -198,7 +198,8 @@ test('고리가 닫히면 0.5초 동안 맞지 않는다', () => {
   }
   const foe = spawnEnemy(state, 'dust', state.player.x, state.player.y);
   foe.stun = Infinity;
-  assert.equal(only(hold(state, STILL, 28), 'hurt').length, 0);
+  const safe = Math.round(LOOP.invulnerable / TICK) - 2;
+  assert.equal(only(hold(state, STILL, safe), 'hurt').length, 0);
   assert.equal(only(hold(state, STILL, 4), 'hurt').length, 1);
 });
 
@@ -238,8 +239,9 @@ test('발동하면 선이 비고, 재사용 대기 중에는 닫혀도 발동하
   while (state.stats.loops === 0) hold(state, UP, 1);
   assert.equal(state.trail.length, 0);
   assert.equal(state.trail.cooldown, LOOP.cooldown);
-  // 1.5초(300px)보다 짧은 고리를 대기 시간 안에 완성한다.
-  assert.equal(only(draw(state, square(70)), 'loop').length, 0);
+  // 대기 시간 동안 걷는 거리보다 짧은 고리는 그 안에 완성된다.
+  const side = (PLAYER.speed * LOOP.cooldown) / 4 - 2;
+  assert.equal(only(draw(state, square(side)), 'loop').length, 0);
   assert.equal(state.stats.loops, 1);
 });
 
