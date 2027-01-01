@@ -1,4 +1,4 @@
-/** 카드와 HUD에 쓰는 아이콘의 입구. 화면 배율에 맞는 해상도로 그린다. */
+/** 카드와 HUD에 쓰는 아이콘의 입구. 화면 배율에 맞는 해상도로 그린다. 한 번 구운 것은 옮겨 찍는다. */
 import type { Choice } from '../../sim/types.ts';
 import { EVOLUTION_ICONS } from './evolutions.ts';
 import { ICON_BOX, paintDrawing } from './layers.ts';
@@ -59,8 +59,8 @@ function paintFrame(
   roughenCanvas(pen, { scale, bend: bendOf(size / 3), boil });
 }
 
-/** 석 장을 옆으로 붙인 캔버스 하나. 어느 장이 보일지는 ui/boil.css가 자리(object-position)로 고른다. */
-function paint(canvas: HTMLCanvasElement, icon: Icon, scale: number): void {
+/** 석 장을 처음부터 옆으로 붙여 긋는다. 펜의 결을 입히느라 비싸다. */
+function bake(canvas: HTMLCanvasElement, icon: Icon, scale: number): void {
   const side = Math.max(1, Math.round(icon.size * scale));
   canvas.width = side * FRAMES;
   canvas.height = side;
@@ -76,9 +76,32 @@ function paint(canvas: HTMLCanvasElement, icon: Icon, scale: number): void {
 }
 
 export function createIcons() {
-  const { resize, draw } = createRedraws<Icon>(paint);
+  /** 구운 아이콘: 그림표의 항목 + 논리 · 픽셀 크기(선 굵기가 논리 크기를 따른다). */
+  const baked = new Map<Drawing, Map<string, HTMLCanvasElement>>();
+  /** 캔버스 하나에 석 장이 옆으로 있다. 어느 장이 보일지는 ui/boil.css가 자리(object-position)로 고른다. */
+  const paint = (canvas: HTMLCanvasElement, icon: Icon, scale: number) => {
+    const drawing = iconDrawing(icon.choice);
+    const sizes = baked.get(drawing) ?? new Map<string, HTMLCanvasElement>();
+    baked.set(drawing, sizes);
+    const key = `${icon.size},${Math.max(1, Math.round(icon.size * scale))}`;
+    let sheet = sizes.get(key);
+    if (!sheet) {
+      sheet = document.createElement('canvas');
+      bake(sheet, icon, scale);
+      sizes.set(key, sheet);
+    }
+    canvas.width = sheet.width;
+    canvas.height = sheet.height;
+    canvas.getContext('2d')?.drawImage(sheet, 0, 0);
+  };
+  const redraws = createRedraws<Icon>(paint);
+  const { draw } = redraws;
   return {
-    resize,
+    /** 배율이 바뀌면 구운 것을 버리고 새 크기로 굽는다. */
+    resize(scale: number): void {
+      baked.clear();
+      redraws.resize(scale);
+    },
     /** size는 논리 px */
     make(choice: Choice, size: number): HTMLCanvasElement {
       const canvas = document.createElement('canvas');

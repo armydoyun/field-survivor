@@ -72,3 +72,20 @@ test('전투 화면에는 가진 것만, 데이터의 최대 레벨만큼 점으
   ]);
   assert.equal(ownedPassives(state)[0].maxLevel, passiveData('carbon').maxLevel);
 });
+
+test('구운 아이콘은 옮겨 찍고, 크기나 배율이 바뀌면 다시 굽는다', () => {
+  const { painted } = installCanvas();
+  const icons = createIcons();
+  const inked = (size: number) => {
+    painted.colors.clear();
+    icons.make({ kind: 'passive', id: PASSIVES[0].id, level: 1 }, size);
+    return painted.colors.size;
+  };
+  assert.ok(inked(40) > 0);
+  assert.equal(inked(40), 0);
+  assert.ok(inked(64) > 0);
+  painted.colors.clear();
+  icons.resize(2);
+  assert.ok(painted.colors.size > 0);
+  assert.equal(inked(40), 0);
+});
