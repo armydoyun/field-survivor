@@ -1,9 +1,11 @@
 /** 내 범위를 겹치는 순서에 맞춰 그린다. 폭발과 모르는 범위도 여기서 그린다. */
 import type { Branch, Point, Zone } from '../sim/types.ts';
+import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
+import { tracePolygon, traceRing, wobbledArc } from './pen-shapes.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { TURN, bandPath, disc, jitter, wobblyCircle } from './sketch.ts';
+import { TURN, bandPath, disc, jitter } from './sketch.ts';
 import { drawNeedle, drawOrbits } from './zone-compass.ts';
 import { drawStripe } from './zone-stripe.ts';
 import { drawTack } from './zone-tack.ts';
@@ -21,21 +23,23 @@ function drawBlast(scene: Scene, zone: Zone): void {
   const progress = Math.min(1, Math.max(0, 1 - zone.life / zone.lifeTotal));
   const calm = scene.settings.reducedEffects;
   const strength = (1 - progress) * (calm ? 0.5 : 1);
+  const frame = boilFrame(scene, zone.id);
+  pen.save();
+  pen.translate(at.x, at.y);
   pen.globalAlpha = 0.6 * strength;
   pen.fillStyle = COLOR.mineWash;
-  disc(pen, at.x, at.y, radius);
+  pen.beginPath();
+  tracePolygon(pen, wobbledArc(radius, 0, TURN, frame));
   pen.fill();
   const spread = 0.4 + 0.6 * Math.sqrt(progress);
   const thick = 1.5 + Math.min(8, radius * 0.12) * (1 - progress);
   pen.globalAlpha = 0.95 * strength;
-  pen.strokeStyle = COLOR.mine;
-  pen.lineWidth = thick;
-  // 선의 바깥 끝이 피해 반지름을 넘지 않는다.
-  const reach = Math.max(0, radius * spread - thick / 2);
-  pen.save();
-  pen.translate(at.x, at.y);
-  wobblyCircle(pen, reach * 0.98, 0.02, zone.id, 16);
-  pen.stroke();
+  pen.fillStyle = COLOR.mine;
+  // 필압으로 굵어진 획의 바깥 끝도 피해 반지름을 넘지 않는다.
+  const reach = Math.max(1, radius * spread - thick * 0.7 - 0.8);
+  pen.beginPath();
+  traceRing(pen, reach, { dash: 0, gap: 0, width: thick, frame });
+  pen.fill();
   pen.restore();
   if (!calm) {
     pen.fillStyle = COLOR.mine;
@@ -45,8 +49,12 @@ function drawBlast(scene: Scene, zone: Zone): void {
       const reach = radius * spread * (0.72 + jitter(dot + 5) * 0.08);
       const size = 1.5 + Math.min(4, radius * 0.045) * (1 - progress);
       const [x, y] = [at.x + Math.cos(angle) * reach, at.y + Math.sin(angle) * reach];
-      pen.moveTo(x + size, y);
-      pen.arc(x, y, size, 0, TURN);
+      const corners = Array.from({ length: 9 }, (_, corner) => {
+        const turn = (corner / 9) * TURN;
+        const far = size * (1 + jitter(zone.id + dot * 7 + corner) * 0.18);
+        return { x: x + Math.cos(turn) * far, y: y + Math.sin(turn) * far };
+      });
+      tracePolygon(pen, corners);
     }
     pen.fill();
   }

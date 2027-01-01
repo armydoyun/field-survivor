@@ -1,5 +1,6 @@
 /** 형광펜 한 획: 납작한 촉의 비스듬한 양 끝, 진해진 가장자리, 종이가 비치는 마른 줄. */
 import { COLOR } from './palette.ts';
+import { tracePolygon, traceStroke, wobbledLine } from './pen-shapes.ts';
 import { jitter } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
@@ -16,10 +17,15 @@ export interface Highlight {
   drawn: number;
   alpha: number;
   seed: number;
+  /** 있으면 가장자리를 손으로 그은 것처럼 흔든다. 장(0 ~ 2)마다 다르다. */
+  frame?: number;
 }
 
 /** (0, 0)에서 오른쪽으로 긋는다. 너비의 가운데가 y = 0이다. */
-export function drawHighlight(pen: Pen, { length, width, drawn, alpha, seed }: Highlight): void {
+export function drawHighlight(
+  pen: Pen,
+  { length, width, drawn, alpha, seed, frame }: Highlight,
+): void {
   const half = width / 2;
   const reach = length * drawn;
   const slant = half * LEAN;
@@ -28,12 +34,24 @@ export function drawHighlight(pen: Pen, { length, width, drawn, alpha, seed }: H
   const base = pen.globalAlpha;
   pen.globalAlpha = base * alpha;
   pen.fillStyle = COLOR.highlight;
+  // 손으로 흔든 가장자리. 판정 너비 안쪽에 둔다.
+  const rough =
+    frame === undefined
+      ? undefined
+      : [-1, 1].map((side) => {
+          const y = side * (half - 0.8);
+          const from = { x: -side * slant, y };
+          return wobbledLine(from, { x: reach - side * slant, y }, frame + seed);
+        });
   pen.beginPath();
-  pen.moveTo(slant, -half);
-  pen.quadraticCurveTo(reach / 2, -half + bow, reach + slant, -half);
-  pen.lineTo(reach - slant, half);
-  pen.quadraticCurveTo(reach / 2, half + bow, -slant, half);
-  pen.closePath();
+  if (rough) tracePolygon(pen, [...rough[0], ...rough[1].toReversed()]);
+  else {
+    pen.moveTo(slant, -half);
+    pen.quadraticCurveTo(reach / 2, -half + bow, reach + slant, -half);
+    pen.lineTo(reach - slant, half);
+    pen.quadraticCurveTo(reach / 2, half + bow, -slant, half);
+    pen.closePath();
+  }
   // 마른 줄은 덧칠하지 않고 뚫어 둔다. 밑의 종이와 모눈이 그대로 비친다.
   for (let index = 0; index < DRY; index += 1) {
     const roll = seed + index * 5.1;
@@ -56,11 +74,16 @@ export function drawHighlight(pen: Pen, { length, width, drawn, alpha, seed }: H
   pen.lineCap = 'butt';
   pen.lineWidth = edge;
   pen.beginPath();
-  for (const side of [-1, 1]) {
-    const y = side * (half - edge / 2);
-    pen.moveTo(-side * slant, y);
-    pen.quadraticCurveTo(reach / 2, y + bow, reach - side * slant, y);
+  if (rough) {
+    for (const line of rough) traceStroke(pen, line, edge);
+    pen.fill();
+  } else {
+    for (const side of [-1, 1]) {
+      const y = side * (half - edge / 2);
+      pen.moveTo(-side * slant, y);
+      pen.quadraticCurveTo(reach / 2, y + bow, reach - side * slant, y);
+    }
+    pen.stroke();
   }
-  pen.stroke();
   pen.restore();
 }
