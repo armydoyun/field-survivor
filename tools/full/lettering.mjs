@@ -13,7 +13,9 @@ export async function lettering({ page, check, centered }) {
   /** 움직이고 있는 그림의 수와, 한 바퀴 동안 언제나 한 장만 보이는가 */
   const boil = () =>
     page.evaluate(() => {
-      const moving = document.getAnimations().filter((item) => item.animationName === 'boil');
+      const moving = document
+        .getAnimations()
+        .filter((item) => item.animationName?.startsWith('boil'));
       const layers = [...document.querySelectorAll('.title h1 > .boil')];
       const shown = [];
       for (const time of [10, 210, 410]) {
@@ -29,6 +31,30 @@ export async function lettering({ page, check, centered }) {
     '제목의 글자와 초점의 테만 석 장이 번갈아 보인다',
     usual.moving === 6 && usual.shown === 'true,0,true,1,true,2',
     `${usual.moving}개, ${usual.shown}`,
+  );
+  /** 장이 바뀌는 순간 앞뒤에서, 석 장 묶음마다 보이는 장이 하나가 아닌 때 */
+  const gaps = await page.evaluate(() => {
+    const moving = document
+      .getAnimations()
+      .filter((item) => item.animationName?.startsWith('boil'));
+    const groups = new Set(moving.map((item) => item.effect.target.parentElement));
+    const wrong = [];
+    for (const edge of [200, 400, 600]) {
+      for (const offset of [-0.01, -0.002, 0, 0.002, 0.01]) {
+        for (const item of moving) item.currentTime = edge + offset;
+        for (const group of groups) {
+          const layers = [...group.querySelectorAll(':scope > .boil')];
+          const count = layers.filter((layer) => getComputedStyle(layer).opacity === '1').length;
+          if (count !== 1) wrong.push(`${edge + offset}ms ${count}장`);
+        }
+      }
+    }
+    return { groups: groups.size, wrong };
+  });
+  check(
+    '장이 바뀌는 순간에도 정확히 한 장만 보인다',
+    gaps.groups === 2 && gaps.wrong.length === 0,
+    `${gaps.groups}묶음, ${gaps.wrong.slice(0, 4).join(' / ')}`,
   );
   await page.evaluate(() => document.querySelector('.screen').classList.add('calm'));
   const calm = await boil();
