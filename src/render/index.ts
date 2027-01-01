@@ -51,7 +51,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawDashFloor(scene);
   drawTacks(scene);
   drawStaffMarks(scene);
-  drawEnemies(scene, fx.flashes);
+  drawEnemies(scene, fx);
   drawTrailOver(scene);
   drawSwings(scene, fx.swings);
   drawShots(scene);

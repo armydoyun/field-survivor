@@ -69,12 +69,25 @@ function keep(cache: SpriteCache, key: string, make: () => Sheet | undefined): S
  * 픽셀을 읽고 쓰는 일이 방향마다가 아니라 그림마다 한 번이고, 몸을 돌려도 결이 몸을 따라간다.
  */
 function painterOf(cache: SpriteCache, drawn: Drawn): (pen: Pen) => void {
-  if (!drawn.bend) return (pen) => drawn.paint(pen);
+  if (!drawn.bend && !drawn.finish) return (pen) => drawn.paint(pen);
   return (pen) => {
-    const fine = Math.min(FINE, Math.max(1, FINE_LIMIT / (drawn.size * cache.scale)));
-    const base = keep(cache, `${nameOf(drawn)}|rough`, () => bake(drawn, cache.scale * fine));
+    const base = baseOf(cache, drawn);
     if (base) pen.drawImage(base.image, -base.size / 2, -base.size / 2, base.size, base.size);
   };
+}
+
+/** 결을 입힌 바탕. 덧손질(finish)이 있으면 그 바탕을 손질한 한 장을 따로 둔다. */
+function baseOf(cache: SpriteCache, drawn: Drawn): Sheet | undefined {
+  const { finish } = drawn;
+  const fine = Math.min(FINE, Math.max(1, FINE_LIMIT / (drawn.size * cache.scale)));
+  const scale = cache.scale * fine;
+  const rough = () => keep(cache, `${roughName(drawn)}|rough`, () => bake(drawn, scale));
+  if (!finish) return rough();
+  return keep(cache, `${nameOf(drawn)}|done`, () => {
+    const base = rough();
+    const image = base && finish.apply(base.image, scale);
+    return base && image ? { image, size: base.size } : undefined;
+  });
 }
 
 function sheetFor(
@@ -114,17 +127,53 @@ export interface Drawn {
   bend?: number;
   /** 라인 보일의 한 장. bend가 있는 그림에만 통한다. 장마다 따로 굽는다. */
   boil?: Boil;
+  /** 구운 바탕에 한 번 더 하는 손질(형광펜 칠). 손질한 그림은 따로 둔다. */
+  finish?: Finish;
+}
+
+/** 구운 그림 한 장을 받아 새 그림을 만든다. scale: 논리 1px이 그 그림의 몇 픽셀인지 */
+export interface Finish {
+  key: string;
+  apply(base: HTMLCanvasElement, scale: number): HTMLCanvasElement | null;
+}
+
+/** 그림의 세로 토막: 가운데에서 from부터 to까지(논리 px). 없는 쪽은 끝까지다. */
+export interface Slice {
+  from?: number;
+  to?: number;
 }
 
 /** 장마다 다른 그림이라 이름에 장 번호를 붙인다. */
-function nameOf({ key, boil }: Drawn): string {
+function roughName({ key, boil }: Drawn): string {
   return boil ? `${key}~${boil.frame}` : key;
 }
 
+function nameOf(drawn: Drawn): string {
+  return drawn.finish ? `${roughName(drawn)}+${drawn.finish.key}` : roughName(drawn);
+}
+
+/** 토막이 그림의 몇째 픽셀 줄부터 몇 줄인지. scale: 논리 1px이 그림의 몇 픽셀인지 */
+function columns(width: number, scale: number, { from, to }: Slice): [number, number] {
+  const at = (x: number) => Math.min(width, Math.max(0, Math.round(width / 2 + x * scale)));
+  const left = from === undefined ? 0 : at(from);
+  return [left, (to === undefined ? width : at(to)) - left];
+}
+
 /** 그림을 (0, 0) 가운데에 찍는다. 지금의 변환(이동 · 확대)을 따른다. */
-export function stamp(pen: Pen, cache: SpriteCache, drawn: Drawn): void {
+export function stamp(pen: Pen, cache: SpriteCache, drawn: Drawn, slice?: Slice): void {
   const sheet = sheetFor(cache, nameOf(drawn), drawn.size, painterOf(cache, drawn));
-  if (sheet) pen.drawImage(sheet.image, -sheet.size / 2, -sheet.size / 2, sheet.size, sheet.size);
+  if (!sheet) return;
+  const { image, size } = sheet;
+  const half = size / 2;
+  if (!slice) {
+    pen.drawImage(image, -half, -half, size, size);
+    return;
+  }
+  const scale = image.width / size;
+  const [left, wide] = columns(image.width, scale, slice);
+  if (wide <= 0) return;
+  const [x, width] = [left / scale - half, wide / scale];
+  pen.drawImage(image, left, 0, wide, image.height, x, -half, width, size);
 }
 
 export interface Blit extends Drawn {
@@ -138,7 +187,13 @@ export interface Blit extends Drawn {
  * 돌린 모습을 미리 구워 화면 픽셀에 맞춰 옮기기만 하므로, 그릴 때 돌리는 것보다 열 배쯤 싸다.
  * 세계 변환(SpriteCache.origin)만 걸린 상태에서 부른다.
  */
-export function blit(pen: Pen, cache: SpriteCache, at: { x: number; y: number }, spec: Blit): void {
+export function blit(
+  pen: Pen,
+  cache: SpriteCache,
+  at: { x: number; y: number },
+  spec: Blit,
+  slice?: Slice,
+): void {
   const { angle = 0, flip = false } = spec;
   const turn = ((Math.round((angle / TURN) * TURNS) % TURNS) + TURNS) % TURNS;
   const sheet = sheetFor(cache, `${nameOf(spec)}|${turn}|${flip ? 1 : 0}`, spec.size, (brush) => {
@@ -149,11 +204,14 @@ export function blit(pen: Pen, cache: SpriteCache, at: { x: number; y: number },
   if (!sheet) return;
   const { scale, originX, originY } = cache;
   const half = sheet.image.width / 2;
+  const x = Math.round((at.x + originX) * scale - half);
+  const y = Math.round((at.y + originY) * scale - half);
   pen.setTransform(1, 0, 0, 1, 0, 0);
-  pen.drawImage(
-    sheet.image,
-    Math.round((at.x + originX) * scale - half),
-    Math.round((at.y + originY) * scale - half),
-  );
+  if (!slice) pen.drawImage(sheet.image, x, y);
+  else {
+    const [left, wide] = columns(sheet.image.width, scale, slice);
+    const high = sheet.image.height;
+    if (wide > 0) pen.drawImage(sheet.image, left, 0, wide, high, x + left, y, wide, high);
+  }
   pen.setTransform(scale, 0, 0, scale, originX * scale, originY * scale);
 }
