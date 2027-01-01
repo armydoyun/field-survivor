@@ -1,4 +1,5 @@
 /** 봇 한 판을 끝까지 돌리고 균형을 볼 때 쓰는 것만 추린다. */
+import { CHARACTERS } from '../../src/data/characters.ts';
 import { passiveData } from '../../src/data/passives.ts';
 import { TICK } from '../../src/data/rules.ts';
 import { choose, createRun, step } from '../../src/sim/index.ts';
@@ -73,7 +74,7 @@ export interface Report {
   challenges: { start: number; solved: number; score: number };
 }
 
-const CHARACTER_ORDER = ['clerk', 'drafter', 'librarian'] as const;
+const CHARACTER_ORDER = CHARACTERS.map(({ id }) => id);
 /** 올가미 도구 3종의 끝. 다른 도구도 여기까지만 주어 견준다. */
 const GIFT_LEVEL = 3;
 const TICKS_PER_MINUTE = Math.round(60 / TICK);

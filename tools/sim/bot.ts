@@ -12,7 +12,8 @@
  *   - 앞일은 foresee.ts의 어림과 habits.ts의 버릇으로만 안다. 감쌀 때의 손은 wrapping.ts의 Hand
  */
 import { BEAT_GAME } from '../../src/data/events.ts';
-import { PLAYER, TICK } from '../../src/data/rules.ts';
+import { LOOP, PLAYER, TICK } from '../../src/data/rules.ts';
+import { lineOf } from '../../src/sim/habits/index.ts';
 import { offBeat } from '../../src/sim/systems/beat-game.ts';
 import type { Choice, GameState, Input } from '../../src/sim/types.ts';
 import { along, foresee, watch } from './foresee.ts';
@@ -29,7 +30,10 @@ const PLAN_EVERY = 1;
 const SLIP = 0.15;
 /** 어떤 길보다도 긴 시간(초) */
 const LONG = 10;
-/** 적어도 이만큼은 지울 수 있어야 그린다. 정예는 WORTH_ELITE마리로 친다. */
+/**
+ * 적어도 이만큼은 지울 수 있어야 그린다. 정예는 WORTH_ELITE마리로 친다.
+ * 재사용이 짧은 캐릭터(개구쟁이)는 헛그어도 잃는 것이 적어 그만큼 덜 모여도 긋는다.
+ */
 const WORTH = 3;
 /** 그리다가 이만큼 아프겠으면 그만둔다. */
 const BAIL = 0;
@@ -87,7 +91,8 @@ export function createBot(kind: BotKind, seed: number, hand: Hand = HANDS.usual)
   function design(state: GameState): Leg[] {
     const seen = watch(state);
     // 박에 맞출 때는 하나만 가둬도 센다.
-    const enough = beating(state) ? 1 : WORTH;
+    const pace = lineOf(state.config.characterId).cooldown / LOOP.cooldown;
+    const enough = beating(state) ? 1 : Math.max(1, Math.round(WORTH * pace));
     if (seen.length < enough && !seen.some((enemy) => enemy.rank !== 'normal')) return [];
     const speed = PLAYER.speed * (1 + state.mods.speed);
     let best: Leg[] = [];
