@@ -3,7 +3,7 @@ import { CHARACTERS, characterData } from '../data/characters.ts';
 import { META } from '../data/meta.ts';
 import { STAGES, stageData } from '../data/stages/index.ts';
 import type { GameState, StageId } from '../sim/types.ts';
-import type { SavedView, ScreenData, Settlement, StageRow } from '../ui/view.ts';
+import type { SavedView, ScreenData, ScreenName, Settlement, StageRow } from '../ui/view.ts';
 import type { Archive } from './archive.ts';
 import { allowedTier, isUnlocked, maxTier, openStages } from './unlocks.ts';
 import { coatsOf } from './profile.ts';
@@ -18,14 +18,23 @@ export const NOTICES = {
     `게임이 바뀌어 하던 판을 이어할 수 없습니다. 거기까지의 골드 ${gold}을(를) 받았습니다.`,
 } as const;
 
-export function savedView(run: SavedRun | null): SavedView | null {
+function savedView(run: SavedRun | null): SavedView | null {
   if (!run) return null;
   const { time, level, stage, character, tier, gold } = run.summary;
   const names = { stage: stageData(stage).name, character: characterData(character).name };
   return { time, level, tier, gold, ...names };
 }
 
-type FromGame = Pick<ScreenData, 'saved' | 'notice' | 'touch'>;
+/** Game이 알려 주는 지금의 사정 */
+export interface ScreenSource {
+  screen: ScreenName;
+  state: Readonly<GameState> | null;
+  settlement: Settlement | null;
+  /** 지금 고른 지면 */
+  stage: StageId;
+  notice: string | null;
+  touch: boolean;
+}
 
 function stageRows(profile: Profile, chosen: StageId): StageRow[] {
   const open = openStages(profile);
@@ -41,15 +50,15 @@ function stageRows(profile: Profile, chosen: StageId): StageRow[] {
 }
 
 export function screenData(
-  { profile, persistent }: Archive,
-  state: Readonly<GameState> | null,
-  settlement: Settlement | null,
-  /** 지금 고른 지면 */
-  stage: StageId,
-  extra: FromGame,
+  archive: Archive,
+  { screen, state, settlement, stage, notice, touch }: ScreenSource,
 ): ScreenData {
+  const { profile, persistent } = archive;
+  const menu = screen === 'title' || screen === 'discard';
   return {
-    ...extra,
+    saved: menu ? savedView(archive.saved()) : null,
+    notice,
+    touch,
     state,
     settlement,
     persistent,

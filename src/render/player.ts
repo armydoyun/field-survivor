@@ -1,17 +1,14 @@
-/** 플레이어: 몸 · 체력 · 무적 · 올가미 재사용 고리. */
+/** 플레이어: 내 점에 겹치는 체력 · 무적 · 올가미 재사용 고리. */
 import { LOOP } from '../data/rules.ts';
 import { loopCooldown } from '../sim/index.ts';
 import type { Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
+import { drawDot } from './dot.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { COLOR } from './palette.ts';
 import { tracePolygon, traceStroke, wobbledArc } from './pen-shapes.ts';
-import { bendOf } from './pen-sprite.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { disc, wobblyCircle } from './sketch.ts';
-import type { Pen } from './sketch.ts';
-import { stamp } from './sprites.ts';
 
 function drawHealth(scene: Scene, at: Point): void {
   const { state } = scene;
@@ -51,43 +48,6 @@ function drawGuard(scene: Scene, at: Point): void {
   tracePolygon(pen, wobbledArc(radius, 0, Math.PI * 2, boilFrame(scene)));
   pen.fill();
   pen.restore();
-}
-
-/** 조금씩 다른 그림 세 장을 번갈아 보여 준다. '이펙트 줄이기'면 멈춘다. 자리와 판정은 그대로다. */
-/** 낙서 더미 속에서도 내 자리를 찾을 수 있게 흰 후광과 파란 테를 두른다. */
-function drawBody(scene: Scene, radius: number): void {
-  const { pen, sprites } = scene;
-  const frame = boilFrame(scene);
-  const bend = bendOf(radius + 9) / 2;
-  const paint = (brush: Pen) => {
-    brush.fillStyle = 'rgba(255, 253, 248, 0.85)';
-    disc(brush, 0, 0, radius + 9);
-    brush.fill();
-    brush.strokeStyle = COLOR.mine;
-    brush.lineWidth = 2.5;
-    wobblyCircle(brush, radius + 9, 0.03, 9 + frame * 20, 16);
-    brush.stroke();
-    brush.fillStyle = COLOR.mine;
-    brush.strokeStyle = COLOR.ink;
-    brush.lineWidth = 2;
-    wobblyCircle(brush, radius, 0.05, 5 + frame * 20);
-    brush.fill();
-    brush.stroke();
-  };
-  stamp(pen, sprites, { key: `player:${radius}:${frame}`, size: radius * 2 + 28, bend, paint });
-}
-
-/** 몸과 바라보는 쪽의 작은 점. 제목 화면의 그림도 쓴다. */
-export function drawDot(scene: Scene, at: Point): void {
-  const { pen, state } = scene;
-  const { radius, facing } = state.player;
-  pen.save();
-  pen.translate(at.x, at.y);
-  drawBody(scene, radius);
-  pen.restore();
-  pen.fillStyle = COLOR.paperBright;
-  disc(pen, at.x + facing.x * 4, at.y + facing.y * 4, 2.4);
-  pen.fill();
 }
 
 export function drawPlayer(scene: Scene): void {
