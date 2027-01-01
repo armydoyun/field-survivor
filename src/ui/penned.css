@@ -61,6 +61,18 @@
   z-index: 1;
 }
 
+.owned.evolve .dots i {
+  --pen: var(--mine);
+}
+
+.option.locked .ink-dot {
+  --pen: var(--soft);
+}
+
+.pick {
+  --pen: #e8effd;
+}
+
 .xp-fill {
   --pen: var(--xp);
 }

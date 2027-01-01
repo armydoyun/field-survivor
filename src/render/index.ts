@@ -35,7 +35,7 @@ import { drawTacks, drawZoneFloor, drawZoneTop } from './zones.ts';
 function drawLayers(scene: Scene, fx: Effects): void {
   drawPaper(scene);
   if (!scene.settings.reducedEffects) {
-    for (const residue of fx.residues) drawResidue(scene.pen, residue);
+    for (const residue of fx.residues) drawResidue(scene, residue);
   }
   drawZoneFloor(scene);
   for (const loop of fx.loops) drawLoopFloor(scene, loop);

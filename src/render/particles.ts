@@ -1,5 +1,6 @@
 /** 흩어지는 잉크 방울과 지우개 똥. */
 import type { Point } from '../sim/types.ts';
+import { CRUMB_FILL } from './eraser-crumb.ts';
 import { isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { TURN } from './sketch.ts';
@@ -19,9 +20,12 @@ const DASH = { head: 0.5, tail: 0.36, longest: 1.7, pace: 90 } as const;
  * outer · inner는 휜 정도, tip은 끝의 반원이 나온 만큼이다. 모서리가 매끈하게 이어지도록 맞춘 값이다.
  */
 const CRUMB = {
-  ...{ long: 1.84, short: 1.56, drop: 0.22 },
-  ...{ outer: 1.41, inner: 0.79, tipX: 0.29, tipY: 0.19 },
+  ...{ long: 1.7, short: 1.4, drop: 0.35, outer: 2.5, inner: 0.6 },
+  /** 두 끝의 조절점이 나온 거리 */
+  ...{ front: 0.4, back: 0.3 },
 } as const;
+/** 지우개 똥의 윤곽 굵기(px) */
+const CRUMB_EDGE = 1;
 /** 곡선 하나로 반원을 그을 때 조절점까지의 거리(반지름의 배) */
 const ROUND = 4 / 3;
 
@@ -101,14 +105,18 @@ export function advanceParticles(list: Particle[], dt: number): Particle[] {
   return list.filter((particle) => particle.life > 0);
 }
 
-/** 말린 지우개 똥: 가늘고 길게 휜 조각. 양 끝이 둥글다. */
+/** 말린 지우개 똥: 가운데가 도톰하게 휜 조각. 양 끝은 가늘고 둥글다. */
 function crumbPath(pen: Pen, { x, y, size, spin }: Particle): void {
   const [ux, uy] = [Math.cos(spin) * size, Math.sin(spin) * size];
   const px = (along: number, over: number) => x + ux * along - uy * over;
   const py = (along: number, over: number) => y + uy * along + ux * over;
-  const { long, short, drop, outer, inner, tipX, tipY } = CRUMB;
-  const [high, low] = [drop - tipY, -drop - tipY];
-  const [far, near] = [long + tipX, short + tipX];
+  const { long, short, drop, outer, inner, front, back } = CRUMB;
+  // 끝의 곡선이 바깥 · 안쪽 모서리와 매끈하게 이어지는 조절점
+  const [high, low] = [
+    drop - (front * (outer - drop)) / long,
+    -drop - (back * (inner + drop)) / short,
+  ];
+  const [far, near] = [long + front, short + back];
   pen.moveTo(px(-long, drop), py(-long, drop));
   pen.quadraticCurveTo(px(0, outer), py(0, outer), px(long, drop), py(long, drop));
   const [endX, endY] = [px(short, -drop), py(short, -drop)];
@@ -171,7 +179,7 @@ export function drawParticles(scene: Scene, list: readonly Particle[]): void {
   for (const particle of list) {
     if (!isVisible(scene, particle, 8)) continue;
     const shade = Math.max(1, Math.ceil((particle.life / particle.total) * SHADES));
-    const key = `${particle.color}:${shade}`;
+    const key = `${particle.color}:${shade}:${particle.shape === 'crumb'}`;
     let group = groups.get(key);
     if (!group) {
       group = { color: particle.color, shade, items: [] };
@@ -180,11 +188,17 @@ export function drawParticles(scene: Scene, list: readonly Particle[]): void {
     group.items.push(particle);
   }
   for (const { color, shade, items } of groups.values()) {
+    const crumbs = items[0].shape === 'crumb';
     pen.globalAlpha = shade / SHADES;
-    pen.fillStyle = color;
+    // 지우개 똥은 옅은 몸에 주어진 색의 윤곽을 두른다.
+    pen.fillStyle = crumbs ? CRUMB_FILL : color;
     pen.beginPath();
     for (const particle of items) PATHS[particle.shape](pen, particle);
     pen.fill();
+    if (!crumbs) continue;
+    pen.strokeStyle = color;
+    pen.lineWidth = CRUMB_EDGE;
+    pen.stroke();
   }
   pen.globalAlpha = 1;
 }

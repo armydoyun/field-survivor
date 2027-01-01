@@ -34,7 +34,11 @@ export type PenShape =
   | 'blank'
   | 'gauge'
   | 'hatch'
-  | 'title';
+  | 'title'
+  | 'wash'
+  | 'pip'
+  | 'pip-full'
+  | 'hollow';
 
 /** width × height(논리 px)인 요소에 맞는 그림을 canvas에 그리고, 요소의 한가운데에 오게 자리를 잡는다. */
 export type DrawPen = (
@@ -54,6 +58,12 @@ export type DrawPen = (
 export interface Art {
   icon: MakeIcon;
   pen: DrawPen;
+  /** 이번 판의 낙서를 그린 그림 한 장(1240×1000) */
+  doodle(
+    state: Readonly<GameState>,
+    caption: string,
+    settings: Readonly<Settings>,
+  ): HTMLCanvasElement;
   /** 이어 붙이는 종이 결 그림의 주소와 한 장의 크기(px) */
   grain: { url: string; size: number };
   /** 제목 화면의 그림을 처음부터 다시 시작해 돌려준다. */
@@ -180,4 +190,6 @@ export interface UiActions {
   /** 가진 것을 누른 것. 판 도중이면 멈추고, 일시정지 화면에서는 누르는 소리만 난다. */
   inspect(): void;
   quit(): void;
+  /** 낙서를 PNG 파일로 내려받는다. */
+  saveDoodle(picture: HTMLCanvasElement): void;
 }

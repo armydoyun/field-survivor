@@ -83,7 +83,7 @@ function createRow(makeIcon: MakeIcon, peek: Peek) {
   const made = new Map<string, HTMLElement>();
   return {
     row,
-    /** 새 버튼을 만들었으면 true */
+    /** 새 버튼이나 새 점을 만들었으면 true(펜 그림을 입혀야 한다) */
     update(items: readonly Owned[]): boolean {
       let added = false;
       const elements = items.map((item) => {
@@ -95,8 +95,12 @@ function createRow(makeIcon: MakeIcon, peek: Peek) {
           added = true;
         }
         element.setAttribute('aria-label', `${item.name} Lv${item.level}`);
+        // 차고 빔이 바뀐 점은 새로 만든다. 그림은 새 것에만 한 번 입힌다.
         element.querySelectorAll('.dots i').forEach((dot, index) => {
-          dot.className = index < item.level ? 'on' : '';
+          const on = index < item.level;
+          if (dot.classList.contains('on') === on) return;
+          dot.replaceWith(h('i', on ? { class: 'on' } : {}));
+          added = true;
         });
         return element;
       });

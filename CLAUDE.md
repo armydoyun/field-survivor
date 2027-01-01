@@ -41,7 +41,7 @@
 - **덧칠**: 수치 `src/data/tiers.ts`. 쓰는 곳 — 체력 `src/sim/entities.ts` · 올가미 피해 `systems/loop-damage.ts` · 등장 `systems/spawn.ts` · 회복 `healing.ts` · 보스 간격 `bosses/pace.ts` · 재사용 `systems/lasso.ts` · 골드 `gold.ts`
 - **올가미 도구**: 풀 `src/sim/systems/ink-slow.ts`, 덧그리기 `echo.ts`, 압지(재사용 시간) `lasso.ts`의 `loopCooldown`
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가와 닦을 것은 그 보스 파일, 표시와 늘임표의 예고 `src/render/wrap-marks.ts`, 수치 `WRAP`(`src/data/bosses.ts`)
-- **질감**: 획으로 바로 그리는 이펙트 `src/render/pen-shapes.ts`, 내 선 `src/render/pen-line.ts`, 적 · 보스 · 내 점 · 발사체 · 아이콘 `src/render/pen-sprite.ts`(입힐 그림은 `blit` · `stamp`에 `bend`를 준다)
+- **질감**: 획으로 바로 그리는 이펙트 `src/render/pen-shapes.ts`, 그 칠의 종이 결 `src/render/grain.ts`, 내 선 `src/render/pen-line.ts`, 적 · 보스 · 내 점 · 발사체 · 아이콘 `src/render/pen-sprite.ts`(입힐 그림은 `blit` · `stamp`에 `bend`를 준다)
 - **형광펜 · 도장 · 띠의 모양**: `src/render/highlighter.ts` · `src/render/chrome/stamp.ts` · `src/render/chrome/gauge.ts`(자르기 `src/ui/gauge.ts`)
 - **화면의 글을 바꿀 때 · 글꼴**: 모든 글은 손글씨 석 벌(`assets/fonts/`)이고 게임의 글자만 담겨 있다. 새 글자가 생기면(`tests/lettering.test.ts`가 잡는다) **사용자에게 맡기지 말고 작업하는 쪽이** `python3 tools/font.py`를 돌려 글꼴 석 벌을 같은 커밋에 넣는다(필요한 것은 그 파일 맨 위). Gaegu에 없는 기호는 그 파일의 `drawn()`, 흔들림 · 크기도 거기서. 화면의 글꼴 `src/ui/lettering.css`, 캔버스는 `src/render/palette.ts`의 `penFont`
 - **흔들리는 그림(라인 보일)**: 화면의 박자 `src/ui/boil-beat.ts`, 보이는 장 `src/ui/boil.css`, 장마다의 그림 `src/ui/penned.ts` · `src/render/chrome/` · `src/render/icons/index.ts` · `src/render/stick-mark.ts`, 내 점 `src/render/player.ts`, 적 `src/render/enemies.ts`, 발사체 · 적 탄 · 줍는 것은 박자 `src/render/boil.ts` + 윤곽 흔들림 `src/render/pen-sprite.ts`
@@ -53,6 +53,7 @@
 - **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts`(갈래별 파일) → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
 - **가진 것 자세히 보기**: 설명 글 `src/ui/owned-info.ts`(숫자는 `data/` · `sim`에서), 아이콘 `src/ui/loadout.ts`, 작은 설명 `src/ui/tooltip.ts`, 일시정지 화면 `src/ui/screens/owned-view.ts`, 모양 `src/ui/owned.css`
+- **이번 판의 낙서**: 적는 것 `src/sim/doodle.ts`(수는 `DOODLE`, `rules.ts`), 그림 `src/render/doodle.ts`, 결과 화면 `src/ui/screens/result.ts`, 저장 `src/app/save-doodle.ts`
 - **화면 하나**: `src/ui/screens/`의 그 이름. 화면에 넘길 값은 `src/ui/view.ts` + `src/app/screen-data.ts`, 버튼의 동작은 `src/app/game.ts`
 - **키**: 메뉴와 단축키 `src/app/shortcuts.ts`, 이동 `src/app/keyboard.ts`
 - **휴대폰**: 크기 · 일시정지 버튼 `src/ui/touch.css` · `src/ui/hud.ts`, 해상도 상한 `src/app/touch-device.ts`, 키 안내를 빼는 글은 화면마다 `data.touch`, 점검 `tools/full/phone.mjs`(이동은 `joystick.mjs`)
@@ -82,7 +83,7 @@
 
 - `index.ts` 바깥이 부르는 함수 전부 · `create-run.ts` 새 판 · `step.ts` 한 틱의 순서
 - `types.ts` 계약의 입구 · `types/run.ts` `GameState`와 통계 · `types/player.ts` · `types/body.ts` · `types/foes.ts` 적 · `types/attacks.ts` 발사체 · 위험 · 범위 · `types/growth.ts` 칸과 선택지 · `types/events.ts` · `types/defs.ts` 무기 · 적을 만드는 모양
-- `context.ts` 무기와 적이 받는 도구 · `entities.ts` 적 · 발사체 · 범위 · 위험 만들기 · `drops.ts` 주울 것 떨어뜨리기 · `damage.ts` 피해 주기 · `wrap-state.ts` 보스의 감싸기 상태 · `healing.ts` 회복 배율 · `pull.ts` 끌려가 미끄러지는 적 · `beat.ts` 박자 · `cut-trail.ts` 그어 온 선 끊기
+- `context.ts` 무기와 적이 받는 도구 · `entities.ts` 적 · 발사체 · 범위 · 위험 만들기 · `drops.ts` 주울 것 떨어뜨리기 · `doodle.ts` 이번 판의 낙서 적기 · `damage.ts` 피해 주기 · `wrap-state.ts` 보스의 감싸기 상태 · `healing.ts` 회복 배율 · `pull.ts` 끌려가 미끄러지는 적 · `beat.ts` 박자 · `cut-trail.ts` 그어 온 선 끊기
 - `mods.ts` 배율 합계 · `weapon-stats.ts` 무기의 최종 수치 · `scaling.ts` 시간에 따른 적의 강해짐 · `gold.ts` 판에서 번 골드
 - `geometry.ts` 거리 · 다각형 · `loop-geometry.ts` 선 자르기와 고리 찾기 · `grid.ts` 가까운 적 찾기 · `rng.ts` 시드 난수
 
@@ -115,13 +116,14 @@
 - 이벤트 → 연출: `effect-events.ts` 입구 · `loop-events.ts` 올가미 · 덧그리기 · 지운 탄 · 끊긴 선 · `wrap-events.ts` 감싸기 · `attack-events.ts` 적의 공격
 - `peel-events.ts` 박스 테이프가 떼어짐 · `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
-- `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `eraser.ts` 그 지우개 · `trail.ts` 잉크 선과 '곧 닫힘' 예고
+- `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `loop-eraser.ts` 그 지우개 · `eraser-crumb.ts` 남는 지우개 똥 한 조각(무기 지우개의 가루와 함께) · `trail.ts` 잉크 선과 '곧 닫힘' 예고
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결 · `boil.ts` 라인 보일의 박자
 - `enemies.ts` 적과 그 표시 · `enemy-art.ts` 1지면 적의 그림 · `staff-art.ts` 오선지 적의 그림 · `staff-marks.ts` 쌍음표의 보 · 쉼표의 둘레 · 착지 자리 · `boss-art.ts` 1지면 보스의 그림 · `metronome-art.ts` 메트로놈의 몸과 추 · `boss-arrows.ts` 화면 밖 보스 화살표
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
-- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
-- `title-demo.ts` 제목 화면의 반복 그림
-- `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `danger-shapes.ts` 적 위험(원 · 부채 · 띠)의 흔들린 둘레 · `health-bar.ts` 내 체력과 정예 체력의 막대 · `path-cache.ts` 흔들린 도형의 경로 보관 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정 · `zone-rubber.ts` 무기 지우개와 가루 · `zone-tape.ts` 테이프
+- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `shot-lead.ts` 그 가운데 연필 심 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
+- `title-demo.ts` 제목 화면의 반복 그림 · `doodle.ts` 이번 판의 낙서 그림(결과 화면 · PNG)
+- `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `danger-shapes.ts` 적 위험(원 · 부채 · 띠)의 흔들린 둘레 · `health-bar.ts` 내 체력과 정예 체력의 막대 · `path-cache.ts` 흔들린 도형의 경로 보관 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정 · `zone-rubber.ts` 무기 지우개와 가루 · `zone-tape.ts` 테이프 · `tape-sheets.ts` 붙은 테이프를 구워 두는 곳
+- `grain.ts` 색에 종이 결을 뚫은 무늬(바로 그리는 선 · 면의 칠) · `zone-blast.ts` 폭발 · `trail-coating.ts` 내 선에 덧입는 굵은 마커 · 풀 자국
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
 
 ### `src/render/icons/` — 카드와 HUD의 아이콘
@@ -154,7 +156,7 @@
 - `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `press.ts` 누른 것의 모양 · `mouse-press.ts` 누른 쪽으로 가기 · `finger-press.ts` 조이스틱과 두 번 치기 잇기 · `joystick.ts` 조이스틱의 셈 · `double-tap.ts` 두 번 톡 치기 알아보기 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `debug.ts` 주소 끝의 `#debug` · `context-menu.ts` 우클릭 메뉴 막기 · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기 · `voiced-actions.ts` 사람의 조작에 붙는 화면의 소리
 - 손가락 기기: `touch-device.ts` 알아보기 · 해상도 상한 · 브라우저의 끼어들기 막기 · `second-tap.ts` 둘째 손가락의 탭 · `orientation.ts` 세로 안내
 - `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산
-- `archive.ts` 저장을 바꾸는 유일한 길(두 탭) · `saved-run.ts` 하던 판의 글 · `storage.ts` localStorage · `loose-json.ts` 믿을 수 없는 값 꺼내기
+- `save-doodle.ts` 낙서 PNG 내려받기 · `archive.ts` 저장을 바꾸는 유일한 길(두 탭) · `saved-run.ts` 하던 판의 글 · `storage.ts` localStorage · `loose-json.ts` 믿을 수 없는 값 꺼내기
 
 ## 시험과 도구
 

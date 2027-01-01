@@ -36,6 +36,18 @@ export interface RunConfig {
 
 export type Status = 'running' | 'choosing' | 'dead' | 'won';
 
+/** 이번 판의 낙서: 결과 화면이 그림 한 장으로 그린다. 좌표는 정수. 규칙은 읽지 않는다. */
+export interface Doodle {
+  /** 지나온 길의 꺾이는 점. x, y를 이어 붙인다. 마지막 점은 아직 옮겨질 수 있다. */
+  path: number[];
+  /** 마지막 토막에 합쳐진 점. 합친 선이 이 점들에서 벗어나지 않게 한다. */
+  merged: number[];
+  /** 적을 지운 고리. 첫 점(x, y) 뒤로는 앞 점과의 차이(dx, dy) */
+  loops: number[][];
+  /** 보스를 잡은 자리. x, y를 이어 붙인다. */
+  bosses: number[];
+}
+
 export interface GameState {
   readonly config: Readonly<Required<RunConfig>>;
   /** 초 */
@@ -63,6 +75,7 @@ export interface GameState {
   choices: Choice[] | null;
   director: Director;
   stats: RunStats;
+  doodle: Doodle;
   /** step · choose · reroll이 시작할 때 비운다. 부른 쪽은 돌아온 직후에 읽는다. */
   events: GameEvent[];
 }

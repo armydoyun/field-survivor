@@ -230,6 +230,9 @@ async function crammed({ driver, tap, button, look, check }) {
   await frames(2);
   await tap(button('포기'));
   await look('결과-가득');
+  const download = page.waitForEvent('download');
+  await tap(button('그림 저장'));
+  check('손가락으로 낙서를 저장한다', (await download).suggestedFilename().endsWith('.png'));
   await tap(button('제목으로'));
   await tap(button('시작'));
   await tap(page.locator('.character').first().locator('strong'));

@@ -1,4 +1,5 @@
-/** 선택지에 치는 표시: 고른 것의 동그라미, 색 점, 음량 막대. */
+/** 선택지에 치는 표시: 고른 것의 동그라미, 색 점, 음량 막대, 고른 줄의 칠. */
+import { tracePolygon, traceRing, wobbledLine } from '../pen-shapes.ts';
 import { fillRibbon, penSpots, strokeFlecks } from '../pen-stroke.ts';
 import { jitter, wobblyCircle } from '../sketch.ts';
 import type { Pen } from '../sketch.ts';
@@ -65,4 +66,75 @@ export function paintBar(pen: Pen, drawing: Drawing): void {
   pen.fill();
   pen.stroke();
   sprinkle(pen, drawing);
+}
+
+/** 고른 줄의 옅은 칠: 가장자리가 반듯하지 않은 둥근 면 */
+export function paintWash(pen: Pen, drawing: Drawing): void {
+  const { width, height, seed, frame = 0 } = drawing;
+  const corners = [
+    { x: 0, y: 0 },
+    { x: width, y: 0 },
+    { x: width, y: height },
+    { x: 0, y: height },
+  ];
+  pen.beginPath();
+  tracePolygon(
+    pen,
+    corners.flatMap((from, index) =>
+      wobbledLine(from, corners[(index + 1) % 4], frame + (seed % 7), 1.2),
+    ),
+  );
+  pen.fill();
+  sprinkle(pen, drawing);
+}
+
+/** 작은 점의 테: 한 바퀴를 넘겨 비뚤게 그은 동그라미. 끝이 처음과 어긋나 겹친다. 장마다 다르다. */
+function ringOfPip(pen: Pen, { width, height, seed, frame = 0 }: Drawing): void {
+  const radius = width / 2 - 0.7;
+  const start = jitter(seed * 7 + frame * 3) * Math.PI;
+  const points = Array.from({ length: 13 }, (_, index) => {
+    const angle = start + (index / 10) * Math.PI * 2;
+    // 돌수록 조금 바깥으로 나가고, 자리마다 흔들린다.
+    const drift = 0.86 + index * 0.022;
+    const reach = radius * (drift + 0.16 * jitter(seed * 13 + frame * 29 + index));
+    return { x: width / 2 + Math.cos(angle) * reach, y: height / 2 + Math.sin(angle) * reach };
+  });
+  const spots = penSpots(points, { tail: 0.6, head: 1.4 });
+  fillRibbon(pen, spots, 0, spots.length - 1);
+}
+
+/** 빈 레벨 점 */
+export function paintPip(pen: Pen, drawing: Drawing): void {
+  ringOfPip(pen, drawing);
+}
+
+/** 찬 레벨 점: 테 안을 지그재그로 문질러 칠한다. 획 사이에 종이가 비친다. */
+export function paintPipFull(pen: Pen, drawing: Drawing): void {
+  const { width, height, seed, frame = 0 } = drawing;
+  const radius = width / 2 - 0.7;
+  pen.lineWidth = radius * 0.62;
+  pen.beginPath();
+  for (let row = 0; row <= 4; row += 1) {
+    const y = radius * (row / 2 - 1) * 0.8;
+    const half = Math.sqrt(Math.max(0, radius * radius - y * y)) * 0.8;
+    const lean = jitter(seed * 3 + frame * 11 + row) * 0.6;
+    pen.lineTo(width / 2 + (row % 2 ? half : -half) + lean, height / 2 + y - lean);
+  }
+  pen.stroke();
+  ringOfPip(pen, drawing);
+}
+
+/** 잠긴 색 점: 펜으로 끊어 그은 동그라미 */
+export function paintHollow(pen: Pen, { width, height, seed, frame = 0 }: Drawing): void {
+  pen.save();
+  pen.translate(width / 2, height / 2);
+  pen.beginPath();
+  traceRing(
+    pen,
+    width / 2 - 0.5,
+    { dash: 3.5, gap: 2.5, width: 1.4, frame: frame + (seed % 5) },
+    0.7,
+  );
+  pen.fill();
+  pen.restore();
 }

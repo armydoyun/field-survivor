@@ -78,13 +78,12 @@
 }
 
 .pick[aria-current] {
-  background: #e8effd;
   color: var(--mine);
   font-weight: 700;
 }
 
-/* 펜 그림은 초점만 쓴다. */
-.pick > .pen:not(.pen-focus) {
+/* 옅은 칠은 고른 줄에만, 나머지 펜 그림은 초점만 쓴다. */
+.pick:not([aria-current]) > .pen:not(.pen-focus) {
   display: none;
 }
 
@@ -108,6 +107,11 @@
 .touch .owned {
   width: 62px;
   padding: 12px 0;
+}
+
+.touch .dots i {
+  width: 9px;
+  height: 9px;
 }
 
 .touch .tip {

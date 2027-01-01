@@ -12,12 +12,17 @@ const SHAPES: readonly [string, PenShape][] = [
   ['.gauge', 'gauge'],
   ['.gauge-fill', 'hatch'],
   ['.owned.evolve', 'frame'],
-  ['.owned, .card .key, .pick', 'faint'],
+  ['.owned, .card .key', 'faint'],
+  ['.pick', 'wash'],
+  ['.hud-pause i', 'bar'],
   ['.primary', 'filled'],
   ['.plain, .card, .line, .facts, .panel, .tip, .stamp-card, .toast, .coach, .coach-line', 'frame'],
   ['.ring', 'ring'],
   ['.option:not(.locked) .ink-dot, .ink-goal i', 'dot'],
   ['.bar i', 'bar'],
+  ['.dots i.on', 'pip-full'],
+  ['.dots i', 'pip'],
+  ['.option.locked .ink-dot', 'hollow'],
 ];
 
 /** 손으로 그은 것은 조금씩 다른 석 장이다(ui/boil-beat.ts). 띠의 속만 길이를 읽는 것이라 멈춰 있다. */

@@ -1,8 +1,9 @@
 /** 바닥에 놓인 압정의 그림. */
 import type { Branch, Zone } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
+import { grain } from './grain.ts';
 import { COLOR } from './palette.ts';
-import { traceRing } from './pen-shapes.ts';
+import { traceSketchRing } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -42,9 +43,9 @@ function paintTack(pen: Pen, evolution: Branch | null): void {
 
 /** 피해 범위의 점선 원. 장마다 따로 구워 둔다. */
 function paintReach(pen: Pen, radius: number, frame: number): void {
-  pen.fillStyle = COLOR.mineSoft;
+  pen.fillStyle = grain(pen, COLOR.mineSoft, 0.3);
   pen.beginPath();
-  traceRing(pen, radius, { dash: 3, gap: 7, width: 1.2, frame });
+  traceSketchRing(pen, radius, frame);
   pen.fill();
 }
 

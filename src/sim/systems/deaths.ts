@@ -2,6 +2,7 @@
 import { bossData } from '../../data/bosses.ts';
 import { LOOP } from '../../data/rules.ts';
 import { stageData } from '../../data/stages/index.ts';
+import { recordBossSpot } from '../doodle.ts';
 import { addPickup } from '../drops.ts';
 import { enemyDef } from '../enemies/index.ts';
 import type { BossId, Enemy, GameState, SimContext } from '../types.ts';
@@ -43,7 +44,10 @@ function bury(ctx: SimContext, enemy: Enemy, dead: readonly Enemy[]): void {
     addPickup(state, 'xp', enemy.x, enemy.y, value).absorbed = looped;
   }
   if (enemy.rank === 'elite') addPickup(state, 'chest', enemy.x, enemy.y, 0);
-  if (enemy.rank === 'boss') fellBoss(state, enemy.type as BossId);
+  if (enemy.rank === 'boss') {
+    recordBossSpot(state, enemy);
+    fellBoss(state, enemy.type as BossId);
+  }
   def.onDeath?.(ctx, enemy);
 }
 

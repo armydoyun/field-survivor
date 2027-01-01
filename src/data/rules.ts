@@ -115,3 +115,17 @@ export const PICKUP = {
 } as const;
 
 export const GOLD = { killsPerGold: 10, perMinute: 10 } as const;
+
+/**
+ * 이번 판의 낙서. 길은 every초마다 보고 straight px 안으로 곧은 점들은 합친다(한 토막에 tail개까지).
+ * path개를 넘으면 성기게 줄인다. 저장이 60KB 넘게 커지지 않는다.
+ */
+export const DOODLE = {
+  every: 0.25,
+  straight: 3,
+  tail: 40,
+  path: 2500,
+  thinned: 1900,
+  loops: 150,
+  loopPoints: 12,
+} as const;

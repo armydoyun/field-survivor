@@ -1,9 +1,14 @@
 /** 닫힌 고리의 안을 비스듬히 그어 채운 펜 빗금. 선의 자리는 닫힐 때 한 번만 셈한다. */
 import type { Point } from '../sim/types.ts';
+import { grain } from './grain.ts';
+import { traceRibbon } from './pen-stroke.ts';
+import type { Spot } from './pen-stroke.ts';
 import { jitter } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
 type Line = readonly [from: Point, to: Point];
+/** 획의 자리 사이(px) */
+const STEP = 7;
 
 /** 선 사이의 간격(px). 큰 고리는 성기게 그어 줄 수가 이만큼을 크게 넘지 않는다. */
 const GAP = 8;
@@ -45,20 +50,46 @@ export function hatchLines(points: readonly Point[], lean: number): Line[] {
   return lines;
 }
 
-/** 앞에서부터 drawn(0 ~ 1)만큼의 줄을 긋는다. 색과 진하기는 부르는 쪽이 정한다. */
-export function strokeHatch(pen: Pen, lines: readonly Line[], drawn: number): void {
-  const count = Math.ceil(lines.length * drawn);
-  for (const thin of [false, true]) {
-    pen.lineWidth = thin ? THIN : WIDE;
-    pen.beginPath();
-    for (let index = 0; index < count; index += 1) {
-      if ((index % THIN_EVERY === 1) !== thin) continue;
-      const [from, to] = lines[index];
-      pen.moveTo(from.x, from.y);
-      pen.lineTo(to.x, to.y);
-    }
-    pen.stroke();
-  }
+/** 눌러 긋고 떼는 획 하나: 살짝 휘고, 끝이 조금 지나치며 가늘어진다. */
+function penStroke([from, to]: Line, index: number): Spot[] {
+  const [dx, dy] = [to.x - from.x, to.y - from.y];
+  const length = Math.hypot(dx, dy) || 1;
+  const [ux, uy] = [dx / length, dy / length];
+  const wide = index % THIN_EVERY === 1 ? THIN : WIDE * 1.15;
+  const bow = jitter(index * 1.7) * 2.5;
+  const reach = length + jitter(index * 2.9) * 2;
+  const steps = Math.max(3, Math.round(length / STEP));
+  return Array.from({ length: steps + 1 }, (_, step) => {
+    const t = step / steps;
+    const along = t * reach;
+    const side = Math.sin(t * Math.PI) * bow + jitter(index * 13 + step) * 0.35;
+    return {
+      x: from.x + ux * along - uy * side,
+      y: from.y + uy * along + ux * side,
+      nx: -uy,
+      ny: ux,
+      width: wide * (t < 0.12 ? 0.6 + t * 3 : 1.15 - t * 0.85),
+    };
+  });
 }
 
-export type Hatch = ReturnType<typeof hatchLines>;
+/** 빗금의 획들. 닫힐 때 한 번만 셈한다. */
+export function hatchStrokes(points: readonly Point[], lean: number): Spot[][] {
+  return hatchLines(points, lean).map(penStroke);
+}
+
+/** 앞에서부터 drawn(0 ~ 1)만큼의 줄을 긋는다. 진하기는 부르는 쪽이 정한다. */
+export function strokeHatch(
+  pen: Pen,
+  strokes: readonly Spot[][],
+  drawn: number,
+  color: string,
+): void {
+  const count = Math.ceil(strokes.length * drawn);
+  pen.fillStyle = grain(pen, color, 0.42);
+  pen.beginPath();
+  for (let index = 0; index < count; index += 1) traceRibbon(pen, strokes[index]);
+  pen.fill();
+}
+
+export type Hatch = ReturnType<typeof hatchStrokes>;

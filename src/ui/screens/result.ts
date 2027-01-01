@@ -1,5 +1,6 @@
 /** 결과 화면: 골드 · 기록 · 무기별 피해. */
 import { bossData } from '../../data/bosses.ts';
+import { characterData } from '../../data/characters.ts';
 import { passiveData } from '../../data/passives.ts';
 import { stageData } from '../../data/stages/index.ts';
 import { STAMP_GOLD, stampData } from '../../data/stamps.ts';
@@ -7,7 +8,7 @@ import { WEAPONS, weaponData } from '../../data/weapons.ts';
 import type { DamageSource, GameState } from '../../sim/types.ts';
 import { button, clock, h, primary } from '../dom.ts';
 import { withKey } from '../key-hints.ts';
-import type { ScreenData, Settlement, UiActions } from '../view.ts';
+import type { Art, ScreenData, Settlement, UiActions } from '../view.ts';
 import { facts } from './facts.ts';
 
 function sourceName(source: DamageSource): string {
@@ -55,10 +56,39 @@ function openings({ stages, unlocked, openedTier, inks }: Settlement): HTMLEleme
   ];
 }
 
+/** 낙서 아래 줄: 지면 · 캐릭터 · 덧칠 · 버틴 시간 · 올가미 · 처치 */
+function caption({ config, stats, time }: Readonly<GameState>): string {
+  return [
+    stageData(config.stage).name,
+    characterData(config.characterId).name,
+    ...(config.tier > 0 ? [`덧칠 ${config.tier}`] : []),
+    clock(time),
+    `올가미 ${stats.loops}번`,
+    `처치 ${stats.kills}`,
+  ].join(' · ');
+}
+
+function doodleFigure(
+  state: Readonly<GameState>,
+  data: ScreenData,
+  actions: UiActions,
+  art: Art,
+): HTMLElement {
+  const picture = art.doodle(state, caption(state), data.settings);
+  picture.className = 'doodle-picture';
+  return h(
+    'figure',
+    { class: 'doodle' },
+    picture,
+    button('그림 저장', () => actions.saveDoodle(picture)),
+  );
+}
+
 export function resultScreen(
   state: Readonly<GameState>,
   data: ScreenData,
   actions: UiActions,
+  art: Art,
 ): HTMLElement {
   const { stats, player, time } = state;
   const settlement: Settlement = data.settlement ?? {
@@ -91,7 +121,13 @@ export function resultScreen(
     h('p', { class: 'big' }, clock(time)),
     ...openings(settlement),
     ...stampRow(settlement),
-    h('div', { class: 'build' }, facts(summary), facts(damageRows(state))),
+    h(
+      'div',
+      { class: 'build' },
+      facts(summary),
+      facts(damageRows(state)),
+      doodleFigure(state, data, actions, art),
+    ),
     h(
       'div',
       { class: 'row' },

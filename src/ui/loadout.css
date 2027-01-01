@@ -18,28 +18,18 @@
   display: block;
 }
 
+/* 점의 그림은 펜이다(penned.ts). 여기서는 자리만 잡는다. */
 .dots {
   display: flex;
-  gap: 2px;
+  gap: 1.5px;
 }
 
 .dots i {
-  width: 5px;
-  height: 5px;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
+  width: 7px;
+  height: 7px;
 }
 
-.dots .on {
-  background: var(--ink);
-}
-
-/* 완성형 무기: 파란 테(penned.css)와 파란 점 */
+/* 완성형 무기: 파란 테와 파란 점(penned.css) */
 .owned.evolve {
   background: var(--bright);
-}
-
-.owned.evolve .dots i {
-  border-color: var(--mine);
-  background: var(--mine);
 }

@@ -1,7 +1,9 @@
-/** 올가미가 지운 자리에 잠시 남는 것: 문질러진 회색 자국과 말린 지우개 가루. 선으로 보이지 않게 옅다. */
+/** 올가미가 지운 자리에 잠시 남는 것: 문질러진 회색 자국과 말린 지우개 가루(eraser-crumb.ts). 옅다. */
 import type { Point } from '../sim/types.ts';
+import { boilFrame } from './boil.ts';
+import { CRUMB_LINE, CRUMB_SHAPES, stampCrumb } from './eraser-crumb.ts';
+import type { Scene } from './scene.ts';
 import { TURN, jitter } from './sketch.ts';
-import type { Pen } from './sketch.ts';
 
 /** 남아 있는 시간과 그중 옅어지는 시간(초) */
 export const RESIDUE_TIME = 2.5;
@@ -21,9 +23,8 @@ const STROKES = [
   [9, 0.06],
 ] as const;
 const SMEAR = '#5d6676';
-/** 가루의 수와 색. 내 선 · 경험치 · 위험의 색은 쓰지 않는다. */
+/** 가루의 수 */
 const CRUMBS = 20;
-const CRUMB_COLORS = ['#a89f8e', '#9aa1ab'] as const;
 
 /** 문지른 획의 양 끝 */
 type Smear = readonly [Point, Point];
@@ -68,23 +69,22 @@ export function advanceResidues(residues: readonly Residue[], dt: number): Resid
   return residues.filter(({ age }) => age < RESIDUE_TIME).slice(-RESIDUE_LIMIT);
 }
 
-function strokeCrumbs(pen: Pen, crumbs: readonly Point[]): void {
-  pen.lineWidth = 2;
-  CRUMB_COLORS.forEach((color, tone) => {
-    pen.strokeStyle = color;
-    pen.beginPath();
-    crumbs.forEach(({ x, y }, index) => {
-      if (index % CRUMB_COLORS.length !== tone) return;
-      const angle = jitter(index + 40) * TURN;
-      const [ux, uy] = [Math.cos(angle) * 4, Math.sin(angle) * 4];
-      pen.moveTo(x - ux, y - uy);
-      pen.quadraticCurveTo(x - uy * 0.8, y + ux * 0.8, x + ux, y + uy);
-    });
-    pen.stroke();
+/** 가루: 구워 둔 조각 몇 가지를 돌려 찍고, 사이에 아주 작은 부스러기를 둔다. */
+function drawBits(scene: Scene, crumbs: readonly Point[]): void {
+  const { pen, sprites } = scene;
+  const frame = boilFrame(scene);
+  crumbs.forEach(({ x, y }, index) => {
+    const angle = jitter(index + 40) * TURN;
+    stampCrumb(pen, sprites, { x, y, angle, shape: index % CRUMB_SHAPES, frame });
+  });
+  pen.fillStyle = CRUMB_LINE;
+  crumbs.forEach(({ x, y }, index) => {
+    pen.fillRect(x + jitter(index + 50) * 12, y + jitter(index + 60) * 12, 1.8, 1.5);
   });
 }
 
-export function drawResidue(pen: Pen, { smears, crumbs, age }: Residue): void {
+export function drawResidue(scene: Scene, { smears, crumbs, age }: Residue): void {
+  const { pen } = scene;
   const left = Math.min(1, (RESIDUE_TIME - age) / FADE);
   pen.strokeStyle = SMEAR;
   STROKES.forEach(([width, alpha], kind) => {
@@ -98,7 +98,7 @@ export function drawResidue(pen: Pen, { smears, crumbs, age }: Residue): void {
     });
     pen.stroke();
   });
-  pen.globalAlpha = 0.6 * left;
-  strokeCrumbs(pen, crumbs);
+  pen.globalAlpha = 0.75 * left;
+  drawBits(scene, crumbs);
   pen.globalAlpha = 1;
 }
