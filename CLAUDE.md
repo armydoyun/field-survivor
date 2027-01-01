@@ -88,7 +88,7 @@
 
 ### `src/sim/systems/` — 틱의 한 단계씩
 
-- `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간의 순서 · `loop-damage.ts` 올가미 피해 · `loop-spoils.ts` 별 · 흡수 · 탄 지우기 · `wrap.ts` 감싸기 판정 · `echo.ts` 덧그리기의 두 번째 고리 · `ink-slow.ts` 풀
+- `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간의 순서 · `loop-damage.ts` 올가미 피해 · `loop-spoils.ts` 별 · 흡수 · 탄 지우기 · `wrap.ts` 감싸기 판정 · `echo.ts` 덧그리기의 두 번째 고리 · `ink-slow.ts` 풀 · `crumb-slow.ts` 지우개 가루의 느려짐
 - `spawn.ts` 웨이브의 일반 적 · `director.ts` 정예 · 포위 · 보스 등장 · `enemies.ts` 적의 틱
 - `weapons.ts` 무기의 틱 · `projectiles.ts` 내 발사체와 범위 · `hazards.ts` 피격과 패배 · `deaths.ts` 처치 · 승리
 - `pickups.ts` 먹기 · `progression.ts` 레벨업과 고르기 · `choices.ts` 선택지 뽑기 · `chest.ts` 도장 상자 · `stamps.ts` 도장(업적) 판정
@@ -96,7 +96,7 @@
 ### `src/sim/weapons/` · 무기 하나에 파일 하나
 
 - `index.ts` 목록 · `common.ts` 폭발 · 부채꼴 · 끌어당기기
-- `pencil.ts` 연필 · `ruler.ts` 자 · `compass.ts` 컴퍼스 · `tack.ts` 압정 · `band.ts` 고무줄 · `stapler.ts` 스테이플러 · `marker.ts` 형광펜 · `plane.ts` 종이비행기
+- `pencil.ts` 연필 · `ruler.ts` 자 · `compass.ts` 컴퍼스 · `tack.ts` 압정 · `band.ts` 고무줄 · `stapler.ts` 스테이플러 · `marker.ts` 형광펜 · `plane.ts` 종이비행기 · `eraser.ts` 지우개(무기)
 
 ### `src/sim/enemies/` · 적 하나에 파일 하나
 
@@ -121,7 +121,7 @@
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
 - `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림
-- `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
+- `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정 · `zone-rubber.ts` 무기 지우개와 가루
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
 
 ### `src/render/icons/` — 카드와 HUD의 아이콘
@@ -160,4 +160,4 @@
 
 - `tests/`: 파일 이름이 다루는 영역이다. 규칙을 확인하고 수치는 `data/`에서 읽는다(스냅숏 금지). 함께 쓰는 것은 `tests/helpers.ts`(규칙) · `tests/browser.ts`(app) · `tests/canvas.ts`(그림) · `tests/fake-audio.ts`(소리 장치).
 - `assets/fonts/`: 잘라 흔든 손글씨 글꼴 석 벌(Yeobaek Pen, Gaegu에서)과 그 라이선스 고지(OFL). 빌드가 배포 파일에 함께 넣는다.
-- `tools/`: 빌드 `tools/build.mjs`(글꼴 넣기 `tools/font-face.mjs`), 글꼴 만들기 `tools/font.py`, 봇 `tools/sim-run.ts` + `tools/sim/`(판단 `bot.ts` · 걸음 `stroll.ts` · 감싸기 `wrapping.ts` · 어림 `foresee.ts` + `habits.ts`), 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`.
+- `tools/`: 빌드 `tools/build.mjs`(글꼴 넣기 `tools/font-face.mjs`), 글꼴 만들기 `tools/font.py`, 봇 `tools/sim-run.ts` + `tools/sim/`(판단 `bot.ts` · 걸음 `stroll.ts` · 감싸기 `wrapping.ts` · 어림 `foresee.ts` + `habits.ts`), 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`(점검이 쓰는 무기 목록 `weapon-list.mjs`).

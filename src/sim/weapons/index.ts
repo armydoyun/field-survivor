@@ -2,6 +2,7 @@
 import type { WeaponDef, WeaponId } from '../types.ts';
 import { band } from './band.ts';
 import { compass } from './compass.ts';
+import { eraser } from './eraser.ts';
 import { marker } from './marker.ts';
 import { pencil } from './pencil.ts';
 import { plane } from './plane.ts';
@@ -19,6 +20,7 @@ export const WEAPON_DEFS: readonly WeaponDef[] = [
   stapler,
   marker,
   plane,
+  eraser,
 ];
 
 export function weaponDef(id: WeaponId): WeaponDef {

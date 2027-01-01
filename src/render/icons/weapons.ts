@@ -21,6 +21,17 @@ export const PAPER_PLANE: Drawing = [
   solid('M19 -17L2 8L11 14Z', COLOR.paperBright),
 ];
 
+/** 오른쪽으로 누운 지우개: 흰 고무에 남색 종이띠. rubber는 띠 밖 고무의 색(모래 지우개) */
+export function rubberBlock(rubber: string): Drawing {
+  return [
+    solid(box(-19, -10, 38, 20, 6), COLOR.paperBright),
+    solid('M3 -10H13Q19 -10 19 -4V4Q19 10 13 10H3Z', rubber),
+    flat(box(-9, -10, 17, 20, 0.5), COLOR.ink),
+    stroke('M-9 4.5H8', COLOR.paperBright),
+    stroke(box(-19, -10, 38, 20, 6)),
+  ];
+}
+
 /** 기운 손잡이의 압정. 바늘은 아래를 본다. */
 export function pushpin(color: string): Drawing {
   return [
@@ -74,4 +85,8 @@ export const WEAPON_ICONS: Record<WeaponId, Drawing> = {
     ),
   ],
   plane: PAPER_PLANE,
+  eraser: [
+    stroke('M-18 17Q-9 13 -2 17T14 16', COLOR.mineSoft, 3),
+    place(rubberBlock(COLOR.paperBright), { turn: -28, y: -3 }),
+  ],
 };

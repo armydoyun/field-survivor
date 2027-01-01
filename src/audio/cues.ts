@@ -19,6 +19,7 @@ const FIRE: Partial<Record<string, SoundName>> = {
   stapler: 'stapler',
   band: 'band',
   plane: 'plane',
+  eraser: 'rub',
 };
 
 /** 적의 공격마다 [예고, 시작]의 소리. null이면 조용하다. */

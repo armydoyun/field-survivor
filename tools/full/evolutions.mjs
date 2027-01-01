@@ -1,12 +1,11 @@
-/** 완성형 16개를 한 번씩 무리 속에서 쓴다. */
+/** 완성형을 모두 한 번씩 무리 속에서 쓴다. */
+import { WEAPON_GROUPS } from './weapon-list.mjs';
+
 export async function evolutions(driver) {
   const { page, check, shoot, shootBoth, press, frames, play, settle, run } = driver;
   /** 무기 넷씩, 완성형 하나를 정해 11분의 무리 속에 세운다. */
   for (const branch of ['A', 'B']) {
-    for (const ids of [
-      ['pencil', 'ruler', 'compass', 'tack'],
-      ['band', 'stapler', 'marker', 'plane'],
-    ]) {
+    for (const ids of WEAPON_GROUPS) {
       await settle();
       await page.evaluate(
         ([list, pick]) => {

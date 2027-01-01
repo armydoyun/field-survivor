@@ -1,7 +1,7 @@
 /** 모든 id. 무기 · 도구 · 적 · 보스 · 도장 등을 더할 때 가장 먼저 고친다. */
 
 export type WeaponId =
-  'pencil' | 'ruler' | 'compass' | 'tack' | 'band' | 'stapler' | 'marker' | 'plane';
+  'pencil' | 'ruler' | 'compass' | 'tack' | 'band' | 'stapler' | 'marker' | 'plane' | 'eraser';
 
 export type PassiveId =
   | 'lead'
