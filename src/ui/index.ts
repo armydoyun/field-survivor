@@ -2,7 +2,7 @@
 import type { Settings } from '../data/settings.ts';
 import type { GuideId } from '../data/schema.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
-import { buttons, moveFocus } from './navigate.ts';
+import { buttons, moveFocus, startFocused } from './navigate.ts';
 import type { Direction } from './navigate.ts';
 import { startBoil } from './boil-beat.ts';
 import { createHud } from './hud.ts';
@@ -35,7 +35,7 @@ function build(
 ): HTMLElement | null {
   if (name === 'title') return titleScreen(data, actions, art);
   if (name === 'discard') return discardScreen(data, actions);
-  if (name === 'select') return selectScreen(data, actions);
+  if (name === 'select') return selectScreen(data, actions, art.portrait);
   if (name === 'upgrade') return upgradeScreen(data, actions);
   if (name === 'settings') return settingsScreen(data, actions);
   if (name === 'stamps') return stampsScreen(data, actions);
@@ -97,6 +97,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art,
     /** WASD · 방향키. 초점을 옮겼으면 true */
     navigate: (direction: Direction): boolean =>
       screen !== null && moveFocus(screen, direction, actions()),
+    confirm: (): boolean => startFocused(actions()),
     notify(events: readonly GameEvent[], state: Readonly<GameState>): void {
       hud.notify(events, state);
       if (events.length > 0) pen(hud.root);

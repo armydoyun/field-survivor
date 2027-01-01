@@ -1,6 +1,7 @@
-/** 내 점: 후광 · 테 · 몸과 바라보는 쪽의 작은 점. */
+/** 내 점: 후광 · 테 · 몸 · 바라보는 쪽의 작은 점, 그 위의 캐릭터 소품. */
 import type { Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
+import { drawLook } from './looks/index.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
 import type { Scene } from './scene.ts';
@@ -34,7 +35,7 @@ function drawBody(scene: Scene, radius: number): void {
   stamp(pen, sprites, { key: `player:${radius}:${frame}`, size: radius * 2 + 28, bend, paint });
 }
 
-/** 몸과 바라보는 쪽의 작은 점. 제목 화면의 그림도 쓴다. */
+/** 몸과 바라보는 쪽의 작은 점, 소품. 제목 화면의 그림과 고르기 화면의 초상도 쓴다. */
 export function drawDot(scene: Scene, at: Point): void {
   const { pen, state } = scene;
   const { radius, facing } = state.player;
@@ -45,4 +46,5 @@ export function drawDot(scene: Scene, at: Point): void {
   pen.fillStyle = COLOR.paperBright;
   disc(pen, at.x + facing.x * 4, at.y + facing.y * 4, 2.4);
   pen.fill();
+  drawLook(scene, at);
 }

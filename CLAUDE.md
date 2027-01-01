@@ -34,6 +34,8 @@
 - **도구 추가**: `src/data/schema/ids.ts` → `src/data/passives.ts` → 아이콘 `src/render/icons/passives.ts` → 새 규칙이면 쓰는 곳(아래 '올가미 도구')
 - **아이콘 모양**: `src/render/icons/`. 고친 뒤 `node tools/look.mjs`의 `icons.png`에서 카드 크기와 HUD 크기를 함께 본다
 - **레벨업 카드**: 글 `src/ui/cards.ts`, 배치 `src/ui/screens/choice.ts` · `src/ui/cards.css`
+- **캐릭터 선택**: 배치 `src/ui/screens/select.ts` · `src/ui/select.css`, 카드 `screens/character-card.ts`, 패널 `screens/character-panel.ts`, 고른 것은 `src/app/game.ts`, 키(줄 옮기기 · Enter) `src/ui/navigate.ts` · `src/app/shortcuts.ts`
+- **캐릭터의 소품**: `src/render/looks/`의 그 캐릭터 파일 하나(좌표는 점 반지름 9), 초상 `src/render/portrait.ts`
 - **제목 화면의 그림**: `src/render/title-demo.ts`, 자리와 글 `src/ui/screens/title.ts`
 - **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/stages/`(나오는 지면마다) → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`(피해 `loop-damage.ts`, 덤 `loop-spoils.ts`), 선 `src/sim/systems/trail.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`(빗금 · 테두리 · 지운 자국은 `loop-*.ts`)
@@ -130,7 +132,7 @@
 - `doodle-box.ts` 낙서 상자와 남은 시간 · 열린 상자 · 화살표 · `item-art.ts` 문구 아이템 · `whiteout.ts` 수정액 띠
 - `quiz-marks.ts` 빈칸 문제의 칸 · `beat-ring.ts` 박자 고리 · `challenge-events.ts` 두 사건의 이벤트 → 연출
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
-- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `dot.ts` 내 점 · `player.ts` 내 점과 체력 · 재사용 고리 · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `shot-lead.ts` 그 가운데 연필 심 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
+- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `dot.ts` 내 점 · `looks/index.ts` 캐릭터의 소품(`looks/strokes.ts` 함께 쓰는 펜질 · `looks/clerk.ts` 연필 · `looks/drafter.ts` 삼각자 · `looks/librarian.ts` 안경) · `portrait.ts` 고르기 화면의 초상 · `player.ts` 내 점과 체력 · 재사용 고리 · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `shot-lead.ts` 그 가운데 연필 심 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림 · `doodle.ts` 이번 판의 낙서 그림(결과 화면 · PNG)
 - `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `danger-shapes.ts` 적 위험(원 · 부채 · 띠)의 흔들린 둘레 · `health-bar.ts` 내 체력과 정예 체력의 막대 · `path-cache.ts` 흔들린 도형의 경로 보관 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정 · `zone-rubber.ts` 무기 지우개와 가루 · `zone-tape.ts` 테이프 · `tape-sheets.ts` 붙은 테이프를 구워 두는 곳 · `tape-patch.ts` 붙은 적의 몸에 남는 조각
 - `grain.ts` 색에 종이 결을 뚫은 무늬(바로 그리는 선 · 면의 칠) · `zone-blast.ts` 폭발 · `trail-coating.ts` 내 선에 덧입는 굵은 마커 · `trail-glue.ts` 풀 자국 · `trail-anchors.ts` 그 꾸밈(과 쉬는 토막)의 세계에 고정된 자리
@@ -148,10 +150,10 @@
 
 - `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `key-hints.ts` 버튼 글의 키 이름 · `cards.ts` 레벨업 선택지를 글로 · `navigate.ts` 메뉴의 방향키 · `options.ts` 동그라미 치는 선택지(설정 · 덧칠) · `penned.ts` 무엇에 어떤 펜 그림을 입히나 · `boil-beat.ts` 라인 보일의 화면 박자
 - `hud.ts` 판 도중의 정보 · `loadout.ts` 왼쪽 위의 가진 것(그림과 레벨 점) · `tooltip.ts` 그 아이콘의 작은 설명 · `owned-info.ts` 가진 것의 설명 글(작은 설명과 일시정지 화면이 함께) · `boss-bars.ts` 보스 체력 띠 · `event-banner.ts` 지면 고유 사건의 제목 띠 · `gauge.ts` 값만큼 보이는 띠 · `toast.ts` 알림
-- `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 지면 · 캐릭터 · 덧칠(줄은 `screens/select-stage.ts` · `screens/coat-picker.ts`) · `screens/upgrade.ts` 영구 강화
+- `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 지면 · 캐릭터 · 덧칠(`screens/select-stage.ts` 지면 줄 · `screens/character-card.ts` · `screens/character-panel.ts` · `screens/coat-picker.ts`) · `screens/upgrade.ts` 영구 강화
 - `screens/settings.ts` · `screens/stamps.ts` 도장첩
 - `screens/choice.ts` 레벨업 · `screens/pause.ts`(가진 것의 목록 · 설명은 `screens/owned-view.ts`) · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구
-- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조 · `owned.css` 가진 것 자세히 보기 · `options.css` 동그라미 · 음량 막대 · `penned.css` 펜 그림의 자리와 색 · `boil.css` 라인 보일의 장 · `lettering.css` 큰 글자의 손글씨 · `touch.css` 손가락 기기에서만 다른 크기와 일시정지 버튼
+- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조 · `select.css` 캐릭터 선택 · `owned.css` 가진 것 자세히 보기 · `options.css` 동그라미 · 음량 막대 · `penned.css` 펜 그림의 자리와 색 · `boil.css` 라인 보일의 장 · `lettering.css` 큰 글자의 손글씨 · `touch.css` 손가락 기기에서만 다른 크기와 일시정지 버튼
 
 ### `src/audio/` — 이벤트를 소리로
 

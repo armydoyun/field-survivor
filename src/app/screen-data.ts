@@ -2,7 +2,7 @@
 import { CHARACTERS, characterData } from '../data/characters.ts';
 import { META } from '../data/meta.ts';
 import { STAGES, stageData } from '../data/stages/index.ts';
-import type { GameState, StageId } from '../sim/types.ts';
+import type { CharacterId, GameState, StageId } from '../sim/types.ts';
 import type { SavedView, ScreenData, ScreenName, Settlement, StageRow } from '../ui/view.ts';
 import type { Archive } from './archive.ts';
 import { allowedTier, isUnlocked, maxTier, openStages } from './unlocks.ts';
@@ -30,8 +30,9 @@ export interface ScreenSource {
   screen: ScreenName;
   state: Readonly<GameState> | null;
   settlement: Settlement | null;
-  /** 지금 고른 지면 */
+  /** 지금 고른 지면과 캐릭터 */
   stage: StageId;
+  character: CharacterId;
   notice: string | null;
   touch: boolean;
 }
@@ -51,7 +52,7 @@ function stageRows(profile: Profile, chosen: StageId): StageRow[] {
 
 export function screenData(
   archive: Archive,
-  { screen, state, settlement, stage, notice, touch }: ScreenSource,
+  { screen, state, settlement, stage, character, notice, touch }: ScreenSource,
 ): ScreenData {
   const { profile, persistent } = archive;
   const menu = screen === 'title' || screen === 'discard';
@@ -69,7 +70,7 @@ export function screenData(
     characters: CHARACTERS.map((data) => ({
       data,
       unlocked: isUnlocked(profile, data),
-      last: data.id === profile.character,
+      chosen: data.id === character,
       tier: allowedTier(profile, data.id, stage),
       maxTier: maxTier(profile, data.id, stage),
       cleared: coatsOf(profile, stage).tiers[data.id] ?? null,

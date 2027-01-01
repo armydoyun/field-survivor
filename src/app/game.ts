@@ -26,7 +26,8 @@ export class Game implements UiActions {
   readonly settings: Settings;
   private readonly archive: Archive;
   private readonly session: RunSession;
-  private readonly selection: Selection;
+  /** 캐릭터 선택에서 고른 것 */
+  readonly selection: Selection;
   screen: ScreenName = 'title';
   /** F9로 숨긴 상태. 그동안 판도 연출도 소리도 멈춘다. */
   covered = false;
@@ -94,6 +95,7 @@ export class Game implements UiActions {
 
   openSelect(): void {
     this.session.close();
+    this.selection.forgetCharacter();
     this.show(this.archive.saved() ? 'discard' : 'select');
   }
 
@@ -133,6 +135,10 @@ export class Game implements UiActions {
 
   setStage(stage: StageId): void {
     this.reselect(() => this.selection.setStage(stage));
+  }
+
+  pickCharacter(character: CharacterId): void {
+    this.reselect(() => this.selection.pickCharacter(character));
   }
 
   pickTier(character: CharacterId, direction: -1 | 1): void {
@@ -255,6 +261,7 @@ export class Game implements UiActions {
       state: this.run,
       settlement: this.session.settlement,
       stage: this.selection.stage,
+      character: this.selection.character,
       notice: this.notice,
       touch: this.deps.touch ?? false,
     });

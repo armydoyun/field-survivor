@@ -43,10 +43,11 @@ export async function coatRun(driver) {
   check('결과에서 캐릭터 선택으로', (await screen()) === 'result');
   await press('d', 'Enter');
   const before = await saved();
-  for (let count = 0; count < 3 && !(await focused()).startsWith('서기'); count += 1) {
-    await press('w');
+  // 카드 줄에서 서기를 고르고 덧칠 줄로 내려간다.
+  for (let count = 0; count < 6 && !(await focused()).startsWith('서기'); count += 1) {
+    await press('a');
   }
-  await press('d');
+  await press('s', 'd');
   check('서기로 덧칠 1을 고른다', (await circled()) === '1', await circled());
   await press('Enter');
   check('덧칠 1로 시작한다', (await run('run.config.tier')) === 1);

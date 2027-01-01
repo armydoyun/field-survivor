@@ -3,6 +3,7 @@ import { createAudio } from '../audio/index.ts';
 import { createChrome } from '../render/chrome/index.ts';
 import { drawDoodle } from '../render/doodle.ts';
 import { createIcons } from '../render/icons/index.ts';
+import { createPortraits } from '../render/portrait.ts';
 import { createRenderer } from '../render/index.ts';
 import { createStickMark } from '../render/stick-mark.ts';
 import { createTitleDemo } from '../render/title-demo.ts';
@@ -61,11 +62,13 @@ type TitleDemo = ReturnType<typeof createTitleDemo>;
 /** 화면이 쓰는 render의 그림들 */
 function createArt(
   icons: ReturnType<typeof createIcons>,
+  portraits: ReturnType<typeof createPortraits>,
   chrome: ReturnType<typeof createChrome>,
   titleDemo: TitleDemo,
 ): Art {
   const { draw: pen, grain } = chrome;
-  return { icon: icons.make, pen, grain, title: titleDemo.open, doodle: drawDoodle };
+  const pictures = { icon: icons.make, portrait: portraits.make, title: titleDemo.open };
+  return { ...pictures, pen, grain, doodle: drawDoodle };
 }
 
 /** 화면이 갱신될 때마다 판과 정보, 제목의 그림을 진행한다. */
@@ -90,11 +93,12 @@ function main(): void {
   const stage = byId('stage');
   const renderer = createRenderer(canvas);
   const icons = createIcons();
+  const portraits = createPortraits();
   const chrome = createChrome();
   const titleDemo = createTitleDemo();
   const audio: AudioPort = createAudio();
   const resize = (scale: number) => {
-    for (const item of [renderer, icons, chrome, titleDemo]) item.resize(scale);
+    for (const item of [renderer, icons, portraits, chrome, titleDemo]) item.resize(scale);
   };
   const toView = fitStage(canvas, stage, resize, touch ? touchPixels : undefined);
   const pointer = createPointer(window, {
@@ -103,7 +107,7 @@ function main(): void {
     now: () => performance.now(),
   });
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
-  const art = createArt(icons, chrome, titleDemo);
+  const art = createArt(icons, portraits, chrome, titleDemo);
   const ui: Ui = createUi(stage, () => actions, art, touch);
   const arrived = ignoreStrayPresses(window, () => performance.now());
   const game: Game = new Game({

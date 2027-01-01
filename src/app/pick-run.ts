@@ -1,4 +1,4 @@
-/** 캐릭터 선택 화면에서 고른 것: 지면과 덧칠 단계를 기록에 남긴다. 고를 수 없는 것이면 그대로 둔다. */
+/** 캐릭터 선택 화면에서 고른 것: 지면 · 덧칠 단계는 기록에 남기고, 고른 카드는 화면에 있는 동안만 기억한다. */
 import type { CharacterId, StageId } from '../data/schema.ts';
 import type { Archive } from './archive.ts';
 import { coatsOf } from './profile.ts';
@@ -28,10 +28,25 @@ export class Selection {
   private readonly archive: Archive;
   /** 고른 것과 관계없이 쓰는 지면(#debug) */
   private readonly fixed: StageId | null;
+  private picked: CharacterId | null = null;
 
   constructor(archive: Archive, fixed: StageId | null) {
     this.archive = archive;
     this.fixed = fixed;
+  }
+
+  /** 고른 캐릭터. 고른 적이 없으면 마지막에 시작한 캐릭터다. 잠긴 것도 고를 수 있다. */
+  get character(): CharacterId {
+    return this.picked ?? this.archive.profile.character;
+  }
+
+  pickCharacter(character: CharacterId): void {
+    this.picked = character;
+  }
+
+  /** 화면을 새로 열 때 */
+  forgetCharacter(): void {
+    this.picked = null;
   }
 
   /** 새 판의 지면 */

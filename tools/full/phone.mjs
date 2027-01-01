@@ -22,8 +22,8 @@ export async function phone(browser, shots, url, { width, height, density }) {
   const fingers = await createFingers(page);
   const scale = Math.min(width / 1280, height / 720);
   const at = (x, y) => [width / 2 + x * scale, height / 2 + y * scale];
-  const tap = async (target) => {
-    await target.tap();
+  const tap = async (target, options) => {
+    await target.tap(options);
     // 저절로 뜬 화면은 0.35초 뒤부터 눌린다.
     await frames(25);
   };
@@ -74,7 +74,15 @@ export async function phone(browser, shots, url, { width, height, density }) {
     '잠긴 지면은 눌러도 그대로다',
     (await locked.count()) === 1 && (await screen()) === 'select',
   );
-  await tap(button('서기'));
+  const start = page.locator('.character-panel .primary');
+  await tap(page.locator('[data-character="drafter"]'));
+  check('잠긴 카드도 고른다', (await page.locator('.character-panel.locked').count()) === 1);
+  await look('캐릭터-잠김');
+  await tap(start, { force: true });
+  check('잠긴 캐릭터는 시작되지 않는다', (await screen()) === 'select');
+  await tap(page.locator('[data-character="clerk"]'));
+  check('카드를 눌러도 바로 시작하지 않는다', (await screen()) === 'select');
+  await tap(start);
   check('판을 시작한다', (await screen()) === 'play');
 
   const moved = async (count) => {
@@ -199,12 +207,13 @@ async function crammed({ driver, tap, button, look, check }) {
   await look('도장첩-가득');
   await tap(button('뒤로'));
   await tap(button('시작'));
-  const option = (text) => page.locator('.character').first().getByText(text, { exact: true });
+  const option = (text) => page.locator('.coat-line').getByText(text, { exact: true });
+  const start = page.locator('.character-panel .primary');
   await tap(option('3'));
   check('덧칠을 손가락으로 고른다', (await saved()).tier === 3 && (await screen()) === 'select');
   await tap(option('5'));
   await look('캐릭터-가득');
-  await tap(page.locator('.character').first().locator('strong'));
+  await tap(start);
   await run(`(() => {
     const slot = (id) => ({ id, level: 5, evolution: 'A', cooldown: 0, memory: {} });
     run.weapons = ['pencil', 'ruler', 'stapler', 'plane'].map(slot);
@@ -235,7 +244,7 @@ async function crammed({ driver, tap, button, look, check }) {
   check('손가락으로 낙서를 저장한다', (await download).suggestedFilename().endsWith('.png'));
   await tap(button('제목으로'));
   await tap(button('시작'));
-  await tap(page.locator('.character').first().locator('strong'));
+  await tap(start);
   await run('(run.time = 1)');
   await page.locator('.hud-pause').tap();
   await page.reload();

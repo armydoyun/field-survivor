@@ -86,6 +86,12 @@ export function voiced(game: Game, audio: AudioPort) {
       ),
     pickStage: (direction) => change(recorded, () => game.pickStage(direction), 'circle'),
     setStage: (stage) => change(recorded, () => game.setStage(stage), 'circle'),
+    pickCharacter: (id) =>
+      change(
+        () => game.selection.character,
+        () => game.pickCharacter(id),
+        'circle',
+      ),
     pickTier: (id, direction) => change(recorded, () => game.pickTier(id, direction), 'circle'),
     setTier: (id, tier) => change(recorded, () => game.setTier(id, tier), 'circle'),
     buy: (id) => change(recorded, () => game.buy(id), 'buy'),

@@ -39,12 +39,26 @@ export async function firstRun(driver) {
   await lettering(driver);
   await press('Enter');
   await shootBoth('02-select');
-  await press('w', 'd', 'Enter');
+  await press('w', 'd');
   check('이기기 전에는 지면이 모눈뿐이다', (await circled()) === '모눈', await focused());
-  await press('s');
-  await press('s', 'Enter');
+  const card = (id) => page.locator(`[data-character="${id}"]`);
+  const chosen = () => page.locator('.character-card[aria-pressed="true"] strong').textContent();
+  await press('s', 'd');
+  check('좌우로 잠긴 카드도 고른다', (await chosen()) === '제도사', await chosen());
+  const panel = await page.locator('.character-panel').textContent();
+  check('패널에 여는 조건이 모두 보인다', panel.includes('처치하면 풀립니다'), panel);
+  await shootBoth('02-locked');
+  await press('Enter');
   check('잠긴 캐릭터로는 시작되지 않는다', (await screen()) === 'select');
-  await press('w', 'Enter');
+  // aria-disabled인 버튼은 Playwright가 기다리기만 해서, 사람처럼 눌러 본다.
+  await page.locator('.character-panel .primary').click({ force: true });
+  await frames(2);
+  check('잠긴 캐릭터의 시작 버튼도 막힌다', (await screen()) === 'select');
+  await card('librarian').click();
+  await card('clerk').click();
+  await frames(2);
+  check('카드를 눌러도 바로 시작하지 않는다', (await screen()) === 'select');
+  await press('Enter');
   check('전투 시작', (await screen()) === 'play');
   await frames(60);
   check('움직이기 전에는 시간이 멈춰 있다', (await run('run.time')) === 0);
@@ -213,10 +227,10 @@ export async function firstRun(driver) {
     check('잠긴 선 색은 눌러도 그대로다', (await clicked(locked.first())).ink === 'blue');
   }
   await press('Escape', 'Enter');
-  await press('d');
+  await press('s', 'd');
   check('이긴 캐릭터는 좌우로 덧칠을 고른다', (await circled()) === '1', await circled());
   await shootBoth('12-unlocked');
-  const tier = (text) => page.locator('.line.character').first().getByText(text, { exact: true });
+  const tier = (text) => page.locator('.coat-line').getByText(text, { exact: true });
   await tier('3').click();
   await tier('없음').click();
   await frames(2);
@@ -224,7 +238,7 @@ export async function firstRun(driver) {
   check('누른 단계가 골라지고 잠긴 단계는 그대로다', (await saved()).tier === 0);
   await tier('1').click();
   await frames(2);
-  await press('a', 's', 'Enter');
+  await press('a', 'w', 'd', 'Enter');
   check(
     '새로고침 뒤에도 풀린 제도사로 시작한다',
     (await run('run.config.characterId')) === 'drafter',

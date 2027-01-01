@@ -22,6 +22,7 @@ const STYLES = [
   'title',
   'cover',
   'menus',
+  'select',
   'owned',
   'options',
   'penned',

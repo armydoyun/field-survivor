@@ -1,0 +1,173 @@
+/* 캐릭터 선택: 지면 줄, 카드 한 줄(여섯 장까지), 고른 캐릭터의 패널. 손가락 기기에서는 넓고 크다. */
+.select .line.stage {
+  grid-template-columns: 92px 1fr auto;
+  width: 860px;
+}
+
+.line.stage .dim {
+  text-align: right;
+  font-size: 15px;
+}
+
+.roster {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.character-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 135px;
+  height: 160px;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--grain) 0 0 / var(--grain-size) var(--bright);
+}
+
+.character-card strong {
+  font-size: 22px;
+}
+
+/* 기록이 없어도 자리는 지켜 카드끼리 줄이 맞는다. */
+.character-card small {
+  min-height: 1.4em;
+  color: var(--soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.character-card.locked {
+  background: none;
+  color: var(--soft);
+}
+
+.character-card.locked .portrait {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.character-panel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 20px;
+  width: 860px;
+  min-height: 154px;
+  padding: 10px 24px;
+  border-radius: 8px;
+  background: var(--grain) 0 0 / var(--grain-size) var(--bright);
+  text-align: left;
+}
+
+.character-panel.locked .portrait {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.character-panel .words {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.character-panel .who {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.character-panel .who strong {
+  font-size: 26px;
+}
+
+.character-panel .who span {
+  font-size: 15px;
+}
+
+.coat-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.coat-line .option {
+  padding: 0 8px;
+}
+
+.coat-none {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.character-panel .rules {
+  color: var(--mine);
+  font-size: 13px;
+}
+
+.character-panel .primary {
+  min-width: 140px;
+  min-height: 64px;
+  font-size: 22px;
+}
+
+.primary[aria-disabled='true'] {
+  background: none;
+  color: var(--soft);
+  cursor: default;
+}
+
+/* 손가락 기기: touch.css의 크기에 맞춰 넓고 크게 */
+.touch .select .line.stage,
+.touch .character-panel {
+  width: 1180px;
+}
+
+.touch .line.stage .dim,
+.touch .character-panel .who span {
+  font-size: 18px;
+}
+
+.touch .roster {
+  gap: 14px;
+}
+
+.touch .character-card {
+  width: 185px;
+  height: 204px;
+}
+
+.touch .character-card strong,
+.touch .character-panel .who strong {
+  font-size: 28px;
+}
+
+.touch .character-card small {
+  font-size: 18px;
+}
+
+.touch .coat-line {
+  min-height: 68px;
+}
+
+.touch .coat-none,
+.touch .character-panel .rules {
+  font-size: 16px;
+}
+
+.touch .character-panel .primary {
+  min-width: 200px;
+  min-height: 92px;
+  font-size: 28px;
+}
