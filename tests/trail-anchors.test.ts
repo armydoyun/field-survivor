@@ -1,7 +1,13 @@
 /** 내 선의 꾸밈은 세계에 고정되어 있는가: 꼬리가 잘리고 머리가 늘어도 남은 자리는 그대로다. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { anchorsOf, dryRuns, glueDrops, restingDashes } from '../src/render/trail-anchors.ts';
+import {
+  anchorsOf,
+  dryRuns,
+  glueCrumbs,
+  restingDashes,
+  streakRuns,
+} from '../src/render/trail-anchors.ts';
 import { trimTrail } from '../src/sim/loop-geometry.ts';
 import type { Point } from '../src/sim/types.ts';
 
@@ -24,21 +30,22 @@ function kept(before: readonly unknown[], after: readonly unknown[], tail: numbe
   for (const key of keys(after).slice(tail)) assert.ok(known.has(key), key);
 }
 
-test('꼬리를 잘라도 남은 구간의 방울 · 토막 · 가장자리 자리는 같다', () => {
+test('꼬리를 잘라도 남은 구간의 부스러기 · 토막 · 가장자리 자리는 같다', () => {
   const full = line(90);
   for (const length of [500, 480.5, 477, 300]) {
     const cut = [...full];
     trimTrail(cut, length);
     assert.ok(cut.length < full.length);
-    const drops = glueDrops(full);
+    const drops = glueCrumbs(full);
     assert.ok(drops.length > 3);
-    kept(drops, glueDrops(cut), 0);
+    kept(drops, glueCrumbs(cut), 0);
     // 잘린 자리에 걸친 토막 하나만 짧아진다.
     kept(restingDashes(full), restingDashes(cut), 1);
     kept(anchorsOf(full), anchorsOf(cut), 1);
     for (const side of [-4.5, 0.5, 5]) {
       const points = (runs: Point[][]) => runs.flat();
       kept(points(dryRuns(full, side)), points(dryRuns(cut, side)), 0);
+      kept(points(streakRuns(full, side, 1)), points(streakRuns(cut, side, 1)), 0);
     }
   }
 });
@@ -50,7 +57,7 @@ test('머리가 늘어도 이미 놓인 것은 그대로다', () => {
     const now = new Set(keys(after));
     for (const key of keys(before)) assert.ok(now.has(key), key);
   };
-  remains(glueDrops(shorter), glueDrops(full));
+  remains(glueCrumbs(shorter), glueCrumbs(full));
   remains(restingDashes(shorter), restingDashes(full));
   remains(anchorsOf(shorter), anchorsOf(full));
 });
