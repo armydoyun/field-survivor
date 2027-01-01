@@ -141,11 +141,11 @@ export function addPop(fx: Effects, { points, kills }: EventOf<'pop'>): void {
   const xs = points.map((point) => point.x);
   const above = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: top - 12 };
   const at = kills > 0 ? wordSpot(points, points) : above;
-  fx.labels.push({ ...at, text: '톡!', size: 18, color: COLOR.ink, age: 0, total: 0.7 });
+  fx.labels.push({ ...at, text: '톡!', size: 24, color: COLOR.ink, age: 0, total: 0.7 });
 }
 
 export function addProof(fx: Effects, { x, y }: EventOf<'proof'>): void {
-  const word = { x: x - 16, y: y - 16, text: '×2', size: 15, color: COLOR.proof };
+  const word = { x: x - 16, y: y - 16, text: '×2', size: 20, color: COLOR.proof };
   fx.labels.push({ ...word, age: 0, total: 0.9 });
 }
 
