@@ -28,10 +28,11 @@ export const COLOR = {
   steel: '#b8bfca',
 } as const;
 
-export const FONT = "'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif";
+/** 글꼴을 못 읽을 때의 예비 */
+const FALLBACK = "'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif";
 
-/** 큰 글자의 손글씨. 화면(ui/lettering.css)이 불러 둔 것을 쓴다. */
-export const HAND_FONT = `Gaegu, ${FONT}`;
+/** 캔버스의 글꼴. 화면(ui/lettering.css)이 불러 둔 손글씨 석 벌 가운데 라인 보일의 그 벌이다. */
+export const penFont = (frame: number): string => `'Yeobaek Pen ${frame}', ${FALLBACK}`;
 
 /** 두 #rrggbb 색을 ratio(0 ~ 1)만큼 섞는다. */
 export function blend(from: string, to: string, ratio: number): string {

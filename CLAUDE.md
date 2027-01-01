@@ -43,7 +43,7 @@
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가와 닦을 것은 그 보스 파일, 표시와 늘임표의 예고 `src/render/wrap-marks.ts`, 수치 `WRAP`(`src/data/bosses.ts`)
 - **질감**: 내 선 `src/render/pen-line.ts`, 적 · 보스 · 내 점 · 발사체 · 아이콘 `src/render/pen-sprite.ts`(입힐 그림은 `blit` · `stamp`에 `bend`를 준다)
 - **형광펜 · 도장 · 띠의 모양**: `src/render/highlighter.ts` · `src/render/chrome/stamp.ts` · `src/render/chrome/gauge.ts`(자르기 `src/ui/gauge.ts`)
-- **큰 글자의 글을 바꿀 때**: 새 글자가 있으면 `tools/font.mjs`에 더하고 `node tools/font.mjs`(글꼴 다시 받기). 어디에 쓰나 `src/ui/lettering.css` · 전장은 `src/render/float-text.ts`
+- **화면의 글을 바꿀 때 · 글꼴**: 모든 글은 손글씨 석 벌(`assets/fonts/`)이고 게임의 글자만 담겨 있다. 새 글자가 생기면(`tests/lettering.test.ts`가 잡는다) `python3 tools/font.py`(필요한 것은 그 파일 맨 위). Gaegu에 없는 기호는 그 파일의 `drawn()`, 흔들림 · 크기도 거기서. 화면의 글꼴 `src/ui/lettering.css`, 캔버스는 `src/render/palette.ts`의 `penFont`
 - **흔들리는 그림(라인 보일)**: 화면의 박자 `src/ui/boil-beat.ts`, 보이는 장 `src/ui/boil.css`, 장마다의 그림 `src/ui/penned.ts` · `src/render/chrome/` · `src/render/icons/index.ts` · `src/render/stick-mark.ts`, 내 점 `src/render/player.ts`, 적 `src/render/enemies.ts`, 발사체 · 적 탄 · 줍는 것은 박자 `src/render/boil.ts` + 윤곽 흔들림 `src/render/pen-sprite.ts`
 - **선 색**: 색 `src/data/inks.ts` → 농도 `src/render/ink.ts`, 고르기 `src/ui/screens/settings.ts`
 - **지면**: 웨이브 · 사건 · 바탕 · 최종 보스는 `src/data/stages/`의 그 지면 파일 하나. 새 지면은 id(`src/data/schema/ids.ts`) + 파일 + `stages/index.ts` 한 줄, 새 바탕은 `src/render/paper-staff.ts`처럼 파일 하나 + `src/render/paper.ts` 한 줄. 여는 조건은 그 파일의 `needs`, 잠긴 것을 바로 보려면 주소 끝의 `#debug=staff`(`src/app/debug.ts`)
@@ -158,5 +158,5 @@
 ## 시험과 도구
 
 - `tests/`: 파일 이름이 다루는 영역이다. 규칙을 확인하고 수치는 `data/`에서 읽는다(스냅숏 금지). 함께 쓰는 것은 `tests/helpers.ts`(규칙) · `tests/browser.ts`(app) · `tests/canvas.ts`(그림) · `tests/fake-audio.ts`(소리 장치).
-- `assets/fonts/`: 잘라 둔 손글씨 글꼴과 그 라이선스 고지(OFL). 빌드가 배포 파일에 함께 넣는다.
-- `tools/`: 빌드 `tools/build.mjs`(글꼴 넣기 `tools/font-face.mjs`), 글꼴 받기 `tools/font.mjs`, 봇 `tools/sim-run.ts` + `tools/sim/`(판단 `bot.ts` · 걸음 `stroll.ts` · 감싸기 `wrapping.ts` · 어림 `foresee.ts` + `habits.ts`), 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`.
+- `assets/fonts/`: 잘라 흔든 손글씨 글꼴 석 벌(Yeobaek Pen, Gaegu에서)과 그 라이선스 고지(OFL). 빌드가 배포 파일에 함께 넣는다.
+- `tools/`: 빌드 `tools/build.mjs`(글꼴 넣기 `tools/font-face.mjs`), 글꼴 만들기 `tools/font.py`, 봇 `tools/sim-run.ts` + `tools/sim/`(판단 `bot.ts` · 걸음 `stroll.ts` · 감싸기 `wrapping.ts` · 어림 `foresee.ts` + `habits.ts`), 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`.

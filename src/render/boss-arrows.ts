@@ -2,7 +2,8 @@
 import { bossData } from '../data/bosses.ts';
 import { VIEW } from '../data/rules.ts';
 import type { BossId, Enemy, Point } from '../sim/types.ts';
-import { COLOR, FONT } from './palette.ts';
+import { boilFrame } from './boil.ts';
+import { COLOR, penFont } from './palette.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc } from './sketch.ts';
@@ -43,7 +44,8 @@ function drawArrow(scene: Scene, boss: Enemy, dx: number, dy: number): void {
   pen.fill();
   pen.stroke();
   pen.fillStyle = COLOR.danger;
-  pen.font = `800 20px ${FONT}`;
+  const face = penFont(boilFrame(scene));
+  pen.font = `700 22px ${face}`;
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
   pen.fillText('!', 0, 1);
@@ -58,7 +60,7 @@ function drawArrow(scene: Scene, boss: Enemy, dx: number, dy: number): void {
   pen.restore();
   // 이름은 화면 안쪽에 적는다.
   const inward = at.y > VIEW.height / 2 ? -34 : 34;
-  pen.font = `700 14px ${FONT}`;
+  pen.font = `700 14px ${face}`;
   pen.strokeStyle = COLOR.paperBright;
   pen.lineWidth = 4;
   const x = at.x < 80 ? 22 : at.x > VIEW.width - 80 ? -22 : 0;
