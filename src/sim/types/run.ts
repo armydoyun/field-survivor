@@ -10,7 +10,7 @@ import type {
   WrapId,
 } from '../../data/schema.ts';
 import type { Hazard, Shot, Zone } from './attacks.ts';
-import type { Director } from './director.ts';
+import type { Director, DoodleBox } from './director.ts';
 import type { GameEvent } from './events.ts';
 import type { Enemy } from './foes.ts';
 import type { Choice, PassiveSlot, Pickup, WeaponSlot } from './growth.ts';
@@ -68,6 +68,8 @@ export interface GameState {
   hazards: Hazard[];
   zones: Zone[];
   pickups: Pickup[];
+  /** 아직 열리지 않은 낙서 상자 */
+  boxes: DoodleBox[];
   weapons: WeaponSlot[];
   passives: PassiveSlot[];
   /** 캐릭터 · 도구 · 영구 강화를 더한 값. 성장할 때 다시 계산한다. */
@@ -81,8 +83,11 @@ export interface GameState {
   events: GameEvent[];
 }
 
-/** 피해를 준 것. loop 올가미(닦기 포함) · echo 덧그린 고리. echo로 지운 것은 흡수되지 않는다. */
-export type DamageSource = WeaponId | 'loop' | 'echo';
+/**
+ * 피해를 준 것. loop 올가미(닦기 포함) · echo 덧그린 고리 · item 수정액.
+ * echo로 지운 것은 흡수되지 않고, item은 피해 통계에 넣지 않는다.
+ */
+export type DamageSource = WeaponId | 'loop' | 'echo' | 'item';
 
 export interface RunStats {
   kills: number;

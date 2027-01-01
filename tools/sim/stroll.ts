@@ -1,8 +1,9 @@
 /** 봇의 걸음: 어디로 가고 싶은가, 그쪽으로 가면서 어떻게 피하는가. 두 봇이 똑같이 쓴다. */
+import { CANDY_HEAL } from '../../src/data/items.ts';
 import { TICK } from '../../src/data/rules.ts';
 import { touchesPolygon } from '../../src/sim/geometry.ts';
 import { loopDamage, magnetRadius } from '../../src/sim/index.ts';
-import type { GameState, Input, Point } from '../../src/sim/types.ts';
+import type { GameState, Input, Pickup, Point } from '../../src/sim/types.ts';
 import { along, foresee, watch } from './foresee.ts';
 import { drawingLeft, waitingGap } from './habits.ts';
 import type { Forecast } from './foresee.ts';
@@ -89,6 +90,21 @@ function prey(state: GameState): Point | undefined {
   return near && Math.hypot(near.x - player.x, near.y - player.y) < HUNT ? near : undefined;
 }
 
+/** 낙서 상자의 값어치와, 이만큼 가까우면 걷지 않고 감싸는 손(wrapping.ts)에 맡긴다. */
+const BOX_WORTH = 20;
+const BOX_GAP = 90;
+
+/** 주우러 갈 만한 정도. 아이템은 쓸모가 있을 때까지 아껴 둔다. */
+function worthOf(state: GameState, pickup: Pickup): number {
+  const { player, pickups, enemies } = state;
+  if (pickup.kind === 'chest') return 25;
+  if (pickup.kind === 'candy') return player.maxHp - player.hp > CANDY_HEAL / 2 ? 25 : 0.5;
+  if (pickup.kind === 'whiteout') return enemies.length > 60 ? 25 : 0.5;
+  if (pickup.kind !== 'broom') return pickup.value;
+  const floor = pickups.reduce((sum, item) => sum + item.value, 0);
+  return Math.min(25, floor / 4);
+}
+
 /** 가고 싶은 쪽. 상자 → 값에 비해 가까운 경험치 → 보스 둘레 */
 export function wish(state: GameState, baits = false): number {
   const { player } = state;
@@ -98,12 +114,19 @@ export function wish(state: GameState, baits = false): number {
   let best = 0;
   const reach = magnetRadius(state) * 0.8;
   for (const pickup of state.pickups) {
-    const worth = pickup.kind === 'chest' ? 25 : pickup.value;
+    const worth = worthOf(state, pickup);
     const score = worth / (Math.max(0, gap(pickup) - reach) + 60);
     if (boss && gap(boss) > 420) break;
     if (gap(pickup) > 650 || score <= best) continue;
     best = score;
     target = pickup;
+  }
+  // 올가미를 쓰는 봇만 낙서 상자를 찾아간다.
+  for (const box of baits ? state.boxes : []) {
+    const score = BOX_WORTH / (gap(box) + 60);
+    if (gap(box) < BOX_GAP || gap(box) > 650 || score <= best) continue;
+    best = score;
+    target = box;
   }
   if (boss) {
     const toward = angleTo(state, boss);

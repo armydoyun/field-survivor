@@ -11,7 +11,7 @@ import { beginEntrance } from '../entrance.ts';
 import type { Point, SimContext } from '../types.ts';
 import { edgePoint, packSpots, spawnGroup } from './spawn.ts';
 
-export type Formation = Exclude<WaveEventData, { type: 'elite' }>;
+export type Formation = Exclude<WaveEventData, { type: 'elite' | 'box' }>;
 type EventOf<T extends Formation['type']> = Extract<Formation, { type: T }>;
 
 /** 사건은 그때의 상한을 넘길 수 있지만 끝없이 넘지는 않는다. */

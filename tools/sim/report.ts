@@ -1,4 +1,5 @@
 /** 봇 판들의 결과를 글로: 판마다 한 줄, 봇마다 중앙값. */
+import { ITEMS } from '../../src/data/items.ts';
 import { stageData } from '../../src/data/stages/index.ts';
 import { WEAPONS } from '../../src/data/weapons.ts';
 import type { DamageSource } from '../../src/sim/types.ts';
@@ -83,6 +84,13 @@ export function summarize(bot: BotKind, reports: readonly Report[]): void {
     (id) => `${id} ${reports.reduce((sum, report) => sum + (report.wraps[id] ?? 0), 0)}번`,
   );
   console.log(`  감싸기(모든 판 합): ${wraps.join(' · ')}`);
+  const total = (pick: (report: Report) => number) =>
+    reports.reduce((sum, report) => sum + pick(report), 0);
+  const found = ITEMS.map(({ id, name }) => `${name} ${total((report) => report.items[id] ?? 0)}`);
+  console.log(
+    `  낙서 상자(모든 판 합): 놓임 ${total(({ boxes }) => boxes.drop)} ·` +
+      ` 열림 ${total(({ boxes }) => boxes.open)} · 주운 것 ${found.join(' · ')}`,
+  );
   const cuts = reports.reduce((sum, report) => sum + report.cuts, 0);
   const cutNote = cuts > 0 ? ` · 선이 끊김 ${cuts}번` : '';
   console.log(`  맞은 것(모든 판 합): ${hurtShares(reports)}${cutNote}`);

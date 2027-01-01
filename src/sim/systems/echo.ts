@@ -1,6 +1,7 @@
-/** 덧그리기: 닫힌 고리를 잠시 뒤 한 번 더 긋는다. 피해만 주고 덤과 감싸기는 없다. */
+/** 덧그리기: 닫힌 고리를 잠시 뒤 한 번 더 긋는다. 피해와 상자 열기만 하고 덤과 감싸기는 없다. */
 import { LOOP, TICK } from '../../data/rules.ts';
 import type { GameState, Point } from '../types.ts';
+import { openBoxes } from './doodle-box.ts';
 import { eraseEnemies } from './loop-damage.ts';
 
 export function queueEcho(state: GameState, loop: readonly Point[]): void {
@@ -18,6 +19,7 @@ export function updateEchoes(state: GameState): void {
   for (const { points } of due) {
     const { hits, kills } = eraseEnemies(state, points, state.mods.echo, 'echo');
     state.stats.loopKills += kills;
+    openBoxes(state, points);
     state.events.push({ type: 'echo', points, kills, hits });
   }
 }

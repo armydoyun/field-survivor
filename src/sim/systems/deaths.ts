@@ -1,11 +1,13 @@
 /** 죽은 적 정리: 처치 · 떨어뜨리기 · 보스 골드 · 승리. */
 import { bossData } from '../../data/bosses.ts';
-import { LOOP } from '../../data/rules.ts';
+import { ELITE_ITEM_CHANCE } from '../../data/items.ts';
+import { LOOP, PICKUP } from '../../data/rules.ts';
 import { stageData } from '../../data/stages/index.ts';
 import { recordBossSpot } from '../doodle.ts';
 import { addPickup } from '../drops.ts';
 import { enemyDef } from '../enemies/index.ts';
 import type { BossId, Enemy, GameState, SimContext } from '../types.ts';
+import { dropItem } from './items.ts';
 
 /** 골드를 적고 그 보스의 탄과 범위를 치운다. 이 지면의 마지막 보스면 이긴다. */
 function fellBoss(state: GameState, id: BossId): void {
@@ -43,7 +45,11 @@ function bury(ctx: SimContext, enemy: Enemy, dead: readonly Enemy[]): void {
     const value = enemy.xp * together * (looped ? LOOP.xpRate * marked : 1);
     addPickup(state, 'xp', enemy.x, enemy.y, value).absorbed = looped;
   }
-  if (enemy.rank === 'elite') addPickup(state, 'chest', enemy.x, enemy.y, 0);
+  if (enemy.rank === 'elite') {
+    addPickup(state, 'chest', enemy.x, enemy.y, 0);
+    // 상자와 겹치지 않게 옆에 둔다.
+    if (ctx.random() < ELITE_ITEM_CHANCE) dropItem(state, enemy.x + PICKUP.itemBeside, enemy.y);
+  }
   if (enemy.rank === 'boss') {
     recordBossSpot(state, enemy);
     fellBoss(state, enemy.type as BossId);
