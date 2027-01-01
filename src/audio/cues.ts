@@ -5,6 +5,8 @@ import type { AttackEvent } from '../sim/types/events.ts';
 import type { DamageSource, GameEvent, PickupKind } from '../sim/types.ts';
 import type { SoundName } from './sounds.ts';
 
+type ChallengeEvent = Extract<GameEvent, { type: 'challenge' }>;
+
 export interface Cue {
   name: SoundName;
   amount: number;
@@ -63,6 +65,14 @@ function isLoopDamage(source: DamageSource): boolean {
   return source === 'loop' || source === 'echo';
 }
 
+/** 지면 고유 사건. 시간이 다 되어 끝나는 것은 조용하다. */
+function challengeCue({ kind, phase }: ChallengeEvent): Cue | null {
+  if (phase === 'end') return null;
+  if (phase === 'score') return { name: kind === 'quiz' ? 'blank' : 'clack', amount: 0 };
+  const names = { start: 'challengeStart', tick: 'beatTick', solved: 'solved' } as const;
+  return { name: names[phase], amount: 0 };
+}
+
 /** 일어난 일 하나에 낼 소리. 없으면 null */
 export function cueFor(event: GameEvent, streak: Streak, now: number): Cue | null {
   switch (event.type) {
@@ -98,6 +108,8 @@ export function cueFor(event: GameEvent, streak: Streak, now: number): Cue | nul
       // 지워지는 것은 조용하다.
       if (event.phase === 'gone') return null;
       return { name: event.phase === 'open' ? 'boxOpen' : 'sketch', amount: 0 };
+    case 'challenge':
+      return challengeCue(event);
     case 'boss':
       return { name: event.phase === 'spawn' ? 'bossSpawn' : 'bossDown', amount: 0 };
     case 'end':

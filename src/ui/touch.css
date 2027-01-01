@@ -79,6 +79,11 @@
   font-size: 20px;
 }
 
+.touch .event-title,
+.touch .event-count {
+  font-size: 24px;
+}
+
 /* 레벨업 카드. 숫자 키 표시는 뺀다. 누른 뒤에 떠 있지 않는다. */
 .touch .card:hover {
   transform: none;

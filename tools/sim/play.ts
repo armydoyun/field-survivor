@@ -62,6 +62,8 @@ export interface Report {
   boxes: { drop: number; open: number };
   /** 주운 문구 아이템 */
   items: Partial<Record<ItemId, number>>;
+  /** 지면 고유 사건: 시작한 수, 상을 받은 수, 채운 칸이나 박에 맞춘 수 */
+  challenges: { start: number; solved: number; score: number };
 }
 
 const CHARACTER_ORDER = ['clerk', 'drafter', 'librarian'] as const;
@@ -98,6 +100,7 @@ export function play(spec: PlaySpec): Report {
   let cuts = 0;
   const boxes = { drop: 0, open: 0 };
   const items: Report['items'] = {};
+  const challenges = { start: 0, solved: 0, score: 0 };
   let peak = 0;
   const over = () => state.status === 'dead' || state.status === 'won';
   for (let tick = 1; tick <= spec.minutes * TICKS_PER_MINUTE && !over(); tick += 1) {
@@ -111,6 +114,9 @@ export function play(spec: PlaySpec): Report {
       }
       if (event.type === 'cut') cuts += 1;
       if (event.type === 'box' && event.phase !== 'gone') boxes[event.phase] += 1;
+      if (event.type === 'challenge' && event.phase !== 'tick' && event.phase !== 'end') {
+        challenges[event.phase] += 1;
+      }
       if (event.type === 'pickup' && isItem(event.kind)) {
         items[event.kind] = (items[event.kind] ?? 0) + 1;
       }
@@ -147,5 +153,6 @@ export function play(spec: PlaySpec): Report {
     cuts,
     boxes,
     items,
+    challenges,
   };
 }

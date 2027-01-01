@@ -13,7 +13,7 @@ async function summon({ page, play, settle }) {
     Object.assign(state, { time: 899.9, enemies: [], hazards: [], shots: [], weapons: [] });
     state.player.xpNeed = 1e9;
     state.director.debt = -1e6;
-    state.director.nextEvent = 16;
+    state.director.nextEvent = 19;
   });
   await play(902, "run.enemies.some((enemy) => enemy.rank === 'boss')");
   await settle();

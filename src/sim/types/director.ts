@@ -14,7 +14,25 @@ export interface Director {
   boxesDue: number;
   /** 이 판에서 놓은 낙서 상자의 수 */
   boxed: number;
+  /** 때가 됐지만 아직 시작하지 못한 지면 고유 사건 */
+  challengesDue: ChallengeKind[];
 }
+
+/** 지면 고유 사건: 빈칸 문제 · 박자 맞추기 */
+export type ChallengeKind = 'quiz' | 'beat';
+
+/** 감싸야 하는 빈칸 하나. (x, y)는 가운데 */
+export interface Blank {
+  x: number;
+  y: number;
+  done: boolean;
+}
+
+/** 하고 있는 지면 고유 사건. left는 남은 시간 */
+export type Challenge =
+  | { kind: 'quiz'; left: number; blanks: Blank[] }
+  /** hits는 박에 맞춰 닫은 수 */
+  | { kind: 'beat'; left: number; hits: number };
 
 /** 바닥에 놓인 낙서 상자. 올가미로 감싸야 열린다. */
 export interface DoodleBox {

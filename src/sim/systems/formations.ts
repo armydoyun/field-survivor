@@ -5,14 +5,17 @@
 import { enemyData } from '../../data/enemies.ts';
 import { BOSS_ENTRANCE } from '../../data/events.ts';
 import { SPAWN, VIEW } from '../../data/rules.ts';
-import type { WaveEventData } from '../../data/schema.ts';
+import type { ArrivalData, WaveEventData } from '../../data/schema.ts';
 import { enemyDef } from '../enemies/index.ts';
 import { beginEntrance } from '../entrance.ts';
 import type { Point, SimContext } from '../types.ts';
 import { edgePoint, packSpots, spawnGroup } from './spawn.ts';
 
-export type Formation = Exclude<WaveEventData, { type: 'elite' | 'box' }>;
-type EventOf<T extends Formation['type']> = Extract<Formation, { type: T }>;
+type EventOf<T extends ArrivalData['type']> = Extract<ArrivalData, { type: T }>;
+
+export function isArrival(event: WaveEventData): event is ArrivalData {
+  return ['ring', 'swarm', 'march', 'boss'].includes(event.type);
+}
 
 /** 사건은 그때의 상한을 넘길 수 있지만 끝없이 넘지는 않는다. */
 function room(ctx: SimContext, count: number): number {
@@ -73,7 +76,7 @@ function boss(ctx: SimContext): Point[][] {
   return [[{ x: Math.cos(angle) * reachX, y: Math.sin(angle) * reachY }]];
 }
 
-export function layout(ctx: SimContext, event: Formation): Point[][] {
+export function layout(ctx: SimContext, event: ArrivalData): Point[][] {
   if (event.type === 'ring') return ring(ctx, event);
   if (event.type === 'swarm') return swarm(ctx, event);
   if (event.type === 'march') return march(ctx, event);
@@ -81,7 +84,7 @@ export function layout(ctx: SimContext, event: Formation): Point[][] {
 }
 
 /** 뽑아 둔 자리를 지금의 플레이어 둘레에 놓고 내보낸다. */
-export function arrive(ctx: SimContext, event: Formation, clusters: Point[][]): void {
+export function arrive(ctx: SimContext, event: ArrivalData, clusters: Point[][]): void {
   const { player } = ctx.state;
   const here = ({ x, y }: Point) => ({ x: player.x + x, y: player.y + y });
   if (event.type === 'march') {

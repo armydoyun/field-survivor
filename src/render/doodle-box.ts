@@ -1,11 +1,8 @@
 /** 낙서 상자: 바닥의 상자와 남은 시간의 고리, 열린 상자, 화면 밖 화살표. */
 import { BOX } from '../data/events.ts';
-import { VIEW } from '../data/rules.ts';
 import type { DoodleBox, Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
-import { edgePoint } from './boss-arrows.ts';
 import { COLOR, penFont } from './palette.ts';
-import { traceStroke, wobbledLine } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
 import { isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -170,28 +167,6 @@ export function drawOpened(scene: Scene, opened: readonly Opened[]): void {
         line(pen, side * (20 + out), -40 - out, side * (27 + out), -48 - out);
       }
     }
-    pen.restore();
-  }
-}
-
-/** 화면 밖의 상자 쪽에 작은 화살표. 화면 좌표에 그린다. */
-export function drawBoxArrows(scene: Scene): void {
-  const { pen, camera } = scene;
-  const frame = boilFrame(scene);
-  for (const box of scene.state.boxes) {
-    const [dx, dy] = [box.x - camera.x, box.y - camera.y];
-    if (Math.abs(dx) < VIEW.width / 2 && Math.abs(dy) < VIEW.height / 2) continue;
-    const at = edgePoint(dx, dy);
-    pen.save();
-    pen.translate(at.x, at.y);
-    pen.rotate(Math.atan2(dy, dx));
-    pen.fillStyle = COLOR.mine;
-    pen.beginPath();
-    for (const wing of [-1, 1]) {
-      traceStroke(pen, wobbledLine({ x: 2, y: wing * 9 }, { x: 14, y: 0 }, frame), 3);
-    }
-    traceStroke(pen, wobbledLine({ x: -8, y: 0 }, { x: 12, y: 0 }, frame), 3);
-    pen.fill();
     pen.restore();
   }
 }

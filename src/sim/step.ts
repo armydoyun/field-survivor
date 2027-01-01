@@ -3,6 +3,7 @@ import { TICK } from '../data/rules.ts';
 import { createContext } from './context.ts';
 import { recordPath } from './doodle.ts';
 import { buildGrid } from './grid.ts';
+import { updateChallenges } from './systems/challenge.ts';
 import { clearDead } from './systems/deaths.ts';
 import { runEvents } from './systems/director.ts';
 import { updateBoxes } from './systems/doodle-box.ts';
@@ -36,6 +37,7 @@ export function step(state: GameState, input: Input): void {
   spawnWave(before);
   forewarn(before);
   runEvents(before);
+  updateChallenges(before);
   updateBoxes(before);
   updateEnemies(before);
 
