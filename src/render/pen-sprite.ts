@@ -145,7 +145,7 @@ export function roughen(
 let readable: boolean | undefined;
 
 /** 지문 방지를 켠 브라우저는 엉뚱한 픽셀을 돌려준다. 그때는 결 없이 그린다. */
-function canRead(): boolean {
+export function canRead(): boolean {
   if (readable !== undefined) return readable;
   const brush = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   if (!brush) return false;
@@ -154,6 +154,14 @@ function canRead(): boolean {
   const { data } = brush.getImageData(0, 0, 4, 4);
   readable = [32, 64, 96, 255].every((value, index) => Math.abs(data[index] - value) < 8);
   return readable;
+}
+
+/** 픽셀을 읽고 쓸 빈 네모 캔버스(size × size 픽셀)의 붓 */
+export function blankCanvas(size: number): CanvasRenderingContext2D | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  return canvas.getContext('2d', { willReadFrequently: true });
 }
 
 /** 다 그린 네모 캔버스에 결을 입힌다. 붓은 willReadFrequently로 얻은 것이어야 싸다. */
