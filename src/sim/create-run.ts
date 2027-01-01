@@ -1,6 +1,7 @@
 /** 새 판의 처음 상태. */
 import { characterData } from '../data/characters.ts';
-import { LEVELING, LOOP, PLAYER } from '../data/rules.ts';
+import { LEVELING, PLAYER } from '../data/rules.ts';
+import { trailLength } from './habits/index.ts';
 import { computeMods } from './mods.ts';
 import { spawnOpening } from './systems/spawn.ts';
 import type {
@@ -70,10 +71,12 @@ export function createRun(config: RunConfig): GameState {
     trail: {
       points: [{ x: 0, y: 0 }],
       length: 0,
-      maxLength: LOOP.length * (1 + mods.trail),
+      maxLength: trailLength(config.characterId, mods),
       cooldown: 0,
+      guard: 0,
     },
     echoes: [],
+    pools: [],
     enemies: [],
     shots: [],
     hazards: [],

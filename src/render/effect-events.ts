@@ -5,7 +5,7 @@ import { addAttack } from './attack-events.ts';
 import { addChallenge } from './challenge-events.ts';
 import { addFire, addHit, addKill, bigFoes, isLoopDamage, showsNumber } from './combat-events.ts';
 import type { Effects } from './effects.ts';
-import { addHush, addNeat } from './habit-marks.ts';
+import { addHush, addNeat, addPop, addProof } from './habit-marks.ts';
 import { addBox, addErased } from './item-events.ts';
 import { inkOf } from './ink.ts';
 import { addCut, addEcho, addErase, addLoop } from './loop-events.ts';
@@ -26,6 +26,8 @@ type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
 function addTouch(fx: Effects, { source, target }: EventOf<'hit'>, time: number): void {
   if (source === 'marker') addWear(fx.paints, target, time);
   else if (source === 'eraser') addWear(fx.rubs, target, time);
+  // 물감은 밟는 동안 거듭 다치므로 번쩍이지 않고 방울이 묻는다.
+  else if (source === 'paint') addWear(fx.dabs, target, time);
   else if (source !== 'tape') fx.flashes.set(target, FLASH_TIME);
 }
 
@@ -44,6 +46,7 @@ export function consumeEvents(
   const big = bigFoes(events, state);
   pruneWears(fx.paints, state.time);
   pruneWears(fx.rubs, state.time);
+  pruneWears(fx.dabs, state.time);
   const wornBy = (id: number, rank: Rank) =>
     wornOf(fx, id, { boss: rank === 'boss', time: state.time, calm });
   for (const event of events) {
@@ -52,6 +55,8 @@ export function consumeEvents(
     else if (event.type === 'erase') addErase(fx, event, calm);
     else if (event.type === 'neat') addNeat(fx, event, ink);
     else if (event.type === 'hush') addHush(fx, event, ink);
+    else if (event.type === 'pop') addPop(fx, event);
+    else if (event.type === 'proof') addProof(fx, event);
     else if (event.type === 'peel') addPeel(fx, event, calm);
     else if (event.type === 'box') addBox(fx, event);
     else if (event.type === 'challenge') addChallenge(fx, event, events, calm);

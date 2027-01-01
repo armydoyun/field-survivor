@@ -38,7 +38,7 @@
 - **캐릭터의 소품**: `src/render/looks/`의 그 캐릭터 파일 하나(좌표는 점 반지름 9), 초상 `src/render/portrait.ts`
 - **제목 화면의 그림**: `src/render/title-demo.ts`, 자리와 글 `src/ui/screens/title.ts`
 - **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/stages/`(나오는 지면마다) → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
-- **캐릭터의 버릇(올가미를 닫는 순간)**: 수치 `src/data/habits.ts`, 규칙 `src/sim/habits/`의 그 캐릭터 파일 하나(목록 `index.ts`), 연출 `src/render/habit-marks.ts`, 설명 글 `src/data/characters.ts`. 덧그린 고리는 버릇을 일으키지 않는다
+- **캐릭터의 버릇(올가미를 닫는 순간)**: 수치 `src/data/habits.ts`, 규칙 `src/sim/habits/`의 그 캐릭터 파일 하나(목록 `index.ts`), 연출 `src/render/habit-marks.ts`(이벤트) · `habit-tags.ts`(적에게 붙는 표시) · `paint-pool.ts`(물감), 설명 글과 여는 조건 `src/data/characters.ts`. 덧그린 고리는 버릇을 일으키지 않는다
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`(피해 `loop-damage.ts`, 덤 `loop-spoils.ts`), 선 `src/sim/systems/trail.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`(빗금 · 테두리 · 지운 자국은 `loop-*.ts`)
 - **도장 판정**: `src/sim/systems/stamps.ts`, 이름 · 조건의 수 · 골드 `src/data/stamps.ts`
 - **덧칠**: 수치 `src/data/tiers.ts`. 쓰는 곳 — 체력 `src/sim/entities.ts` · 올가미 피해 `systems/loop-damage.ts` · 등장 `systems/spawn.ts` · 회복 `healing.ts` · 보스 간격 `bosses/pace.ts` · 재사용 `systems/lasso.ts` · 골드 `gold.ts`
@@ -107,7 +107,7 @@
 
 ### `src/sim/habits/` · 버릇이 있는 캐릭터마다 파일 하나
 
-- `index.ts` 목록과 버릇의 모양 · `drafter.ts` 제도사 '반듯하게' · `librarian.ts` 사서 '정숙'
+- `index.ts` 목록과 버릇의 모양(선을 긋는 법 포함) · `drafter.ts` 제도사 '반듯하게' · `librarian.ts` 사서 '정숙' · `painter.ts` 화가 '덧칠' · `prankster.ts` 개구쟁이 '잽싸게' · `proofreader.ts` 교정자 '교정 표시'
 
 ### `src/sim/weapons/` · 무기 하나에 파일 하나
 
@@ -129,7 +129,7 @@
 - `index.ts` 입구와 겹치는 순서 · `scene.ts` 함께 들고 다니는 것 · `palette.ts` 색
 - `effects.ts` 연출의 상태와 진행 · `rings.ts` 퍼지는 고리 · 섬광 · `particles.ts` 튀는 잉크 방울과 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
 - 이벤트 → 연출: `effect-events.ts` 입구 · `loop-events.ts` 올가미 · 덧그리기 · 지운 탄 · 끊긴 선 · `wrap-events.ts` 감싸기 · `attack-events.ts` 적의 공격
-- `habit-marks.ts` 버릇의 연출(바깥 둘레와 '반듯!' · '쉿'과 범위 점선 · 멈춘 적의 '…')
+- `habit-marks.ts` 버릇의 이벤트 → 연출(바깥 둘레와 '반듯!' · '쉿'과 범위 점선 · '톡!' · '×2') · `habit-tags.ts` 적에게 붙는 표시(멈춘 '…' · ✓ · 물감 방울) · `paint-pool.ts` 화가의 물감
 - `peel-events.ts` 박스 테이프가 떼어짐 · `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스 · `item-events.ts` 낙서 상자 · 아이템
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
 - `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `loop-eraser.ts` 그 지우개 · `eraser-crumb.ts` 남는 지우개 똥 한 조각(무기 지우개의 가루와 함께) · `trail.ts` 잉크 선과 '곧 닫힘' 예고
@@ -139,7 +139,7 @@
 - `doodle-box.ts` 낙서 상자와 남은 시간 · 열린 상자 · 화살표 · `item-art.ts` 문구 아이템 · `whiteout.ts` 수정액 띠
 - `quiz-marks.ts` 빈칸 문제의 칸 · `beat-ring.ts` 박자 고리 · `challenge-events.ts` 두 사건의 이벤트 → 연출
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
-- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `dot.ts` 내 점 · `looks/index.ts` 캐릭터의 소품(`looks/strokes.ts` 함께 쓰는 펜질 · `looks/clerk.ts` 연필 · `looks/drafter.ts` 삼각자 · `looks/librarian.ts` 안경) · `portrait.ts` 고르기 화면의 초상 · `player.ts` 내 점과 체력 · 재사용 고리 · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `shot-lead.ts` 그 가운데 연필 심 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
+- `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `dot.ts` 내 점 · `looks/index.ts` 캐릭터의 소품(`looks/strokes.ts` 함께 쓰는 펜질 · `looks/clerk.ts` 연필 · `looks/drafter.ts` 삼각자 · `looks/librarian.ts` 안경 · `looks/painter.ts` 베레모 · `looks/prankster.ts` 뻗친 머리와 반창고 · `looks/proofreader.ts` 챙모자) · `portrait.ts` 고르기 화면의 초상 · `player.ts` 내 점과 체력 · 재사용 고리 · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `shot-lead.ts` 그 가운데 연필 심 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림 · `doodle.ts` 이번 판의 낙서 그림(결과 화면 · PNG)
 - `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `danger-shapes.ts` 적 위험(원 · 부채 · 띠)의 흔들린 둘레 · `health-bar.ts` 내 체력과 정예 체력의 막대 · `path-cache.ts` 흔들린 도형의 경로 보관 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정 · `zone-rubber.ts` 무기 지우개와 가루 · `zone-tape.ts` 테이프 · `tape-sheets.ts` 붙은 테이프를 구워 두는 곳 · `tape-patch.ts` 붙은 적의 몸에 남는 조각
 - `grain.ts` 색에 종이 결을 뚫은 무늬(바로 그리는 선 · 면의 칠) · `zone-blast.ts` 폭발 · `trail-coating.ts` 내 선에 덧입는 굵은 마커 · `trail-glue.ts` 풀 자국 · `trail-anchors.ts` 그 꾸밈(과 쉬는 토막)의 세계에 고정된 자리

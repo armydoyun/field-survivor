@@ -6,15 +6,16 @@ import type { Art, CharacterRow, UiActions } from '../view.ts';
 /** 초상의 크기(논리 px): 마우스 · 손가락 */
 const PORTRAIT = { mouse: 96, touch: 124 };
 
-/** 이긴 가장 높은 단계. 아직 못 이겼으면 빈 글 */
-function record({ cleared }: CharacterRow): string {
-  if (cleared === null) return '';
+/** 이긴 가장 높은 단계. 아직 못 이겼으면 빈 글, 도장으로 연 캐릭터는 '새 캐릭터' */
+function record({ cleared, data: { unlock } }: CharacterRow): string {
+  if (cleared === null) return unlock && 'stamp' in unlock ? '새 캐릭터' : '';
   return cleared === 0 ? '승리' : `덧칠 ${cleared}`;
 }
 
 /** 여는 조건의 짧은 글 */
-function lockNote({ data }: CharacterRow): string {
-  return data.unlockedBy ? `${bossData(data.unlockedBy).name} 처치` : '';
+function lockNote({ data: { unlock } }: CharacterRow): string {
+  if (!unlock) return '';
+  return 'boss' in unlock ? `${bossData(unlock.boss).name} 처치` : unlock.note;
 }
 
 export function characterCard(

@@ -1,12 +1,12 @@
 /** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. 입히는 것은 몸에만 입힌다. */
-import { isEntering, isHushed } from '../sim/index.ts';
+import { isChecked, isEntering, isHushed } from '../sim/index.ts';
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { boilFrame } from './boil.ts';
 import { drawEntrance } from './boss-entrance.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { grain } from './grain.ts';
-import { drawEllipsis } from './habit-marks.ts';
+import { drawCheck, drawDabs, drawEllipsis } from './habit-tags.ts';
 import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
@@ -18,6 +18,8 @@ import { line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { blit } from './sprites.ts';
 import { drawTapePatch } from './tape-patch.ts';
+import { wearLook } from './wear-timing.ts';
+import type { Wears } from './wear-timing.ts';
 import { putWorn, wornOf } from './worn-layers.ts';
 import type { Worn, WornEffects } from './worn-layers.ts';
 
@@ -197,6 +199,17 @@ function drawSuction(scene: Scene, enemy: Enemy, at: Point): void {
 /** 적에게 남은 연출: 번쩍임과 몸에 입은 것 */
 export interface FoeEffects extends WornEffects {
   flashes: ReadonlyMap<number, number>;
+  dabs: Wears;
+}
+
+/** 버릇이 남긴 표시: 멈춘 '…' · 교정 표시 · 물감 방울 */
+function drawHabitTags(scene: Scene, enemy: Enemy, at: Point, dabs: Wears): void {
+  const { time } = scene.state;
+  const { radius, id } = enemy;
+  const dab = wearLook(dabs, id, time, scene.settings.reducedEffects);
+  if (dab) drawDabs(scene, at, { radius, seed: id, alpha: dab.alpha });
+  if (isChecked(enemy, time)) drawCheck(scene, at, radius, enemy.memory.checked - time);
+  if (isHushed(enemy, time)) drawEllipsis(scene, at, radius);
 }
 
 function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
@@ -221,7 +234,7 @@ function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt, worn);
   drawStatus(scene, enemy, at);
   scene.pen.globalAlpha = 1;
-  if (hushed) drawEllipsis(scene, at, enemy.radius);
+  drawHabitTags(scene, enemy, at, effects.dabs);
   if (enemy.rank !== 'elite') return;
   drawEliteRing(scene, enemy, at);
   drawEliteBar(scene, enemy, at);

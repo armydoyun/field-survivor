@@ -95,7 +95,9 @@ export function cueFor(event: GameEvent, streak: Streak, now: number): Cue | nul
     case 'stamp':
       return { name: 'stamp', amount: 0 };
     case 'hit':
-      return isLoopDamage(event.source) ? null : { name: 'hit', amount: 0 };
+      // 물감은 밟고 있는 동안 거듭 들어가 조용하다.
+      if (event.source === 'paint' || isLoopDamage(event.source)) return null;
+      return { name: 'hit', amount: 0 };
     case 'kill':
       // 수정액이 지운 것은 수정액 소리가 대신한다.
       if (event.source === 'item' || isLoopDamage(event.source)) return null;

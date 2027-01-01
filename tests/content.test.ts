@@ -25,15 +25,22 @@ function eventsAt(time: number, index: number): GameState {
   return state;
 }
 
-test('도구 11종과 캐릭터 3명의 특성 · 해금 조건', () => {
+test('도구 11종과 캐릭터 6명의 특성 · 해금 조건', () => {
   assert.equal(PASSIVES.length, 11);
   assert.equal(passiveData('carbon').maxLevel, 2);
   assert.deepEqual(
-    CHARACTERS.map(({ id, weapon, unlockedBy }) => [id, weapon, unlockedBy]),
+    CHARACTERS.map(({ id, weapon, unlock }) => [
+      id,
+      weapon,
+      unlock && ('boss' in unlock ? unlock.boss : unlock.stamp),
+    ]),
     [
       ['clerk', 'pencil', undefined],
       ['drafter', 'compass', 'crumple'],
       ['librarian', 'plane', 'spill'],
+      ['painter', 'marker', 'bigLoop'],
+      ['prankster', 'band', 'hundredLoops'],
+      ['proofreader', 'eraser', 'won'],
     ],
   );
   for (const { id, weapon } of CHARACTERS) {

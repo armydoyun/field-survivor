@@ -62,6 +62,10 @@ export type GameEvent =
   | { type: 'neat'; points: Point[]; drawn: Point[] }
   /** 사서의 '정숙'. points는 그은 고리, (x, y)는 그 가운데. 같은 틱의 loop보다 먼저 온다. */
   | { type: 'hush'; points: Point[]; x: number; y: number }
+  /** 개구쟁이의 '톡!'. points는 닫힌 고리. 같은 틱의 loop보다 먼저 온다. */
+  | { type: 'pop'; points: Point[]; kills: number }
+  /** 교정자의 ✓가 붙은 적을 올가미로 지워 경험치가 두 배가 됐다. */
+  | { type: 'proof'; x: number; y: number }
   /** 새 도장. 이미 가진 것은 오지 않는다. 화면은 멈추지 않고 알림만 띄운다. */
   | { type: 'stamp'; stamp: StampId }
   | { type: 'end'; result: 'dead' | 'won' };

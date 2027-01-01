@@ -1,11 +1,13 @@
 /** 죽은 적 정리: 처치 · 떨어뜨리기 · 보스 골드 · 승리. */
 import { bossData } from '../../data/bosses.ts';
+import { PROOF } from '../../data/habits.ts';
 import { ELITE_ITEM_CHANCE } from '../../data/items.ts';
 import { LOOP, PICKUP } from '../../data/rules.ts';
 import { stageData } from '../../data/stages/index.ts';
 import { recordBossSpot } from '../doodle.ts';
 import { addPickup } from '../drops.ts';
 import { enemyDef } from '../enemies/index.ts';
+import { isChecked } from '../habits/proofreader.ts';
 import type { BossId, Enemy, GameState, SimContext } from '../types.ts';
 import { dropItem } from './items.ts';
 
@@ -40,9 +42,13 @@ function bury(ctx: SimContext, enemy: Enemy, dead: readonly Enemy[]): void {
   if (enemy.xp > 0) {
     // 올가미로 지웠으면 더 많이, 주우러 갈 것 없이 이 틱에 바로 먹는다.
     const looped = enemy.killer === 'loop';
+    // 형광펜의 '표시'와 교정자의 ✓가 함께 붙어도 한 번만 곱한다.
+    const checked = looped && isChecked(enemy, state.time);
     const marked = looped && enemy.marked > 0 ? LOOP.markedXpRate : 1;
+    const bonus = Math.max(marked, checked ? PROOF.xpRate : 1);
+    if (checked) ctx.emit({ type: 'proof', x: enemy.x, y: enemy.y });
     const together = def.xpRate?.(enemy, dead) ?? 1;
-    const value = enemy.xp * together * (looped ? LOOP.xpRate * marked : 1);
+    const value = enemy.xp * together * (looped ? LOOP.xpRate * bonus : 1);
     addPickup(state, 'xp', enemy.x, enemy.y, value).absorbed = looped;
   }
   if (enemy.rank === 'elite') {

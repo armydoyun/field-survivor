@@ -1,5 +1,6 @@
 /** 고른 캐릭터의 패널: 큰 초상 · 이름 · 시작 무기 · 설명(잠겼으면 전체 조건) · 덧칠 · 시작. */
 import { bossData } from '../../data/bosses.ts';
+import { stampData } from '../../data/stamps.ts';
 import { weaponData } from '../../data/weapons.ts';
 import { h } from '../dom.ts';
 import type { Art, CharacterRow, UiActions } from '../view.ts';
@@ -10,8 +11,11 @@ import { coatText } from './notes.ts';
 const PORTRAIT = { mouse: 124, touch: 150 };
 
 function about({ data, unlocked }: CharacterRow): string {
-  if (unlocked || !data.unlockedBy) return data.text;
-  return `「${bossData(data.unlockedBy).name}」을(를) 처치하면 풀립니다.`;
+  const { unlock } = data;
+  if (unlocked || !unlock) return data.text;
+  if ('boss' in unlock) return `「${bossData(unlock.boss).name}」을(를) 처치하면 풀립니다.`;
+  const { name, text } = stampData(unlock.stamp);
+  return `도장 「${name}」(${text})을(를) 찍으면 풀립니다.`;
 }
 
 /** 잠긴 캐릭터도 눌리기는 한다. 시작하지 않고 막힌 소리가 난다. */

@@ -1,5 +1,6 @@
-/** 캐릭터의 버릇의 연출: 제도사의 바깥 둘레와 '반듯!', 사서의 '쉿'과 범위 점선, 멈춘 적의 '…'. */
+/** 버릇의 이벤트 → 연출: 제도사의 바깥 둘레와 '반듯!', 사서의 '쉿'과 범위 점선, 개구쟁이의 '톡!', 교정자의 '×2'. */
 import { HUSH } from '../data/habits.ts';
+import { resample } from '../sim/index.ts';
 import type { GameEvent, Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
 import type { Effects } from './effects.ts';
@@ -8,7 +9,6 @@ import { grain } from './grain.ts';
 import { COLOR } from './palette.ts';
 import { traceDashes, traceStroke, wobbledLine } from './pen-shapes.ts';
 import type { Scene } from './scene.ts';
-import { disc } from './sketch.ts';
 
 /** 바깥 둘레를 다시 긋는 마디의 길이(px). 성글어야 흔들림이 얹힌다. */
 const NEAT_STEP = 24;
@@ -32,24 +32,6 @@ export interface HabitMark {
 }
 
 type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
-
-/** 닫힌 둘레를 고른 간격의 점으로 */
-function resample(points: readonly Point[], step: number): Point[] {
-  const spots: Point[] = [];
-  // 다음 점까지 남은 길이
-  let due = 0;
-  let from = points[points.length - 1];
-  for (const to of points) {
-    const length = Math.hypot(to.x - from.x, to.y - from.y);
-    for (; due < length; due += step) {
-      const ratio = due / length;
-      spots.push({ x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio });
-    }
-    due -= length;
-    from = to;
-  }
-  return spots;
-}
 
 /** 고리에서 reach만큼 바깥의 둘레(어림). 눈에 잠깐 보이는 범위라 정확할 것은 없다. */
 export function outline(points: readonly Point[], reach: number): Point[] {
@@ -99,6 +81,20 @@ export function addHush(fx: Effects, event: EventOf<'hush'>, ink: Ink): void {
   fx.labels.push({ ...word, age: 0, total: 0.9, badge: true });
 }
 
+/** 지운 것이 없으면 고리 위에, 있으면 '몇 지움'을 비켜 오른쪽에 */
+export function addPop(fx: Effects, { points, kills }: EventOf<'pop'>): void {
+  const top = Math.min(...points.map((point) => point.y));
+  const xs = points.map((point) => point.x);
+  const above = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: top - 12 };
+  const at = kills > 0 ? wordSpot(points, points) : above;
+  fx.labels.push({ ...at, text: '톡!', size: 18, color: COLOR.ink, age: 0, total: 0.7 });
+}
+
+export function addProof(fx: Effects, { x, y }: EventOf<'proof'>): void {
+  const word = { x: x - 16, y: y - 16, text: '×2', size: 15, color: COLOR.proof };
+  fx.labels.push({ ...word, age: 0, total: 0.9 });
+}
+
 export function advanceHabits(marks: HabitMark[], dt: number): HabitMark[] {
   for (const mark of marks) mark.age += dt;
   return marks.filter((mark) => mark.age < mark.total);
@@ -136,19 +132,5 @@ export function drawHabits(scene: Scene, marks: readonly HabitMark[]): void {
   for (const mark of marks) {
     if (mark.kind === 'neat') drawNeat(scene, mark);
     else drawReach(scene, mark);
-  }
-}
-
-/** 멈춘 적 머리 위의 '…' */
-export function drawEllipsis(scene: Scene, at: Point, radius: number): void {
-  const { pen } = scene;
-  const y = at.y - radius - 8;
-  pen.fillStyle = COLOR.ink;
-  pen.strokeStyle = COLOR.paperBright;
-  pen.lineWidth = 2;
-  for (const step of [-1, 0, 1]) {
-    disc(pen, at.x + step * 7, y, 2.2);
-    pen.stroke();
-    pen.fill();
   }
 }

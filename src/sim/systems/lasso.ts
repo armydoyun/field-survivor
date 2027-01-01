@@ -3,7 +3,7 @@ import { BEAT_GAME } from '../../data/events.ts';
 import { LOOP } from '../../data/rules.ts';
 import { tierRules } from '../../data/tiers.ts';
 import { recordLoop } from '../doodle.ts';
-import { habitOf } from '../habits/index.ts';
+import { habitOf, lineOf } from '../habits/index.ts';
 import type { GameState, Point } from '../types.ts';
 import { healByStar } from '../healing.ts';
 import { onBeat, scoreBeat } from './beat-game.ts';
@@ -16,7 +16,9 @@ import { wrapLoop } from './wrap.ts';
 
 /** 이 판에서 올가미를 다시 쓰기까지. 화면이 남은 비율을 그릴 때도 쓴다. */
 export function loopCooldown(state: GameState): number {
-  return LOOP.cooldown + state.mods.loopCooldown + tierRules(state.config.tier).loopCooldown;
+  const line = lineOf(state.config.characterId);
+  const added = state.mods.loopCooldown + tierRules(state.config.tier).loopCooldown;
+  return Math.max(line.floor, line.cooldown + added);
 }
 
 /** 방금 올가미가 지운 적(죽음 정리 전)의 경험치를 박자 맞추기의 배율로 올린다. */
@@ -29,11 +31,11 @@ function doubleXp(state: GameState): void {
 export function closeLoop(state: GameState, loop: Point[]): void {
   const { stats, trail, player } = state;
   const beat = onBeat(state);
-  const habit = habitOf(state);
+  const habit = habitOf(state.config.characterId);
   // 지우는 것만 버릇이 넓힐 수 있다. 감싸기 · 상자 · 빈칸 · 바닥의 경험치는 그은 고리다.
   const wiped = habit.widen?.(state, loop) ?? loop;
   const { hits, kills } = eraseEnemies(state, wiped, beat ? BEAT_GAME.damage : 1);
-  habit.after?.(state, loop);
+  habit.after?.(state, loop, kills);
   wrapLoop(state, loop);
   if (beat && hits > 0) {
     doubleXp(state);
@@ -50,7 +52,9 @@ export function closeLoop(state: GameState, loop: Point[]): void {
     absorbed += 1;
   }
 
-  player.invulnerable = Math.max(player.invulnerable, LOOP.invulnerable);
+  const guard = lineOf(state.config.characterId).invulnerable;
+  player.invulnerable = Math.max(player.invulnerable, guard);
+  trail.guard = guard;
   stats.loops += 1;
   stats.loopKills += kills;
   stats.loopBest = Math.max(stats.loopBest, kills);

@@ -123,7 +123,7 @@ test('산 강화는 판에 적용된다', () => {
 });
 
 test('판의 결과가 골드 · 기록 · 해금에 더해진다', () => {
-  const locked = { id: 'drafter', unlockedBy: 'crumple' } as CharacterData;
+  const locked = { id: 'drafter', unlock: { boss: 'crumple' } } as CharacterData;
   const profile = defaultProfile();
   assert.equal(isUnlocked(profile, locked), false);
   const run: RunSummary = {
