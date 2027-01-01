@@ -52,6 +52,7 @@
 - **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts` · `src/render/metronome-art.ts`, 예고 그림 `src/render/hazards.ts` · `src/render/dash-warning.ts`
 - **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts`(갈래별 파일) → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
+- **가진 것 자세히 보기**: 설명 글 `src/ui/owned-info.ts`(숫자는 `data/` · `sim`에서), 아이콘 `src/ui/loadout.ts`, 작은 설명 `src/ui/tooltip.ts`, 일시정지 화면 `src/ui/screens/owned-view.ts`, 모양 `src/ui/owned.css`
 - **화면 하나**: `src/ui/screens/`의 그 이름. 화면에 넘길 값은 `src/ui/view.ts` + `src/app/screen-data.ts`, 버튼의 동작은 `src/app/game.ts`
 - **키**: 메뉴와 단축키 `src/app/shortcuts.ts`, 이동 `src/app/keyboard.ts`
 - **휴대폰**: 크기 · 일시정지 버튼 `src/ui/touch.css` · `src/ui/hud.ts`, 해상도 상한 `src/app/touch-device.ts`, 키 안내를 빼는 글은 화면마다 `data.touch`, 점검 `tools/full/phone.mjs`(이동은 `joystick.mjs`)
@@ -133,12 +134,12 @@
 
 ### `src/ui/` — DOM 화면
 
-- `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `key-hints.ts` 버튼 글의 키 이름 · `cards.ts` 레벨업 선택지를 글로 · `options.ts` 동그라미 치는 선택지(설정 · 덧칠) · `penned.ts` 무엇에 어떤 펜 그림을 입히나 · `boil-beat.ts` 라인 보일의 화면 박자
-- `hud.ts` 판 도중의 정보 · `loadout.ts` 왼쪽 위의 가진 것(그림과 레벨 점) · `boss-bars.ts` 보스 체력 띠 · `gauge.ts` 값만큼 보이는 띠 · `toast.ts` 알림
+- `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `key-hints.ts` 버튼 글의 키 이름 · `cards.ts` 레벨업 선택지를 글로 · `navigate.ts` 메뉴의 방향키 · `options.ts` 동그라미 치는 선택지(설정 · 덧칠) · `penned.ts` 무엇에 어떤 펜 그림을 입히나 · `boil-beat.ts` 라인 보일의 화면 박자
+- `hud.ts` 판 도중의 정보 · `loadout.ts` 왼쪽 위의 가진 것(그림과 레벨 점) · `tooltip.ts` 그 아이콘의 작은 설명 · `owned-info.ts` 가진 것의 설명 글(작은 설명과 일시정지 화면이 함께) · `boss-bars.ts` 보스 체력 띠 · `gauge.ts` 값만큼 보이는 띠 · `toast.ts` 알림
 - `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 지면 · 캐릭터 · 덧칠 · `screens/upgrade.ts` 영구 강화
 - `screens/settings.ts` · `screens/stamps.ts` 도장첩
-- `screens/choice.ts` 레벨업 · `screens/pause.ts` · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구
-- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조 · `options.css` 동그라미 · 음량 막대 · `penned.css` 펜 그림의 자리와 색 · `boil.css` 라인 보일의 장 · `lettering.css` 큰 글자의 손글씨 · `touch.css` 손가락 기기에서만 다른 크기와 일시정지 버튼
+- `screens/choice.ts` 레벨업 · `screens/pause.ts`(가진 것의 목록 · 설명은 `screens/owned-view.ts`) · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구
+- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조 · `owned.css` 가진 것 자세히 보기 · `options.css` 동그라미 · 음량 막대 · `penned.css` 펜 그림의 자리와 색 · `boil.css` 라인 보일의 장 · `lettering.css` 큰 글자의 손글씨 · `touch.css` 손가락 기기에서만 다른 크기와 일시정지 버튼
 
 ### `src/audio/` — 이벤트를 소리로
 

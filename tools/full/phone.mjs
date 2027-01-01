@@ -2,6 +2,7 @@
 import { createDriver } from './driver.mjs';
 import { createFingers } from './fingers.mjs';
 import { joystick } from './joystick.mjs';
+import { ownedOnPhone } from './owned.mjs';
 import { staffOnPhone } from './staff-run.mjs';
 
 /** 손가락으로 누를 만한 크기(실제 px). 새로 만든 것 · 원래 있던 버튼 */
@@ -149,6 +150,8 @@ export async function phone(browser, shots, url, { width, height, density }) {
   check('새로고침', (await run('run.player.rerolls')) === 0);
   await tap(page.locator('.card').first());
   check('카드를 고른다', (await screen()) === 'play');
+
+  await ownedOnPhone({ driver, tap, look, check });
 
   // 한 판에 얻을 수 있는 것이 한꺼번에 뜨는 가장 긴 결과
   await run(`Object.assign(run.stats, {

@@ -63,6 +63,8 @@ test('전투 화면에는 가진 것만, 데이터의 최대 레벨만큼 점으
   state.passives = [{ id: 'carbon', level: 1 }];
   assert.deepEqual(ownedWeapons(state), [
     {
+      key: `weapon:${first.id}`,
+      name: weaponData(first.id).evolutions?.B.name,
       icon: { kind: 'evolve', id: first.id, branch: 'B' },
       level: first.level,
       maxLevel: first.level,
