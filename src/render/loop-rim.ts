@@ -8,7 +8,7 @@ import type { Spot } from './pen-stroke.ts';
 import type { Pen } from './sketch.ts';
 
 /** 다 그은 뒤의 굵기(px) */
-const WIDTH = 8;
+export const RIM_WIDTH = 8;
 /** 닫히는 순간에는 이만큼 굵다가 가라앉는다. */
 const SNAP_WIDTH = 20;
 
@@ -23,7 +23,7 @@ export interface Rim {
 
 /** 닫힐 때 한 번만 셈한다. */
 export function createRim(points: readonly Point[]): Rim {
-  const fine = penSpots([...points, points[0]], { tail: WIDTH, head: WIDTH });
+  const fine = penSpots([...points, points[0]], { tail: RIM_WIDTH, head: RIM_WIDTH });
   const spots = fine.filter((_, index) => index % THIN_OUT === 0 || index === fine.length - 1);
   return { spots, second: rounded(spots) };
 }
@@ -33,7 +33,7 @@ export function drawRim(pen: Pen, { spots, second }: Rim, ink: Ink, settled: num
   const last = spots.length - 1;
   pen.fillStyle = ink.main;
   pen.strokeStyle = ink.main;
-  fillRibbon(pen, spots, 0, last, (SNAP_WIDTH + (WIDTH - SNAP_WIDTH) * settled) / WIDTH);
+  fillRibbon(pen, spots, 0, last, (SNAP_WIDTH + (RIM_WIDTH - SNAP_WIDTH) * settled) / RIM_WIDTH);
   pen.lineWidth = 2;
   strokeStray(pen, second, 0, last);
   pen.strokeStyle = COLOR.paperBright;

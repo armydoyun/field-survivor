@@ -5,10 +5,11 @@ import { drawEraser, drawScrub, eraserAt } from './eraser.ts';
 import type { Ink } from './ink.ts';
 import { hatchLines, strokeHatch } from './loop-hatch.ts';
 import type { Hatch } from './loop-hatch.ts';
-import { createRim, drawRim } from './loop-rim.ts';
+import { RIM_WIDTH, createRim, drawRim } from './loop-rim.ts';
 import type { Rim } from './loop-rim.ts';
 import { COLOR } from './palette.ts';
 import { burst } from './particles.ts';
+import { fillRibbon } from './pen-stroke.ts';
 import type { Particle } from './particles.ts';
 import type { Scene } from './scene.ts';
 import { jitter, polygonPath } from './sketch.ts';
@@ -182,10 +183,10 @@ function drawRipple(scene: Scene, fx: LoopFx): void {
   pen.scale(grow, grow);
   pen.translate(-center.x, -center.y);
   pen.globalAlpha = 1 - progress;
-  pen.strokeStyle = fx.ink.main;
-  pen.lineWidth = 6 * (1 - progress) + 1;
-  polygonPath(pen, fx.points);
-  pen.stroke();
+  // 테두리의 볼펜 결 그대로 가늘게 퍼진다.
+  const { spots } = fx.rim;
+  pen.fillStyle = fx.ink.main;
+  fillRibbon(pen, spots, 0, spots.length - 1, (6 * (1 - progress) + 1) / RIM_WIDTH);
   pen.restore();
 }
 

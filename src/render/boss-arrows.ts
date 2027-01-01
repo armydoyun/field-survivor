@@ -4,9 +4,9 @@ import { VIEW } from '../data/rules.ts';
 import type { BossId, Enemy, Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
 import { COLOR, penFont } from './palette.ts';
+import { tracePolygon, traceStroke, wobbledArc, wobbledLine } from './pen-shapes.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { disc } from './sketch.ts';
 
 /** 화면 가장자리에서 표시가 들어오는 거리 */
 const INSET = { side: 48, top: 76, bottom: 52 } as const;
@@ -37,25 +37,34 @@ function drawArrow(scene: Scene, boss: Enemy, dx: number, dy: number): void {
   const pulse = 1 + 0.12 * Math.sin(scene.clock * 8);
   pen.save();
   pen.translate(at.x, at.y);
+  const frame = boilFrame(scene);
+  const ring = wobbledArc(18 * pulse, 0, Math.PI * 2.02, frame);
   pen.fillStyle = COLOR.paperBright;
-  pen.strokeStyle = COLOR.danger;
-  pen.lineWidth = 3;
-  disc(pen, 0, 0, 18 * pulse);
+  pen.beginPath();
+  tracePolygon(pen, ring);
   pen.fill();
-  pen.stroke();
   pen.fillStyle = COLOR.danger;
-  const face = penFont(boilFrame(scene));
+  pen.beginPath();
+  traceStroke(pen, ring, 3);
+  pen.fill();
+  pen.fillStyle = COLOR.danger;
+  const face = penFont(frame);
   pen.font = `700 22px ${face}`;
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
   pen.fillText('!', 0, 1);
   pen.save();
   pen.rotate(Math.atan2(dy, dx));
+  const corners = [
+    { x: 36 * pulse, y: 0 },
+    { x: 22 * pulse, y: -11 },
+    { x: 22 * pulse, y: 11 },
+  ];
   pen.beginPath();
-  pen.moveTo(36 * pulse, 0);
-  pen.lineTo(22 * pulse, -11);
-  pen.lineTo(22 * pulse, 11);
-  pen.closePath();
+  tracePolygon(
+    pen,
+    corners.flatMap((from, index) => wobbledLine(from, corners[(index + 1) % 3], frame)),
+  );
   pen.fill();
   pen.restore();
   // 이름은 화면 안쪽에 적는다.

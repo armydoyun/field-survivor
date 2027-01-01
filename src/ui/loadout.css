@@ -27,7 +27,25 @@
   width: 5px;
   height: 5px;
   border: 1px solid var(--ink);
-  border-radius: 50%;
+  /* 손으로 칠한 점: 둥글기가 고르지 않다. */
+  border-radius: 46% 54% 50% 50% / 55% 44% 56% 45%;
+}
+
+.dots i:nth-child(even) {
+  rotate: 70deg;
+}
+
+.dots i:nth-child(3n) {
+  rotate: 200deg;
+}
+
+/* 라인 보일: 고르지 않은 점을 장마다 돌린다. */
+#stage[data-boil='1'] .hud:not(.calm) .dots i {
+  rotate: 120deg;
+}
+
+#stage[data-boil='2'] .hud:not(.calm) .dots i {
+  rotate: 250deg;
 }
 
 .dots .on {
