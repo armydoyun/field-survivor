@@ -73,6 +73,10 @@
   font-size: 15px;
 }
 
+.pause {
+  gap: 12px;
+}
+
 /* 지면 줄 */
 .line.stage {
   grid-template-columns: 92px 1fr auto;

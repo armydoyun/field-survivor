@@ -177,5 +177,7 @@ export interface UiActions {
   /** 화면의 일시정지 버튼(손가락 기기) */
   pause(): void;
   resume(): void;
+  /** 가진 것을 누른 것. 판 도중이면 멈추고, 일시정지 화면에서는 누르는 소리만 난다. */
+  inspect(): void;
   quit(): void;
 }

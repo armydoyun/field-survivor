@@ -40,12 +40,12 @@ export function formatBonus(value: number, unit: Label['unit']): string {
     : `+${formatValue(value, unit)}`;
 }
 
-function statText(key: StatId, value: number, unit: Label['unit']): string {
+export function statText(key: StatId, value: number, unit: Label['unit']): string {
   return key === 'pierce' && value >= THROUGH ? '끝까지' : formatValue(value, unit);
 }
 
 /** 바뀌는 칸을 STAT_LABELS의 순서(중요한 것부터)로 limit개까지 적는다. */
-function statChanges(before: WeaponStats, after: WeaponStats, limit = Infinity): string {
+export function statChanges(before: WeaponStats, after: WeaponStats, limit = Infinity): string {
   const parts: string[] = [];
   for (const key of Object.keys(STAT_LABELS) as StatId[]) {
     const label = STAT_LABELS[key];
