@@ -109,6 +109,11 @@
   padding: 12px 0;
 }
 
+.touch .dots i {
+  width: 9px;
+  height: 9px;
+}
+
 .touch .tip {
   max-width: 560px;
   font-size: 20px;

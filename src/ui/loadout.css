@@ -18,46 +18,18 @@
   display: block;
 }
 
+/* 점의 그림은 펜이다(penned.ts). 여기서는 자리만 잡는다. */
 .dots {
   display: flex;
-  gap: 2px;
+  gap: 1.5px;
 }
 
 .dots i {
-  width: 5px;
-  height: 5px;
-  border: 1px solid var(--ink);
-  /* 손으로 칠한 점: 둥글기가 고르지 않다. */
-  border-radius: 46% 54% 50% 50% / 55% 44% 56% 45%;
+  width: 7px;
+  height: 7px;
 }
 
-.dots i:nth-child(even) {
-  rotate: 70deg;
-}
-
-.dots i:nth-child(3n) {
-  rotate: 200deg;
-}
-
-/* 라인 보일: 고르지 않은 점을 장마다 돌린다. */
-#stage[data-boil='1'] .hud:not(.calm) .dots i {
-  rotate: 120deg;
-}
-
-#stage[data-boil='2'] .hud:not(.calm) .dots i {
-  rotate: 250deg;
-}
-
-.dots .on {
-  background: var(--ink);
-}
-
-/* 완성형 무기: 파란 테(penned.css)와 파란 점 */
+/* 완성형 무기: 파란 테와 파란 점(penned.css) */
 .owned.evolve {
   background: var(--bright);
-}
-
-.owned.evolve .dots i {
-  border-color: var(--mine);
-  background: var(--mine);
 }

@@ -5,14 +5,22 @@ import type { Pen } from '../sketch.ts';
 import { paintFocus, paintFrame } from './frame.ts';
 import { paintGauge, paintHatch } from './gauge.ts';
 import { paintLettering } from './lettering.ts';
-import { paintBar, paintDot, paintRing, paintWash } from './marks.ts';
+import {
+  paintBar,
+  paintDot,
+  paintHollow,
+  paintPip,
+  paintPipFull,
+  paintRing,
+  paintWash,
+} from './marks.ts';
 import { createReuse } from './reuse.ts';
 import { paintBlank, paintStamp } from './stamp.ts';
 
 /**
  * frame 두 번 덧그은 테 · filled 진하게 칠한 면과 테 · bold 굵은 겹테 · faint 잠긴 것의 흐린 테
  * focus 초점 · ring 고른 것의 동그라미 · dot 색 점 · bar 음량 막대
- * wash 고른 줄의 옅은 칠 · stamp 찍힌 도장 · blank 아직 안 찍힌 자리 · gauge 띠의 테 · hatch 띠의 속 · title 제목의 글자
+ * wash 고른 줄의 옅은 칠 · pip 빈 레벨 점 · pip-full 찬 레벨 점 · hollow 잠긴 색 점 · stamp 찍힌 도장 · blank 아직 안 찍힌 자리 · gauge 띠의 테 · hatch 띠의 속 · title 제목의 글자
  */
 export type Shape =
   | 'frame'
@@ -28,7 +36,10 @@ export type Shape =
   | 'gauge'
   | 'hatch'
   | 'title'
-  | 'wash';
+  | 'wash'
+  | 'pip'
+  | 'pip-full'
+  | 'hollow';
 
 export interface Drawing {
   shape: Shape;
@@ -59,6 +70,9 @@ const PAINTERS: Partial<Record<Shape, (pen: Pen, drawing: Drawing, scale: number
   hatch: paintHatch,
   title: paintLettering,
   wash: paintWash,
+  pip: paintPip,
+  'pip-full': paintPipFull,
+  hollow: paintHollow,
 };
 
 function paintShape(pen: Pen, drawing: Drawing, scale: number): void {
