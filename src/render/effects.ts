@@ -1,6 +1,8 @@
 /** 돌고 있는 연출의 상태(가루 · 글자 · 흔들림 등)와 시간에 따른 진행. */
 import { advanceExits } from './boss-exit.ts';
 import type { Exit } from './boss-exit.ts';
+import { advanceOpened } from './doodle-box.ts';
+import type { Opened } from './doodle-box.ts';
 import { advanceLabels } from './float-text.ts';
 import type { Label } from './float-text.ts';
 import { advanceGoalMark, createGoalMark } from './goal-mark.ts';
@@ -15,6 +17,8 @@ import { advanceParticles } from './particles.ts';
 import type { Particle } from './particles.ts';
 import { SWING_TIME } from './swings.ts';
 import type { Swing } from './swings.ts';
+import { advanceWhiteout } from './whiteout.ts';
+import type { Whiteout } from './whiteout.ts';
 
 /** 한 번 퍼지는 고리(레벨업, 보스) */
 export interface Ring {
@@ -54,6 +58,10 @@ export interface Effects {
   slashes: Slash[];
   /** 지워지는 중인 보스 */
   exits: Exit[];
+  /** 열린 낙서 상자 */
+  opened: Opened[];
+  /** 훑고 지나가는 중인 수정액 */
+  whiteout: Whiteout | null;
   /** 방금 맞은 적 id → 남은 번쩍임 시간 */
   flashes: Map<number, number>;
   /** 형광펜에 칠해진 적. 실제 시간이 아니라 판의 시계로 센다. */
@@ -78,6 +86,8 @@ export function createEffects(): Effects {
     rings: [],
     slashes: [],
     exits: [],
+    opened: [],
+    whiteout: null,
     flashes: new Map(),
     paints: createWears(PAINT_HOLD),
     rubs: createWears(RUB_HOLD),
@@ -106,6 +116,8 @@ export function advanceEffects(fx: Effects, dt: number): void {
   fx.labels = advanceLabels(fx.labels, dt);
   advanceLoops(fx, dt);
   fx.exits = advanceExits(fx.exits, dt);
+  fx.opened = advanceOpened(fx.opened, dt);
+  fx.whiteout = advanceWhiteout(fx.whiteout, dt);
   for (const swing of fx.swings) swing.age += dt;
   fx.swings = fx.swings.filter((swing) => swing.age < SWING_TIME);
   for (const ring of fx.rings) ring.age += dt;

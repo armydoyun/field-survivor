@@ -11,14 +11,19 @@ import { withKey } from '../key-hints.ts';
 import type { Art, ScreenData, Settlement, UiActions } from '../view.ts';
 import { facts } from './facts.ts';
 
-function sourceName(source: DamageSource): string {
+/** 수정액은 피해를 적지 않는다. */
+function sourceName(source: Exclude<DamageSource, 'item'>): string {
   if (source === 'loop') return '올가미';
   return source === 'echo' ? passiveData('echo').name : weaponData(source).name;
 }
 
 function damageRows(state: Readonly<GameState>): [string, string][] {
   const { damage } = state.stats;
-  const sources: DamageSource[] = ['loop', 'echo', ...WEAPONS.map((weapon) => weapon.id)];
+  const sources: Exclude<DamageSource, 'item'>[] = [
+    'loop',
+    'echo',
+    ...WEAPONS.map((weapon) => weapon.id),
+  ];
   const total = sources.reduce((sum, source) => sum + (damage[source] ?? 0), 0);
   return sources
     .filter((source) => (damage[source] ?? 0) > 0)

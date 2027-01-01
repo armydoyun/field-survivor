@@ -43,4 +43,6 @@ export type WaveEventData =
   | { at: number; type: 'swarm'; enemy: EnemyId; count: number }
   /** 사방에서 무리 rows개가 플레이어 쪽으로 온다. 무리의 크기는 그 적의 group */
   | { at: number; type: 'march'; enemy: EnemyId; rows: number }
-  | { at: number; type: 'boss'; boss: BossId };
+  | { at: number; type: 'boss'; boss: BossId }
+  /** 낙서 상자 하나. 보스가 살아 있으면 쓰러질 때까지 미룬다. */
+  | { at: number; type: 'box' };

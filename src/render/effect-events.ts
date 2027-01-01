@@ -4,6 +4,7 @@ import type { GameEvent, GameState, Rank } from '../sim/types.ts';
 import { addAttack } from './attack-events.ts';
 import { addFire, addHit, addKill, bigFoes, isLoopDamage, showsNumber } from './combat-events.ts';
 import type { Effects } from './effects.ts';
+import { addBox, addErased } from './item-events.ts';
 import { inkOf } from './ink.ts';
 import { addCut, addEcho, addErase, addLoop } from './loop-events.ts';
 import { addPeel } from './peel-events.ts';
@@ -48,6 +49,7 @@ export function consumeEvents(
     else if (event.type === 'echo') addEcho(fx, event, events, ink, calm, wornBy);
     else if (event.type === 'erase') addErase(fx, event, calm);
     else if (event.type === 'peel') addPeel(fx, event, calm);
+    else if (event.type === 'box') addBox(fx, event);
     else if (event.type === 'cut') addCut(fx, event, ink, calm);
     else if (event.type === 'wrap') addWrap(fx, event, calm);
     else if (event.type === 'attack') addAttack(fx, event, state, calm);
@@ -56,8 +58,10 @@ export function consumeEvents(
       // 올가미로 지운 적은 '몇 지움'이 대신 말한다. 버틴 적의 숫자만 띄운다.
       const shown = !erased.has(event.target) && showsNumber(settings, big.has(event.target));
       if (shown) addHit(fx, event, ink);
-    } else if (event.type === 'kill') addKill(fx, event, calm);
-    else if (event.type === 'fire') addFire(fx, event, state);
+    } else if (event.type === 'kill') {
+      if (event.source === 'item') addErased(fx, event);
+      else addKill(fx, event, calm);
+    } else if (event.type === 'fire') addFire(fx, event, state);
     else addMoment(fx, event, state);
   }
 }

@@ -5,7 +5,15 @@
  * 규칙 함수는 sim/index.ts가 내보낸다: createRun · step · choose · reroll.
  * render · ui · audio는 GameState를 읽기만 한다.
  */
-export type { BossId, Branch, CharacterId, EnemyId, FoeAttack, FoeId } from '../data/schema.ts';
+export type {
+  BossId,
+  Branch,
+  CharacterId,
+  EnemyId,
+  FoeAttack,
+  FoeId,
+  ItemId,
+} from '../data/schema.ts';
 export type { MetaId, Modifiers, PassiveId, StageId, StampId, WeaponId } from '../data/schema.ts';
 export type { WeaponStats, WrapId } from '../data/schema.ts';
 export type * from './types/attacks.ts';

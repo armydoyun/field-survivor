@@ -6,11 +6,16 @@ import { spawnElite } from './elite.ts';
 import { arrive, layout } from './formations.ts';
 
 function apply(ctx: SimContext, event: WaveEventData, index: number): void {
+  const { director } = ctx.state;
+  if (event.type === 'box') {
+    // 놓을 수 있을 때 doodle-box.ts가 놓는다.
+    director.boxesDue += 1;
+    return;
+  }
   if (event.type === 'elite') {
     for (let count = 0; count < event.count; count += 1) spawnElite(ctx, event.enemy);
     return;
   }
-  const { director } = ctx.state;
   const plan = director.plans.find((item) => item.event === index);
   director.plans = director.plans.filter((item) => item !== plan);
   // 예고 없이 곧장 온 판(점검)은 지금 뽑는다.
