@@ -31,6 +31,8 @@ export interface Enemy extends Body {
   push: Point;
   /** 무기에 끌려 미끄러지는 중. 아니면 null */
   pull: Pull | null;
+  /** 펜이 그리기 시작하고 지난 시간. 보스가 나타난 직후에만 있다(sim/entrance.ts). */
+  entrance?: number;
   /** 남은 멈칫 시간. 그동안 움직이지 않는다. */
   stun: number;
   /** 남은 '표시' 시간(형광펜 완성형 B) */

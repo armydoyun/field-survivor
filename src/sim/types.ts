@@ -11,6 +11,7 @@ export type { WeaponStats, WrapId } from '../data/schema.ts';
 export type * from './types/attacks.ts';
 export type * from './types/body.ts';
 export type * from './types/defs.ts';
+export type * from './types/director.ts';
 export type * from './types/events.ts';
 export type * from './types/foes.ts';
 export type * from './types/growth.ts';

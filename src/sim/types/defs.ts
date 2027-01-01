@@ -72,6 +72,8 @@ export interface EnemyDef {
    * count가 모자라면 덜 짓거나 짓지 않는다.
    */
   gather?(state: GameState, at: Point, count: number): Enemy[];
+  /** head에서 toward를 보고 지었을 때의 자리. 줄지어 오는 것을 미리 보일 때 쓴다. 첫 자리가 head다. */
+  spots?(head: Point, toward: Point, count: number): Point[];
   /** 뒤처져 from에서 맞은편으로 옮겨진 직후 */
   recalled?(state: GameState, enemy: Enemy, from: Point): void;
   /** 매 틱. 멈칫한 동안에는 불리지 않는다. */

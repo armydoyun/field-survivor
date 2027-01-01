@@ -20,7 +20,8 @@ const ECHO_SHAKE = LOOP_SHAKE / 2;
 function ghostsOf(events: readonly GameEvent[], source: DamageSource): Ghost[] {
   const ghosts: Ghost[] = [];
   for (const item of events) {
-    if (item.type !== 'kill' || item.source !== source) continue;
+    // 보스는 제 퇴장 그림이 있다.
+    if (item.type !== 'kill' || item.source !== source || item.rank === 'boss') continue;
     const { x, y, radius, angle, enemy, target } = item;
     ghosts.push({ x, y, radius, angle, enemy, seed: target, wiped: false });
   }

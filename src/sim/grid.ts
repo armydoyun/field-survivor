@@ -1,5 +1,6 @@
 /** 가까운 적을 빨리 찾는 공간 해시. */
 import { CROWD } from '../data/rules.ts';
+import { isEntering } from './entrance.ts';
 import type { Enemy } from './types.ts';
 
 /** 적을 칸으로 나눈 공간 해시. 틱마다 새로 만들고 상태에 담지 않는다. */
@@ -20,7 +21,7 @@ function cellOf(value: number): number {
 export function buildGrid(enemies: readonly Enemy[]): Grid {
   const grid: Grid = { cells: new Map(), reach: 0 };
   for (const enemy of enemies) {
-    if (enemy.hp <= 0) continue;
+    if (enemy.hp <= 0 || isEntering(enemy)) continue;
     const key = cellOf(enemy.x) * STRIDE + cellOf(enemy.y);
     const cell = grid.cells.get(key);
     if (cell) cell.push(enemy);

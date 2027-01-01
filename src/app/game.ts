@@ -18,10 +18,7 @@ import { allowedStage, allowedTier, isUnlocked } from './unlocks.ts';
 import type { Profile } from './profile.ts';
 import { MAX_FRAME } from './ticker.ts';
 import { NOTICES, savedView, screenData } from './screen-data.ts';
-
-/** 올가미 연출을 보여 주느라 카드가 기다리는 최대 시간 */
-const CHOICE_WAIT = 0.65;
-const RESULT_WAIT = 0.7;
+import { screenDue } from './screen-wait.ts';
 
 /** 화면의 버튼과 키가 부르는 모든 일의 입구. 판 하나를 돌리는 일은 RunSession이 한다. */
 export class Game implements UiActions {
@@ -278,11 +275,9 @@ export class Game implements UiActions {
 
   private waitForScreen(state: GameState, dt: number): void {
     this.waited += dt;
-    if (state.status !== 'choosing') {
-      if (this.waited >= RESULT_WAIT) this.show('result');
-      return;
-    }
-    if (!this.deps.renderer.isBusy() || this.waited >= CHOICE_WAIT) this.offer(state);
+    const due = screenDue(state.status, this.waited, this.deps.renderer.isBusy());
+    if (due === 'result') this.show('result');
+    else if (due === 'choice') this.offer(state);
   }
 
   /** 고른 뒤에도 레벨이 더 남았으면 다음 카드를 바로 띄운다. */
