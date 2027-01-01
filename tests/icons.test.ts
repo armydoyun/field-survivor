@@ -44,9 +44,10 @@ test('아이콘은 화면 배율만큼 촘촘하고, 창이 바뀌면 다시 그
   const icons = createIcons();
   icons.resize(1.5);
   const canvas = icons.make({ kind: 'weapon', id: 'pencil', level: 1 }, 30);
-  assert.equal(canvas.width, 45);
+  // 라인 보일의 석 장이 옆으로 붙어 있다.
+  assert.deepEqual([canvas.width, canvas.height], [135, 45]);
   icons.resize(3);
-  assert.equal(canvas.width, 90);
+  assert.deepEqual([canvas.width, canvas.height], [270, 90]);
 });
 
 test('전투 화면에는 가진 것만, 데이터의 최대 레벨만큼 점으로 보인다', () => {

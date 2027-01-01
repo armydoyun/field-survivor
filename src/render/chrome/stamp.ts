@@ -17,7 +17,10 @@ const WORN = 4;
 const WORN_SIZE = 9;
 
 /** 동그란 도장은 타원, 길쭉한 것(알림)은 둥근 네모를 따라간다. */
-function ringPoints({ width, height, seed }: Drawing, inset: number): Point[] {
+function ringPoints(drawing: Drawing, inset: number): Point[] {
+  const { width, height, frame = 0 } = drawing;
+  // 장마다 테가 다르게 떨린다. 덜 찍힌 자리(wear)는 그대로다.
+  const seed = drawing.seed + frame * 1.9;
   if (width > height * 1.3) {
     const line = { out: -inset, width: 0, alpha: 1, wobble: 0.5, from: 0, length: 1.01 };
     return rimPoints(width, height, { ...line, seed });

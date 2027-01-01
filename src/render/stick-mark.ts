@@ -18,13 +18,11 @@ export interface StickPose {
   finger: Readonly<Point>;
 }
 
-/** 가운데가 (0, 0)인 펜 두 겹 원 */
-function drawCircle(canvas: HTMLCanvasElement, radius: number, color: string): void {
-  const size = (radius + MARGIN) * 2;
-  canvas.width = size * DENSITY;
-  canvas.height = canvas.width;
-  Object.assign(canvas.style, { width: `${size}px`, height: `${size}px` });
-  Object.assign(canvas.style, { left: `${-size / 2}px`, top: `${-size / 2}px` });
+/** 라인 보일의 장 수 */
+const FRAMES = 3;
+
+/** 가운데가 (0, 0)인 펜 두 겹 원 한 장 */
+function paintCircle(canvas: HTMLCanvasElement, radius: number, color: string, frame: number) {
   const pen = canvas.getContext('2d', { willReadFrequently: true });
   if (!pen) return;
   pen.setTransform(DENSITY, 0, 0, DENSITY, canvas.width / 2, canvas.height / 2);
@@ -36,31 +34,55 @@ function drawCircle(canvas: HTMLCanvasElement, radius: number, color: string): v
     pen.lineWidth = width;
     pen.save();
     pen.rotate((seed / 60) * TURN);
-    wobblyCircle(pen, radius, 0.04, seed);
+    wobblyCircle(pen, radius, 0.04, seed + frame * 20);
     pen.stroke();
     pen.restore();
   }
   roughenCanvas(pen, { scale: DENSITY, bend: bendOf(radius) });
 }
 
+/** 석 장을 옆으로 붙인 캔버스에 그린다. */
+function drawCircle(canvas: HTMLCanvasElement, radius: number, color: string): void {
+  const size = (radius + MARGIN) * 2;
+  canvas.width = size * DENSITY * FRAMES;
+  canvas.height = size * DENSITY;
+  Object.assign(canvas.style, { width: `${size}px`, height: `${size}px`, objectFit: 'cover' });
+  Object.assign(canvas.style, { left: `${-size / 2}px`, top: `${-size / 2}px` });
+  const sheet = canvas.getContext('2d');
+  const one = document.createElement('canvas');
+  one.width = canvas.height;
+  one.height = canvas.height;
+  if (!sheet) return;
+  for (let frame = 0; frame < FRAMES; frame += 1) {
+    one.width = canvas.height;
+    paintCircle(one, radius, color, frame);
+    sheet.drawImage(one, frame * canvas.height, 0);
+  }
+}
+
 /** root는 창의 왼쪽 위에 놓인 빈 요소다. 돌려주는 함수를 프레임마다 부른다. */
 export function createStickMark(
   root: HTMLElement,
   radius: number,
-): (pose: StickPose | null, ink: InkId) => void {
+): (pose: StickPose | null, ink: InkId, frame?: number) => void {
   const [ring, knob] = [document.createElement('canvas'), document.createElement('canvas')];
   root.append(ring, knob);
   let drawn: InkId | null = null;
   const place = (canvas: HTMLCanvasElement, { x, y }: Readonly<Point>) => {
     canvas.style.transform = `translate(${x}px, ${y}px)`;
   };
-  return (pose, ink) => {
+  let shown = -1;
+  return (pose, ink, frame = 0) => {
     root.hidden = pose === null;
     if (!pose) return;
     if (drawn !== ink) {
       drawn = ink;
       drawCircle(ring, radius, inkOf(ink).main);
       drawCircle(knob, KNOB, inkOf(ink).main);
+    }
+    if (shown !== frame) {
+      shown = frame;
+      for (const canvas of [ring, knob]) canvas.style.objectPosition = `${frame * 50}% 0`;
     }
     place(ring, pose.center);
     place(knob, pose.finger);

@@ -58,6 +58,7 @@ export function createHud(makeIcon: MakeIcon, onPause: (() => void) | null): Hud
     root,
     notify: toast.notify,
     update(state, settings, waiting, guide) {
+      root.classList.toggle('calm', settings.reducedEffects);
       const { player, stats } = state;
       xp.set(player.xp / player.xpNeed);
       setText(time, clock(state.time));

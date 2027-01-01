@@ -1,0 +1,32 @@
+/* 라인 보일: stage의 data-boil(ui/boil-beat.ts)이 가리키는 한 장만 보인다. */
+/*
+ * '이펙트 줄이기'(calm)인 화면과 전투 정보는 첫 장에서 멈춘다.
+ * 펜 그림은 겹친 캔버스 석 장(.boil-0 ~ 2)이고, 아이콘은 석 장을 옆으로 붙인 캔버스 하나(.icon)다.
+ */
+.boil-1,
+.boil-2 {
+  visibility: hidden;
+}
+
+#stage[data-boil='1'] :is(.screen, .hud):not(.calm) :is(.boil-0, .boil-2),
+#stage[data-boil='2'] :is(.screen, .hud):not(.calm) :is(.boil-0, .boil-1) {
+  visibility: hidden;
+}
+
+#stage[data-boil='1'] :is(.screen, .hud):not(.calm) .boil-1,
+#stage[data-boil='2'] :is(.screen, .hud):not(.calm) .boil-2 {
+  visibility: inherit;
+}
+
+.icon {
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+#stage[data-boil='1'] :is(.screen, .hud):not(.calm) .icon {
+  object-position: 50% 0;
+}
+
+#stage[data-boil='2'] :is(.screen, .hud):not(.calm) .icon {
+  object-position: 100% 0;
+}

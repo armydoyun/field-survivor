@@ -36,8 +36,14 @@ export function iconSheet(): HTMLCanvasElement {
   list.forEach(([name, choice], index) => {
     const x = (index % COLUMNS) * WIDE;
     const y = Math.floor(index / COLUMNS) * TALL;
-    pen.drawImage(icons.make(choice, CARD), x + 6, y + 14);
-    pen.drawImage(icons.make(choice, SMALL), x + 110, y + 64);
+    for (const [size, left, top] of [
+      [CARD, 6, 14],
+      [SMALL, 110, 64],
+    ]) {
+      const icon = icons.make(choice, size);
+      // 라인 보일의 석 장 가운데 첫 장
+      pen.drawImage(icon, 0, 0, size, size, x + left, y + top, size, size);
+    }
     pen.fillStyle = '#23303f';
     pen.fillText(name, x + 54, y + 130);
   });

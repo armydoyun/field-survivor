@@ -22,6 +22,8 @@ export interface Boil {
   frame: number;
   /** 그림이 실제로 차지하는 반지름(논리 px) */
   reach: number;
+  /** 흔들리는 폭(논리 px). 없으면 전장의 작은 그림에 맞춘 값 */
+  amp?: number;
 }
 
 export interface Rough {
@@ -93,7 +95,7 @@ function boilShift(size: number, scale: number, boil: Boil | undefined): Float32
   if (!boil) return new Float32Array(size);
   const step = BOIL_WAVE / (boil.reach * scale);
   const { sin } = wave(size, step, (boil.frame * Math.PI * 2) / 3);
-  return sin.map((value) => value * BOIL * scale);
+  return sin.map((value) => value * (boil.amp ?? BOIL) * scale);
 }
 
 /** 낱알을 뺄 진한 잉크인가. 위험의 빨강과 옅은 색은 아니다. */

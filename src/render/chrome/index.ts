@@ -6,6 +6,7 @@ import { paintFocus, paintFrame } from './frame.ts';
 import { paintGauge, paintHatch } from './gauge.ts';
 import { paintLettering } from './lettering.ts';
 import { paintBar, paintDot, paintRing } from './marks.ts';
+import { createReuse } from './reuse.ts';
 import { paintBlank, paintStamp } from './stamp.ts';
 
 /**
@@ -64,8 +65,8 @@ function paintShape(pen: Pen, drawing: Drawing, scale: number): void {
   (PAINTERS[drawing.shape] ?? paintFrame)(pen, drawing, scale);
 }
 
-function paint(canvas: HTMLCanvasElement, drawing: Drawing, scale: number): void {
-  const { width, height } = drawing;
+/** 캔버스의 크기와 자리를 그 그림에 맞춘다. 그린 것은 지워진다. */
+function fit(canvas: HTMLCanvasElement, { width, height }: Drawing, scale: number): void {
   canvas.width = Math.ceil((width + MARGIN * 2) * scale);
   canvas.height = Math.ceil((height + MARGIN * 2) * scale);
   Object.assign(canvas.style, {
@@ -74,6 +75,10 @@ function paint(canvas: HTMLCanvasElement, drawing: Drawing, scale: number): void
     left: `${-MARGIN}px`,
     top: `${-MARGIN}px`,
   });
+}
+
+function paint(canvas: HTMLCanvasElement, drawing: Drawing, scale: number): void {
+  fit(canvas, drawing, scale);
   const pen = canvas.getContext('2d');
   if (!pen) return;
   pen.setTransform(scale, 0, 0, scale, MARGIN * scale, MARGIN * scale);
@@ -82,7 +87,29 @@ function paint(canvas: HTMLCanvasElement, drawing: Drawing, scale: number): void
   paintShape(pen, drawing, scale);
 }
 
+/** 그림을 정하는 것 모두 */
+function keyOf(drawing: Drawing, scale: number): string {
+  const { shape, width, height, color, seed, frame = 0 } = drawing;
+  return [shape, width, height, color, seed, frame, scale].join();
+}
+
 export function createChrome() {
-  const { resize, draw } = createRedraws<Drawing>(paint);
-  return { resize, draw, grain: { url: grainUrl(), size: GRAIN_TILE } };
+  const reuse = createReuse();
+  const paintOrCopy = (canvas: HTMLCanvasElement, drawing: Drawing, scale: number) => {
+    // 글자는 글꼴이 늦게 오면 달라지므로 늘 새로 그린다.
+    if (drawing.shape === 'title') return paint(canvas, drawing, scale);
+    const key = keyOf(drawing, scale);
+    const same = reuse.find(key);
+    if (same && same !== canvas) {
+      fit(canvas, drawing, scale);
+      canvas.getContext('2d')?.drawImage(same, 0, 0);
+    } else paint(canvas, drawing, scale);
+    reuse.keep(key, canvas);
+  };
+  const redraws = createRedraws<Drawing>(paintOrCopy);
+  const resize = (scale: number) => {
+    reuse.clear();
+    redraws.resize(scale);
+  };
+  return { resize, draw: redraws.draw, grain: { url: grainUrl(), size: GRAIN_TILE } };
 }
