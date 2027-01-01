@@ -3,6 +3,7 @@ import { LOOP } from '../data/rules.ts';
 import { loopCooldown } from '../sim/index.ts';
 import type { Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
+import { drawHealthBar } from './health-bar.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between } from './scene.ts';
@@ -12,18 +13,13 @@ import type { Pen } from './sketch.ts';
 import { stamp } from './sprites.ts';
 
 function drawHealth(scene: Scene, at: Point): void {
-  const { pen, state } = scene;
+  const { state } = scene;
   const { hp, maxHp, radius } = state.player;
   const width = 42;
+  const ratio = Math.max(0, hp / maxHp);
+  const color = ratio < 0.3 ? COLOR.danger : COLOR.ink;
   const [left, top] = [at.x - width / 2, at.y + radius + 11];
-  const ratio = hp / maxHp;
-  pen.fillStyle = COLOR.paperBright;
-  pen.fillRect(left, top, width, 5);
-  pen.fillStyle = ratio < 0.3 ? COLOR.danger : COLOR.ink;
-  pen.fillRect(left, top, width * ratio, 5);
-  pen.strokeStyle = COLOR.ink;
-  pen.lineWidth = 1;
-  pen.strokeRect(left, top, width, 5);
+  drawHealthBar(scene, { left, top, width, ratio, color, frame: boilFrame(scene) });
 }
 
 /** 올가미를 다시 쓸 때까지 차오르는 고리 */
