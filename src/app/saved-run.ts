@@ -73,6 +73,8 @@ function parseState(value: unknown, summary: RunSummary): GameState | null {
   const stage = parseStage(object(old.config).stage);
   if (!stage) return null;
   const saved: Record<string, unknown> = { ...old, config: { ...object(old.config), stage } };
+  // 낙서가 없는 저장은 이어한 뒤부터 그린다.
+  saved.doodle ??= { path: [], loops: [], bosses: [] };
   const model = createRun({ seed: 0, characterId, meta: {} });
   const choosing = saved.status === 'choosing';
   if (!choosing && saved.status !== 'running') return null;

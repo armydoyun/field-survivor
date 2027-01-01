@@ -11,6 +11,7 @@ import { fieldGuide, markGuides } from './guides.ts';
 import { newRun } from './new-run.ts';
 import { pickStage, pickTier, stageBeside } from './pick-run.ts';
 import type { GameDeps } from './ports.ts';
+import { saveDoodle } from './save-doodle.ts';
 import { RunSession } from './run-session.ts';
 import { buy } from './shop.ts';
 import { allowedStage, allowedTier, isUnlocked } from './unlocks.ts';
@@ -223,6 +224,8 @@ export class Game implements UiActions {
   }
 
   /** 포기해도 판은 끝난 것이므로 거기까지의 골드를 받는다. */
+  readonly saveDoodle = saveDoodle;
+
   quit(): void {
     if (this.screen !== 'pause' || !this.run) return;
     if (this.session.settle(this.run, 'quit')) this.show('result');

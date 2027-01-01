@@ -1,12 +1,13 @@
 /** 시작점. 화면 · 소리 · 입력 · 저장을 만들어 Game에 잇고 프레임을 돌린다. */
 import { createAudio } from '../audio/index.ts';
 import { createChrome } from '../render/chrome/index.ts';
+import { drawDoodle } from '../render/doodle.ts';
 import { createIcons } from '../render/icons/index.ts';
 import { createRenderer } from '../render/index.ts';
 import { createStickMark } from '../render/stick-mark.ts';
 import { createTitleDemo } from '../render/title-demo.ts';
 import { createUi } from '../ui/index.ts';
-import type { Ui } from '../ui/index.ts';
+import type { Art, Ui } from '../ui/index.ts';
 import { readDebug } from './debug.ts';
 import { blockContextMenu } from './context-menu.ts';
 import { createDisguise } from './disguise.ts';
@@ -57,6 +58,16 @@ function preparePage(): boolean {
 
 type TitleDemo = ReturnType<typeof createTitleDemo>;
 
+/** 화면이 쓰는 render의 그림들 */
+function createArt(
+  icons: ReturnType<typeof createIcons>,
+  chrome: ReturnType<typeof createChrome>,
+  titleDemo: TitleDemo,
+): Art {
+  const { draw: pen, grain } = chrome;
+  return { icon: icons.make, pen, grain, title: titleDemo.open, doodle: drawDoodle };
+}
+
 /** 화면이 갱신될 때마다 판과 정보, 제목의 그림을 진행한다. */
 function runFrames(game: Game, ui: Ui, titleDemo: TitleDemo, drawStick: () => void): void {
   let before = performance.now();
@@ -92,7 +103,7 @@ function main(): void {
     now: () => performance.now(),
   });
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
-  const art = { icon: icons.make, pen: chrome.draw, grain: chrome.grain, title: titleDemo.open };
+  const art = createArt(icons, chrome, titleDemo);
   const ui: Ui = createUi(stage, () => actions, art, touch);
   const arrived = ignoreStrayPresses(window, () => performance.now());
   const game: Game = new Game({

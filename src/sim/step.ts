@@ -1,6 +1,7 @@
 /** 한 틱. 시스템을 부르는 순서가 여기에 있다. */
 import { TICK } from '../data/rules.ts';
 import { createContext } from './context.ts';
+import { recordPath } from './doodle.ts';
 import { buildGrid } from './grid.ts';
 import { clearDead } from './systems/deaths.ts';
 import { runEvents } from './systems/director.ts';
@@ -24,6 +25,7 @@ export function step(state: GameState, input: Input): void {
   state.time += TICK;
 
   movePlayer(state, input);
+  recordPath(state);
   // 이 틱에 닫히는 고리의 덧그리기가 바로 줄지 않게 선보다 먼저 본다.
   updateEchoes(state);
   updateTrail(state);

@@ -113,3 +113,6 @@ export const PICKUP = {
 } as const;
 
 export const GOLD = { killsPerGold: 10, perMinute: 10 } as const;
+
+/** 이번 판의 낙서가 간직하는 고리의 수와 고리 하나의 점 수. 저장이 30KB 넘게 커지지 않는다. */
+export const DOODLE = { loops: 150, loopPoints: 12 } as const;
