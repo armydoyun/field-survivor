@@ -145,7 +145,7 @@ export function roughen(
 let readable: boolean | undefined;
 
 /** 지문 방지를 켠 브라우저는 엉뚱한 픽셀을 돌려준다. 그때는 결 없이 그린다. */
-function canRead(): boolean {
+export function canRead(): boolean {
   if (readable !== undefined) return readable;
   const brush = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   if (!brush) return false;

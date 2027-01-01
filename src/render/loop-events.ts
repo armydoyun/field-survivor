@@ -1,8 +1,9 @@
 /** 올가미의 이벤트 → 연출: 닫힌 고리 · 덧그린 고리 · 지워진 탄 · 끊긴 선. */
-import type { DamageSource, GameEvent } from '../sim/types.ts';
+import type { DamageSource, GameEvent, Rank } from '../sim/types.ts';
 import type { Effects } from './effects.ts';
 import type { Ink } from './ink.ts';
 import { createLoopFx, splash } from './loop-effect.ts';
+import type { Coat } from './marker-coat.ts';
 import type { Ghost, LoopFx } from './loop-effect.ts';
 import { COLOR } from './palette.ts';
 import { burst, burstCalm } from './particles.ts';
@@ -16,13 +17,17 @@ const BIG_LOOP = 5;
 export const LOOP_SHAKE = 6;
 const ECHO_SHAKE = LOOP_SHAKE / 2;
 
+/** 지워진 적이 입고 있던 형광펜 칠 */
+type CoatOf = (target: number, rank: Rank) => Coat | null;
+
 /** 같은 틱에 이 공격이 지운 적들. 지우개가 지나갈 때까지 화면에 남는다. */
-function ghostsOf(events: readonly GameEvent[], source: DamageSource): Ghost[] {
+function ghostsOf(events: readonly GameEvent[], source: DamageSource, coatOf: CoatOf): Ghost[] {
   const ghosts: Ghost[] = [];
   for (const item of events) {
     if (item.type !== 'kill' || item.source !== source) continue;
-    const { x, y, radius, angle, enemy, target } = item;
-    ghosts.push({ x, y, radius, angle, enemy, seed: target, wiped: false });
+    const { x, y, radius, angle, enemy, target, rank } = item;
+    const coat = coatOf(target, rank);
+    ghosts.push({ x, y, radius, angle, enemy, seed: target, wiped: false, coat });
   }
   return ghosts;
 }
@@ -40,8 +45,9 @@ export function addLoop(
   events: readonly GameEvent[],
   ink: Ink,
   calm: boolean,
+  coatOf: CoatOf,
 ): void {
-  const loop = createLoopFx(event.points, ghostsOf(events, 'loop'), ink, { calm });
+  const loop = createLoopFx(event.points, ghostsOf(events, 'loop', coatOf), ink, { calm });
   fx.loops.push(loop);
   splash(loop, fx.particles);
   if (event.kills === 0) {
@@ -62,8 +68,9 @@ export function addEcho(
   events: readonly GameEvent[],
   ink: Ink,
   calm: boolean,
+  coatOf: CoatOf,
 ): void {
-  const ghosts = ghostsOf(events, 'echo');
+  const ghosts = ghostsOf(events, 'echo', coatOf);
   const loop = createLoopFx(event.points, ghosts, ink, { calm, light: true });
   fx.loops.push(loop);
   if (event.kills === 0) return;

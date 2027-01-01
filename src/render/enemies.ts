@@ -1,9 +1,12 @@
-/** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. */
+/** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. 형광펜 칠은 몸에만 입힌다. */
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { boilFrame } from './boil.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { grain } from './grain.ts';
+import { coatFor, putCoated } from './marker-coat.ts';
+import type { Coat } from './marker-coat.ts';
+import type { Paints } from './marker-paint.ts';
 import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
@@ -27,6 +30,7 @@ export function drawFoe(
   at: Mark,
   seed: number,
   ink: string = COLOR.ink,
+  coat: Coat | null = null,
 ): void {
   // '이펙트 줄이기'면 적 · 보스도 첫 장에서 멈춘다.
   const beat = Math.floor(scene.clock * FRAMES_PER_SECOND + seed) % FRAMES;
@@ -35,24 +39,26 @@ export function drawFoe(
   const angle = look.upright ? 0 : at.angle;
   const rise = (look.rise ?? 0) * at.radius;
   const sheet = look.sheet ?? (at.radius > 30 ? BOSS_SHEET : FOE_SHEET);
-  blit(
-    scene.pen,
-    scene.sprites,
-    { x: at.x, y: at.y - rise },
-    {
-      key: `foe:${id}:${at.radius}:${frame}:${ink}`,
-      size: at.radius * sheet + 8,
-      angle,
-      // 왼쪽을 볼 때 뒤집힌 그림이 되지 않게 한다.
-      flip: Math.cos(angle) < 0,
-      bend: bendOf(at.radius),
-      paint(brush) {
-        brush.translate(0, rise);
-        look.paint(brush, at.radius, frame, ink);
-      },
+  const body = {
+    key: `foe:${id}:${at.radius}:${frame}:${ink}`,
+    size: at.radius * sheet + 8,
+    angle,
+    // 왼쪽을 볼 때 뒤집힌 그림이 되지 않게 한다.
+    flip: Math.cos(angle) < 0,
+    bend: bendOf(at.radius),
+    paint(brush: Pen) {
+      brush.translate(0, rise);
+      look.paint(brush, at.radius, frame, ink);
     },
+  };
+  const where = { x: at.x, y: at.y - rise };
+  putCoated(scene.pen, coat, reachOf(at.radius), (finish, slice) =>
+    blit(scene.pen, scene.sprites, where, finish ? { ...body, finish } : body, slice),
   );
 }
+
+/** 몸이 좌우로 뻗는 폭. 형광펜은 이 폭을 왼쪽부터 긋는다. */
+const reachOf = (radius: number): number => radius * 1.5 + 3;
 
 /** 정예: 몸을 두른 테 하나 */
 function drawEliteRing(scene: Scene, enemy: Enemy, at: Point): void {
@@ -166,7 +172,13 @@ function drawSuction(scene: Scene, enemy: Enemy, at: Point): void {
   pen.restore();
 }
 
-function drawEnemy(scene: Scene, enemy: Enemy, flashes: ReadonlyMap<number, number>): void {
+/** 적에게 남은 연출: 번쩍임과 형광펜 칠 */
+export interface FoeEffects {
+  flashes: ReadonlyMap<number, number>;
+  paints: Paints;
+}
+
+function drawEnemy(scene: Scene, enemy: Enemy, { flashes, paints }: FoeEffects): void {
   const at = between(enemy, scene.alpha);
   const boss = enemy.rank === 'boss';
   const reach = enemy.radius * (boss ? 2.2 : (foeLook(enemy.type).sheet ?? 2));
@@ -174,17 +186,20 @@ function drawEnemy(scene: Scene, enemy: Enemy, flashes: ReadonlyMap<number, numb
   if (enemy.marked > 0) drawMarked(scene, enemy, at);
   const ink = flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
   const look = { ...at, radius: enemy.radius, angle: enemy.angle };
-  drawFoe(scene, enemy.type, look, enemy.id, ink);
-  if (enemy.type === 'metronome') drawPendulum(scene, enemy, at, ink);
+  const { time } = scene.state;
+  const calm = scene.settings.reducedEffects;
+  const coat = coatFor(paints, enemy.id, { boss, time, calm });
+  drawFoe(scene, enemy.type, look, enemy.id, ink, coat);
+  if (enemy.type === 'metronome') drawPendulum(scene, enemy, at, ink, coat);
   drawStatus(scene, enemy, at);
   if (enemy.rank !== 'elite') return;
   drawEliteRing(scene, enemy, at);
   drawEliteBar(scene, enemy, at);
 }
 
-export function drawEnemies(scene: Scene, flashes: ReadonlyMap<number, number>): void {
+export function drawEnemies(scene: Scene, effects: FoeEffects): void {
   for (const enemy of scene.state.enemies) {
     if (enemy.pose === 'suck') drawSuction(scene, enemy, between(enemy, scene.alpha));
   }
-  for (const enemy of scene.state.enemies) drawEnemy(scene, enemy, flashes);
+  for (const enemy of scene.state.enemies) drawEnemy(scene, enemy, effects);
 }
