@@ -27,9 +27,9 @@ function quiet(config: Parameters<typeof emptyRun>[0] = {}): GameState {
   return state;
 }
 
-test('도장은 14개이고 저마다 다르다', () => {
-  assert.equal(STAMPS.length, 14);
-  assert.equal(new Set(STAMPS.map((stamp) => stamp.id)).size, 14);
+test('도장은 16개이고 저마다 다르다', () => {
+  assert.equal(STAMPS.length, 16);
+  assert.equal(new Set(STAMPS.map((stamp) => stamp.id)).size, 16);
 });
 
 test('올가미 도장: 처음 지우기 · 한 번에 많이 · 더 많이', () => {

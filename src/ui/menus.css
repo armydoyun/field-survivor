@@ -154,11 +154,11 @@
   transform: rotate(-9deg);
 }
 
-/* 도장첩 */
+/* 도장첩. 16개가 네 줄로 720 높이에 들어와야 한다. */
 .stamps {
   display: grid;
-  grid-template-columns: repeat(5, 236px);
-  gap: 12px;
+  grid-template-columns: repeat(5, 244px);
+  gap: 8px;
 }
 
 .stamp-card {
@@ -167,8 +167,8 @@
   grid-template-rows: auto auto auto;
   align-content: center;
   gap: 2px 12px;
-  min-height: 142px;
-  padding: 12px;
+  min-height: 114px;
+  padding: 6px 12px;
   border-radius: 8px;
   text-align: left;
 }

@@ -219,6 +219,18 @@ const SETUPS: Record<WeaponId, Setup> = {
     Object.assign(flying.memory, { rubbing: 0, tx: 120, ty: -130 });
     if (!sand) state.zones.push(flying);
   },
+  tape(state, _events, evolution) {
+    const box = evolution === 'B';
+    const size = { length: box ? 230 : 170, width: box ? 44 : 26 };
+    for (const [x, y, angle] of [
+      [-150, -90, 1.3],
+      [40, -95, 0.15],
+    ]) {
+      const shape = { type: 'band' as const, angle, ...size };
+      state.zones.push(zone('tape', 'tape', x, y, shape, 1.6, 2.5));
+    }
+    state.enemies.push(foe('dust', 110, -90, { stun: 1 }), foe('bug', -125, -20, { stun: 1 }));
+  },
 };
 
 /** 무기 한 가지(기본 · A · B)를 가운데만 잘라 낸다. */

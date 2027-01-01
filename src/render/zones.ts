@@ -9,6 +9,7 @@ import { TURN, bandPath, disc, jitter } from './sketch.ts';
 import { drawNeedle, drawOrbits } from './zone-compass.ts';
 import { drawCrumbs, drawRubber, drawRubPatch } from './zone-rubber.ts';
 import { drawStripe } from './zone-stripe.ts';
+import { drawTapeStrip } from './zone-tape.ts';
 import { drawTack } from './zone-tack.ts';
 
 /** 폭발에서 튀는 작은 점의 수 */
@@ -87,10 +88,11 @@ function evolutionOf(scene: Scene, zone: Zone): Branch | null {
 /** 따로 그리는 곳이 있는 것: 여기서는 건너뛴다. */
 const ELSEWHERE = new Set(['needle', 'tack', 'blast']);
 
-/** 바닥에 깔리는 것: 형광펜 · 지우개 가루와 문지른 자리 · 모르는 범위 */
+/** 바닥에 깔리는 것: 형광펜 · 테이프 · 지우개 가루와 문지른 자리 · 모르는 범위 */
 export function drawZoneFloor(scene: Scene): void {
   for (const zone of scene.state.zones) {
     if (zone.kind === 'stripe') drawStripe(scene, zone, evolutionOf(scene, zone));
+    else if (zone.kind === 'tape') drawTapeStrip(scene, zone, evolutionOf(scene, zone));
     else if (zone.kind === 'crumbs') drawCrumbs(scene, zone);
     else if (zone.kind === 'eraser') drawRubPatch(scene, zone);
     else if (!ELSEWHERE.has(zone.kind ?? '')) drawPlain(scene, zone);

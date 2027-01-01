@@ -20,6 +20,7 @@ const FIRE: Partial<Record<string, SoundName>> = {
   band: 'band',
   plane: 'plane',
   eraser: 'rub',
+  tape: 'tape',
 };
 
 /** 적의 공격마다 [예고, 시작]의 소리. null이면 조용하다. */
@@ -74,6 +75,8 @@ export function cueFor(event: GameEvent, streak: Streak, now: number): Cue | nul
       return { name: 'cut', amount: 0 };
     case 'erase':
       return { name: 'erase', amount: 0 };
+    case 'peel':
+      return { name: 'peel', amount: 0 };
     case 'wrap':
       return { name: event.wrap, amount: 0 };
     case 'attack':

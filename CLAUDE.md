@@ -71,7 +71,7 @@
 ### `src/data/` — 수치와 글. 로직 없음
 
 - `schema.ts` 표 모양의 입구(다른 곳은 이것만 import) · `schema/ids.ts` 모든 id · `schema/weapons.ts` · `schema/growth.ts` 배율 · 도구 · 캐릭터 · 강화 · `schema/foes.ts` · `schema/waves.ts` · `schema/stages.ts` 지면 · `schema/tiers.ts` · `schema/stamps.ts`
-- `weapons.ts` 무기의 레벨별 · 완성형 수치 · `weapon-rules.ts` 카드에 안 보이는 무기 상수
+- `weapons.ts` 무기의 레벨별 · 완성형 수치(`weapons-guard.ts` 지우개 · 테이프) · `weapon-rules.ts` 카드에 안 보이는 무기 상수
 - `enemies.ts` · `bosses.ts`(감싸기 수치 포함)
 - 지면(언제 무엇이 나오는가 · 바탕 · 최종 보스): `stages/index.ts` 목록 · `stages/grid.ts` 1지면 '모눈' · `stages/staff.ts` 2지면 '오선지'
 - `passives.ts` 도구 · `characters.ts` · `meta.ts` 영구 강화 · `tiers.ts` 덧칠 · `stamps.ts` 도장 · `inks.ts` 선 색
@@ -96,7 +96,7 @@
 ### `src/sim/weapons/` · 무기 하나에 파일 하나
 
 - `index.ts` 목록 · `common.ts` 폭발 · 부채꼴 · 끌어당기기
-- `pencil.ts` 연필 · `ruler.ts` 자 · `compass.ts` 컴퍼스 · `tack.ts` 압정 · `band.ts` 고무줄 · `stapler.ts` 스테이플러 · `marker.ts` 형광펜 · `plane.ts` 종이비행기 · `eraser.ts` 지우개(무기)
+- `pencil.ts` 연필 · `ruler.ts` 자 · `compass.ts` 컴퍼스 · `tack.ts` 압정 · `band.ts` 고무줄 · `stapler.ts` 스테이플러 · `marker.ts` 형광펜 · `plane.ts` 종이비행기 · `eraser.ts` 지우개(무기) · `tape.ts` 테이프
 
 ### `src/sim/enemies/` · 적 하나에 파일 하나
 
@@ -113,7 +113,7 @@
 - `index.ts` 입구와 겹치는 순서 · `scene.ts` 함께 들고 다니는 것 · `palette.ts` 색
 - `effects.ts` 연출의 상태와 진행 · `rings.ts` 퍼지는 고리 · 섬광 · `particles.ts` 튀는 잉크 방울과 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
 - 이벤트 → 연출: `effect-events.ts` 입구 · `loop-events.ts` 올가미 · 덧그리기 · 지운 탄 · 끊긴 선 · `wrap-events.ts` 감싸기 · `attack-events.ts` 적의 공격
-- `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스
+- `peel-events.ts` 박스 테이프가 떼어짐 · `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
 - `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `eraser.ts` 그 지우개 · `trail.ts` 잉크 선과 '곧 닫힘' 예고
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결 · `boil.ts` 라인 보일의 박자
@@ -121,7 +121,7 @@
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
 - `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림
-- `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정 · `zone-rubber.ts` 무기 지우개와 가루
+- `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정 · `zone-rubber.ts` 무기 지우개와 가루 · `zone-tape.ts` 테이프
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
 
 ### `src/render/icons/` — 카드와 HUD의 아이콘

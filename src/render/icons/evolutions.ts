@@ -3,7 +3,7 @@ import type { Branch, WeaponId } from '../../sim/types.ts';
 import { COLOR } from '../palette.ts';
 import { box, circle, cord, flat, place, solid, stroke } from './layers.ts';
 import type { Drawing } from './layers.ts';
-import { PAPER_PLANE, pencil, pushpin, rubberBlock } from './weapons.ts';
+import { PAPER_PLANE, pencil, pushpin, rubberBlock, tapeRoll } from './weapons.ts';
 
 /** 도는 바늘. 위쪽을 지나 오른쪽으로 돈다. */
 const NEEDLE: Drawing = [solid('M9 0L-2 -4.5L-8 -2.5V2.5L-2 4.5Z', COLOR.steel)];
@@ -161,6 +161,22 @@ export const EVOLUTION_ICONS: Record<WeaponId, Record<Branch, Drawing>> = {
       flat(circle(13, -6, 1.3), COLOR.ink),
       flat(circle(12, -12, 1.3), COLOR.ink),
       stroke('M-18 16Q-8 11 2 16', COLOR.mineSoft, 3),
+    ],
+  },
+  tape: {
+    // 양면테이프: 떼어 낸 흰 이형지
+    A: [
+      ...tapeRoll(COLOR.tape),
+      solid('M7 6Q14 -2 13 -12L19 -14Q22 -1 13 9Z', COLOR.paperBright),
+      stroke('M-3 12H10', COLOR.paperBright),
+    ],
+    // 박스 테이프: 손잡이 달린 테이프 끊개
+    B: [
+      solid('M2 -2L19 12Q21 17 15 19L-2 4Z', COLOR.mine),
+      solid('M-20 11L-11 6L-9 14L-19 17Z', COLOR.tape),
+      solid(circle(-4, -5, 13), COLOR.tape),
+      solid(circle(-4, -5, 5), COLOR.paperBright),
+      stroke('M-18 3L-9 8', COLOR.ink),
     ],
   },
 };

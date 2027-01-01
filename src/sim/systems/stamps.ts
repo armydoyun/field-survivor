@@ -21,6 +21,8 @@ const PROGRESS: Record<StampId, (state: GameState) => number> = {
   won: (state) => (wonAt(state) === null ? 0 : 1),
   finale: (state) => (state.config.stage === 'staff' && wonAt(state) !== null ? 1 : 0),
   thirdCoat: (state) => wonAt(state) ?? 0,
+  crumbs: (state) => state.stats.rubbed,
+  stuck: (state) => state.stats.stuckBest,
 };
 
 export function checkStamps(state: GameState): void {

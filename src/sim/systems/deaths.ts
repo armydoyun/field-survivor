@@ -22,6 +22,7 @@ function bury(ctx: SimContext, enemy: Enemy, dead: readonly Enemy[]): void {
   const { state } = ctx;
   const def = enemyDef(enemy.type);
   state.stats.kills += 1;
+  if (enemy.killer === 'eraser') state.stats.rubbed += 1;
   ctx.emit({
     type: 'kill',
     target: enemy.id,

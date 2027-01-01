@@ -90,5 +90,18 @@ export const ERASER = {
   rest: 70,
 } as const;
 
+export const TAPE = {
+  /** 무리를 고를 때 보는 가까운 적의 수와, 무리의 크기를 세는 반경 */
+  candidates: 12,
+  crowd: 60,
+  /** 두 번째 테이프는 첫 테이프와 이만큼은 벌어진 쪽에 붙인다(rad). */
+  apart: 0.9,
+  /** 나와 무리 사이의 이 비율 자리에 붙인다. 아무리 가까워도 near보다 안쪽에는 붙이지 않는다. */
+  between: 0.55,
+  near: 48,
+  /** 정예는 붙잡는 시간이 이 비율이다. */
+  eliteRate: 0.5,
+} as const;
+
 /** 폭발 그림이 남는 시간 */
 export const BLAST_TIME = 0.25;

@@ -9,6 +9,7 @@ import { plane } from './plane.ts';
 import { ruler } from './ruler.ts';
 import { stapler } from './stapler.ts';
 import { tack } from './tack.ts';
+import { tape } from './tape.ts';
 
 /** 새 무기: 파일을 만들고 여기에 한 줄, data/weapons.ts에 수치 한 묶음을 더한다. */
 export const WEAPON_DEFS: readonly WeaponDef[] = [
@@ -21,6 +22,7 @@ export const WEAPON_DEFS: readonly WeaponDef[] = [
   marker,
   plane,
   eraser,
+  tape,
 ];
 
 export function weaponDef(id: WeaponId): WeaponDef {

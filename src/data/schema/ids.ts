@@ -1,7 +1,16 @@
 /** 모든 id. 무기 · 도구 · 적 · 보스 · 도장 등을 더할 때 가장 먼저 고친다. */
 
 export type WeaponId =
-  'pencil' | 'ruler' | 'compass' | 'tack' | 'band' | 'stapler' | 'marker' | 'plane' | 'eraser';
+  | 'pencil'
+  | 'ruler'
+  | 'compass'
+  | 'tack'
+  | 'band'
+  | 'stapler'
+  | 'marker'
+  | 'plane'
+  | 'eraser'
+  | 'tape';
 
 export type PassiveId =
   | 'lead'
@@ -72,7 +81,9 @@ export type StampId =
   | 'untouched'
   | 'won'
   | 'finale'
-  | 'thirdCoat';
+  | 'thirdCoat'
+  | 'crumbs'
+  | 'stuck';
 
 /** 선 색. 모습만 바뀐다. */
 export type InkId = 'blue' | 'violet' | 'teal' | 'brown';

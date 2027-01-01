@@ -6,6 +6,7 @@ import { addFire, addHit, addKill, bigFoes, isLoopDamage, showsNumber } from './
 import type { Effects } from './effects.ts';
 import { inkOf } from './ink.ts';
 import { addCut, addEcho, addErase, addLoop } from './loop-events.ts';
+import { addPeel } from './peel-events.ts';
 import { addMoment } from './moment-events.ts';
 import { addWrap } from './wrap-events.ts';
 
@@ -28,6 +29,7 @@ export function consumeEvents(
     if (event.type === 'loop') addLoop(fx, event, events, ink, calm);
     else if (event.type === 'echo') addEcho(fx, event, events, ink, calm);
     else if (event.type === 'erase') addErase(fx, event, calm);
+    else if (event.type === 'peel') addPeel(fx, event, calm);
     else if (event.type === 'cut') addCut(fx, event, ink, calm);
     else if (event.type === 'wrap') addWrap(fx, event, calm);
     else if (event.type === 'attack') addAttack(fx, event, state, calm);
