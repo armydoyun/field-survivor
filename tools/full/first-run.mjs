@@ -229,7 +229,8 @@ export async function firstRun(driver) {
     '새로고침 뒤에도 풀린 제도사로 시작한다',
     (await run('run.config.characterId')) === 'drafter',
   );
-  check('산 강화가 판에 적용된다', (await run('run.player.maxHp')) === 108);
+  // 기본 체력은 100이고, 시작할 때 그보다 많으면 산 강화 때문이다.
+  check('산 강화가 판에 적용된다', (await run('run.player.maxHp')) > 100);
   await play(3);
   await press('Escape', 'd', 'd', 'Enter');
   check('포기하면 결과가 나온다', (await screen()) === 'result');

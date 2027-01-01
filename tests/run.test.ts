@@ -1,6 +1,7 @@
 /** 판의 진행: 결정성 · 레벨업 · 끝. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { META } from '../src/data/meta.ts';
 import { passiveData } from '../src/data/passives.ts';
 import { PLAYER } from '../src/data/rules.ts';
 import { spawnEnemy } from '../src/sim/entities.ts';
@@ -129,8 +130,9 @@ test('새로고침은 남은 횟수만큼만 된다', () => {
 
 test('영구 강화와 캐릭터 특성이 판에 적용된다', () => {
   const state = newRun({ meta: { paper: 5, hand: 2, rewrite: 3 } });
-  assert.equal(state.player.maxHp, 140);
-  assert.equal(state.player.hp, 140);
+  const paper = META.find(({ id }) => id === 'paper')?.perLevel.maxHp ?? 0;
+  assert.equal(state.player.maxHp, PLAYER.hp + paper * 5);
+  assert.equal(state.player.hp, state.player.maxHp);
   assert.equal(state.player.rerolls, 4);
   assert.equal(state.trail.maxLength, 720);
   state.director.debt = -Infinity;

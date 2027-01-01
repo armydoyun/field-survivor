@@ -7,11 +7,11 @@ export const ENEMIES: readonly EnemyData[] = [
   { id: 'blot', name: '잉크 방울', hp: 32, speed: 50, damage: 4, xp: 2, radius: 13 },
   { id: 'clip', name: '클립', hp: 34, speed: 55, damage: 4, xp: 3, radius: 14 },
   { id: 'pin', name: '압정병', hp: 26, speed: 45, damage: 4, xp: 3, radius: 12 },
-  { id: 'smudge', name: '얼룩', hp: 110, speed: 35, damage: 9, xp: 5, radius: 22, heavy: true },
-  { id: 'note', name: '음표', hp: 24, speed: 80, damage: 3, xp: 1, radius: 11, group: 5 },
-  { id: 'pair', name: '쌍음표', hp: 34, speed: 55, damage: 4, xp: 3, radius: 11, group: 2 },
+  { id: 'smudge', name: '얼룩', hp: 110, speed: 35, damage: 7, xp: 5, radius: 22, heavy: true },
+  { id: 'note', name: '음표', hp: 24, speed: 80, damage: 4, xp: 1, radius: 11, group: 5 },
+  { id: 'pair', name: '쌍음표', hp: 34, speed: 55, damage: 5, xp: 3, radius: 11, group: 2 },
   { id: 'rest', name: '쉼표', hp: 80, speed: 20, damage: 0, xp: 5, radius: 15, limit: 3 },
-  { id: 'staccato', name: '스타카토', hp: 30, speed: 0, damage: 5, xp: 3, radius: 13 },
+  { id: 'staccato', name: '스타카토', hp: 30, speed: 0, damage: 6, xp: 3, radius: 13 },
 ];
 
 /** 책벌레: 플레이어 쪽을 기준으로 좌우로 꺾으며 온다. */

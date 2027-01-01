@@ -2,6 +2,7 @@
 import { passiveData } from '../../src/data/passives.ts';
 import { TICK } from '../../src/data/rules.ts';
 import { choose, createRun, step } from '../../src/sim/index.ts';
+import { newWeapon } from '../../src/sim/create-run.ts';
 import { computeMods } from '../../src/sim/mods.ts';
 import { isItem } from '../../src/sim/systems/items.ts';
 import type {
@@ -13,6 +14,7 @@ import type {
   MetaId,
   PassiveId,
   StageId,
+  WeaponId,
 } from '../../src/sim/types.ts';
 import { createBot } from './bot.ts';
 import type { BotKind } from './bot.ts';
@@ -28,6 +30,8 @@ export interface PlaySpec {
   stage: StageId;
   /** 처음부터 끝까지 키워 들고 시작하는 도구. 도구의 힘을 견줄 때 쓴다. */
   gift: PassiveId | null;
+  /** 시작 무기에 더해 GIFT_LEVEL로 들고 시작하는 무기. 피해로 견줄 수 없는 무기(테이프)를 견줄 때 쓴다. */
+  arm?: WeaponId | null;
 }
 
 export interface Report {
@@ -83,11 +87,18 @@ function give(state: GameState, id: PassiveId): void {
   state.player.hp = state.player.maxHp;
 }
 
+/** 이미 시작 무기로 든 것이면 그것을 키운다. */
+function arm(state: GameState, id: WeaponId): void {
+  const others = state.weapons.filter((slot) => slot.id !== id);
+  state.weapons = [...others, { ...newWeapon(id), level: GIFT_LEVEL }];
+}
+
 export function play(spec: PlaySpec): Report {
   const characterId = CHARACTER_ORDER[(spec.seed - 1) % CHARACTER_ORDER.length];
   const { seed, meta, tier, stage } = spec;
   const state = createRun({ seed, characterId, meta, tier, stage });
   if (spec.gift) give(state, spec.gift);
+  if (spec.arm) arm(state, spec.arm);
   const bot = createBot(spec.bot, spec.seed);
   const levels = [1];
   const spawned: Partial<Record<BossId, number>> = {};

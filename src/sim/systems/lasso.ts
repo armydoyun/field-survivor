@@ -3,6 +3,7 @@ import { LOOP } from '../../data/rules.ts';
 import { tierRules } from '../../data/tiers.ts';
 import { recordLoop } from '../doodle.ts';
 import type { GameState, Point } from '../types.ts';
+import { healByStar } from '../healing.ts';
 import { openBoxes } from './doodle-box.ts';
 import { queueEcho } from './echo.ts';
 import { eraseEnemies } from './loop-damage.ts';
@@ -24,6 +25,7 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   openBoxes(state, loop);
   if (kills >= LOOP.starKills) {
     dropStar(state, loop);
+    healByStar(state);
     absorbed += 1;
   }
 
