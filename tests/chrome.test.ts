@@ -116,3 +116,25 @@ test('화면을 다시 만들어도 같은 테는 긋지 않고 옮겨 찍는다
   chrome.resize(1);
   assert.ok(painted.colors.size > 0, '배율이 바뀌면 버리고 다시 긋는다');
 });
+
+test('제목의 글자도 옮겨 찍는다. 글 · 글꼴이 다르거나 글꼴이 아직 안 왔으면 새로 긋는다', () => {
+  const { painted } = installCanvas();
+  const chrome = createChrome();
+  const fonts = { ready: false, check: () => fonts.ready };
+  Object.assign(document, { fonts });
+  /** 제목 하나를 새 캔버스에 입히며 칠한 색의 수 */
+  const inked = (text: string, font: string, seed = 1) => {
+    painted.colors.clear();
+    const lettering = { text, font, spacing: 0 };
+    const size = { width: 200, height: 40, color: COLOR.ink };
+    chrome.draw(document.createElement('canvas'), { ...size, shape: 'title', seed, lettering });
+    return painted.colors.size;
+  };
+  assert.ok(inked('설정', '44px A') > 0);
+  assert.ok(inked('설정', '44px A') > 0, '예비 글꼴로 그은 것은 남기지 않는다');
+  fonts.ready = true;
+  assert.ok(inked('설정', '44px A') > 0);
+  assert.equal(inked('설정', '44px A', 7), 0, '자리가 달라도 같은 글이면 옮겨 찍는다');
+  assert.ok(inked('도장첩', '44px A') > 0);
+  assert.ok(inked('설정', '44px B') > 0);
+});

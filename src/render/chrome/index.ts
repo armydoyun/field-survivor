@@ -103,17 +103,24 @@ function paint(canvas: HTMLCanvasElement, drawing: Drawing, scale: number): void
   paintShape(pen, drawing, scale);
 }
 
-/** 그림을 정하는 것 모두 */
+/** 그림을 정하는 것 모두. 제목의 글자는 seed를 읽지 않고 글 · 글꼴 · 글자 사이를 읽는다. */
 function keyOf(drawing: Drawing, scale: number): string {
-  const { shape, width, height, color, seed, frame = 0 } = drawing;
-  return [shape, width, height, color, seed, frame, scale].join();
+  const { shape, width, height, color, seed, frame = 0, lettering } = drawing;
+  const own = lettering && shape === 'title';
+  const what = own ? [lettering.text, lettering.font, lettering.spacing] : [seed];
+  return JSON.stringify([shape, width, height, color, frame, scale, ...what]);
+}
+
+/** 글꼴이 오기 전에 예비 글꼴로 그은 글자는 남기지 않는다. 화면을 다시 만들면 새로 긋는다. */
+function keepable({ shape, lettering }: Drawing): boolean {
+  if (shape !== 'title' || !lettering) return true;
+  return document.fonts?.check(lettering.font, lettering.text) ?? true;
 }
 
 export function createChrome() {
   const reuse = createReuse();
   const paintOrCopy = (canvas: HTMLCanvasElement, drawing: Drawing, scale: number) => {
-    // 글자는 글꼴이 늦게 오면 달라지므로 늘 새로 그린다.
-    if (drawing.shape === 'title') return paint(canvas, drawing, scale);
+    if (!keepable(drawing)) return paint(canvas, drawing, scale);
     const key = keyOf(drawing, scale);
     const same = reuse.find(key);
     if (same && same !== canvas) {
