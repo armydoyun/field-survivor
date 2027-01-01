@@ -16,7 +16,7 @@ import { drawEnemies } from './enemies.ts';
 import { drawLabels } from './float-text.ts';
 import { drawForewarn, drawForewarnArrows } from './forewarn.ts';
 import { aimGoalMark, drawGoalMark } from './goal-mark.ts';
-import { drawHabits } from './habit-marks.ts';
+import { drawHabits } from './habit-rings.ts';
 import { drawDangerTop, drawHazardFloor } from './hazards.ts';
 import { drawLoopFloor, drawLoopTop } from './loop-effect.ts';
 import { drawResidue } from './loop-residue.ts';

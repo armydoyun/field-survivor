@@ -1,4 +1,5 @@
 /** 화가의 소품: 베레모와 볼에 묻은 물감. */
+import { grain } from '../grain.ts';
 import { COLOR } from '../palette.ts';
 import { TURN } from '../sketch.ts';
 import { patch, stroke } from './strokes.ts';
@@ -37,8 +38,9 @@ export const paintPainter: Look = (pen, frame) => {
     2.4,
     COLOR.ink,
   );
-  pen.fillStyle = CHEEK;
+  pen.fillStyle = grain(pen, CHEEK, 0.18);
   pen.beginPath();
-  pen.ellipse(-5.9, 3.6, 2.3, 1.7, 0.4, 0, TURN);
+  // 장마다 조금 다르게
+  pen.ellipse(-5.9, 3.6, 2.3 + (frame - 1) * 0.15, 1.7, 0.4 + (frame - 1) * 0.12, 0, TURN);
   pen.fill();
 };

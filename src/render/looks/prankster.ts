@@ -1,4 +1,5 @@
 /** 개구쟁이의 소품: 뻗친 머리와 볼의 반창고. */
+import { grain } from '../grain.ts';
 import { patch, stroke } from './strokes.ts';
 import type { Look, Spot } from './strokes.ts';
 
@@ -44,7 +45,7 @@ export const paintPrankster: Look = (pen, frame) => {
     frame,
     1.4,
   );
-  pen.fillStyle = PAD;
-  for (const x of [-2.2, 1]) pen.fillRect(x, -0.9, 1.8, 1.8);
+  pen.fillStyle = grain(pen, PAD, 0.18);
+  for (const x of [-2.2, 1]) pen.fillRect(x + (frame - 1) * 0.15, -0.9, 1.8, 1.8);
   pen.restore();
 };

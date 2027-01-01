@@ -27,6 +27,11 @@ function nudge({ x, y }: Point, frame: number, amp: number): Point {
   return { x: x + ripple(x, y, RATE, seed) * amp, y: y + ripple(y, x, RATE, seed + 4) * amp };
 }
 
+/** 이미 촘촘한 점들을 장마다 다르게 흔든다. */
+export function wobbled(points: readonly Point[], frame: number, amp = WOBBLE): Point[] {
+  return points.map((point) => nudge(point, frame, amp));
+}
+
 /** from에서 to까지의 흔들린 점들. 양 끝을 넣는다. */
 export function wobbledLine(
   from: Point,

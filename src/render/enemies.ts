@@ -6,7 +6,8 @@ import { boilFrame } from './boil.ts';
 import { drawEntrance } from './boss-entrance.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { grain } from './grain.ts';
-import { drawCheck, drawDabs, drawEllipsis } from './habit-tags.ts';
+import { drawCheck, drawEllipsis } from './habit-tags.ts';
+import { drawDabs } from './paint-pool.ts';
 import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
@@ -208,8 +209,10 @@ function drawHabitTags(scene: Scene, enemy: Enemy, at: Point, dabs: Wears): void
   const { radius, id } = enemy;
   const dab = wearLook(dabs, id, time, scene.settings.reducedEffects);
   if (dab) drawDabs(scene, at, { radius, seed: id, alpha: dab.alpha });
-  if (isChecked(enemy, time)) drawCheck(scene, at, radius, enemy.memory.checked - time);
-  if (isHushed(enemy, time)) drawEllipsis(scene, at, radius);
+  if (isChecked(enemy, time)) {
+    drawCheck(scene, at, { radius, seed: id, left: enemy.memory.checked - time });
+  }
+  if (isHushed(enemy, time)) drawEllipsis(scene, at, radius, id);
 }
 
 function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
