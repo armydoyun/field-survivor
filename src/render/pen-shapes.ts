@@ -1,8 +1,11 @@
 /** 바로 그리는 도형의 펜 결: 살짝 흔들린 윤곽과 필압이 있는 획. 구워 둘 수 없는 무기 이펙트가 쓴다. */
 import type { Point } from '../sim/types.ts';
-import { penSpots, ripple, traceRibbon } from './pen-stroke.ts';
+import { penSpots, pressureAt, ripple, traceRibbon } from './pen-stroke.ts';
 import { TURN } from './sketch.ts';
 import type { Pen } from './sketch.ts';
+
+/** 화면의 붓이거나 보관할 경로 */
+type Trace = Pick<Pen, 'moveTo' | 'lineTo' | 'closePath'>;
 
 /** 윤곽이 흔들리는 폭(px) */
 const WOBBLE = 0.8;
@@ -18,8 +21,14 @@ function nudge({ x, y }: Point, frame: number, amp: number): Point {
 }
 
 /** from에서 to까지의 흔들린 점들. 양 끝을 넣는다. */
-export function wobbledLine(from: Point, to: Point, frame: number, amp = WOBBLE): Point[] {
-  const steps = Math.max(2, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / GAP));
+export function wobbledLine(
+  from: Point,
+  to: Point,
+  frame: number,
+  amp = WOBBLE,
+  gap = GAP,
+): Point[] {
+  const steps = Math.max(2, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / gap));
   return Array.from({ length: steps + 1 }, (_, index) => {
     const t = index / steps;
     return nudge({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }, frame, amp);
@@ -33,8 +42,9 @@ export function wobbledArc(
   to: number,
   frame: number,
   amp = WOBBLE,
+  gap = GAP,
 ): Point[] {
-  const steps = Math.max(2, Math.ceil((Math.abs(to - from) * radius) / GAP));
+  const steps = Math.max(2, Math.ceil((Math.abs(to - from) * radius) / gap));
   return Array.from({ length: steps + 1 }, (_, index) => {
     const angle = from + ((to - from) * index) / steps;
     return nudge({ x: Math.cos(angle) * radius, y: Math.sin(angle) * radius }, frame, amp);
@@ -42,7 +52,7 @@ export function wobbledArc(
 }
 
 /** 점들을 지금 경로에 닫힌 면으로 더한다. */
-export function tracePolygon(pen: Pen, points: readonly Point[]): void {
+export function tracePolygon(pen: Trace, points: readonly Point[]): void {
   // 반지름이 수가 아니면 점이 없다. 캔버스처럼 조용히 넘긴다.
   if (points.length === 0) return;
   pen.moveTo(points[0].x, points[0].y);
@@ -51,16 +61,54 @@ export function tracePolygon(pen: Pen, points: readonly Point[]): void {
 }
 
 /** 필압이 있는 획 하나를 지금 경로에 더한다. 칠은 부르는 쪽이 한 번에 한다. */
-export function traceStroke(pen: Pen, points: readonly Point[], width: number): void {
+export function traceStroke(pen: Trace, points: readonly Point[], width: number): void {
   if (points.length === 0) return;
   traceRibbon(pen, penSpots(points, { tail: width, head: width }));
 }
 
+/**
+ * 점선: 길을 따라 dash만큼 긋고 gap만큼 쉰다. 획 하나는 네모 하나라 수백 개여도 싸고,
+ * 자리마다 굵기가 달라 필압처럼 보인다.
+ */
+export function traceDashes(
+  pen: Trace,
+  points: readonly Point[],
+  { width, dash, gap }: { width: number; dash: number; gap: number },
+): void {
+  let done = 0;
+  for (let index = 1; index < points.length; index += 1) {
+    const [a, b] = [points[index - 1], points[index]];
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (length === 0) continue;
+    const [ux, uy] = [(b.x - a.x) / length, (b.y - a.y) / length];
+    const period = dash + gap;
+    // 토막을 넘는 획은 두 네모로 나뉜다.
+    for (let at = -(done % period); at < length; at += period) {
+      const [from, to] = [Math.max(0, at), Math.min(length, at + dash)];
+      if (to <= from) continue;
+      const head = (width / 2) * pressureAt(a.x + ux * from, a.y + uy * from);
+      const tail = (width / 2) * pressureAt(a.x + ux * to, a.y + uy * to);
+      pen.moveTo(a.x + ux * from - uy * head, a.y + uy * from + ux * head);
+      pen.lineTo(a.x + ux * to - uy * tail, a.y + uy * to + ux * tail);
+      pen.lineTo(a.x + ux * to + uy * tail, a.y + uy * to - ux * tail);
+      pen.lineTo(a.x + ux * from + uy * head, a.y + uy * from - ux * head);
+      pen.closePath();
+    }
+    done += length;
+  }
+}
+
 /** 끊긴 원: dash만큼 긋고 gap만큼 쉬는 획들을 지금 경로에 더한다. gap이 0이면 닫힌 원이다. */
 export function traceRing(
-  pen: Pen,
+  pen: Trace,
   radius: number,
-  { dash, gap, width, frame }: { dash: number; gap: number; width: number; frame: number },
+  {
+    dash,
+    gap,
+    width,
+    frame,
+    phase = 0,
+  }: { dash: number; gap: number; width: number; frame: number; phase?: number },
   amp = WOBBLE,
 ): void {
   if (gap <= 0) {
@@ -71,7 +119,8 @@ export function traceRing(
   const count = Math.max(1, Math.round((TURN * radius) / (dash + gap)));
   const step = TURN / count;
   for (let index = 0; index < count; index += 1) {
-    const from = index * step;
+    // phase(px)만큼 둘레를 따라 옮긴다.
+    const from = index * step + phase / radius;
     const to = from + step * (dash / (dash + gap));
     traceStroke(pen, wobbledArc(radius, from, to, frame, amp), width);
   }
