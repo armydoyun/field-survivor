@@ -105,3 +105,20 @@ test('초상은 라인 보일의 석 장을 옆으로 붙인 아이콘이다', (
     assert.equal(canvas.className, 'icon portrait');
   }
 });
+
+test('구운 초상은 옮겨 찍고, 배율이 바뀌면 다시 굽는다', () => {
+  const { painted } = installCanvas();
+  const portraits = createPortraits();
+  /** 초상을 하나 만들며 새로 칠한 색의 수 */
+  const inked = () => {
+    painted.colors.clear();
+    portraits.make('clerk', 100);
+    return painted.colors.size;
+  };
+  assert.ok(inked() > 0);
+  assert.equal(inked(), 0);
+  painted.colors.clear();
+  portraits.resize(3);
+  assert.ok(painted.colors.size > 0, '배율이 바뀌면 새 크기로 다시 굽는다');
+  assert.equal(inked(), 0);
+});
