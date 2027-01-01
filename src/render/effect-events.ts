@@ -6,25 +6,13 @@ import { addFire, addHit, addKill, bigFoes, isLoopDamage, showsNumber } from './
 import type { Effects } from './effects.ts';
 import { inkOf } from './ink.ts';
 import { addCut, addEcho, addErase, addLoop } from './loop-events.ts';
+import { coatFor } from './marker-coat.ts';
+import { addPaint, prunePaints } from './marker-paint.ts';
 import { addPeel } from './peel-events.ts';
 import { addMoment } from './moment-events.ts';
 import { addWrap } from './wrap-events.ts';
-import { addWear, pruneWears } from './wear-timing.ts';
-import { wornOf } from './worn-layers.ts';
 
 const FLASH_TIME = 0.09;
-
-type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
-
-/**
- * 맞은 적의 모습. 대부분은 번쩍인다. 형광펜은 칠해지고 지우개는 문질린다(자주 맞아 번쩍이면 깜빡인다).
- * 테이프는 조각이 붙는다.
- */
-function addTouch(fx: Effects, { source, target }: EventOf<'hit'>, time: number): void {
-  if (source === 'marker') addWear(fx.paints, target, time);
-  else if (source === 'eraser') addWear(fx.rubs, target, time);
-  else if (source !== 'tape') fx.flashes.set(target, FLASH_TIME);
-}
 
 export function consumeEvents(
   fx: Effects,
@@ -39,20 +27,21 @@ export function consumeEvents(
     if (event.type === 'kill' && isLoopDamage(event.source)) erased.add(event.target);
   }
   const big = bigFoes(events, state);
-  pruneWears(fx.paints, state.time);
-  pruneWears(fx.rubs, state.time);
-  const wornBy = (id: number, rank: Rank) =>
-    wornOf(fx, id, { boss: rank === 'boss', time: state.time, calm });
+  prunePaints(fx.paints, state.time);
+  const coatOf = (id: number, rank: Rank) =>
+    coatFor(fx.paints, id, { boss: rank === 'boss', time: state.time, calm });
   for (const event of events) {
-    if (event.type === 'loop') addLoop(fx, event, events, ink, calm, wornBy);
-    else if (event.type === 'echo') addEcho(fx, event, events, ink, calm, wornBy);
+    if (event.type === 'loop') addLoop(fx, event, events, ink, calm, coatOf);
+    else if (event.type === 'echo') addEcho(fx, event, events, ink, calm, coatOf);
     else if (event.type === 'erase') addErase(fx, event, calm);
     else if (event.type === 'peel') addPeel(fx, event, calm);
     else if (event.type === 'cut') addCut(fx, event, ink, calm);
     else if (event.type === 'wrap') addWrap(fx, event, calm);
     else if (event.type === 'attack') addAttack(fx, event, state, calm);
     else if (event.type === 'hit') {
-      addTouch(fx, event, state.time);
+      // 형광펜은 번쩍이지 않고 칠해진다. 0.3초마다 깜빡이게 되기 때문이다.
+      if (event.source === 'marker') addPaint(fx.paints, event.target, state.time);
+      else fx.flashes.set(event.target, FLASH_TIME);
       // 올가미로 지운 적은 '몇 지움'이 대신 말한다. 버틴 적의 숫자만 띄운다.
       const shown = !erased.has(event.target) && showsNumber(settings, big.has(event.target));
       if (shown) addHit(fx, event, ink);

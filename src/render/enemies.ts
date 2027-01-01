@@ -1,22 +1,21 @@
-/** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. 입히는 것은 몸에만 입힌다. */
+/** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. 형광펜 칠은 몸에만 입힌다. */
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { boilFrame } from './boil.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { grain } from './grain.ts';
+import { coatFor, putCoated } from './marker-coat.ts';
+import type { Coat } from './marker-coat.ts';
+import type { Paints } from './marker-paint.ts';
 import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
-import { drawRubCrumbs } from './rub-coat.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { blit } from './sprites.ts';
-import { drawTapePatch } from './tape-patch.ts';
-import { putWorn, wornOf } from './worn-layers.ts';
-import type { Worn, WornEffects } from './worn-layers.ts';
 
 const FRAMES = 3;
 const FRAMES_PER_SECOND = 5;
@@ -31,7 +30,7 @@ export function drawFoe(
   at: Mark,
   seed: number,
   ink: string = COLOR.ink,
-  worn: Worn | null = null,
+  coat: Coat | null = null,
 ): void {
   // '이펙트 줄이기'면 적 · 보스도 첫 장에서 멈춘다.
   const beat = Math.floor(scene.clock * FRAMES_PER_SECOND + seed) % FRAMES;
@@ -53,13 +52,12 @@ export function drawFoe(
     },
   };
   const where = { x: at.x, y: at.y - rise };
-  const fit = { reach: reachOf(at.radius), radius: at.radius, centerY: rise };
-  putWorn(scene.pen, worn, fit, (finish, slice) =>
+  putCoated(scene.pen, coat, reachOf(at.radius), (finish, slice) =>
     blit(scene.pen, scene.sprites, where, finish ? { ...body, finish } : body, slice),
   );
 }
 
-/** 몸이 좌우로 뻗는 폭. 입히는 것은 이 폭을 왼쪽부터 긋는다. */
+/** 몸이 좌우로 뻗는 폭. 형광펜은 이 폭을 왼쪽부터 긋는다. */
 const reachOf = (radius: number): number => radius * 1.5 + 3;
 
 /** 정예: 몸을 두른 테 하나 */
@@ -86,9 +84,9 @@ function drawEliteBar(scene: Scene, enemy: Enemy, at: Point): void {
   drawHealthBar(scene, { left, top, width, ratio, frame: boilFrame(scene, enemy.id) });
 }
 
-/** 테이프에 붙은 적에는 테이프 조각이, 그 밖에 멈칫한 적에는 심이 박힌다. */
+/** 멈칫한 적에는 심이 박힌다. */
 function drawStatus(scene: Scene, enemy: Enemy, at: Point): void {
-  if (drawTapePatch(scene, enemy, at) || enemy.stun <= 0) return;
+  if (enemy.stun <= 0) return;
   const top = { x: at.x, y: at.y - enemy.radius * 0.6 };
   blit(scene.pen, scene.sprites, top, {
     key: 'stuck',
@@ -174,25 +172,25 @@ function drawSuction(scene: Scene, enemy: Enemy, at: Point): void {
   pen.restore();
 }
 
-/** 적에게 남은 연출: 번쩍임과 몸에 입은 것 */
-export interface FoeEffects extends WornEffects {
+/** 적에게 남은 연출: 번쩍임과 형광펜 칠 */
+export interface FoeEffects {
   flashes: ReadonlyMap<number, number>;
+  paints: Paints;
 }
 
-function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
+function drawEnemy(scene: Scene, enemy: Enemy, { flashes, paints }: FoeEffects): void {
   const at = between(enemy, scene.alpha);
   const boss = enemy.rank === 'boss';
   const reach = enemy.radius * (boss ? 2.2 : (foeLook(enemy.type).sheet ?? 2));
   if (!isVisible(scene, at, reach)) return;
   if (enemy.marked > 0) drawMarked(scene, enemy, at);
-  const ink = effects.flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
+  const ink = flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
   const look = { ...at, radius: enemy.radius, angle: enemy.angle };
   const { time } = scene.state;
   const calm = scene.settings.reducedEffects;
-  const worn = wornOf(effects, enemy.id, { boss, time, calm });
-  if (worn?.rub) drawRubCrumbs(scene, at, enemy.radius, worn.rub);
-  drawFoe(scene, enemy.type, look, enemy.id, ink, worn);
-  if (enemy.type === 'metronome') drawPendulum(scene, enemy, at, ink, worn);
+  const coat = coatFor(paints, enemy.id, { boss, time, calm });
+  drawFoe(scene, enemy.type, look, enemy.id, ink, coat);
+  if (enemy.type === 'metronome') drawPendulum(scene, enemy, at, ink, coat);
   drawStatus(scene, enemy, at);
   if (enemy.rank !== 'elite') return;
   drawEliteRing(scene, enemy, at);

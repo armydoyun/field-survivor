@@ -5,8 +5,7 @@ import { advanceGoalMark, createGoalMark } from './goal-mark.ts';
 import type { GoalMark } from './goal-mark.ts';
 import { LOOP_ERASED, LOOP_FX_TIME, advanceLoopFx } from './loop-effect.ts';
 import type { LoopFx } from './loop-effect.ts';
-import { PAINT_HOLD, RUB_HOLD, createWears } from './wear-timing.ts';
-import type { Wears } from './wear-timing.ts';
+import type { Paints } from './marker-paint.ts';
 import { advanceResidues, createResidue } from './loop-residue.ts';
 import type { Residue } from './loop-residue.ts';
 import { advanceParticles } from './particles.ts';
@@ -53,9 +52,7 @@ export interface Effects {
   /** 방금 맞은 적 id → 남은 번쩍임 시간 */
   flashes: Map<number, number>;
   /** 형광펜에 칠해진 적. 실제 시간이 아니라 판의 시계로 센다. */
-  paints: Wears;
-  /** 지우개에 문질리는 적 */
-  rubs: Wears;
+  paints: Paints;
   /** 다친 뒤 남은 시간 비율(1 → 0) */
   hurt: number;
   /** 남은 흔들림 크기(px) */
@@ -74,8 +71,7 @@ export function createEffects(): Effects {
     rings: [],
     slashes: [],
     flashes: new Map(),
-    paints: createWears(PAINT_HOLD),
-    rubs: createWears(RUB_HOLD),
+    paints: new Map(),
     hurt: 0,
     shake: 0,
     goal: createGoalMark(),

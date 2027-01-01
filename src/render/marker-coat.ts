@@ -1,6 +1,9 @@
-/** 구운 적 그림을 형광펜으로 칠한 그림으로 바꾼다. */
-import { blankCanvas, canRead } from './pen-sprite.ts';
-import type { Finish } from './sprites.ts';
+/** 구운 적 그림을 형광펜으로 칠한 그림으로 바꾸고, 칠해진 만큼 맨 그림과 겹쳐 찍는다. */
+import { paintLook } from './marker-paint.ts';
+import type { PaintLook, Paints } from './marker-paint.ts';
+import { canRead } from './pen-sprite.ts';
+import type { Finish, Slice } from './sprites.ts';
+import type { Pen } from './sketch.ts';
 
 /** 밝기에 따라 노랑이 이만큼(0)부터 제 색(255)까지 밝아진다. */
 const SHADE = 0.9;
@@ -48,9 +51,16 @@ export function paintPixels(data: Uint8ClampedArray, { yellow, fill }: Tone = TO
   }
 }
 
+function blank(size: number): CanvasRenderingContext2D | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  return canvas.getContext('2d', { willReadFrequently: true });
+}
+
 /** 몸을 조금씩 밀어 겹쳐 찍은 그림자를 노랗게 물들이면 둘레의 테가 된다. */
 function rimmed(body: HTMLCanvasElement, width: number, alpha: number): HTMLCanvasElement | null {
-  const pen = blankCanvas(body.width);
+  const pen = blank(body.width);
   if (!pen) return null;
   for (let turn = 0; turn < RIM_TURNS; turn += 1) {
     const angle = (turn / RIM_TURNS) * Math.PI * 2;
@@ -69,7 +79,7 @@ function coat(key: string, tone: Tone): Finish {
   return {
     key,
     apply(base, scale) {
-      const body = blankCanvas(base.width);
+      const body = blank(base.width);
       if (!body) return null;
       body.drawImage(base, 0, 0);
       if (canRead()) {
@@ -85,4 +95,45 @@ function coat(key: string, tone: Tone): Finish {
 const FOE_COAT = coat('paint', TONES.foe);
 const BOSS_COAT = coat('paint-boss', TONES.boss);
 
-export const paintFinish = (boss: boolean): Finish => (boss ? BOSS_COAT : FOE_COAT);
+/** 적 하나가 지금 입은 칠 */
+export interface Coat extends PaintLook {
+  boss: boolean;
+}
+
+/** 그 적의 지금 칠. 칠해지지 않았으면 null */
+export function coatFor(
+  paints: Paints,
+  id: number,
+  { boss, time, calm }: { boss: boolean; time: number; calm: boolean },
+): Coat | null {
+  const paint = paints.get(id);
+  const look = paint && paintLook(paint, time, calm);
+  return look ? { ...look, boss } : null;
+}
+
+/**
+ * put(finish, slice)로 그림 한 장을 찍는다. finish가 없으면 맨 그림이다.
+ * 긋는 동안에는 왼쪽은 칠한 그림, 오른쪽은 맨 그림이고, 옅어질 때는 맨 그림 위에 칠한 그림을 옅게 얹는다.
+ * reach: 그 그림이 가운데에서 좌우로 뻗는 폭(논리 px)
+ */
+export function putCoated(
+  pen: Pen,
+  worn: Coat | null,
+  reach: number,
+  put: (finish?: Finish, slice?: Slice) => void,
+): void {
+  if (!worn) return put();
+  const finish = worn.boss ? BOSS_COAT : FOE_COAT;
+  if (worn.wipe < 1) {
+    const edge = reach * (worn.wipe * 2 - 1);
+    put(undefined, { from: edge });
+    put(finish, { to: edge });
+    return;
+  }
+  if (worn.alpha >= 1) return put(finish);
+  put();
+  const before = pen.globalAlpha;
+  pen.globalAlpha = before * worn.alpha;
+  put(finish);
+  pen.globalAlpha = before;
+}
