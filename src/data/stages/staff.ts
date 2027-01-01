@@ -17,9 +17,9 @@ const WAVES: readonly WaveData[] = [
   { from: 60, rate: 2.4, cap: 80, enemies: [dust, note, bug] },
   { from: 180, rate: 2.7, cap: 110, enemies: [dust, note, bug, pair] },
   { from: 300, rate: 2.7, cap: 160, enemies: [dust, note, bug, pair, blot] },
-  { from: 420, rate: 3.4, cap: 200, enemies: [dust, note, bug, pair, blot, staccato] },
+  { from: 420, rate: 3.8, cap: 200, enemies: [dust, note, bug, pair, blot, staccato] },
   { from: 600, rate: 4.4, cap: 250, enemies: [dust, note, bug, pair, blot, staccato, rest] },
-  { from: 780, rate: 6, cap: 300, enemies: [dust, note, bug, pair, blot, staccato, rest] },
+  { from: 780, rate: 5.6, cap: 300, enemies: [dust, note, bug, pair, blot, staccato, rest] },
   { from: 900, rate: 2, cap: 80, enemies: [dust, note], fixedRate: true },
 ];
 

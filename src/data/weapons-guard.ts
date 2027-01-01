@@ -18,7 +18,7 @@ export const GUARD_WEAPONS: readonly WeaponData[] = [
         speed: 520,
         push: 14,
       },
-      { damage: 9 },
+      { damage: 8 },
       { count: 2 },
       { radius: 46 },
       { interval: 1.3 },
@@ -34,7 +34,7 @@ export const GUARD_WEAPONS: readonly WeaponData[] = [
       B: {
         name: '모래 지우개',
         text: '하나로 합쳐 가장 큰 적을 따라다니며 문지른다.',
-        stats: { count: 1, damage: 12, range: 420, speed: 320 },
+        stats: { count: 1, damage: 20, range: 420, speed: 320 },
         locks: ['count'],
       },
     },
@@ -45,7 +45,7 @@ export const GUARD_WEAPONS: readonly WeaponData[] = [
     text: '가까운 무리 앞에 띠를 붙여 밟은 적을 멈칫하게 한다.',
     levels: [
       {
-        damage: 6,
+        damage: 10,
         interval: 4,
         count: 1,
         length: 120,
@@ -66,7 +66,7 @@ export const GUARD_WEAPONS: readonly WeaponData[] = [
       B: {
         name: '박스 테이프',
         text: '넓게 붙고, 떼어질 때 붙었던 적이 모두 다친다.',
-        stats: { length: 230, width: 44, snap: 60 },
+        stats: { length: 230, width: 44, snap: 50 },
       },
     },
   },

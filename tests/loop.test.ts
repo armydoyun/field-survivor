@@ -1,13 +1,27 @@
 /** 잉크 선과 올가미. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LOOP } from '../src/data/rules.ts';
+import { LOOP, PLAYER, TICK } from '../src/data/rules.ts';
+import { TIERS } from '../src/data/tiers.ts';
 import { damageEnemy } from '../src/sim/damage.ts';
 import { spawnEnemy, addHazard } from '../src/sim/entities.ts';
 import { addPickup } from '../src/sim/drops.ts';
+import { healRate } from '../src/sim/healing.ts';
 import { loopBossDamage } from '../src/sim/index.ts';
 import type { GameState, Input } from '../src/sim/types.ts';
-import { DOWN, LEFT, RIGHT, STILL, UP, draw, emptyRun, hold, only, travel } from './helpers.ts';
+import {
+  DOWN,
+  LEFT,
+  RIGHT,
+  STILL,
+  UP,
+  draw,
+  emptyRun,
+  hold,
+  newRun,
+  only,
+  travel,
+} from './helpers.ts';
 
 const DOWN_RIGHT: Input = { x: 1, y: 1 };
 const DOWN_LEFT: Input = { x: -1, y: 1 };
@@ -186,7 +200,7 @@ test('올가미로 지운 적의 경험치는 바로 들어오고, 무기로 지
   );
 });
 
-test('고리가 닫히면 0.5초 동안 맞지 않는다', () => {
+test('고리가 닫히면 잠깐 맞지 않는다', () => {
   const state = emptyRun();
   while (state.stats.loops === 0) {
     draw(state, [
@@ -198,7 +212,8 @@ test('고리가 닫히면 0.5초 동안 맞지 않는다', () => {
   }
   const foe = spawnEnemy(state, 'dust', state.player.x, state.player.y);
   foe.stun = Infinity;
-  assert.equal(only(hold(state, STILL, 28), 'hurt').length, 0);
+  const safe = Math.round(LOOP.invulnerable / TICK) - 2;
+  assert.equal(only(hold(state, STILL, safe), 'hurt').length, 0);
   assert.equal(only(hold(state, STILL, 4), 'hurt').length, 1);
 });
 
@@ -228,6 +243,36 @@ test('보상 별은 바닥에 남지 않고 그 자리에서 먹는다', () => {
   assert.equal(state.pickups.length, 0);
 });
 
+/** 별을 얻을 만큼 지우고 나서의 회복 이벤트 */
+function starred(hp: number, tier = 0, kills: number = LOOP.starKills) {
+  const state = newRun({ tier });
+  state.enemies = [];
+  state.director.debt = -Infinity;
+  state.weapons = [];
+  for (let index = 0; index < kills; index += 1) pin(state, 45 + index * 9, 62).damage = 0;
+  state.player.xpNeed = Infinity;
+  state.player.hp = hp;
+  const events = draw(state, square(125));
+  return { state, heals: only(events, 'heal') };
+}
+
+test('별을 얻으면 체력이 조금 차고, 덧칠의 회복 배율이 걸린다', () => {
+  for (const tier of [0, TIERS.length]) {
+    const { state, heals } = starred(PLAYER.hp / 2, tier);
+    const amount = LOOP.starHeal * healRate(state);
+    assert.deepEqual(heals, [{ type: 'heal', amount }]);
+    assert.equal(state.player.hp, PLAYER.hp / 2 + amount);
+  }
+});
+
+test('별을 못 얻거나 체력이 가득이면 회복도 알림도 없고, 최대 체력을 넘지 않는다', () => {
+  assert.equal(starred(PLAYER.hp / 2, 0, LOOP.starKills - 1).heals.length, 0);
+  assert.equal(starred(PLAYER.hp).heals.length, 0);
+  const nearly = starred(PLAYER.hp - LOOP.starHeal / 4);
+  assert.equal(nearly.state.player.hp, PLAYER.hp);
+  assert.equal(nearly.heals[0].amount, LOOP.starHeal / 4);
+});
+
 test('발동하면 선이 비고, 재사용 대기 중에는 닫혀도 발동하지 않는다', () => {
   const state = emptyRun();
   draw(state, [
@@ -238,8 +283,9 @@ test('발동하면 선이 비고, 재사용 대기 중에는 닫혀도 발동하
   while (state.stats.loops === 0) hold(state, UP, 1);
   assert.equal(state.trail.length, 0);
   assert.equal(state.trail.cooldown, LOOP.cooldown);
-  // 1.5초(300px)보다 짧은 고리를 대기 시간 안에 완성한다.
-  assert.equal(only(draw(state, square(70)), 'loop').length, 0);
+  // 대기 시간 동안 걷는 거리보다 짧은 고리는 그 안에 완성된다.
+  const side = (PLAYER.speed * LOOP.cooldown) / 4 - 2;
+  assert.equal(only(draw(state, square(side)), 'loop').length, 0);
   assert.equal(state.stats.loops, 1);
 });
 

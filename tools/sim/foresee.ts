@@ -51,6 +51,14 @@ interface Ghost {
   enemy: Enemy;
   x: number;
   y: number;
+  /** 걷거나 멈춰 있기만 하는 적이 다시 걷는 때(초). 돌진 · 뜀 · 패턴이 있으면 null */
+  plain: number | null;
+}
+
+/** 대부분의 적은 걷기만 한다. 길마다 수백 번 묻지 않게 한 번만 본다. */
+function plainUntil(enemy: Enemy): number | null {
+  if (enemy.wrap || enemy.type === 'clip' || enemy.type === 'staccato') return null;
+  return Math.max(enemy.stun, enemy.phase === 'rest' ? enemy.timer : 0);
 }
 
 export interface Forecast {
@@ -70,6 +78,21 @@ export interface Forecast {
 /** now는 판의 시각, time은 지금부터 지난 시간 */
 function walk(ghost: Ghost, px: number, py: number, time: number, now: number): void {
   const { enemy } = ghost;
+  if (ghost.plain !== null) {
+    if (time < ghost.plain) return;
+    const reach = enemy.speed * DT;
+    if (goesStraight(enemy)) {
+      ghost.x += Math.cos(enemy.angle) * reach;
+      ghost.y += Math.sin(enemy.angle) * reach;
+      return;
+    }
+    const dx = px - ghost.x;
+    const dy = py - ghost.y;
+    const share = reach / (Math.sqrt(dx * dx + dy * dy) || 1);
+    ghost.x += dx * share;
+    ghost.y += dy * share;
+    return;
+  }
   const leap = leapOf(enemy, now);
   if (leap && time < leap.until) {
     if (time < leap.from) return;
@@ -105,9 +128,9 @@ function burns(hazard: Hazard, x: number, y: number, time: number): boolean {
   if (since < 0 || since > hazard.life) return false;
   const { shape } = hazard;
   if (shape.type === 'circle') {
-    const hx = hazard.x + hazard.vx * since;
-    const hy = hazard.y + hazard.vy * since;
-    return Math.hypot(hx - x, hy - y) < shape.radius + PLAYER.radius + 4;
+    const dx = hazard.x + hazard.vx * since - x;
+    const dy = hazard.y + hazard.vy * since - y;
+    return dx * dx + dy * dy < (shape.radius + PLAYER.radius + 4) ** 2;
   }
   if (shape.type === 'fan') return touchesFan({ x, y }, PLAYER.radius + 4, hazard, shape);
   const dx = x - hazard.x;
@@ -140,13 +163,19 @@ export function foresee(
   limit = Infinity,
   trail: Point[] | null = null,
 ): Forecast {
-  const ghosts = seen.map((enemy): Ghost => ({ enemy, x: enemy.x, y: enemy.y }));
+  const ghosts = seen.map((enemy): Ghost => ({
+    enemy,
+    x: enemy.x,
+    y: enemy.y,
+    plain: plainUntil(enemy),
+  }));
   const speed = PLAYER.speed * (1 + state.mods.speed);
   let { x, y } = state.player;
   let time = 0;
   let cost = 0;
   let close = 0;
   let safeUntil = state.player.invulnerable;
+  const rests = trail ? ghosts.filter(({ enemy }) => enemy.type === 'rest') : [];
   const pullers = seen.filter((enemy) => enemy.type === 'shredder');
   for (let leg = route(x, y, time); leg; leg = route(x, y, time)) {
     const { input, time: dt } = leg;
@@ -180,7 +209,7 @@ export function foresee(
     if (cost > limit) return { cost, close, x, y, time, loop: null, ghosts };
     if (!trail) continue;
     const quiet = (ghost: Ghost) => Math.hypot(ghost.x - x, ghost.y - y) <= REST.quiet;
-    if (ghosts.some((ghost) => ghost.enemy.type === 'rest' && quiet(ghost))) trail.length = 0;
+    if (rests.some(quiet)) trail.length = 0;
     trail.push({ x, y });
     trimTrail(trail, state.trail.maxLength);
     if (time < state.trail.cooldown) continue;

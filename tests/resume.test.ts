@@ -26,8 +26,10 @@ function inputAt(tick: number): Input {
 
 function play(state: GameState, from: number, ticks: number): void {
   for (let tick = from; tick < from + ticks; tick += 1) {
-    // 여러 보스를 끝까지 지나가게 죽지 않게만 한다.
+    // 보는 동안 판이 끝나지 않게 한다. 끝난 판은 저장되지 않는다.
     state.player.hp = state.player.maxHp;
+    const { finalBoss } = stageData(state.config.stage);
+    for (const enemy of state.enemies) if (enemy.type === finalBoss) enemy.hp = enemy.maxHp;
     step(state, inputAt(tick));
     while (state.status === 'choosing') choose(state, tick % 2);
   }
@@ -57,8 +59,7 @@ const LOADOUTS: [WeaponId[], Branch, number, StageId?][] = [
   [WEAPONS.slice(0, 4).map(({ id }) => id), 'B', 895],
   [WEAPONS.slice(4).map(({ id }) => id), 'B', 835],
   [WEAPONS.slice(4).map(({ id }) => id), 'A', 479, 'staff'],
-  // 넷을 다 들면 보는 동안 메트로놈을 이겨 버린다.
-  [WEAPONS.slice(0, 2).map(({ id }) => id), 'B', 895, 'staff'],
+  [WEAPONS.slice(0, 4).map(({ id }) => id), 'B', 895, 'staff'],
 ];
 
 test('저장했다가 불러와 같은 입력을 주면 저장하지 않은 판과 상태가 똑같다', () => {

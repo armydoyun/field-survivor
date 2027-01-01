@@ -38,19 +38,19 @@ export const WAVES: readonly WaveData[] = [
   },
   {
     from: 420,
-    rate: 3.4,
+    rate: 2.8,
     cap: 200,
     enemies: [
       dust(6),
       { id: 'bug', weight: 2.4 },
       { id: 'clip', weight: 1.2 },
       { id: 'blot', weight: 2 },
-      { id: 'pin', weight: 1 },
+      { id: 'pin', weight: 0.7 },
     ],
   },
-  { from: 600, rate: 4.4, cap: 250, enemies: everyone() },
-  { from: 780, rate: 6, cap: 300, enemies: everyone() },
-  { from: 900, rate: 2, cap: 80, enemies: [dust(3), { id: 'bug', weight: 2 }], fixedRate: true },
+  { from: 600, rate: 2.8, cap: 250, enemies: everyone() },
+  { from: 780, rate: 3, cap: 300, enemies: everyone() },
+  { from: 900, rate: 1.6, cap: 80, enemies: [dust(3), { id: 'bug', weight: 2 }], fixedRate: true },
 ];
 
 function everyone(): WaveEntry[] {
@@ -58,9 +58,9 @@ function everyone(): WaveEntry[] {
     dust(6),
     { id: 'bug', weight: 2.4 },
     { id: 'clip', weight: 1.2 },
-    { id: 'blot', weight: 2 },
-    { id: 'pin', weight: 1.5 },
-    { id: 'smudge', weight: 1 },
+    { id: 'blot', weight: 1.5 },
+    { id: 'pin', weight: 1 },
+    { id: 'smudge', weight: 0.7 },
   ];
 }
 
@@ -81,7 +81,7 @@ export const EVENTS: readonly WaveEventData[] = [
   { at: 660, type: 'elite', enemy: 'pin', count: 1 },
   { at: 690, type: 'box' },
   { at: 720, type: 'quiz' },
-  { at: 780, type: 'ring', enemy: 'blot', count: 36 },
+  { at: 780, type: 'ring', enemy: 'blot', count: 24 },
   { at: 810, type: 'box' },
   { at: 840, type: 'elite', enemy: 'smudge', count: 1 },
   { at: 840, type: 'elite', enemy: 'blot', count: 1 },

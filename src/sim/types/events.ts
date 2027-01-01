@@ -22,6 +22,8 @@ export type GameEvent =
   /** 쉼표가 그어 온 선을 끊었다. points는 버린 선, (x, y)는 플레이어 */
   | { type: 'cut'; x: number; y: number; points: Point[] }
   | { type: 'pickup'; kind: PickupKind; x: number; y: number; value: number }
+  /** 올가미의 별로 실제로 찬 체력. 가득이면 오지 않는다. */
+  | { type: 'heal'; amount: number }
   /** 낙서 상자가 놓였다(drop) · 감싸서 열렸다(open) · 시간이 다 되어 지워졌다(gone) */
   | { type: 'box'; phase: 'drop' | 'open' | 'gone'; x: number; y: number }
   /**
