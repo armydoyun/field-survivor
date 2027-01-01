@@ -42,7 +42,7 @@ export const PASSIVES: readonly PassiveData[] = [
     name: '반창고',
     text: '더 튼튼해지고 천천히 낫는다.',
     maxLevel: 5,
-    perLevel: { maxHp: 10, regen: 0.02 },
+    perLevel: { maxHp: 8, regen: 0.02 },
   },
   {
     id: 'inkwell',

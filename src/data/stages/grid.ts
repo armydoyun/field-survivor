@@ -50,7 +50,7 @@ export const WAVES: readonly WaveData[] = [
   },
   { from: 600, rate: 2.8, cap: 250, enemies: everyone() },
   { from: 780, rate: 3, cap: 300, enemies: everyone() },
-  { from: 900, rate: 2, cap: 80, enemies: [dust(3), { id: 'bug', weight: 2 }], fixedRate: true },
+  { from: 900, rate: 1.6, cap: 80, enemies: [dust(3), { id: 'bug', weight: 2 }], fixedRate: true },
 ];
 
 function everyone(): WaveEntry[] {

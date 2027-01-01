@@ -6,7 +6,7 @@ const GOLD = 0.2;
 
 /** 덧칠(UPDATE-1.md 4절). TIERS[0]이 1단계이고, 조건은 아래로 갈수록 쌓인다. */
 export const TIERS: readonly TierData[] = [
-  { text: '적 체력 +25%', rules: { enemyHp: 0.25, gold: GOLD } },
+  { text: '적 체력 +30%', rules: { enemyHp: 0.3, gold: GOLD } },
   {
     text: '초당 등장 +10% · 적 체력 +5%',
     // 등장만 늘리면 경험치도 늘어 오히려 쉬워진다. 체력을 함께 올린다.

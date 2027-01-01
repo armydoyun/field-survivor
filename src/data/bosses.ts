@@ -30,7 +30,7 @@ export const BOSSES: readonly BossData[] = [
     name: '파쇄기',
     hp: 4000,
     speed: 40,
-    damage: 16,
+    damage: 14,
     xp: 0,
     radius: 64,
     heavy: true,
@@ -39,7 +39,7 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'metronome',
     name: '메트로놈',
-    hp: 5500,
+    hp: 6500,
     // 끌어당기지 못하므로 파쇄기보다 빨리 따라온다. 느리면 멀리서 피하기만 하는 싸움이 된다.
     speed: 60,
     damage: 20,
@@ -104,7 +104,7 @@ export const SHREDDER = {
   bladeWidth: 54,
   bladeWarn: 1.2,
   bladeLife: 0.35,
-  bladeDamage: 12,
+  bladeDamage: 10,
   /** 플레이어를 겨누지 않는 띠가 비켜 가는 거리 */
   bladeOffset: 210,
   /** 체력이 이 비율 아래면 화난다. */
