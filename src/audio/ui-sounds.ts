@@ -37,8 +37,16 @@ export const UI_SOUNDS = {
     rule: ONCE,
     play(kit, at) {
       const stroke = { filter: 'bandpass', q: 2.2 } as const;
-      noise(kit, { ...stroke, at, length: 0.09, gain: 0.4, freq: 1700, to: 3000 });
-      noise(kit, { ...stroke, at: at + 0.08, length: 0.1, gain: 0.32, freq: 3100, to: 2000 });
+      noise(kit, { ...stroke, at, length: 0.09, gain: 0.4, attack: 0.02, freq: 1700, to: 3000 });
+      noise(kit, {
+        ...stroke,
+        at: at + 0.08,
+        length: 0.1,
+        gain: 0.32,
+        attack: 0.015,
+        freq: 3100,
+        to: 2000,
+      });
     },
   },
   back: {
@@ -60,15 +68,13 @@ export const UI_SOUNDS = {
     },
   },
   buy: {
-    length: 0.29,
+    length: 0.35,
     rule: ONCE,
     play(kit, at) {
       noise(kit, { at, length: 0.05, gain: 0.28, filter: 'lowpass', freq: 1400 });
       tone(kit, { at, length: 0.12, gain: 0.26, wave: 'sine', freq: 170, to: 70 });
-      // 표에 두 음의 길이와 크기가 없어 pick의 음과 같게 둔다.
-      const chime = { length: 0.14, gain: 0.14, wave: 'triangle' } as const;
-      tone(kit, { ...chime, at: at + 0.09, freq: 987.77 });
-      tone(kit, { ...chime, at: at + 0.15, freq: 1318.5 });
+      tone(kit, { at: at + 0.09, length: 0.22, gain: 0.15, wave: 'triangle', freq: 987.77 });
+      tone(kit, { at: at + 0.15, length: 0.2, gain: 0.13, wave: 'triangle', freq: 1318.5 });
     },
   },
   /** 잠긴 것 · 골드가 모자람 · 끝의 값 */
