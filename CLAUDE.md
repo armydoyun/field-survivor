@@ -1,7 +1,7 @@
 # 여백 (MARGIN)
 
 종이 위에서 버티는 PC 키보드 · 마우스 게임. TypeScript + Canvas 2D + DOM, 런타임 의존성 없음, `deploy/index.html` 한 파일로 빌드한다.
-규칙과 수치는 `docs/design/GAME.md`, 폴더 사이의 계약은 `docs/design/ARCHITECTURE.md`, 1.1 설계는 `docs/design/UPDATE-1.md`, 1.2 설계는 `docs/design/UPDATE-2.md`, 1.3 설계(질감)는 `docs/design/UPDATE-3.md`, 1.4 설계(마우스 · 터치)는 `docs/design/UPDATE-4.md`, 1.5 설계(오선지)는 `docs/design/UPDATE-5.md`, 1.6 설계(화면의 라인 보일 · UI 소리 · 균형)는 `docs/design/UPDATE-6.md`, 1.7 설계(우클릭 · 가진 것 자세히 보기)는 `docs/design/UPDATE-7.md`, 1.8 설계(지우개 · 테이프 · 이번 판의 낙서)는 `docs/design/UPDATE-8.md`, 1.9 설계(두 지면 다듬기 — 예고 · 사건 · 아이템)는 `docs/design/UPDATE-9.md`, 2.0 설계(캐릭터 개성)는 `docs/design/UPDATE-10.md`.
+규칙과 수치는 `docs/design/GAME.md`, 폴더 사이의 계약은 `docs/design/ARCHITECTURE.md`, 1.1 설계는 `docs/design/UPDATE-1.md`, 1.2 설계는 `docs/design/UPDATE-2.md`, 1.3 설계(질감)는 `docs/design/UPDATE-3.md`, 1.4 설계(마우스 · 터치)는 `docs/design/UPDATE-4.md`, 1.5 설계(오선지)는 `docs/design/UPDATE-5.md`, 1.6 설계(화면의 라인 보일 · UI 소리 · 균형)는 `docs/design/UPDATE-6.md`, 1.7 설계(우클릭 · 가진 것 자세히 보기)는 `docs/design/UPDATE-7.md`, 1.8 설계(지우개 · 테이프 · 이번 판의 낙서)는 `docs/design/UPDATE-8.md`, 1.9 설계(두 지면 다듬기 — 예고 · 사건 · 아이템)는 `docs/design/UPDATE-9.md`, 2.0 설계(캐릭터 개성)는 `docs/design/UPDATE-10.md`, 2.1 설계(세 번째 지면 원고지)는 `docs/design/UPDATE-11.md`.
 
 ## 구조 원칙
 
