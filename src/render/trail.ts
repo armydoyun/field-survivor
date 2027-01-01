@@ -2,8 +2,10 @@
 import { LOOP } from '../data/rules.ts';
 import { findLoop } from '../sim/index.ts';
 import type { Point } from '../sim/types.ts';
+import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
 import { drawPenLine } from './pen-line.ts';
+import { traceDashes, traceStroke, wobbledArc, wobbledLine } from './pen-shapes.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc, polygonPath, smoothPath } from './sketch.ts';
@@ -48,16 +50,18 @@ function drawHint(scene: Scene, head: Point): void {
   polygonPath(pen, loop.points);
   pen.fill();
   pen.globalAlpha = 0.9;
-  pen.strokeStyle = scene.ink.main;
-  pen.lineWidth = 2.5;
-  pen.setLineDash([5, 6]);
+  pen.fillStyle = scene.ink.main;
   pen.beginPath();
-  pen.moveTo(head.x, head.y);
-  pen.lineTo(join.x, join.y);
-  pen.stroke();
-  pen.setLineDash([]);
-  disc(pen, join.x, join.y, 6 + 3 * near);
-  pen.stroke();
+  const frame = boilFrame(scene);
+  traceDashes(pen, wobbledLine(head, join, frame), { width: 2.5, dash: 5, gap: 6 });
+  const radius = 6 + 3 * near;
+  const ring = wobbledArc(radius, 0, Math.PI * 2.1, frame, 0.5);
+  traceStroke(
+    pen,
+    ring.map(({ x, y }) => ({ x: x + join.x, y: y + join.y })),
+    2.5,
+  );
+  pen.fill();
   pen.globalAlpha = 1;
 }
 

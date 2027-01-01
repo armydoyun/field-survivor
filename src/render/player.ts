@@ -5,6 +5,7 @@ import type { Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { COLOR } from './palette.ts';
+import { tracePolygon, traceStroke, wobbledArc } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -28,20 +29,28 @@ function drawRecharge(scene: Scene, at: Point): void {
   const { cooldown } = state.trail;
   if (cooldown <= 0) return;
   const done = Math.max(0, 1 - cooldown / loopCooldown(state));
-  pen.strokeStyle = scene.ink.main;
-  pen.lineWidth = 3;
+  const from = -Math.PI / 2;
+  const radius = state.player.radius + 8;
+  pen.save();
+  pen.translate(at.x, at.y);
+  pen.fillStyle = scene.ink.main;
   pen.beginPath();
-  pen.arc(at.x, at.y, state.player.radius + 8, -Math.PI / 2, -Math.PI / 2 + done * Math.PI * 2);
-  pen.stroke();
+  traceStroke(pen, wobbledArc(radius, from, from + done * Math.PI * 2, boilFrame(scene), 0.5), 3);
+  pen.fill();
+  pen.restore();
 }
 
 function drawGuard(scene: Scene, at: Point): void {
   const { pen, state } = scene;
+  pen.save();
+  pen.translate(at.x, at.y);
   pen.globalAlpha = 0.5;
   pen.fillStyle = scene.ink.soft;
-  disc(pen, at.x, at.y, state.player.radius + 12);
+  pen.beginPath();
+  const radius = state.player.radius + 12;
+  tracePolygon(pen, wobbledArc(radius, 0, Math.PI * 2, boilFrame(scene)));
   pen.fill();
-  pen.globalAlpha = 1;
+  pen.restore();
 }
 
 /** 조금씩 다른 그림 세 장을 번갈아 보여 준다. '이펙트 줄이기'면 멈춘다. 자리와 판정은 그대로다. */

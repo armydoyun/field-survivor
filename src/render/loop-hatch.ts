@@ -54,8 +54,11 @@ export function strokeHatch(pen: Pen, lines: readonly Line[], drawn: number): vo
     for (let index = 0; index < count; index += 1) {
       if ((index % THIN_EVERY === 1) !== thin) continue;
       const [from, to] = lines[index];
+      // 손으로 그은 줄은 가운데가 살짝 휜다.
+      const [dx, dy] = [to.x - from.x, to.y - from.y];
+      const bow = (jitter(index * 1.7) * 2) / (Math.hypot(dx, dy) || 1);
       pen.moveTo(from.x, from.y);
-      pen.lineTo(to.x, to.y);
+      pen.quadraticCurveTo(from.x + dx / 2 - dy * bow, from.y + dy / 2 + dx * bow, to.x, to.y);
     }
     pen.stroke();
   }

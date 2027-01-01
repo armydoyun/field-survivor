@@ -73,7 +73,7 @@ export function traceStroke(pen: Trace, points: readonly Point[], width: number)
 export function traceDashes(
   pen: Trace,
   points: readonly Point[],
-  { width, dash, gap }: { width: number; dash: number; gap: number },
+  { width, dash, gap, phase = 0 }: { width: number; dash: number; gap: number; phase?: number },
 ): void {
   let done = 0;
   for (let index = 1; index < points.length; index += 1) {
@@ -83,7 +83,9 @@ export function traceDashes(
     const [ux, uy] = [(b.x - a.x) / length, (b.y - a.y) / length];
     const period = dash + gap;
     // 토막을 넘는 획은 두 네모로 나뉜다.
-    for (let at = -(done % period); at < length; at += period) {
+    // phase(px)만큼 길을 따라 옮긴다.
+    const start = -((((done - phase) % period) + period) % period);
+    for (let at = start; at < length; at += period) {
       const [from, to] = [Math.max(0, at), Math.min(length, at + dash)];
       if (to <= from) continue;
       const head = (width / 2) * pressureAt(a.x + ux * from, a.y + uy * from);

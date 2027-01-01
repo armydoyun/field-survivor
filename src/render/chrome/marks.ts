@@ -1,4 +1,5 @@
-/** 선택지에 치는 표시: 고른 것의 동그라미, 색 점, 음량 막대. */
+/** 선택지에 치는 표시: 고른 것의 동그라미, 색 점, 음량 막대, 고른 줄의 칠. */
+import { tracePolygon, wobbledLine } from '../pen-shapes.ts';
 import { fillRibbon, penSpots, strokeFlecks } from '../pen-stroke.ts';
 import { jitter, wobblyCircle } from '../sketch.ts';
 import type { Pen } from '../sketch.ts';
@@ -64,5 +65,25 @@ export function paintBar(pen: Pen, drawing: Drawing): void {
   pen.lineWidth = 2;
   pen.fill();
   pen.stroke();
+  sprinkle(pen, drawing);
+}
+
+/** 고른 줄의 옅은 칠: 가장자리가 반듯하지 않은 둥근 면 */
+export function paintWash(pen: Pen, drawing: Drawing): void {
+  const { width, height, seed, frame = 0 } = drawing;
+  const corners = [
+    { x: 0, y: 0 },
+    { x: width, y: 0 },
+    { x: width, y: height },
+    { x: 0, y: height },
+  ];
+  pen.beginPath();
+  tracePolygon(
+    pen,
+    corners.flatMap((from, index) =>
+      wobbledLine(from, corners[(index + 1) % 4], frame + (seed % 7), 1.2),
+    ),
+  );
+  pen.fill();
   sprinkle(pen, drawing);
 }
