@@ -28,6 +28,7 @@ export const STAT_LABELS: Partial<Record<StatId, Label>> = {
   pull: { name: '당기는 반경', unit: 'number' },
   split: { name: '갈라짐', unit: 'number' },
   mark: { name: '표시', unit: 'seconds' },
+  dust: { name: '가루', unit: 'seconds' },
 };
 
 export const MODIFIER_LABELS: Record<ModifierId, Label> = {

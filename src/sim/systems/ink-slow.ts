@@ -15,7 +15,7 @@ export function inked(ctx: SimContext): ReadonlySet<Enemy> {
   return touched;
 }
 
-/** from에서 지금 자리까지 스스로 간 거리를 줄인다. rate는 mods.inkSlow(음수) */
+/** from에서 지금 자리까지 스스로 간 거리를 줄인다. rate는 음수(풀은 mods.inkSlow) */
 export function holdBack(enemy: Enemy, from: Point, rate: number): void {
   const keep = 1 + rate;
   enemy.x = from.x + (enemy.x - from.x) * keep;

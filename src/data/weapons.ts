@@ -24,6 +24,7 @@ export const EMPTY_STATS: Readonly<WeaponStats> = {
   pull: 0,
   split: 0,
   mark: 0,
+  dust: 0,
 };
 
 /** '끝까지 관통'. 한 화면에 있을 수 있는 적보다 크다. */
@@ -250,6 +251,43 @@ export const WEAPONS: readonly WeaponData[] = [
         name: '폭격기',
         text: '한 대가 크게 터뜨린다.',
         stats: { count: 1, damage: 65, radius: 125 },
+      },
+    },
+  },
+  {
+    id: 'eraser',
+    name: '지우개',
+    text: '다가온 것을 문질러 밀어내고 적 탄을 지운다.',
+    levels: [
+      {
+        damage: 6,
+        interval: 1.8,
+        count: 1,
+        duration: 0.6,
+        radius: 34,
+        range: 170,
+        tick: 0.2,
+        speed: 520,
+        push: 14,
+      },
+      { damage: 9 },
+      { count: 2 },
+      { radius: 46 },
+      { interval: 1.3 },
+    ],
+    areaStats: ['radius'],
+    countStats: ['count'],
+    evolutions: {
+      A: {
+        name: '지우개 가루',
+        text: '문지른 자리의 가루가 적을 붙잡고 닳게 한다.',
+        stats: { dust: 3 },
+      },
+      B: {
+        name: '모래 지우개',
+        text: '하나로 합쳐 가장 큰 적을 따라다니며 문지른다.',
+        stats: { count: 1, damage: 12, range: 420, speed: 320 },
+        locks: ['count'],
       },
     },
   },

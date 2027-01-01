@@ -3,7 +3,7 @@ import type { Branch, WeaponId } from '../../sim/types.ts';
 import { COLOR } from '../palette.ts';
 import { box, circle, cord, flat, place, solid, stroke } from './layers.ts';
 import type { Drawing } from './layers.ts';
-import { PAPER_PLANE, pencil, pushpin } from './weapons.ts';
+import { PAPER_PLANE, pencil, pushpin, rubberBlock } from './weapons.ts';
 
 /** 도는 바늘. 위쪽을 지나 오른쪽으로 돈다. */
 const NEEDLE: Drawing = [solid('M9 0L-2 -4.5L-8 -2.5V2.5L-2 4.5Z', COLOR.steel)];
@@ -142,6 +142,25 @@ export const EVOLUTION_ICONS: Record<WeaponId, Record<Branch, Drawing>> = {
       solid('M20 -18L-20 -9L-6 5L8 20Z', COLOR.paperBright),
       stroke('M-12 -11L-2 -1M-5 -12.5L2 -5M11 12L1 2M12.5 5L5 -2', COLOR.mine, 3),
       stroke('M20 -18L-6 5'),
+    ],
+  },
+  eraser: {
+    // 지우개 가루
+    A: [
+      place(rubberBlock(COLOR.paperBright), { turn: -30, x: -3, y: -9, scale: 0.78 }),
+      stroke('M-15 9q5 -5 7 0t-4 2', COLOR.ink),
+      stroke('M-1 16q4 -6 7 -1t-4 3', COLOR.ink),
+      stroke('M11 8q5 -4 6 1t-5 1', COLOR.ink),
+      flat(circle(-5, 7, 1.6), COLOR.inkSoft),
+      flat(circle(9, 18, 1.6), COLOR.inkSoft),
+    ],
+    // 모래 지우개
+    B: [
+      place(rubberBlock(COLOR.steel), { turn: -28 }),
+      flat(circle(8, -6, 1.3), COLOR.ink),
+      flat(circle(13, -6, 1.3), COLOR.ink),
+      flat(circle(12, -12, 1.3), COLOR.ink),
+      stroke('M-18 16Q-8 11 2 16', COLOR.mineSoft, 3),
     ],
   },
 };

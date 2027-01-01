@@ -43,6 +43,16 @@ export const WEAPON_SOUNDS = {
       noise(kit, { ...spec, filter: 'lowpass', freq: 2200, to: 500 });
     },
   },
+  rub: {
+    length: 0.22,
+    rule: { max: 2, gap: 0.12 },
+    play(kit, at) {
+      for (const delay of [0, 0.1]) {
+        const spec = { at: at + delay, length: 0.1, gain: 0.08, attack: 0.03, q: 0.8 };
+        noise(kit, { ...spec, filter: 'bandpass', freq: 1500, to: 900 });
+      }
+    },
+  },
   tick: {
     length: 0.04,
     rule: { max: 1, gap: 0.12 },

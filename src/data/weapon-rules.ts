@@ -78,5 +78,17 @@ export const PLANE = {
   spread: 0.5,
 } as const;
 
+export const ERASER = {
+  /** 목표까지 날아가는 데 이보다 오래 걸리지 않는다. */
+  flight: 0.6,
+  /** 가루 위의 적이 느려지는 비율(보스 제외) */
+  dustSlow: 0.4,
+  /** 가루가 한 적을 다치게 하는 간격과 피해 */
+  dustTick: 0.5,
+  dustDamage: 5,
+  /** 따라갈 적이 없을 때 모래 지우개가 플레이어 곁에서 머무는 거리 */
+  rest: 70,
+} as const;
+
 /** 폭발 그림이 남는 시간 */
 export const BLAST_TIME = 0.25;
