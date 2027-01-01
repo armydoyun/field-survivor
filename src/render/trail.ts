@@ -3,15 +3,16 @@ import { LOOP } from '../data/rules.ts';
 import { findLoop } from '../sim/index.ts';
 import type { Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
+import { grain } from './grain.ts';
 import { COLOR } from './palette.ts';
 import { drawPenLine } from './pen-line.ts';
-import { traceDashes, traceStroke, wobbledArc, wobbledLine } from './pen-shapes.ts';
+import { drawGlue, drawMarkerGlow } from './trail-coating.ts';
+import { spacedSpots, traceDashes, traceStroke, wobbledArc, wobbledLine } from './pen-shapes.ts';
+import { ripple } from './pen-stroke.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc, polygonPath, smoothPath } from './sketch.ts';
 
-/** 쉬는 점선을 나누는 토막 */
-const CHUNKS = 8;
 /** 머리 쪽이 굵다. 꼬리로 갈수록 말라 간다. */
 const INKED = { tail: 3.5, head: 5.5 };
 /** 이만큼 다가오면 어디에서 닫힐지 미리 보여 준다(px). */
@@ -23,19 +24,20 @@ function trailPoints(scene: Scene): Point[] {
   return [...trail.points.slice(0, -1), between(player, scene.alpha)];
 }
 
-/** 올가미를 다시 쓸 수 있을 때까지: 옅은 점선 */
+/** 올가미를 다시 쓸 수 있을 때까지: 연필로 톡톡 끊어 그은 옅은 선 */
 function strokeResting(scene: Scene, points: readonly Point[]): void {
   const { pen } = scene;
-  const size = Math.max(1, Math.ceil((points.length - 1) / CHUNKS));
-  pen.strokeStyle = scene.ink.soft;
-  pen.setLineDash([3, 9]);
-  pen.lineWidth = 3;
-  for (let start = 0; start < points.length - 1; start += size) {
-    pen.beginPath();
-    smoothPath(pen, points.slice(start, start + size + 1));
-    pen.stroke();
+  const spots = spacedSpots(points, 3);
+  pen.fillStyle = grain(pen, scene.ink.soft, 0.2);
+  pen.beginPath();
+  for (let from = 0; from + 2 < spots.length; from += 4) {
+    const dash = spots.slice(from, from + 3).map(({ x, y }) => ({
+      x: x + ripple(x, y, 0.23, 2) * 1.1,
+      y: y + ripple(y, x, 0.23, 6) * 1.1,
+    }));
+    traceStroke(pen, dash, 3.1);
   }
-  pen.setLineDash([]);
+  pen.fill();
 }
 
 /** 곧 닫힐 고리: 안을 옅게 칠하고 머리에서 닫힐 자리까지 점선을 잇는다. */
@@ -65,39 +67,12 @@ function drawHint(scene: Scene, head: Point): void {
   pen.globalAlpha = 1;
 }
 
-/** 형광펜 완성형 '굵은 마커': 내 잉크 선 자체가 형광으로 칠해진다. */
-function drawGlow(scene: Scene, points: readonly Point[]): void {
-  const marker = scene.state.weapons.find((slot) => slot.id === 'marker');
-  if (marker?.evolution !== 'A') return;
-  const { pen } = scene;
-  pen.globalAlpha = 0.55;
-  pen.strokeStyle = COLOR.highlight;
-  pen.lineWidth = 18;
-  pen.beginPath();
-  smoothPath(pen, points);
-  pen.stroke();
-  pen.globalAlpha = 1;
-}
-
-/** 도구 '풀': 선 둘레에 끈적한 자국. 닿은 적이 느려진다는 표시다. */
-function drawGlue(scene: Scene, points: readonly Point[]): void {
-  if (scene.state.mods.inkSlow >= 0) return;
-  const { pen } = scene;
-  pen.globalAlpha = 0.5;
-  pen.strokeStyle = scene.ink.soft;
-  pen.lineWidth = 13;
-  pen.beginPath();
-  smoothPath(pen, points);
-  pen.stroke();
-  pen.globalAlpha = 1;
-}
-
 export function drawTrail(scene: Scene): void {
   const { trail } = scene.state;
   if (trail.length < 1) return;
   const points = trailPoints(scene);
   const ready = trail.cooldown <= 0;
-  drawGlow(scene, points);
+  drawMarkerGlow(scene, points);
   drawGlue(scene, points);
   if (!ready) {
     strokeResting(scene, points);

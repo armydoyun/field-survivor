@@ -1,7 +1,8 @@
 /** 바로 그리는 도형의 펜 결: 살짝 흔들린 윤곽과 필압이 있는 획. 구워 둘 수 없는 무기 이펙트가 쓴다. */
 import type { Point } from '../sim/types.ts';
 import { penSpots, pressureAt, ripple, traceRibbon } from './pen-stroke.ts';
-import { TURN } from './sketch.ts';
+import type { Spot } from './pen-stroke.ts';
+import { TURN, jitter } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
 /** 화면의 붓이거나 보관할 경로 */
@@ -13,6 +14,13 @@ const WOBBLE = 0.8;
 const GAP = 9;
 /** 물결의 촘촘함 */
 const RATE = 0.09;
+/** 두 번 돌린 점선: [반지름의 어긋남, 굵기, 돌린 각] */
+const SKETCH_PASSES = [
+  [0, 1.4, 0],
+  [1.3, 0.8, 0.07],
+] as const;
+/** 그 점선 한 토막과 틈을 더한 길이(px) */
+const SKETCH_PERIOD = 13;
 
 /** 장(frame)마다 다른 자리로 살짝 옮긴 점. 같은 장이면 언제나 같다. */
 function nudge({ x, y }: Point, frame: number, amp: number): Point {
@@ -125,5 +133,31 @@ export function traceRing(
     const from = index * step + phase / radius;
     const to = from + step * (dash / (dash + gap));
     traceStroke(pen, wobbledArc(radius, from, to, frame, amp), width);
+  }
+}
+
+/** 길을 따라 step(px)쯤의 간격으로 고른 자리들. 자리마다 길의 옆 방향(nx, ny)이 있다. */
+export function spacedSpots(points: readonly Point[], step: number): Spot[] {
+  if (points.length < 2) return [];
+  const spots = penSpots(points, { tail: 1, head: 1 });
+  let last = spots[0];
+  const kept = [last];
+  for (const spot of spots) {
+    if (Math.hypot(spot.x - last.x, spot.y - last.y) >= step) kept.push((last = spot));
+  }
+  return kept;
+}
+
+/** 손으로 두 번 돌려 그은 점선 원: 굵은 토막에 살짝 어긋난 가는 토막이 겹친다. */
+export function traceSketchRing(pen: Trace, radius: number, frame: number): void {
+  for (const [off, width, turn] of SKETCH_PASSES) {
+    const count = Math.max(1, Math.round((TURN * radius) / SKETCH_PERIOD));
+    const step = TURN / count;
+    for (let index = 0; index < count; index += 1) {
+      const from = (index + jitter(index + off) * 0.15) * step + turn;
+      const to = from + step * (0.52 + 0.18 * jitter(index * 3 + off));
+      const reach = radius + off + jitter(index * 7 + off) * 0.7;
+      traceStroke(pen, wobbledArc(reach, from, to, frame, 0.5, 4), width);
+    }
   }
 }

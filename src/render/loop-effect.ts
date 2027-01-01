@@ -3,16 +3,16 @@ import type { FoeId, Mark, Point } from '../sim/types.ts';
 import { drawFoe } from './enemies.ts';
 import { drawEraser, drawScrub, eraserAt } from './loop-eraser.ts';
 import type { Ink } from './ink.ts';
-import { hatchLines, strokeHatch } from './loop-hatch.ts';
+import { hatchStrokes, strokeHatch } from './loop-hatch.ts';
 import type { Hatch } from './loop-hatch.ts';
-import { RIM_WIDTH, createRim, drawRim } from './loop-rim.ts';
+import { RIM_WIDTH, createEchoRim, createRim, drawEchoRim, drawRim } from './loop-rim.ts';
 import type { Rim } from './loop-rim.ts';
 import { COLOR } from './palette.ts';
 import { burst } from './particles.ts';
 import { fillRibbon } from './pen-stroke.ts';
 import type { Particle } from './particles.ts';
 import type { Scene } from './scene.ts';
-import { jitter, polygonPath } from './sketch.ts';
+import { polygonPath } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
 /** 닫힘(번쩍) → 문지름(지우개가 왼쪽에서 오른쪽으로) → 사라짐 */
@@ -42,6 +42,8 @@ export interface LoopFx {
   /** 안을 채운 빗금. 이펙트를 줄이면 비어 있다. */
   hatch: Hatch;
   rim: Rim;
+  /** 덧그린 고리의 테두리. 다른 고리에는 없다. */
+  echo: ReturnType<typeof createEchoRim>;
   ghosts: Ghost[];
   kills: number;
   age: number;
@@ -69,8 +71,9 @@ export function createLoopFx(
     right: Math.max(...xs),
     top: Math.min(...ys),
     bottom: Math.max(...ys),
-    hatch: calm ? [] : hatchLines(points, light ? -LEAN : LEAN),
+    hatch: calm ? [] : hatchStrokes(points, light ? -LEAN : LEAN),
     rim: createRim(points),
+    echo: light ? createEchoRim(points) : [],
     ghosts,
     kills: ghosts.length,
     age: 0,
@@ -126,17 +129,6 @@ export function advanceLoopFx(fx: LoopFx, dt: number, particles: Particle[]): vo
   });
 }
 
-/** 살짝 어긋난 두 번째 획. 손으로 두 번 덧그은 것처럼 보인다. */
-function sketchPath(pen: Pen, points: readonly Point[], seed: number, spread: number): void {
-  pen.beginPath();
-  points.forEach((point, index) => {
-    const x = point.x + jitter(seed + index) * spread;
-    const y = point.y + jitter(seed + index + 97) * spread;
-    pen.lineTo(x, y);
-  });
-  pen.closePath();
-}
-
 /** 닫히는 동안 빗금이 한쪽부터 그어지고, 곧 옅어진다. 이펙트를 줄이면 옅은 단색이다. */
 function fillInside(pen: Pen, fx: LoopFx, shown: number): void {
   const color = fx.age < SNAP ? fx.ink.main : fx.ink.soft;
@@ -145,9 +137,8 @@ function fillInside(pen: Pen, fx: LoopFx, shown: number): void {
   pen.globalAlpha = alpha * (fx.age < SNAP ? 0.16 : fx.calm ? 0.45 : 0.25);
   polygonPath(pen, fx.points);
   pen.fill();
-  pen.strokeStyle = color;
   pen.globalAlpha = alpha * (fx.age < SNAP ? 0.6 : 0.85);
-  strokeHatch(pen, fx.hatch, Math.min(1, fx.age / SNAP));
+  strokeHatch(pen, fx.hatch, Math.min(1, fx.age / SNAP), color);
   pen.globalAlpha = shown;
 }
 
@@ -190,19 +181,6 @@ function drawRipple(scene: Scene, fx: LoopFx): void {
   pen.restore();
 }
 
-/** 덧그린 고리의 테두리: 어긋나게 한 번 더 그은 점선 */
-function drawSecondStroke(scene: Scene, fx: LoopFx, snap: number, fade: number): void {
-  const { pen } = scene;
-  pen.globalAlpha = 1 - fade;
-  pen.strokeStyle = fx.ink.main;
-  pen.lineWidth = 9 - 5 * snap;
-  pen.setLineDash([22, 9]);
-  sketchPath(pen, fx.points, 41, 5);
-  pen.stroke();
-  pen.setLineDash([]);
-  pen.globalAlpha = 1;
-}
-
 /** 지워지는 적, 굵은 테두리, 지우개 */
 export function drawLoopTop(scene: Scene, fx: LoopFx): void {
   const { pen } = scene;
@@ -214,7 +192,9 @@ export function drawLoopTop(scene: Scene, fx: LoopFx): void {
   }
   drawRipple(scene, fx);
   if (fx.light) {
-    drawSecondStroke(scene, fx, snap, fade);
+    pen.globalAlpha = 1 - fade;
+    drawEchoRim(pen, fx.echo, fx.ink, 8 - 4.5 * snap);
+    pen.globalAlpha = 1;
     return;
   }
   pen.globalAlpha = 1 - fade;
