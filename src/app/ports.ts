@@ -1,4 +1,5 @@
 /** app이 render · audio · ui에 기대하는 모양. 시험은 이 모양의 가짜를 끼운다. */
+import type { UiSoundName } from '../audio/ui-sounds.ts';
 import type { Settings } from '../data/settings.ts';
 import type { StageId } from '../data/schema.ts';
 import type { GameEvent, GameState, Input, Point } from '../sim/types.ts';
@@ -32,6 +33,8 @@ export interface AudioPort {
   /** 첫 키 입력이나 클릭 때 한 번 부른다. 브라우저는 그 전에 소리를 막는다. */
   unlock(): void;
   consume(events: readonly GameEvent[], state: Readonly<GameState>): void;
+  /** 화면에서 누르고 고를 때의 소리 */
+  ui(name: UiSoundName): void;
   /** 시작할 때, 소리 설정이 바뀔 때, F9로 숨기거나 되돌릴 때. muted면 설정과 관계없이 조용하다. */
   configure(settings: Settings, muted: boolean): void;
 }

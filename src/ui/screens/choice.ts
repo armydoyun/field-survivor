@@ -41,7 +41,11 @@ export function choiceScreen(
   const again = button(`${withKey('새로고침', 'R', touch)} · ${rerolls}번 남음`, () =>
     actions.reroll(),
   );
-  again.disabled = rerolls <= 0;
+  // disabled면 눌러도 알 수 없다. 흐리게만 두고 방향키는 건너뛴다.
+  if (rerolls <= 0) {
+    again.setAttribute('aria-disabled', 'true');
+    again.dataset.off = 'true';
+  }
   return h(
     'section',
     { class: 'screen veil choice' },

@@ -22,6 +22,7 @@ import { browserStorage, openStore } from './storage.ts';
 import { MAX_FRAME } from './ticker.ts';
 import { guardGestures, isTouchDevice, touchPixels } from './touch-device.ts';
 import { unlockOnce } from './unlock-audio.ts';
+import { voiced } from './voiced-actions.ts';
 import { ignoreStrayPresses } from './stray-press.ts';
 import { fitStage } from './viewport.ts';
 
@@ -84,7 +85,7 @@ function main(): void {
   });
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
   const art = { icon: icons.make, pen: chrome.draw, grain: chrome.grain, title: titleDemo.open };
-  const ui: Ui = createUi(stage, () => game, art, touch);
+  const ui: Ui = createUi(stage, () => actions, art, touch);
   const arrived = ignoreStrayPresses(window, () => performance.now());
   const game: Game = new Game({
     renderer,
@@ -100,6 +101,8 @@ function main(): void {
     touch,
     stage: debug.stage,
   });
+  // 사람의 조작만 이리로 온다. 창을 벗어나 저절로 멈추는 것은 game을 바로 불러 조용하다.
+  const actions = voiced(game, audio);
   const disguise = createDisguise(byId('cover'), byId('game'));
 
   const keyboard = createKeyboard(window, (code) => {
@@ -108,7 +111,7 @@ function main(): void {
       return true;
     }
     // 숨긴 동안에는 뒤에 있는 버튼이 눌리지 않게 모두 삼킨다.
-    return game.covered ? true : handleKey(game, ui, code);
+    return game.covered ? true : handleKey(actions, ui, code);
   });
   const steering = createSteering(keyboard, pointer);
 

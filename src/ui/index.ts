@@ -41,7 +41,7 @@ function build(
 }
 
 function buttons(screen: HTMLElement): HTMLButtonElement[] {
-  return [...screen.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+  return [...screen.querySelectorAll<HTMLButtonElement>('button:not([data-off])')];
 }
 
 /** 좌우로 값을 바꾸는 줄(설정 · 지면 · 캐릭터의 덧칠)이면 바꾸고 true */
@@ -88,16 +88,21 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art,
       const target = buttons(screen)[focused] ?? screen.querySelector('[data-autofocus]');
       (target as HTMLElement | null)?.focus();
     },
-    /** WASD · 방향키. 설정 · 지면 · 캐릭터 줄에서 좌우는 값(지면, 덧칠 단계)을 바꾼다. */
-    navigate(direction: Direction): void {
-      if (!screen) return;
+    /**
+     * WASD · 방향키. 설정 · 지면 · 캐릭터 줄에서 좌우는 값(지면, 덧칠 단계)을 바꾼다.
+     * 초점을 옮겼으면 true
+     */
+    navigate(direction: Direction): boolean {
+      if (!screen) return false;
       const list = buttons(screen);
       const index = list.indexOf(document.activeElement as HTMLButtonElement);
       const sideways = direction === 'left' || direction === 'right';
-      if (sideways && turnValue(list[index], direction === 'left' ? -1 : 1, actions())) return;
+      const turn = direction === 'left' ? -1 : 1;
+      if (sideways && turnValue(list[index], turn, actions())) return false;
       const step = direction === 'up' || direction === 'left' ? -1 : 1;
       const next = index < 0 ? 0 : (index + step + list.length) % list.length;
       list[next]?.focus();
+      return next !== index && list[next] !== undefined;
     },
     notify(events: readonly GameEvent[], state: Readonly<GameState>): void {
       hud.notify(events, state);
