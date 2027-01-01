@@ -2,7 +2,7 @@
 import { BOSSES } from '../data/bosses.ts';
 import type { FoeAttack } from '../data/schema.ts';
 import type { AttackEvent } from '../sim/types/events.ts';
-import type { DamageSource, GameEvent } from '../sim/types.ts';
+import type { DamageSource, GameEvent, PickupKind } from '../sim/types.ts';
 import type { SoundName } from './sounds.ts';
 
 export interface Cue {
@@ -41,9 +41,10 @@ export interface Streak {
   last: number;
 }
 
-function pickupCue(kind: string, streak: Streak, now: number): Cue {
+function pickupCue(kind: PickupKind, streak: Streak, now: number): Cue {
   if (kind === 'chest') return { name: 'chest', amount: 0 };
   if (kind === 'star') return { name: 'star', amount: 0 };
+  if (kind === 'candy' || kind === 'broom' || kind === 'whiteout') return { name: kind, amount: 0 };
   streak.count = now - streak.last < STREAK_GAP ? streak.count + 1 : 0;
   streak.last = now;
   return { name: 'gem', amount: streak.count };
@@ -86,11 +87,17 @@ export function cueFor(event: GameEvent, streak: Streak, now: number): Cue | nul
     case 'hit':
       return isLoopDamage(event.source) ? null : { name: 'hit', amount: 0 };
     case 'kill':
-      return isLoopDamage(event.source) ? null : { name: 'kill', amount: 0 };
+      // 수정액이 지운 것은 수정액 소리가 대신한다.
+      if (event.source === 'item' || isLoopDamage(event.source)) return null;
+      return { name: 'kill', amount: 0 };
     case 'pickup':
       return pickupCue(event.kind, streak, now);
     case 'forewarn':
       return { name: 'sketch', amount: 0 };
+    case 'box':
+      // 지워지는 것은 조용하다.
+      if (event.phase === 'gone') return null;
+      return { name: event.phase === 'open' ? 'boxOpen' : 'sketch', amount: 0 };
     case 'boss':
       return { name: event.phase === 'spawn' ? 'bossSpawn' : 'bossDown', amount: 0 };
     case 'end':

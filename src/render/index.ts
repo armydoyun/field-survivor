@@ -5,6 +5,7 @@ import type { GameEvent, GameState, Point } from '../sim/types.ts';
 import { drawBossArrows } from './boss-arrows.ts';
 import { drawBossNames } from './boss-entrance.ts';
 import { drawBossExits, drawExitWords } from './boss-exit.ts';
+import { drawBoxArrows, drawBoxes, drawOpened } from './doodle-box.ts';
 import { drawDashFloor } from './dash-warning.ts';
 import { drawEchoHints } from './echo-hint.ts';
 import { consumeEvents } from './effect-events.ts';
@@ -31,6 +32,7 @@ import { createSprites, rescaleSprites } from './sprites.ts';
 import { drawStaffMarks } from './staff-marks.ts';
 import { drawSwings } from './swings.ts';
 import { drawTrail, drawTrailOver } from './trail.ts';
+import { drawWhiteout } from './whiteout.ts';
 import { drawWrapMarks } from './wrap-marks.ts';
 import { drawTacks, drawZoneFloor, drawZoneTop } from './zones.ts';
 
@@ -44,6 +46,8 @@ function drawLayers(scene: Scene, fx: Effects): void {
   for (const loop of fx.loops) drawLoopFloor(scene, loop);
   drawEchoHints(scene);
   drawGoalMark(scene, fx.goal);
+  drawBoxes(scene);
+  drawOpened(scene, fx.opened);
   drawPickups(scene);
   drawForewarn(scene);
   drawTrail(scene);
@@ -61,6 +65,8 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawBossExits(scene, fx.exits);
   drawWrapMarks(scene);
   drawRings(scene, fx);
+  // 위험 예고와 내 점은 덮지 않는다.
+  drawWhiteout(scene, fx.whiteout);
   drawParticles(scene, fx.particles);
   drawLabels(scene, fx.labels);
   drawBossNames(scene);
@@ -130,6 +136,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       drawHurt(scene, fx.hurt);
       drawBossArrows(scene);
       drawForewarnArrows(scene);
+      drawBoxArrows(scene);
     },
   };
 }

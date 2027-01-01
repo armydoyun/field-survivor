@@ -1,6 +1,7 @@
-/** 바닥에 떨어진 것: 경험치 · 별 · 도장 상자. */
+/** 바닥에 떨어진 것: 경험치 · 별 · 도장 상자 · 문구 아이템. */
 import type { Pickup } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
+import { drawItem } from './item-art.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
@@ -90,6 +91,10 @@ export function drawPickups(scene: Scene): void {
       pen.translate(bobbing.x, bobbing.y);
       drawChest(scene, pickup);
       pen.restore();
+      continue;
+    }
+    if (kind !== 'xp' && kind !== 'star') {
+      drawItem(scene, kind, bobbing, pickup);
       continue;
     }
     blit(pen, sprites, bobbing, {

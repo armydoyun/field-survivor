@@ -25,6 +25,7 @@ test('지면마다 표가 시각 순서이고, 있는 적과 보스만 나오고
       id,
     );
     for (const event of events) {
+      if (event.type === 'box') continue;
       if (event.type === 'boss') {
         assert.ok(
           BOSSES.some((boss) => boss.id === event.boss),

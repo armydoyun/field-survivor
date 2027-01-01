@@ -22,6 +22,8 @@ export const COLOR = {
   highlight: '#ffdc3d',
   /** 누런 종이테이프. 형광펜 · 줄자의 노랑보다 탁하다. */
   tape: '#c49a5c',
+  /** 사탕 */
+  candy: '#f2b3c3',
   /** 색연필 */
   violet: '#7b5bd6',
   teal: '#17899a',
