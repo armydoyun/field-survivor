@@ -58,9 +58,8 @@ export function optionRow(
       item.setAttribute('aria-current', 'true');
       item.append(ring(face));
     }
-    return onPick(item, () => {
-      if (!locked) pick(index);
-    });
+    // 잠긴 것을 눌러도 알린다. app이 값을 그대로 두고 막힌 소리를 낸다.
+    return onPick(item, () => pick(index));
   });
   return spoken(h('span', { class: 'options' }, ...items), options[chosen]?.name ?? '');
 }

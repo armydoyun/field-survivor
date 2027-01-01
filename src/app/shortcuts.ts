@@ -1,6 +1,6 @@
-/** 게임 키(이동 밖의 것)를 Game의 동작으로 잇는다: ESC · P · 1 2 3 · R · M, 메뉴의 방향키. */
+/** 게임 키(이동 밖의 것)를 Game의 동작으로 잇는다: ESC · P · 1 2 3 · R · M, 메뉴의 방향키와 Tab. */
 import type { Direction, Ui } from '../ui/index.ts';
-import type { Game } from './game.ts';
+import type { VoicedGame } from './voiced-actions.ts';
 
 /** 메뉴에서 초점을 옮기는 키 */
 const DIRECTIONS: Record<string, Direction> = {
@@ -15,13 +15,17 @@ const DIRECTIONS: Record<string, Direction> = {
 };
 
 /** 처리했으면 true */
-export function handleKey(game: Game, ui: Ui, code: string): boolean {
+export function handleKey(game: VoicedGame, ui: Ui, code: string): boolean {
   const direction = DIRECTIONS[code];
   if (direction) {
-    if (game.screen !== 'play') ui.navigate(direction);
+    if (game.screen !== 'play' && ui.navigate(direction)) game.moved();
     return true;
   }
   switch (code) {
+    // 초점은 브라우저가 옮긴다.
+    case 'Tab':
+      if (game.screen !== 'play') game.moved();
+      return false;
     case 'Escape':
     case 'KeyP':
       if (game.screen === 'play') game.pause();

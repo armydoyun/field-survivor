@@ -33,7 +33,7 @@ export function openTab(
       isBusy: () => false,
       draw() {},
     },
-    audio: { unlock() {}, consume() {}, configure() {} },
+    audio: { unlock() {}, consume() {}, configure() {}, ui() {} },
     store: openStore(storage),
     show: (_, data) => void shown.push(data),
     readInput: () => input,

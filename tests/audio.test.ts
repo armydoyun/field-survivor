@@ -7,50 +7,11 @@ import { SOUNDS } from '../src/audio/sounds.ts';
 import { createVoiceGate } from '../src/audio/voices.ts';
 import { DEFAULT_SETTINGS } from '../src/data/settings.ts';
 import { attackEvent, wrapEvent } from '../tools/look/effect-sheets.ts';
+import { fakeAudioContext } from './fake-audio.ts';
 import type { GameEvent } from '../src/sim/types.ts';
 
-/** 만든 음원과 전체 음량만 기억하는 가짜 소리 장치 */
-function fakeContext() {
-  const sources: { stopped: number }[] = [];
-  const gains: { gain: { value: number } }[] = [];
-  const param = () => ({
-    value: 1,
-    setValueAtTime() {},
-    linearRampToValueAtTime() {},
-    exponentialRampToValueAtTime() {},
-    cancelScheduledValues() {},
-  });
-  const node = () => ({ connect() {} });
-  const source = () => {
-    const made = { stopped: 0, ...node(), frequency: param(), start() {}, stop() {} };
-    made.stop = () => void (made.stopped += 1);
-    sources.push(made);
-    return made;
-  };
-  const context = {
-    currentTime: 0,
-    sampleRate: 8000,
-    destination: {},
-    resume: () => Promise.resolve(),
-    suspend: () => Promise.resolve(),
-    createGain() {
-      const made = { ...node(), gain: param() };
-      gains.push(made);
-      return made;
-    },
-    createOscillator: source,
-    createBufferSource: source,
-    createBiquadFilter: () => ({ ...node(), Q: param(), frequency: param() }),
-    createBuffer: (_channels: number, length: number) => ({
-      getChannelData: () => new Float32Array(length),
-    }),
-    createDynamicsCompressor: node,
-  };
-  return { context, sources, gains };
-}
-
 function harness() {
-  const fake = fakeContext();
+  const fake = fakeAudioContext();
   let opened = 0;
   const audio = createAudio(() => {
     opened += 1;

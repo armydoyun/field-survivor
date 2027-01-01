@@ -31,6 +31,7 @@ function harness(extra: { heard?: string[]; notified?: string[] } = {}) {
   };
   const audio: AudioPort = {
     unlock() {},
+    ui() {},
     consume: (events) => void extra.heard?.push(...events.map((event) => event.type)),
     configure() {},
   };

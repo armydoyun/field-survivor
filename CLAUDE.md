@@ -59,6 +59,7 @@
 - **마우스 이동**: 누르기 `src/app/mouse-press.ts`, 목적지 `src/app/pointer.ts`, 키보드와 합치기 `src/app/steering.ts`, 목적지 표시 `src/render/goal-mark.ts`
 - **동그라미 선택지의 모양**: `src/ui/options.ts` · `src/ui/options.css`, 그림 `src/render/chrome/marks.ts`
 - **테 · 버튼의 칠 · 초점**: 무엇에 입히나 `src/ui/penned.ts`, 색 `src/ui/penned.css`, 그림 `src/render/chrome/frame.ts`
+- **화면의 소리**: 모양 `src/audio/ui-sounds.ts`, 어느 조작에 어느 소리인가 `src/app/voiced-actions.ts`(키로 초점 옮김은 `src/app/shortcuts.ts`)
 - **설정 한 칸**: `src/data/settings.ts` → 읽기 `src/app/profile-parse.ts` → 바꾸기 `src/app/adjust-setting.ts` → `src/ui/screens/settings.ts`
 - **저장되는 기록의 새 칸**: `src/app/profile.ts` → `src/app/profile-parse.ts`. 정산 `src/app/payout.ts`, 이어하기 `src/app/saved-run.ts` · `src/app/archive.ts`
 
@@ -142,20 +143,20 @@
 ### `src/audio/` — 이벤트를 소리로
 
 - `index.ts` 입구와 음량 · `cues.ts` 이벤트 → 소리 · `synth.ts` 파형 도구 · `voices.ts` 겹침 제한
-- `sounds.ts` 소리 목록 · `sound-shape.ts` 소리의 모양 · `loop-sounds.ts` 올가미 · 덧그리기 · 탄 지우기 · 선 끊김 · `wrap-sounds.ts` 감싸기
+- `ui-sounds.ts` 화면에서 누르고 고를 때의 소리 · `sounds.ts` 판 안의 소리 목록 · `sound-shape.ts` 소리의 모양 · `loop-sounds.ts` 올가미 · 덧그리기 · 탄 지우기 · 선 끊김 · `wrap-sounds.ts` 감싸기
 - `foe-sounds.ts` 적의 공격 · `weapon-sounds.ts` 무기 · 타격 · `moment-sounds.ts` 피격 · 줍기 · 도장 · 보스 · 끝
 
 ### `src/app/` — 모두 잇는 곳
 
 - `main.ts` 시작점 · `index.html` 바탕 문서 · `ports.ts` render · audio · ui에 기대하는 모양 · `viewport.ts` 창 크기
 - `game.ts` 화면 전환과 버튼의 동작 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `pick-run.ts` 캐릭터 선택에서 고르기 · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내
-- `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `press.ts` 누른 것의 모양 · `mouse-press.ts` 누른 쪽으로 가기 · `finger-press.ts` 조이스틱과 두 번 치기 잇기 · `joystick.ts` 조이스틱의 셈 · `double-tap.ts` 두 번 톡 치기 알아보기 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `debug.ts` 주소 끝의 `#debug` · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기
+- `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `press.ts` 누른 것의 모양 · `mouse-press.ts` 누른 쪽으로 가기 · `finger-press.ts` 조이스틱과 두 번 치기 잇기 · `joystick.ts` 조이스틱의 셈 · `double-tap.ts` 두 번 톡 치기 알아보기 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `debug.ts` 주소 끝의 `#debug` · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기 · `voiced-actions.ts` 사람의 조작에 붙는 화면의 소리
 - 손가락 기기: `touch-device.ts` 알아보기 · 해상도 상한 · 브라우저의 끼어들기 막기 · `second-tap.ts` 둘째 손가락의 탭 · `orientation.ts` 세로 안내
 - `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산
 - `archive.ts` 저장을 바꾸는 유일한 길(두 탭) · `saved-run.ts` 하던 판의 글 · `storage.ts` localStorage · `loose-json.ts` 믿을 수 없는 값 꺼내기
 
 ## 시험과 도구
 
-- `tests/`: 파일 이름이 다루는 영역이다. 규칙을 확인하고 수치는 `data/`에서 읽는다(스냅숏 금지). 함께 쓰는 것은 `tests/helpers.ts`(규칙) · `tests/browser.ts`(app) · `tests/canvas.ts`(그림).
+- `tests/`: 파일 이름이 다루는 영역이다. 규칙을 확인하고 수치는 `data/`에서 읽는다(스냅숏 금지). 함께 쓰는 것은 `tests/helpers.ts`(규칙) · `tests/browser.ts`(app) · `tests/canvas.ts`(그림) · `tests/fake-audio.ts`(소리 장치).
 - `assets/fonts/`: 잘라 둔 손글씨 글꼴과 그 라이선스 고지(OFL). 빌드가 배포 파일에 함께 넣는다.
 - `tools/`: 빌드 `tools/build.mjs`(글꼴 넣기 `tools/font-face.mjs`), 글꼴 받기 `tools/font.mjs`, 봇 `tools/sim-run.ts` + `tools/sim/`(판단 `bot.ts` · 걸음 `stroll.ts` · 감싸기 `wrapping.ts` · 어림 `foresee.ts` + `habits.ts`), 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`.
