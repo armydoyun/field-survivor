@@ -4,7 +4,7 @@
  * 규칙 판 번호. 저장된 판(margin.v1.run)과 다르면 이어하지 않고 골드만 준다.
  * 배포된 뒤에 규칙 · data/ 수치 · GameState 모양을 바꾸면 하나 올린다.
  */
-export const RULES_VERSION = 8;
+export const RULES_VERSION = 9;
 
 /** 한 틱 */
 export const TICK = 1 / 60;
@@ -45,14 +45,16 @@ export const LOOP = {
   markedXpRate: 2,
   /** 덧그리기: 고리가 닫힌 뒤 두 번째 고리까지의 시간 */
   echoDelay: 0.6,
-  cooldown: 1.5,
+  cooldown: 1,
   /** 형광펜 '표시'가 붙은 적이 받는 올가미 피해 배율 */
   markedRate: 2,
   /** 닫힌 뒤 맞지 않는 시간 */
-  invulnerable: 0.5,
+  invulnerable: 1,
   /** 한 번에 이만큼 지우면 별을 준다. */
   starKills: 5,
   starXp: 5,
+  /** 별을 줄 때 함께 회복하는 체력. 다른 회복처럼 덧칠의 배율이 걸린다. */
+  starHeal: 2,
   /** 선을 이루는 점 사이의 거리 */
   spacing: 6,
   /** 적의 몸이 선에서 이만큼 안이면 닿은 것(풀) */
@@ -71,7 +73,7 @@ export const LEVELING = {
 } as const;
 
 /** 적이 태어나는 시각에 따른 배율. 1 + a×분 + b×분² */
-export const SCALING = { hpLinear: 0.62, hpQuadratic: 0.045, damageLinear: 0.015 } as const;
+export const SCALING = { hpLinear: 0.52, hpQuadratic: 0.025, damageLinear: 0.015 } as const;
 
 export const SPAWN = {
   /** 화면 가장자리에서 이만큼 밖에 나타난다. */

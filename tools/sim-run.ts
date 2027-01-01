@@ -9,10 +9,11 @@
  * tier  덧칠 단계(예: tier=3).
  * stage 지면(grid 모눈 · staff 오선지). 예: stage=staff
  * with  이 도구를 Lv3(먹지는 Lv2)으로 들고 시작한다(예: with=echo).
+ * arm   이 무기를 시작 무기에 더해 Lv3으로 들고 시작한다(예: arm=tape).
  */
 import { META } from '../src/data/meta.ts';
 import { stageData } from '../src/data/stages/index.ts';
-import type { PassiveId, StageId } from '../src/sim/types.ts';
+import type { PassiveId, StageId, WeaponId } from '../src/sim/types.ts';
 import type { PlaySpec } from './sim/play.ts';
 import { playAll } from './sim/pool.ts';
 import { line, summarize } from './sim/report.ts';
@@ -39,6 +40,7 @@ async function runs(args: readonly string[]): Promise<void> {
       tier: Number(option('tier') ?? 0),
       stage,
       gift: (option('with') ?? null) as PassiveId | null,
+      arm: (option('arm') ?? null) as WeaponId | null,
     })),
   );
   const reports = await playAll(specs);

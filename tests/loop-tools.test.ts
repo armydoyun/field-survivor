@@ -78,7 +78,8 @@ test('덧그린 고리는 처치는 하지만 흡수 · 별 · 탄 지우기 · 
     life: 10,
     isBullet: true,
   });
-  // 처음 고리의 무적이 끝난 뒤에 덧그려진다.
+  // 처음 고리의 무적이 남아 있으면 덧그린 고리가 늘렸는지 알 수 없다.
+  state.player.invulnerable = 0;
   const events = hold(state, STILL, ticks(LOOP.echoDelay) + 2);
   const [echo] = only(events, 'echo');
   assert.equal(echo.kills, enemies.length);

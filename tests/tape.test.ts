@@ -77,11 +77,12 @@ test('양면테이프는 붙은 적에게 닿은 적에게 한 번만 옮는다'
 
 test('박스 테이프는 떼어질 때 붙었던 적을 모두 다치게 한다', () => {
   const state = emptyRun();
-  strip(state, 100, { snap: weaponData('tape').evolutions!.B.stats.snap! });
+  const snap = weaponData('tape').evolutions!.B.stats.snap!;
+  const zone = strip(state, 100, { snap });
   const enemy = frozen(state, 'blot', 100, 0);
   const events = hold(state, STILL, 160);
   assert.equal(only(events, 'peel').length, 1);
-  assert.equal(enemy.maxHp - enemy.hp, 66);
+  assert.equal(enemy.maxHp - enemy.hp, zone.damage + snap);
   assert.equal(state.zones.length, 0);
 });
 
