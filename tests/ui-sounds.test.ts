@@ -41,7 +41,7 @@ function harness() {
   game.openTitle();
   const actions = voiced(game, audio);
   let moves = true;
-  const ui = { navigate: () => moves } as unknown as Ui;
+  const ui = { navigate: () => moves, confirm: () => false } as unknown as Ui;
   /** 한 조작에서 난 소리 */
   const after = (act: () => void) => {
     heard.length = 0;
@@ -164,6 +164,14 @@ test('동그라미를 옮기면 circle, 끝 · 잠긴 것 · 이미 고른 것�
   );
   assert.deepEqual(
     say(() => actions.start('drafter')),
+    ['deny'],
+  );
+  assert.deepEqual(
+    say(() => actions.pickCharacter('drafter')),
+    ['circle'],
+  );
+  assert.deepEqual(
+    say(() => actions.pickCharacter('drafter')),
     ['deny'],
   );
 });

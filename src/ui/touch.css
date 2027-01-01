@@ -116,20 +116,6 @@
   padding: 3px 18px;
 }
 
-.touch .lines.characters {
-  width: 1180px;
-}
-
-.touch .line.stage .dim,
-.touch .line.character .about {
-  font-size: 18px;
-}
-
-.touch .line.character .rules,
-.touch .coat.none {
-  font-size: 16px;
-}
-
 /* 동그라미 치는 선택지와 음량 막대 */
 .touch .options,
 .touch .bars {

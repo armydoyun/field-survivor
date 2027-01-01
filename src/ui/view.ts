@@ -58,6 +58,8 @@ export type DrawPen = (
 export interface Art {
   icon: MakeIcon;
   pen: DrawPen;
+  /** 캐릭터의 초상: 게임 안의 내 점에 소품을 얹은 그림(size × size 논리 px) */
+  portrait(character: CharacterId, size: number): HTMLElement;
   /** 이번 판의 낙서를 그린 그림 한 장(1240×1000) */
   doodle(
     state: Readonly<GameState>,
@@ -110,8 +112,8 @@ export interface StageRow {
 export interface CharacterRow {
   data: CharacterData;
   unlocked: boolean;
-  /** 마지막으로 고른 캐릭터 */
-  last: boolean;
+  /** 지금 고른 캐릭터. 잠긴 것도 고를 수 있다. */
+  chosen: boolean;
   /** 지금 이 캐릭터로 시작하면 쓰는 덧칠 단계 */
   tier: number;
   /** 고를 수 있는 가장 높은 단계 */
@@ -169,6 +171,8 @@ export interface UiActions {
   pickStage(direction: -1 | 0 | 1): void;
   /** 그 지면으로 바로 바꾼다. 잠긴 지면이면 그대로다. */
   setStage(stage: StageId): void;
+  /** 캐릭터 선택에서 카드를 고른다. 판은 시작하지 않는다. */
+  pickCharacter(character: CharacterId): void;
   /** 캐릭터 선택에서 덧칠 단계를 한 칸 바꾼다. */
   pickTier(character: CharacterId, direction: -1 | 1): void;
   /** 그 단계로 바로 바꾼다. 안 열린 단계면 그대로다. */

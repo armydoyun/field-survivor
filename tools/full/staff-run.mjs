@@ -44,11 +44,12 @@ export async function staffRun(driver) {
   await press('d');
   check('좌우로 오선지를 고른다', (await circled()) === '오선지', await circled());
   check('지면 줄에 초점이 남는다', (await focused()).startsWith('지면'));
-  const coats = await page.locator('.character .coat.none').count();
+  const coats = await page.locator('.character-panel .coat-none').count();
   check('오선지의 덧칠은 처음부터 센다', coats > 0 && (await saved()).tier === before.tier);
   await shootBoth('16-select');
-  await press('Enter');
-  check('지면 줄의 Enter는 판을 시작하지 않는다', (await circled()) === '모눈');
+  await page.locator('.line.stage strong').click();
+  await frames(2);
+  check('지면 줄을 누르면 다음 지면이다', (await circled()) === '모눈', await circled());
   await page.locator('.line.stage').getByText('오선지', { exact: true }).click();
   await reload();
   await press('Enter');
@@ -90,7 +91,8 @@ export async function staffOnPhone({ driver, tap, look, check }) {
   await tap(page.locator('.line.stage').getByText('오선지', { exact: true }));
   check('지면을 손가락으로 고른다', (await driver.saved()).stage === 'staff');
   await look('캐릭터-오선지');
-  await tap(page.locator('.character').first().locator('strong'));
+  await tap(page.locator('[data-character="clerk"]'));
+  await tap(page.locator('.character-panel .primary'));
   check('오선지에서 시작한다', (await run('run?.config.stage')) === 'staff', await screen());
   await play(75);
   await settle();

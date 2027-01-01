@@ -2,6 +2,7 @@
 import type { Settings } from '../data/settings.ts';
 import { createRun } from '../sim/index.ts';
 import type { FoeId, GameState, Point } from '../sim/types.ts';
+import { drawDot } from './dot.ts';
 import { advanceEffects, createEffects } from './effects.ts';
 import type { Effects } from './effects.ts';
 import { drawFoe } from './enemies.ts';
@@ -9,7 +10,6 @@ import { inkOf } from './ink.ts';
 import { createLoopFx, drawLoopFloor, drawLoopTop } from './loop-effect.ts';
 import type { Ghost } from './loop-effect.ts';
 import { drawParticles } from './particles.ts';
-import { drawDot } from './player.ts';
 import type { Scene } from './scene.ts';
 import { TURN } from './sketch.ts';
 import { createSprites, rescaleSprites } from './sprites.ts';

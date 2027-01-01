@@ -1,4 +1,4 @@
-/** 게임 키(이동 밖의 것)를 Game의 동작으로 잇는다: ESC · P · 1 2 3 · R · M, 메뉴의 방향키와 Tab. */
+/** 게임 키(이동 밖의 것)를 Game의 동작으로 잇는다: ESC · P · 1 2 3 · R · M, 메뉴의 방향키와 Tab · Enter. */
 import type { Direction, Ui } from '../ui/index.ts';
 import type { VoicedGame } from './voiced-actions.ts';
 
@@ -26,6 +26,10 @@ export function handleKey(game: VoicedGame, ui: Ui, code: string): boolean {
     case 'Tab':
       if (game.screen !== 'play') game.moved();
       return false;
+    // 캐릭터 선택에서는 어느 줄에 있든 시작한다. 나머지 버튼의 Enter는 브라우저가 누른다.
+    case 'Enter':
+    case 'NumpadEnter':
+      return game.screen === 'select' && ui.confirm();
     case 'Escape':
     case 'KeyP':
       if (game.screen === 'play') game.pause();

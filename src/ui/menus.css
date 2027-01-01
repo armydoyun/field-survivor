@@ -93,66 +93,7 @@
   gap: 12px;
 }
 
-/* 지면 줄 */
-.line.stage {
-  grid-template-columns: 92px 1fr auto;
-}
-
-.line.stage .dim {
-  text-align: right;
-  font-size: 15px;
-}
-
-/* 캐릭터 줄과 덧칠 고르기 */
-.lines.characters {
-  width: 860px;
-}
-
-.line.character {
-  grid-template-columns: 92px 1fr auto 62px;
-  min-height: 92px;
-}
-
-.line.character strong {
-  font-size: 24px;
-}
-
-.line.character .about {
-  display: grid;
-  gap: 2px;
-  font-size: 15px;
-}
-
-.line.character .rules {
-  color: var(--mine);
-  font-size: 13px;
-}
-
-.line.character.locked {
-  grid-template-columns: 180px 1fr;
-  background: none;
-  color: var(--soft);
-  cursor: default;
-}
-
-.coat {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  color: var(--soft);
-  white-space: nowrap;
-}
-
-.coat .option {
-  padding: 0 8px;
-}
-
-.coat.none {
-  font-size: 13px;
-}
-
 /* 도장 모양: 빨강은 위험이므로 파랑으로 찍는다. */
-.seal,
 .mark {
   display: flex;
   align-items: center;

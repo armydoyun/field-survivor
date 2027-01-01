@@ -4,10 +4,13 @@ import type { DrawPen, PenShape } from './view.ts';
 
 /** 위에서부터 먼저 맞는 것 하나. 색은 CSS의 --pen이 정한다(penned.css). */
 const SHAPES: readonly [string, PenShape][] = [
-  ['.line.off, .line.locked, .stamp-card:not(.stamped)', 'faint'],
-  ['.card.evolve', 'bold'],
-  ['.seal.empty, .stamp-card:not(.stamped) .mark', 'blank'],
-  ['.seal, .mark, .stamp-toast', 'stamp'],
+  ['.character-card[aria-pressed="true"], .card.evolve', 'bold'],
+  [
+    '.line.off, .character-card.locked, .primary[aria-disabled="true"], .stamp-card:not(.stamped)',
+    'faint',
+  ],
+  ['.stamp-card:not(.stamped) .mark', 'blank'],
+  ['.mark, .stamp-toast', 'stamp'],
   ['.title h1, h2', 'title'],
   ['.gauge', 'gauge'],
   ['.gauge-fill', 'hatch'],
@@ -17,7 +20,7 @@ const SHAPES: readonly [string, PenShape][] = [
   ['.hud-pause i', 'bar'],
   ['.primary', 'filled'],
   [
-    '.plain, .card, .line, .facts, .panel, .tip, .stamp-card, .toast, .coach, .coach-line, .event-title',
+    '.plain, .card, .line, .facts, .panel, .tip, .stamp-card, .toast, .coach, .coach-line, .event-title, .character-card, .character-panel, .coat-line',
     'frame',
   ],
   ['.ring', 'ring'],

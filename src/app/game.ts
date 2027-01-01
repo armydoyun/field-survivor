@@ -9,15 +9,15 @@ import { adjustSetting, setSetting } from './adjust-setting.ts';
 import { Archive } from './archive.ts';
 import { fieldGuide, markGuides } from './guides.ts';
 import { newRun } from './new-run.ts';
-import { pickStage, pickTier, stageBeside } from './pick-run.ts';
+import { Selection } from './pick-run.ts';
 import type { GameDeps } from './ports.ts';
 import { saveDoodle } from './save-doodle.ts';
 import { RunSession } from './run-session.ts';
 import { buy } from './shop.ts';
-import { allowedStage, allowedTier, isUnlocked } from './unlocks.ts';
+import { isUnlocked } from './unlocks.ts';
 import type { Profile } from './profile.ts';
 import { MAX_FRAME } from './ticker.ts';
-import { NOTICES, savedView, screenData } from './screen-data.ts';
+import { NOTICES, screenData } from './screen-data.ts';
 import { screenDue } from './screen-wait.ts';
 
 /** 화면의 버튼과 키가 부르는 모든 일의 입구. 판 하나를 돌리는 일은 RunSession이 한다. */
@@ -26,6 +26,8 @@ export class Game implements UiActions {
   readonly settings: Settings;
   private readonly archive: Archive;
   private readonly session: RunSession;
+  /** 캐릭터 선택에서 고른 것 */
+  readonly selection: Selection;
   screen: ScreenName = 'title';
   /** F9로 숨긴 상태. 그동안 판도 연출도 소리도 멈춘다. */
   covered = false;
@@ -42,6 +44,7 @@ export class Game implements UiActions {
     this.archive = new Archive(deps.store);
     this.profile = this.archive.profile;
     this.settings = this.profile.settings;
+    this.selection = new Selection(this.archive, deps.stage ?? null);
     this.session = new RunSession(deps, this.archive, () => this.openTitle(NOTICES.taken));
     this.configureAudio();
   }
@@ -63,11 +66,6 @@ export class Game implements UiActions {
   /** 제목 화면이 보인다. 그 그림은 이때만 움직인다. */
   get titleShown(): boolean {
     return this.screen === 'title' && !this.covered;
-  }
-
-  /** 새 판의 지면 */
-  private get stage(): StageId {
-    return this.deps.stage ?? allowedStage(this.profile, this.profile.stage);
   }
 
   toggleSound(): void {
@@ -97,6 +95,7 @@ export class Game implements UiActions {
 
   openSelect(): void {
     this.session.close();
+    this.selection.forgetCharacter();
     this.show(this.archive.saved() ? 'discard' : 'select');
   }
 
@@ -131,23 +130,29 @@ export class Game implements UiActions {
   }
 
   pickStage(direction: -1 | 0 | 1): void {
-    this.setStage(stageBeside(this.profile, this.stage, direction));
+    this.reselect(() => this.selection.stageStep(direction));
   }
 
   setStage(stage: StageId): void {
-    if (this.screen !== 'select') return;
-    this.archive.update((profile) => pickStage(profile, stage));
-    this.show('select');
+    this.reselect(() => this.selection.setStage(stage));
   }
 
-  /** 캐릭터마다 열린 단계가 달라, 보이는 단계에서 한 칸 움직인 것을 기억한다. */
+  pickCharacter(character: CharacterId): void {
+    this.reselect(() => this.selection.pickCharacter(character));
+  }
+
   pickTier(character: CharacterId, direction: -1 | 1): void {
-    this.setTier(character, allowedTier(this.profile, character, this.stage) + direction);
+    this.reselect(() => this.selection.tierStep(character, direction));
   }
 
   setTier(character: CharacterId, tier: number): void {
+    this.reselect(() => this.selection.setTier(character, tier));
+  }
+
+  /** 캐릭터 선택에서만 고르고, 고른 대로 다시 그린다. */
+  private reselect(change: () => void): void {
     if (this.screen !== 'select') return;
-    this.archive.update((profile) => pickTier(profile, character, this.stage, tier));
+    change();
     this.show('select');
   }
 
@@ -179,7 +184,8 @@ export class Game implements UiActions {
 
   /** 적지 않으면 마지막에 고른 캐릭터와 덧칠 단계로 다시 한다. */
   start(character: CharacterId = this.profile.character, tier?: number): void {
-    const { archive, profile, stage } = this;
+    const { archive, profile } = this;
+    const { stage } = this.selection;
     const data = CHARACTERS.find((item) => item.id === character);
     if (!data || !isUnlocked(profile, data)) return;
     // 고르는 사이에 다른 탭이 저장한 판이 있으면 접고 골드를 준다. 저장할 자리는 하나뿐이다.
@@ -250,17 +256,16 @@ export class Game implements UiActions {
   private present(): void {
     // 돌아온 뒤에는 새로 눌러야 움직인다.
     this.deps.pointer?.release();
-    const { archive, notice } = this;
-    const menu = this.screen === 'title' || this.screen === 'discard';
-    const saved = menu ? savedView(archive.saved()) : null;
-    this.deps.show(
-      this.screen,
-      screenData(archive, this.run, this.session.settlement, this.stage, {
-        saved,
-        notice,
-        touch: this.deps.touch ?? false,
-      }),
-    );
+    const data = screenData(this.archive, {
+      screen: this.screen,
+      state: this.run,
+      settlement: this.session.settlement,
+      stage: this.selection.stage,
+      character: this.selection.character,
+      notice: this.notice,
+      touch: this.deps.touch ?? false,
+    });
+    this.deps.show(this.screen, data);
   }
 
   private applySettings(): void {

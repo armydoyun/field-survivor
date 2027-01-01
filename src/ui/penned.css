@@ -37,19 +37,28 @@
 .coach-line,
 .card.evolve,
 .ring,
-.seal,
 .mark,
 .owned.evolve {
   --pen: var(--mine);
 }
 
 .line.off,
-.line.locked,
+.character-card.locked,
+.primary[aria-disabled='true'],
 .stamp-card:not(.stamped) {
   --pen: #a89f8a;
 }
 
-.seal.empty,
+/* 고른 카드는 잠긴 것이어도 파랗다. */
+.character-card[aria-pressed='true'] {
+  --pen: var(--mine);
+}
+
+/* 덧칠 줄은 테 없이 초점만 긋는다. */
+.coat-line {
+  --pen: transparent;
+}
+
 .stamp-card:not(.stamped) .mark,
 .owned:not(.evolve),
 .card .key {
