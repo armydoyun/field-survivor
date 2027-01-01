@@ -2,12 +2,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LOOP, PLAYER, TICK } from '../src/data/rules.ts';
+import { TIERS } from '../src/data/tiers.ts';
 import { damageEnemy } from '../src/sim/damage.ts';
 import { spawnEnemy, addHazard } from '../src/sim/entities.ts';
 import { addPickup } from '../src/sim/drops.ts';
+import { healRate } from '../src/sim/healing.ts';
 import { loopBossDamage } from '../src/sim/index.ts';
 import type { GameState, Input } from '../src/sim/types.ts';
-import { DOWN, LEFT, RIGHT, STILL, UP, draw, emptyRun, hold, only, travel } from './helpers.ts';
+import {
+  DOWN,
+  LEFT,
+  RIGHT,
+  STILL,
+  UP,
+  draw,
+  emptyRun,
+  hold,
+  newRun,
+  only,
+  travel,
+} from './helpers.ts';
 
 const DOWN_RIGHT: Input = { x: 1, y: 1 };
 const DOWN_LEFT: Input = { x: -1, y: 1 };
@@ -227,6 +241,36 @@ test('보상 별은 바닥에 남지 않고 그 자리에서 먹는다', () => {
   assert.equal(star?.value, LOOP.starXp);
   assert.equal(only(events, 'loop')[0].absorbed, LOOP.starKills + 1);
   assert.equal(state.pickups.length, 0);
+});
+
+/** 별을 얻을 만큼 지우고 나서의 회복 이벤트 */
+function starred(hp: number, tier = 0, kills: number = LOOP.starKills) {
+  const state = newRun({ tier });
+  state.enemies = [];
+  state.director.debt = -Infinity;
+  state.weapons = [];
+  for (let index = 0; index < kills; index += 1) pin(state, 45 + index * 9, 62).damage = 0;
+  state.player.xpNeed = Infinity;
+  state.player.hp = hp;
+  const events = draw(state, square(125));
+  return { state, heals: only(events, 'heal') };
+}
+
+test('별을 얻으면 체력이 조금 차고, 덧칠의 회복 배율이 걸린다', () => {
+  for (const tier of [0, TIERS.length]) {
+    const { state, heals } = starred(PLAYER.hp / 2, tier);
+    const amount = LOOP.starHeal * healRate(state);
+    assert.deepEqual(heals, [{ type: 'heal', amount }]);
+    assert.equal(state.player.hp, PLAYER.hp / 2 + amount);
+  }
+});
+
+test('별을 못 얻거나 체력이 가득이면 회복도 알림도 없고, 최대 체력을 넘지 않는다', () => {
+  assert.equal(starred(PLAYER.hp / 2, 0, LOOP.starKills - 1).heals.length, 0);
+  assert.equal(starred(PLAYER.hp).heals.length, 0);
+  const nearly = starred(PLAYER.hp - LOOP.starHeal / 4);
+  assert.equal(nearly.state.player.hp, PLAYER.hp);
+  assert.equal(nearly.heals[0].amount, LOOP.starHeal / 4);
 });
 
 test('발동하면 선이 비고, 재사용 대기 중에는 닫혀도 발동하지 않는다', () => {

@@ -253,7 +253,7 @@ export const WEAPONS: readonly WeaponData[] = [
       B: {
         name: '폭격기',
         text: '한 대가 크게 터뜨린다.',
-        stats: { count: 1, damage: 68, radius: 125 },
+        stats: { count: 1, damage: 62, radius: 125 },
       },
     },
   },

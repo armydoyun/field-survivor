@@ -22,6 +22,8 @@ export type GameEvent =
   /** 쉼표가 그어 온 선을 끊었다. points는 버린 선, (x, y)는 플레이어 */
   | { type: 'cut'; x: number; y: number; points: Point[] }
   | { type: 'pickup'; kind: PickupKind; x: number; y: number; value: number }
+  /** 올가미의 별로 실제로 찬 체력. 가득이면 오지 않는다. */
+  | { type: 'heal'; amount: number }
   | { type: 'levelup'; level: number }
   /** 상자는 자동으로 적용된다. 화면은 멈추지 않고 알림만 띄운다. */
   | { type: 'chest'; gains: Choice[] }
