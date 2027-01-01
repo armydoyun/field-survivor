@@ -10,6 +10,8 @@ const FRAME_MS = 200;
 export function startBoil(stage: HTMLElement): void {
   let frame = 0;
   stage.dataset.boil = '0';
+  // 글꼴 석 벌을 미리 읽는다. 처음 바뀌는 순간이나 캔버스의 글이 예비 글꼴로 나오지 않는다.
+  document.fonts?.forEach((face) => void face.load());
   window.setInterval(() => {
     if (stage.getClientRects().length === 0) return;
     frame = (frame + 1) % FRAMES;

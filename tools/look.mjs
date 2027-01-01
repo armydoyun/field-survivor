@@ -38,7 +38,7 @@ page.on('console', (message) => {
 });
 page.on('pageerror', (error) => errors.push(String(error)));
 await page.goto(pathToFileURL(page0).href);
-await page.evaluate(() => document.fonts.load('700 40px Gaegu', '가'));
+await page.evaluate(() => document.fonts.load("700 40px 'Yeobaek Pen 0'", '가'));
 
 for (const name of await page.evaluate(() => window.look.names)) {
   await page.evaluate((sheet) => window.look.show(sheet), name);

@@ -8,7 +8,6 @@
   --mine: #2f6fed;
   --xp: #2e9e6b;
   --danger: #d64545;
-  font-family: Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
   color: var(--ink);
   word-break: keep-all;
 }

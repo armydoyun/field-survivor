@@ -1,7 +1,7 @@
 /** 제목 화면에서 손글씨 글꼴과 라인 보일을 점검한다. */
 export async function lettering({ page, check, centered }) {
   const loaded = await page.evaluate(() => [...document.fonts].map((font) => font.status).join());
-  check('손글씨 글꼴이 파일 안에서 왔다', loaded === 'loaded', loaded);
+  check('손글씨 석 벌이 파일 안에서 왔다', loaded === 'loaded,loaded,loaded', loaded);
   const outside = await page.evaluate(() =>
     performance
       .getEntriesByType('resource')
@@ -26,6 +26,31 @@ export async function lettering({ page, check, centered }) {
     '화면의 라인 보일은 1초에 5번쯤 석 장을 차례로 돈다',
     /^[012]{4,7}$/.test(usual) && '012012012'.includes(usual),
     usual,
+  );
+  // 글의 글꼴도 장을 따라 바뀐다. 줄이는 중(calm)이면 첫 벌이다.
+  const faces = await page.evaluate(() => {
+    const stage = document.getElementById('stage');
+    const screen = stage.querySelector(':scope > .screen:not([hidden])');
+    const button = screen.querySelector('button');
+    const usual = stage.dataset.boil;
+    const read = () =>
+      ['0', '1', '2'].map((frame) => {
+        stage.dataset.boil = frame;
+        return getComputedStyle(button).fontFamily.match(/Yeobaek Pen (\d)/)?.[1];
+      });
+    const calm = screen.classList.contains('calm');
+    screen.classList.remove('calm');
+    const moving = read().join('');
+    screen.classList.add('calm');
+    const still = read().join('');
+    screen.classList.toggle('calm', calm);
+    stage.dataset.boil = usual;
+    return { moving, still };
+  });
+  check(
+    '글꼴은 장을 따라 바뀌고 줄이면 첫 벌이다',
+    faces.moving === '012' && faces.still === '000',
+    JSON.stringify(faces),
   );
   await page.keyboard.press('F9');
   const hidden = await beats();
