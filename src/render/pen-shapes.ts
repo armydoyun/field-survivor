@@ -1,7 +1,6 @@
 /** 바로 그리는 도형의 펜 결: 살짝 흔들린 윤곽과 필압이 있는 획. 구워 둘 수 없는 무기 이펙트가 쓴다. */
 import type { Point } from '../sim/types.ts';
 import { penSpots, pressureAt, ripple, traceRibbon } from './pen-stroke.ts';
-import type { Spot } from './pen-stroke.ts';
 import { TURN, jitter } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
@@ -134,18 +133,6 @@ export function traceRing(
     const to = from + step * (dash / (dash + gap));
     traceStroke(pen, wobbledArc(radius, from, to, frame, amp), width);
   }
-}
-
-/** 길을 따라 step(px)쯤의 간격으로 고른 자리들. 자리마다 길의 옆 방향(nx, ny)이 있다. */
-export function spacedSpots(points: readonly Point[], step: number): Spot[] {
-  if (points.length < 2) return [];
-  const spots = penSpots(points, { tail: 1, head: 1 });
-  let last = spots[0];
-  const kept = [last];
-  for (const spot of spots) {
-    if (Math.hypot(spot.x - last.x, spot.y - last.y) >= step) kept.push((last = spot));
-  }
-  return kept;
 }
 
 /** 손으로 두 번 돌려 그은 점선 원: 굵은 토막에 살짝 어긋난 가는 토막이 겹친다. */
