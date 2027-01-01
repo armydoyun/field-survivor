@@ -1,4 +1,4 @@
-/** 손가락 기기인지 알아보고, 게임을 만지는 동안 브라우저가 끼어드는 것(밀기 · 확대 · 길게 누르기)을 막는다. */
+/** 손가락 기기인지 알아보고, 게임을 만지는 동안 브라우저가 끼어드는 것(밀기 · 확대 · 길게 누르기)을 막는다. 길게 눌러 뜨는 메뉴는 context-menu.ts가 막는다. */
 
 /** 주로 손가락으로 쓰는 기기인가. 터치 화면이 달린 노트북은 아니다. */
 export function isTouchDevice(): boolean {
@@ -18,7 +18,7 @@ export function touchPixels(scale: number, density: number): number {
 export function guardGestures(page: HTMLElement): void {
   page.classList.add('touch');
   // gesturestart는 Safari의 두 손가락 확대다.
-  for (const type of ['contextmenu', 'gesturestart', 'dragstart']) {
+  for (const type of ['gesturestart', 'dragstart']) {
     page.addEventListener(type, (event) => event.preventDefault());
   }
 }

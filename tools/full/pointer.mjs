@@ -21,6 +21,16 @@ export async function pointerMoves(driver) {
   await move(0, -200);
   const up = await moved(30);
   check('누른 채 끌면 끈 쪽으로 간다', up.y < -60 && Math.abs(up.x) < 1);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.up({ button: 'right' });
+  const kept = await moved(30);
+  check('누른 채 우클릭해도 걷던 것이 이어진다', kept.y < -60);
+  const blocked = await page.evaluate(() =>
+    [document.body, document.getElementById('paper'), document.getElementById('stage')].every(
+      (on) => !on.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
+    ),
+  );
+  check('우클릭 메뉴가 뜨지 않는다', blocked);
   await page.mouse.up();
   check('떼면 멈춘다', still(await moved(20)));
 
