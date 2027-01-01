@@ -1,7 +1,9 @@
 /** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. */
+import { isEntering } from '../sim/index.ts';
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { boilFrame } from './boil.ts';
+import { drawEntrance } from './boss-entrance.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { grain } from './grain.ts';
 import { drawPendulum } from './metronome-art.ts';
@@ -52,6 +54,19 @@ export function drawFoe(
       },
     },
   );
+}
+
+/** 몸 하나. 메트로놈은 추까지 */
+export function drawBody(
+  scene: Scene,
+  id: FoeId,
+  look: Mark,
+  seed: number,
+  ink: string,
+  tilt = 0,
+): void {
+  drawFoe(scene, id, look, seed, ink);
+  if (id === 'metronome') drawPendulum(scene, look, tilt, ink);
 }
 
 /** 정예: 몸을 두른 테 하나 */
@@ -171,11 +186,14 @@ function drawEnemy(scene: Scene, enemy: Enemy, flashes: ReadonlyMap<number, numb
   const boss = enemy.rank === 'boss';
   const reach = enemy.radius * (boss ? 2.2 : (foeLook(enemy.type).sheet ?? 2));
   if (!isVisible(scene, at, reach)) return;
+  if (isEntering(enemy)) {
+    drawEntrance(scene, enemy, at);
+    return;
+  }
   if (enemy.marked > 0) drawMarked(scene, enemy, at);
   const ink = flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
   const look = { ...at, radius: enemy.radius, angle: enemy.angle };
-  drawFoe(scene, enemy.type, look, enemy.id, ink);
-  if (enemy.type === 'metronome') drawPendulum(scene, enemy, at, ink);
+  drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt);
   drawStatus(scene, enemy, at);
   if (enemy.rank !== 'elite') return;
   drawEliteRing(scene, enemy, at);

@@ -4,7 +4,7 @@ import { touchesPolygon } from '../../src/sim/geometry.ts';
 import { loopDamage, magnetRadius } from '../../src/sim/index.ts';
 import type { GameState, Input, Point } from '../../src/sim/types.ts';
 import { along, foresee, watch } from './foresee.ts';
-import { waitingGap } from './habits.ts';
+import { drawingLeft, waitingGap } from './habits.ts';
 import type { Forecast } from './foresee.ts';
 
 /** 판단하는 간격(틱). 0.15초 */
@@ -25,12 +25,13 @@ export const DIRECTIONS: readonly Input[] = [
 ];
 
 /** 이 길로 고리를 닫았을 때 지워질 것으로 보이는 몫 */
-export function catchValue(state: GameState, { ghosts, loop }: Forecast): number {
+export function catchValue(state: GameState, { ghosts, loop, time }: Forecast): number {
   if (!loop) return 0;
   const power = loopDamage(state);
   let value = 0;
   for (const { enemy, x, y } of ghosts) {
-    if (!touchesPolygon({ x, y }, enemy.radius, loop)) continue;
+    // 아직 그려지는 보스는 지워지지 않는다.
+    if (drawingLeft(enemy) > time || !touchesPolygon({ x, y }, enemy.radius, loop)) continue;
     if (enemy.rank === 'elite') value += WORTH_ELITE;
     else if (enemy.rank === 'boss') value += 1;
     else if (enemy.hp <= power) value += 1;

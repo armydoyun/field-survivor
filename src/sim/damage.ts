@@ -2,6 +2,7 @@
 import { WRAP } from '../data/bosses.ts';
 import { CROWD } from '../data/rules.ts';
 import { enemyDef } from './enemies/index.ts';
+import { isEntering } from './entrance.ts';
 import { distance } from './geometry.ts';
 import type { DamageSource, Enemy, GameState, HitOptions } from './types.ts';
 import { isHeld } from './wrap-state.ts';
@@ -27,7 +28,7 @@ export function damageEnemy(
   source: DamageSource,
   options: HitOptions = {},
 ): void {
-  if (enemy.hp <= 0) return;
+  if (enemy.hp <= 0 || isEntering(enemy)) return;
   const amount = base * heldRate(enemy);
   // 남은 체력보다 큰 피해는 통계에 넣지 않는다. 무기끼리 비교할 때 과장되기 때문이다.
   const dealt = Math.min(amount, enemy.hp);

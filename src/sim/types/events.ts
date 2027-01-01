@@ -28,6 +28,8 @@ export type GameEvent =
   /** 상자는 자동으로 적용된다. 화면은 멈추지 않고 알림만 띄운다. */
   | { type: 'chest'; gains: Choice[] }
   | { type: 'boss'; boss: BossId; phase: 'spawn' | 'down' }
+  /** 2초 뒤에 온다. foe는 올 적(보스면 그 보스) */
+  | { type: 'forewarn'; kind: 'ring' | 'swarm' | 'march' | 'boss'; foe: FoeId }
   | AttackEvent
   /** 박스 테이프가 떼어졌다. (x, y)에서 angle 쪽으로 length만큼의 띠 */
   | { type: 'peel'; x: number; y: number; angle: number; length: number; width: number }

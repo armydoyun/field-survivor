@@ -6,9 +6,10 @@ import { boilFrame } from './boil.ts';
 import { grain } from './grain.ts';
 import { COLOR } from './palette.ts';
 import { drawPenLine } from './pen-line.ts';
-import { drawGlue, drawMarkerGlow } from './trail-coating.ts';
-import { spacedSpots, traceDashes, traceStroke, wobbledArc, wobbledLine } from './pen-shapes.ts';
-import { ripple } from './pen-stroke.ts';
+import { drawMarkerGlow } from './trail-coating.ts';
+import { drawGlue } from './trail-glue.ts';
+import { traceDashes, traceStroke, wobbledArc, wobbledLine } from './pen-shapes.ts';
+import { restingDashes } from './trail-anchors.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc, polygonPath, smoothPath } from './sketch.ts';
@@ -27,16 +28,9 @@ function trailPoints(scene: Scene): Point[] {
 /** 올가미를 다시 쓸 수 있을 때까지: 연필로 톡톡 끊어 그은 옅은 선 */
 function strokeResting(scene: Scene, points: readonly Point[]): void {
   const { pen } = scene;
-  const spots = spacedSpots(points, 3);
   pen.fillStyle = grain(pen, scene.ink.soft, 0.2);
   pen.beginPath();
-  for (let from = 0; from + 2 < spots.length; from += 4) {
-    const dash = spots.slice(from, from + 3).map(({ x, y }) => ({
-      x: x + ripple(x, y, 0.23, 2) * 1.1,
-      y: y + ripple(y, x, 0.23, 6) * 1.1,
-    }));
-    traceStroke(pen, dash, 3.1);
-  }
+  for (const dash of restingDashes(points)) traceStroke(pen, dash, 3.1);
   pen.fill();
 }
 

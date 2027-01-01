@@ -2,7 +2,7 @@
 import { traceStroke } from './pen-shapes.ts';
 import { jitter } from './sketch.ts';
 import type { Pen } from './sketch.ts';
-import { stamp } from './sprites.ts';
+import { blit, stamp } from './sprites.ts';
 import type { SpriteCache } from './sprites.ts';
 
 /** 옅은 회색 몸과 그보다 진한 윤곽 · 결. 적 · 탄 · 줍는 것보다 튀지 않는다. */
@@ -68,19 +68,26 @@ export function paintCrumb(pen: Pen, shape: number, frame: number): void {
   }
 }
 
+type Placed = Record<'x' | 'y' | 'angle' | 'shape' | 'frame', number>;
+
+const drawnCrumb = (shape: number, frame: number) => ({
+  key: `crumb:${shape}:${frame}`,
+  size: BOX,
+  paint: (brush: Pen) => paintCrumb(brush, shape, frame),
+});
+
 /** 구워 둔 조각을 (x, y)에 돌려 찍는다. */
-export function stampCrumb(
-  pen: Pen,
-  sprites: SpriteCache,
-  { x, y, angle, shape, frame }: Record<'x' | 'y' | 'angle' | 'shape' | 'frame', number>,
-): void {
+export function stampCrumb(pen: Pen, sprites: SpriteCache, placed: Placed): void {
+  const { x, y, angle, shape, frame } = placed;
   pen.save();
   pen.translate(x, y);
   pen.rotate(angle);
-  stamp(pen, sprites, {
-    key: `crumb:${shape}:${frame}`,
-    size: BOX,
-    paint: (brush) => paintCrumb(brush, shape, frame),
-  });
+  stamp(pen, sprites, drawnCrumb(shape, frame));
   pen.restore();
+}
+
+/** 한 번에 많이 찍을 때. 돌린 모습을 구워 두므로 훨씬 싸다. 세계 변환에서만 부른다. */
+export function blitCrumb(pen: Pen, sprites: SpriteCache, placed: Placed): void {
+  const { angle, shape, frame } = placed;
+  blit(pen, sprites, placed, { ...drawnCrumb(shape, frame), angle });
 }
