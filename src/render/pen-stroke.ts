@@ -87,17 +87,29 @@ export function fillRibbon(
   end: number,
   grow = 1,
 ): void {
-  const half = grow / 2;
   pen.beginPath();
+  traceRibbon(pen, spots, start, end, grow);
+  pen.fill();
+}
+
+/** 띠의 윤곽 하나를 지금 경로에 더한다. 여러 획을 한 번에 칠할 때 쓴다. */
+export function traceRibbon(
+  pen: Pick<Pen, 'moveTo' | 'lineTo'>,
+  spots: readonly Spot[],
+  start = 0,
+  end = spots.length - 1,
+  grow = 1,
+): void {
+  const half = grow / 2;
   for (let index = start; index <= end; index += 1) {
     const { x, y, nx, ny, width } = spots[index];
-    pen.lineTo(x + nx * width * half, y + ny * width * half);
+    if (index === start) pen.moveTo(x + nx * width * half, y + ny * width * half);
+    else pen.lineTo(x + nx * width * half, y + ny * width * half);
   }
   for (let index = end; index >= start; index -= 1) {
     const { x, y, nx, ny, width } = spots[index];
     pen.lineTo(x - nx * width * half, y - ny * width * half);
   }
-  pen.fill();
 }
 
 /** 덜 묻은 낱알. 줄무늬로 이어지지 않게 자리마다 따로 흩어진 짧은 점이다. */

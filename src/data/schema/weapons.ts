@@ -46,6 +46,12 @@ export interface WeaponStats {
   split: number;
   /** 형광펜이 남기는 '표시' 시간(초) */
   mark: number;
+  /** 문지른 자리에 가루가 남는 시간(초) */
+  dust: number;
+  /** 붙은 적에게서 옮겨 붙는 단계 수 */
+  chain: number;
+  /** 테이프가 떼어질 때 붙었던 적에게 주는 피해 */
+  snap: number;
 }
 
 export type StatId = keyof WeaponStats;
@@ -55,6 +61,8 @@ export interface EvolutionData {
   text: string;
   /** Lv5 수치 위에 덮어쓴다. */
   stats: Partial<WeaponStats>;
+  /** 도구가 더하지 못하는 칸(하나로 합친 완성형의 개수) */
+  locks?: readonly StatId[];
 }
 
 export interface WeaponData {

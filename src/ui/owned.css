@@ -1,0 +1,144 @@
+/* 가진 것 자세히 보기: 왼쪽 위 아이콘의 작은 설명과 일시정지 화면의 목록 · 설명 */
+.owned {
+  border: 0;
+  pointer-events: auto;
+}
+
+/* 레벨업 화면의 막 위에서도 가진 것을 볼 수 있다. */
+#stage[data-screen='choice'] .hud-left {
+  z-index: 1;
+}
+
+.tip-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.tip {
+  position: absolute;
+  max-width: 400px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: var(--grain) 0 0 / var(--grain-size) var(--bright);
+  font-size: 15px;
+}
+
+.tip-body,
+.detail-body {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+}
+
+.tip .name {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.tip .now,
+.detail .now {
+  color: var(--mine);
+  font-weight: 700;
+}
+
+.tip .hint,
+.detail .foot,
+.detail .more {
+  color: var(--soft);
+}
+
+.tip .hint {
+  font-size: 13px;
+}
+
+.panel {
+  border-radius: 8px;
+  background: var(--grain) 0 0 / var(--grain-size) var(--bright);
+}
+
+.picks {
+  display: grid;
+  gap: 2px;
+  width: 230px;
+  padding: 10px 14px;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 16px;
+  text-align: left;
+}
+
+.pick[aria-current] {
+  background: #e8effd;
+  color: var(--mine);
+  font-weight: 700;
+}
+
+/* 펜 그림은 초점만 쓴다. */
+.pick > .pen:not(.pen-focus) {
+  display: none;
+}
+
+.pick .no-icon {
+  height: 26px;
+}
+
+.detail {
+  width: 500px;
+  min-height: 250px;
+  padding: 16px 28px;
+  font-size: 16px;
+}
+
+.detail .name {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* 손가락: 아이콘과 줄을 칠 만하게 키우고, 목록은 두 줄로 세운다. */
+.touch .owned {
+  width: 62px;
+  padding: 12px 0;
+}
+
+.touch .tip {
+  max-width: 560px;
+  font-size: 20px;
+}
+
+.touch .tip .name {
+  font-size: 24px;
+}
+
+.touch .picks {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-columns: 1fr;
+  align-content: start;
+  width: 420px;
+  padding: 8px;
+}
+
+.touch .pick {
+  min-height: 68px;
+  padding: 3px 8px;
+  font-size: 19px;
+}
+
+.touch .detail {
+  width: 640px;
+  font-size: 19px;
+}
+
+.touch .detail .name {
+  font-size: 28px;
+}

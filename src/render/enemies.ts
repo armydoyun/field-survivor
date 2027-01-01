@@ -1,13 +1,16 @@
 /** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. */
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
+import { boilFrame } from './boil.ts';
+import { drawHealthBar } from './health-bar.ts';
 import { drawHighlight } from './highlighter.ts';
 import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
+import { traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { disc, line, wobblyCircle } from './sketch.ts';
+import { line, wobblyCircle } from './sketch.ts';
 import { blit } from './sprites.ts';
 
 const FRAMES = 3;
@@ -68,16 +71,10 @@ function drawEliteRing(scene: Scene, enemy: Enemy, at: Point): void {
 }
 
 function drawEliteBar(scene: Scene, enemy: Enemy, at: Point): void {
-  const { pen } = scene;
   const width = Math.max(36, enemy.radius * 2);
   const [left, top] = [at.x - width / 2, at.y - enemy.radius - 20];
-  pen.fillStyle = COLOR.paperBright;
-  pen.fillRect(left, top, width, 5);
-  pen.fillStyle = COLOR.ink;
-  pen.fillRect(left, top, (width * Math.max(0, enemy.hp)) / enemy.maxHp, 5);
-  pen.strokeStyle = COLOR.ink;
-  pen.lineWidth = 1;
-  pen.strokeRect(left, top, width, 5);
+  const ratio = Math.max(0, enemy.hp) / enemy.maxHp;
+  drawHealthBar(scene, { left, top, width, ratio, frame: boilFrame(scene, enemy.id) });
 }
 
 /** 멈칫한 적에는 심이 박힌다. */
@@ -121,29 +118,31 @@ function drawMarked(scene: Scene, enemy: Enemy, at: Point): void {
 /** 파쇄기가 빨아들이는 중: 사방의 종이가 안으로 끌려 들어간다. 위험이라 빨강이다. */
 function drawSuction(scene: Scene, enemy: Enemy, at: Point): void {
   const { pen } = scene;
-  pen.strokeStyle = COLOR.danger;
-  pen.lineWidth = 3;
+  const frame = boilFrame(scene, enemy.id);
+  pen.save();
+  pen.translate(at.x, at.y);
+  pen.fillStyle = COLOR.danger;
   pen.beginPath();
   for (let ray = 0; ray < 16; ray += 1) {
     const angle = (ray / 16) * Math.PI * 2 + Math.sin(ray * 7) * 0.2;
     const phase = 1 - ((scene.clock * 1.4 + ray * 0.37) % 1);
     const near = enemy.radius * 1.35 + phase * 170;
-    const far = near + 26;
-    pen.moveTo(at.x + Math.cos(angle) * near, at.y + Math.sin(angle) * near);
-    pen.lineTo(at.x + Math.cos(angle) * far, at.y + Math.sin(angle) * far);
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    const from = { x: cos * near, y: sin * near };
+    const to = { x: cos * (near + 26), y: sin * (near + 26) };
+    traceStroke(pen, wobbledLine(from, to, frame), 3);
   }
   pen.globalAlpha = 0.55;
-  pen.stroke();
-  pen.lineWidth = 2;
+  pen.fill();
   pen.globalAlpha = 0.35;
   for (let ring = 0; ring < 2; ring += 1) {
     const phase = 1 - ((scene.clock * 0.9 + ring * 0.5) % 1);
-    pen.setLineDash([14, 10]);
-    disc(pen, at.x, at.y, enemy.radius * 1.3 + phase * 120);
-    pen.stroke();
+    pen.beginPath();
+    traceRing(pen, enemy.radius * 1.3 + phase * 120, { dash: 14, gap: 10, width: 2, frame });
+    pen.fill();
   }
-  pen.setLineDash([]);
   pen.globalAlpha = 1;
+  pen.restore();
 }
 
 function drawEnemy(scene: Scene, enemy: Enemy, flashes: ReadonlyMap<number, number>): void {

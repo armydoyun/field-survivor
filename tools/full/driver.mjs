@@ -18,6 +18,7 @@ export async function createDriver(browser, shots, options = {}) {
 
   const driver = {
     page,
+    shots,
     errors,
     failed: () => failed,
     check(name, passed, detail = '') {

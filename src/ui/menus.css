@@ -73,6 +73,10 @@
   font-size: 15px;
 }
 
+.pause {
+  gap: 12px;
+}
+
 /* 지면 줄 */
 .line.stage {
   grid-template-columns: 92px 1fr auto;
@@ -150,11 +154,11 @@
   transform: rotate(-9deg);
 }
 
-/* 도장첩 */
+/* 도장첩. 16개를 4×4로, 720 높이에 들어오게 */
 .stamps {
   display: grid;
-  grid-template-columns: repeat(5, 236px);
-  gap: 12px;
+  grid-template-columns: repeat(4, 300px);
+  gap: 8px;
 }
 
 .stamp-card {
@@ -163,8 +167,8 @@
   grid-template-rows: auto auto auto;
   align-content: center;
   gap: 2px 12px;
-  min-height: 142px;
-  padding: 12px;
+  min-height: 114px;
+  padding: 6px 12px;
   border-radius: 8px;
   text-align: left;
 }

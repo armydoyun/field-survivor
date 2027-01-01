@@ -6,6 +6,7 @@ import { createBossBars } from './boss-bars.ts';
 import { clock, h, setText } from './dom.ts';
 import { createGauge } from './gauge.ts';
 import { createLoadout } from './loadout.ts';
+import type { Peek } from './loadout.ts';
 import { createToast } from './toast.ts';
 import type { MakeIcon } from './view.ts';
 
@@ -39,7 +40,7 @@ function pauseButton(onPause: () => void): HTMLElement {
 }
 
 /** onPause는 손가락 기기에만 있다. 키 안내 대신 일시정지 버튼을 둔다. */
-export function createHud(makeIcon: MakeIcon, onPause: (() => void) | null): Hud {
+export function createHud(makeIcon: MakeIcon, peek: Peek, onPause: (() => void) | null): Hud {
   const xp = createGauge('xp');
   const time = h('div', { class: 'time' });
   const level = h('span', { class: 'level' });
@@ -48,7 +49,7 @@ export function createHud(makeIcon: MakeIcon, onPause: (() => void) | null): Hud
   const coach = h('div', { class: 'coach' }, hintText);
   const ready = h('div', { class: 'ready' }, onPause ? READY_TOUCH : READY);
   const keys = h('div', { class: 'keys' });
-  const loadout = createLoadout(makeIcon);
+  const loadout = createLoadout(makeIcon, peek);
   const left = h('div', { class: 'hud-left' }, level, ...loadout.rows);
   const bosses = createBossBars();
   const toast = createToast();

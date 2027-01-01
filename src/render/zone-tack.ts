@@ -1,6 +1,8 @@
 /** 바닥에 놓인 압정의 그림. */
 import type { Branch, Zone } from '../sim/types.ts';
+import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
+import { traceRing } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -38,22 +40,32 @@ function paintTack(pen: Pen, evolution: Branch | null): void {
   pen.fill();
 }
 
+/** 피해 범위의 점선 원. 장마다 따로 구워 둔다. */
+function paintReach(pen: Pen, radius: number, frame: number): void {
+  pen.fillStyle = COLOR.mineSoft;
+  pen.beginPath();
+  traceRing(pen, radius, { dash: 3, gap: 7, width: 1.2, frame });
+  pen.fill();
+}
+
 export function drawTack(scene: Scene, zone: Zone, evolution: Branch | null): void {
   const { pen, sprites } = scene;
   const { shape } = zone;
   const at = between(zone, scene.alpha);
+  const frame = boilFrame(scene, zone.id);
   if (shape.type === 'circle') {
-    pen.strokeStyle = COLOR.mineSoft;
-    pen.lineWidth = 1.2;
-    pen.setLineDash([3, 7]);
-    disc(pen, at.x, at.y, shape.radius);
-    pen.stroke();
-    pen.setLineDash([]);
+    const radius = Math.round(shape.radius);
+    blit(pen, sprites, at, {
+      key: `tack-reach:${radius}:${frame}`,
+      size: radius * 2 + 6,
+      paint: (brush) => paintReach(brush, radius, frame),
+    });
   }
   blit(pen, sprites, at, {
     key: `tack:${evolution}`,
     size: 34,
     bend: bendOf(12),
+    boil: { frame, reach: 12 },
     paint: (brush) => paintTack(brush, evolution),
   });
 }

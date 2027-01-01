@@ -69,6 +69,10 @@ export function voiced(game: Game, audio: AudioPort) {
     back: () => go('back', () => game.back()),
     pause: () => go('back', () => game.pause()),
     resume: () => go('press', () => game.resume()),
+    inspect() {
+      if (game.screen === 'pause') audio.ui('press');
+      else go('press', () => game.inspect());
+    },
     quit: () => go('press', () => game.quit()),
     start: (character, tier) =>
       change(

@@ -1,13 +1,17 @@
-/** 왼쪽 위의 가진 것: 무기 한 줄, 도구 한 줄. 그림과 레벨 점만 보인다. */
+/** 왼쪽 위의 가진 것: 무기 한 줄, 도구 한 줄. 그림과 레벨 점이 보이는 버튼이고, 설명은 tooltip.ts가 띄운다. */
 import { passiveData } from '../data/passives.ts';
 import { weaponData } from '../data/weapons.ts';
 import type { Choice, GameState } from '../sim/types.ts';
 import { h } from './dom.ts';
+import { passiveKey, weaponKey } from './owned-info.ts';
 import type { MakeIcon } from './view.ts';
 
 const ICON_SIZE = 30;
 
 export interface Owned {
+  /** 설명(owned-info.ts)의 key */
+  key: string;
+  name: string;
   /** 그림을 부르는 선택지 */
   icon: Choice;
   level: number;
@@ -15,40 +19,104 @@ export interface Owned {
 }
 
 export function ownedWeapons(state: Readonly<GameState>): Owned[] {
-  return state.weapons.map(({ id, level, evolution }) => ({
-    icon: evolution ? { kind: 'evolve', id, branch: evolution } : { kind: 'weapon', id, level },
-    level,
-    maxLevel: weaponData(id).levels.length,
-  }));
+  return state.weapons.map(({ id, level, evolution }) => {
+    const data = weaponData(id);
+    return {
+      key: weaponKey(id),
+      name: (evolution && data.evolutions?.[evolution].name) || data.name,
+      icon: evolution ? { kind: 'evolve', id, branch: evolution } : { kind: 'weapon', id, level },
+      level,
+      maxLevel: data.levels.length,
+    };
+  });
 }
 
 export function ownedPassives(state: Readonly<GameState>): Owned[] {
-  return state.passives.map(({ id, level }) => ({
-    icon: { kind: 'passive', id, level },
-    level,
-    maxLevel: passiveData(id).maxLevel,
-  }));
+  return state.passives.map(({ id, level }) => {
+    const { name, maxLevel } = passiveData(id);
+    return {
+      key: passiveKey(id),
+      name,
+      icon: { kind: 'passive', id, level },
+      level,
+      maxLevel,
+    };
+  });
 }
 
-function ownedItem({ icon, level, maxLevel }: Owned, makeIcon: MakeIcon): HTMLElement {
-  const dots = Array.from({ length: maxLevel }, (_, index) =>
-    h('i', { class: index < level ? 'on' : '' }),
-  );
-  return h(
-    'div',
+/** 아이콘에 마우스를 올리고, 벗어나고, 누른 것. finger는 손가락 · 펜으로 눌렀는가 */
+export interface Peek {
+  over(key: string, at: HTMLElement): void;
+  out(): void;
+  press(key: string, at: HTMLElement, finger: boolean): void;
+}
+
+/** 판을 걷는 손과 키보드에 끼어들지 않게 초점을 받지 않는다(Tab에도, 누른 뒤에도). */
+function ownedButton({ key, icon, maxLevel }: Owned, makeIcon: MakeIcon, peek: Peek) {
+  const dots = Array.from({ length: maxLevel }, () => h('i'));
+  const element = h(
+    'button',
     { class: `owned ${icon.kind}` },
     makeIcon(icon, ICON_SIZE),
     h('div', { class: 'dots' }, ...dots),
   );
+  element.tabIndex = -1;
+  let finger = false;
+  element.addEventListener('mousedown', (event) => event.preventDefault());
+  element.addEventListener('pointerdown', ({ pointerType }) => {
+    finger = pointerType !== 'mouse';
+  });
+  element.addEventListener('pointerenter', ({ pointerType, buttons }) => {
+    // 누른 채 걷다가 지나가는 것은 보는 것이 아니다.
+    if (pointerType === 'mouse' && buttons === 0) peek.over(key, element);
+  });
+  element.addEventListener('pointerleave', ({ pointerType }) => {
+    if (pointerType === 'mouse') peek.out();
+  });
+  element.addEventListener('click', () => peek.press(key, element, finger));
+  return element;
 }
 
-export function createLoadout(makeIcon: MakeIcon) {
-  const weapons = h('div', { class: 'owned-row' });
-  const passives = h('div', { class: 'owned-row' });
+/** 가진 것마다 버튼 하나를 두고 다시 쓴다. 올린 마우스 아래의 버튼이 바뀌지 않는다. */
+function createRow(makeIcon: MakeIcon, peek: Peek) {
+  const row = h('div', { class: 'owned-row' });
+  const made = new Map<string, HTMLElement>();
+  return {
+    row,
+    /** 새 버튼을 만들었으면 true */
+    update(items: readonly Owned[]): boolean {
+      let added = false;
+      const elements = items.map((item) => {
+        const id = `${item.key}:${item.icon.kind === 'evolve' ? item.icon.branch : ''}`;
+        let element = made.get(id);
+        if (!element) {
+          element = ownedButton(item, makeIcon, peek);
+          made.set(id, element);
+          added = true;
+        }
+        element.setAttribute('aria-label', `${item.name} Lv${item.level}`);
+        element.querySelectorAll('.dots i').forEach((dot, index) => {
+          dot.className = index < item.level ? 'on' : '';
+        });
+        return element;
+      });
+      const same =
+        row.children.length === elements.length &&
+        elements.every((element, index) => row.children[index] === element);
+      if (!same) row.replaceChildren(...elements);
+      for (const [id, element] of made) if (!elements.includes(element)) made.delete(id);
+      return added;
+    },
+  };
+}
+
+export function createLoadout(makeIcon: MakeIcon, peek: Peek) {
+  const weapons = createRow(makeIcon, peek);
+  const passives = createRow(makeIcon, peek);
   let shown = '';
   return {
-    rows: [weapons, passives],
-    /** 매 프레임 불러도 가진 것이 바뀌었을 때만 다시 만든다. 만들었으면 true */
+    rows: [weapons.row, passives.row],
+    /** 매 프레임 불러도 가진 것이 바뀌었을 때만 손댄다. 새 버튼이 생겼으면 true */
     update(state: Readonly<GameState>): boolean {
       const key = [
         ...state.weapons.map(({ id, level, evolution }) => `${id}${level}${evolution ?? ''}`),
@@ -56,9 +124,9 @@ export function createLoadout(makeIcon: MakeIcon) {
       ].join();
       if (key === shown) return false;
       shown = key;
-      weapons.replaceChildren(...ownedWeapons(state).map((item) => ownedItem(item, makeIcon)));
-      passives.replaceChildren(...ownedPassives(state).map((item) => ownedItem(item, makeIcon)));
-      return true;
+      return [weapons.update(ownedWeapons(state)), passives.update(ownedPassives(state))].includes(
+        true,
+      );
     },
   };
 }

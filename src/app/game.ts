@@ -211,6 +211,11 @@ export class Game implements UiActions {
     if (this.run.status === 'running') this.show('pause');
   }
 
+  /** 왼쪽 위의 가진 것을 눌렀다. 판 도중이면 멈춘다(레벨업 화면에서는 아무 일도 없다). */
+  inspect(): void {
+    if (this.screen === 'play') this.pause();
+  }
+
   resume(): void {
     if (this.screen !== 'pause' || !this.run || !this.session.checkpoint(this.run)) return;
     // 고르던 중에 저장된 판은 카드로 돌아간다.

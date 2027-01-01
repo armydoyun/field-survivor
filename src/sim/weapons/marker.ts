@@ -1,27 +1,9 @@
 /** 형광펜: 바닥에 띠를 칠한다. */
 import { MARKER } from '../../data/weapon-rules.ts';
 import { TICK } from '../../data/rules.ts';
-import { angleBetween, closestOnSegment, distance } from '../geometry.ts';
-import type {
-  Enemy,
-  Point,
-  SimContext,
-  WeaponDef,
-  WeaponSlot,
-  WeaponStats,
-  Zone,
-} from '../types.ts';
-import { emitFire } from './common.ts';
-
-/** 가까운 적 중 둘레에 많이 모인 순서 */
-function crowds(ctx: SimContext, range: number): Enemy[] {
-  const { player } = ctx.state;
-  return ctx
-    .nearest(player.x, player.y, range, MARKER.candidates)
-    .map((enemy) => ({ enemy, size: ctx.near(enemy.x, enemy.y, MARKER.crowd).length }))
-    .sort((a, b) => b.size - a.size)
-    .map((item) => item.enemy);
-}
+import { angleBetween, distance } from '../geometry.ts';
+import type { Enemy, Point, SimContext, WeaponDef, WeaponSlot, WeaponStats } from '../types.ts';
+import { crowds, emitFire, onBand } from './common.ts';
 
 /** 플레이어에게서 그쪽으로 긋는다. 무리가 띠보다 멀면 띠의 가운데가 무리에 닿게 옮긴다. */
 function paint(ctx: SimContext, stats: Readonly<WeaponStats>, angle: number, reach: number): void {
@@ -83,24 +65,12 @@ function ink(ctx: SimContext, slot: WeaponSlot, stats: Readonly<WeaponStats>): v
   for (const enemy of touched) ctx.damage(enemy, stats.damage, 'marker');
 }
 
-function touching(ctx: SimContext, zone: Zone): Enemy[] {
-  if (zone.shape.type !== 'band') return [];
-  const { angle, length, width } = zone.shape;
-  const end = { x: zone.x + Math.cos(angle) * length, y: zone.y + Math.sin(angle) * length };
-  const middle = { x: (zone.x + end.x) / 2, y: (zone.y + end.y) / 2 };
-  return ctx
-    .near(middle.x, middle.y, (length + width) / 2)
-    .filter(
-      (enemy) => distance(enemy, closestOnSegment(enemy, zone, end)) <= width / 2 + enemy.radius,
-    );
-}
-
 export const marker: WeaponDef = {
   id: 'marker',
   update(ctx, slot, stats) {
     if (slot.evolution === 'A') ink(ctx, slot, stats);
     if (slot.cooldown > 0) return;
-    const targets = crowds(ctx, stats.range);
+    const targets = crowds(ctx, stats.range, MARKER.candidates, MARKER.crowd);
     if (targets.length === 0) return;
     slot.cooldown = stats.interval;
     stripes(ctx, stats, targets);
@@ -108,7 +78,7 @@ export const marker: WeaponDef = {
   updateZone(ctx, zone) {
     if (zone.kind !== 'stripe' || zone.timer > 0) return;
     zone.timer = zone.memory.tick;
-    for (const enemy of touching(ctx, zone)) {
+    for (const enemy of onBand(ctx, zone)) {
       enemy.marked = Math.max(enemy.marked, zone.memory.mark);
       ctx.damage(enemy, zone.damage, 'marker');
     }

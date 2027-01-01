@@ -83,6 +83,10 @@ export interface RunStats {
   /** 올가미 한 번에 가장 많이 지운 수 */
   loopBest: number;
   loopKills: number;
+  /** 지우개로 지운 수 */
+  rubbed: number;
+  /** 테이프에 붙어 있던 적을 올가미 한 번에 가장 많이 지운 수 */
+  stuckBest: number;
   damage: Partial<Record<DamageSource, number>>;
   bosses: BossId[];
   /** 선택지 · 보스에서 얻은 골드. 처치와 시간 몫은 earnedGold()가 더한다. */

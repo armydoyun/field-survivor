@@ -1,33 +1,16 @@
-/** 손글씨 글꼴: 큰 글자에 나올 수 있는 글자가 모두 잘라 둔 글꼴에 있는가. 없으면 tools/font.mjs에 더해 다시 받는다. */
+/** 글꼴: 게임에 나올 수 있는 글자가 모두 석 벌에 있고 폭이 같은가. 빠진 글자는 tools/font.py를 다시 돌려 담는다. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { brotliDecompressSync } from 'node:zlib';
-import { BOSSES } from '../src/data/bosses.ts';
-import { CHARACTERS } from '../src/data/characters.ts';
-import { DEFAULT_SETTINGS } from '../src/data/settings.ts';
-import { consumeEvents } from '../src/render/effect-events.ts';
-import { createEffects } from '../src/render/effects.ts';
-import { HAND_SIZE } from '../src/render/float-text.ts';
-import { choiceScreen } from '../src/ui/screens/choice.ts';
-import { discardScreen } from '../src/ui/screens/discard.ts';
-import { pauseScreen } from '../src/ui/screens/pause.ts';
-import { resultScreen } from '../src/ui/screens/result.ts';
-import { selectScreen } from '../src/ui/screens/select.ts';
-import { settingsScreen } from '../src/ui/screens/settings.ts';
-import { stampsScreen } from '../src/ui/screens/stamps.ts';
-import { titleScreen } from '../src/ui/screens/title.ts';
-import { upgradeScreen } from '../src/ui/screens/upgrade.ts';
-import type { Art, ScreenData, Settlement, UiActions } from '../src/ui/view.ts';
-import { loopEvents } from '../tools/look/state.ts';
-import { wrapEvent } from '../tools/look/effect-sheets.ts';
-import { memoryStorage, openTab } from './browser.ts';
-import { emptyRun } from './helpers.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url));
 
-/** woff2에서 글자표(cmap)만 꺼낸다. 압축을 풀면 표가 차례대로 이어져 있다. */
-function cmapOf(file: Buffer): Buffer {
+/** woff2의 표 번호 */
+const TABLE = { cmap: 0, hhea: 2, hmtx: 3 };
+
+/** woff2에서 표 하나를 꺼낸다. 압축을 풀면 표가 차례대로 이어져 있다. */
+function tableOf(file: Buffer, wanted: number): Buffer {
   let at = 48;
   const length = () => {
     let value = 0;
@@ -46,17 +29,19 @@ function cmapOf(file: Buffer): Buffer {
     // glyf(10) · loca(11)은 3이, 나머지는 0이 '바꾸지 않음'이다.
     const kept = tag === 10 || tag === 11 ? flags >> 6 === 3 : flags >> 6 === 0;
     const stored = kept ? plain : length();
-    if (tag === 0) [found, size] = [start, stored];
+    if (tag === wanted) [found, size] = [start, stored];
     start += stored;
   }
   const data = brotliDecompressSync(file.subarray(at, at + file.readUInt32BE(20)));
-  assert.ok(found >= 0, 'cmap이 없다');
+  assert.ok(found >= 0, `표 ${wanted}이 없다`);
   return data.subarray(found, found + size);
 }
 
+const FONTS = [0, 1, 2].map((frame) => `assets/fonts/yeobaek-pen-${frame}.woff2`);
+
 /** 글꼴에 있는 글자의 번호 */
 function lettersIn(path: string): Set<number> {
-  const cmap = cmapOf(read(path));
+  const cmap = tableOf(read(path), TABLE.cmap);
   const codes = new Set<number>();
   for (let index = 0; index < cmap.readUInt16BE(2); index += 1) {
     const table = cmap.subarray(cmap.readUInt32BE(4 + index * 8 + 4));
@@ -71,103 +56,46 @@ function lettersIn(path: string): Set<number> {
   return codes;
 }
 
-interface Fake {
-  tag: string;
-  className: string;
-  children: (Fake | string)[];
+/** 글자마다의 폭(advance) */
+function advancesOf(path: string): number[] {
+  const file = read(path);
+  const count = tableOf(file, TABLE.hhea).readUInt16BE(34);
+  const metrics = tableOf(file, TABLE.hmtx);
+  return Array.from({ length: count }, (_, index) => metrics.readUInt16BE(index * 4));
 }
 
-/** 요소의 이름과 글만 기억하는 가짜 문서 */
-function installDocument(): void {
-  const createElement = (tag: string) => {
-    const children: (Fake | string)[] = [];
-    return {
-      tag,
-      className: '',
-      children,
-      style: { setProperty() {} },
-      dataset: {},
-      classList: { add() {}, toggle() {} },
-      append: (...items: (Fake | string)[]) => children.push(...items),
-      setAttribute() {},
-      addEventListener() {},
-    };
-  };
-  Object.assign(globalThis, { document: { createElement } });
-}
-
-const textOf = (item: Fake | string): string =>
-  typeof item === 'string' ? item : item.children.map(textOf).join('');
-
-/** 손글씨로 쓰는 요소(ui/lettering.css)의 글 */
-function handwritten(item: Fake | string): string[] {
-  if (typeof item === 'string') return [];
-  if (['h1', 'h2'].includes(item.tag) || item.className === 'lead') return [textOf(item)];
-  return item.children.flatMap(handwritten);
-}
-
-const OUTCOMES: Settlement['outcome'][] = ['won', 'dead', 'quit'];
-
-/** 모든 화면의 큰 글자 */
-function headings(): string[] {
-  const { latest } = openTab(memoryStorage().storage);
-  installDocument();
-  const empty = () => document.createElement('i');
-  const art = { icon: empty, title: empty } as unknown as Art;
-  const actions = {} as UiActions;
-  const saved = { time: 65, level: 3, stage: '모눈', character: '서기', tier: 0, gold: 10 };
-  const data: ScreenData = { ...latest(), saved };
-  const state = emptyRun();
-  const none = { unlocked: [], stamps: [], stages: [], inks: [] };
-  const base = { earned: 0, tier: 0, openedTier: null, ...none };
-  const screens = [
-    titleScreen(data, actions, art),
-    discardScreen(data, actions),
-    selectScreen(data, actions),
-    upgradeScreen(data, actions),
-    settingsScreen(data, actions),
-    stampsScreen(data, actions),
-    choiceScreen(state, data, actions, art.icon),
-    pauseScreen(state, data, actions),
-    ...OUTCOMES.map((outcome) =>
-      resultScreen(state, { ...data, settlement: { ...base, outcome } }, actions),
-    ),
-  ];
-  const texts = screens.map((screen) => handwritten(screen as unknown as Fake));
-  for (const list of texts) assert.ok(list.length > 0, '화면 이름이 없다');
-  return texts.flat();
-}
-
-/** 전장에 떠오르는 큰 글자 */
-function labels(): string[] {
-  const state = emptyRun();
-  const fx = createEffects();
-  const loop = loopEvents([], 100).map((event) =>
-    event.type === 'loop' ? { ...event, kills: 12 } : event,
-  );
-  const echo = loop.flatMap((event) =>
-    event.type === 'loop'
-      ? [{ type: 'echo' as const, points: event.points, kills: 5, hits: 0 }]
-      : [],
-  );
-  const wraps = (['unfold', 'wipe', 'jam', 'halt'] as const).map((wrap) =>
-    wrapEvent(wrap, 0, 0, 40),
-  );
-  consumeEvents(fx, [...loop, ...echo, ...wraps], state, DEFAULT_SETTINGS);
-  const large = fx.labels.filter(({ size }) => size >= HAND_SIZE);
-  assert.equal(large.length, 6);
-  return large.map(({ text }) => text);
-}
-
-test('큰 글자에 나올 수 있는 글자가 모두 손글씨 글꼴에 있다', () => {
-  const known = lettersIn('assets/fonts/gaegu.woff2');
-  const names = [...BOSSES, ...CHARACTERS].map(({ name }) => name);
-  for (const text of [...labels(), ...headings(), ...names, '0123456789']) {
-    const missing = [...text].filter((letter) => !known.has(letter.codePointAt(0) ?? 0));
-    assert.deepEqual(missing, [], text);
+/** 게임에 나올 수 있는 글자: src의 글(주석은 뺀다)과 ASCII. tools/font.py와 같은 방법이다. */
+function gameLetters(): string[] {
+  const found = new Set(Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + index)));
+  found.delete('`');
+  const root = new URL('../src/', import.meta.url);
+  for (const path of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+    if (!/\.(ts|html|css)$/.test(path)) continue;
+    const text = readFileSync(new URL(path, root), 'utf8')
+      .replace(/\/\*.*?\*\/|<!--.*?-->/gs, '')
+      .replace(/(^|\s)\/\/.*/g, '$1');
+    for (const letter of text) if (letter > '\x7f') found.add(letter);
   }
-  // 이 시험이 아무 글자나 있다고 하지 않는가
-  assert.ok(!known.has('뷁'.codePointAt(0) ?? 0));
+  return [...found];
+}
+
+test('게임에 나올 수 있는 글자가 모두 글꼴 석 벌에 있다', () => {
+  const text = gameLetters();
+  assert.ok(text.length > 300);
+  for (const path of FONTS) {
+    const known = lettersIn(path);
+    const missing = text.filter((letter) => !known.has(letter.codePointAt(0) ?? 0));
+    assert.deepEqual(missing, [], path);
+    // 이 시험이 아무 글자나 있다고 하지 않는가
+    assert.ok(!known.has('뷁'.codePointAt(0) ?? 0));
+  }
+});
+
+test('석 벌은 글자 폭이 같고 윤곽만 다르다', () => {
+  const [first, ...others] = FONTS.map(advancesOf);
+  assert.ok(first.length > 300);
+  for (const widths of others) assert.deepEqual(widths, first);
+  assert.equal(new Set(FONTS.map((path) => read(path).toString('base64'))).size, 3);
 });
 
 test('배포 파일은 글꼴과 고지를 함께 담고 바깥 주소를 부르지 않는다', async () => {
@@ -176,5 +104,5 @@ test('배포 파일은 글꼴과 고지를 함께 담고 바깥 주소를 부르
   const css: string = await letteringCss();
   assert.ok(css.includes(read('assets/fonts/OFL.txt').toString().trim()));
   assert.match(css, /url\(data:font\/woff2;base64,/);
-  assert.equal(css.match(/url\(/g)?.length, 1);
+  assert.equal(css.match(/url\(/g)?.length, 3);
 });

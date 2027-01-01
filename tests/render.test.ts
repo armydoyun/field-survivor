@@ -219,7 +219,8 @@ test('예고 중인 것까지, 웅덩이는 쏟아진 잉크가 살아 있을 �
     state.enemies = bosses;
     const { canvas, painted } = installCanvas();
     const pen = canvas.getContext('2d')!;
-    const at = { pen, state, alpha: 1, clock: 0, camera: { x: 0, y: 0 } };
+    const camera = { x: 0, y: 0 };
+    const at = { pen, state, alpha: 1, clock: 0, camera, settings: DEFAULT_SETTINGS };
     drawWrapMarks(at as unknown as Scene);
     return painted.colors.has(COLOR.mine);
   };
