@@ -4,7 +4,7 @@ import type { FoeId, Mark } from '../sim/types.ts';
 import { drawBanner } from './banner.ts';
 import { boilFrame } from './boil.ts';
 import { drawBody } from './enemies.ts';
-import { stampCrumb } from './eraser-crumb.ts';
+import { blitCrumb } from './eraser-crumb.ts';
 import { drawEraser } from './loop-eraser.ts';
 import { COLOR } from './palette.ts';
 import type { Scene } from './scene.ts';
@@ -42,7 +42,7 @@ function drawCrumbs(scene: Scene, exit: Exit, passed: number): void {
     if (along > passed) continue;
     const seed = exit.seed + index * 3;
     const fall = Math.min(1, (passed - along) * 5);
-    stampCrumb(scene.pen, scene.sprites, {
+    blitCrumb(scene.pen, scene.sprites, {
       x: left + (right - left) * along + jitter(seed) * exit.radius * 0.25,
       y: exit.y + jitter(seed + 1) * exit.radius * 0.85 + fall * 9,
       angle: jitter(seed + 2) * Math.PI,
