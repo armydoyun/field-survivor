@@ -53,6 +53,23 @@ export const WEAPON_SOUNDS = {
       }
     },
   },
+  tape: {
+    length: 0.16,
+    rule: { max: 2, gap: 0.12 },
+    play(kit, at) {
+      const spec = { at, length: 0.15, gain: 0.08, attack: 0.05, q: 1.6 };
+      noise(kit, { ...spec, filter: 'bandpass', freq: 900, to: 1900 });
+    },
+  },
+  peel: {
+    length: 0.24,
+    rule: { max: 2, gap: 0.2 },
+    play(kit, at) {
+      const spec = { at, length: 0.22, gain: 0.12, attack: 0.04, q: 2.4 };
+      noise(kit, { ...spec, filter: 'bandpass', freq: 1300, to: 3400 });
+      tap(kit, at + 0.2, 800, 0.08, 0.03);
+    },
+  },
   tick: {
     length: 0.04,
     rule: { max: 1, gap: 0.12 },

@@ -185,6 +185,7 @@ async function crammed({ driver, tap, button, look, check }) {
   const stamps = [
     ...['firstLoop', 'bigLoop', 'hugeLoop', 'hundredLoops', 'evolved', 'fourEvolved'],
     ...['unfold', 'wipe', 'jam', 'halt', 'untouched', 'won', 'finale', 'thirdCoat'],
+    ...['crumbs', 'stuck'],
   ];
   const profile = await saved();
   Object.assign(profile, { gold: 5000, stamps, tier: 5, bosses: ['crumple', 'spill', 'shredder'] });
