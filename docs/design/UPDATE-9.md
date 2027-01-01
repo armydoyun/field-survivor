@@ -1,6 +1,6 @@
 # 1.9 설계 — 두 지면 다듬기
 
-상태: **설계.** 1.6-8(질감 2차)과 1.8-4(새 무기 균형)가 병합된 뒤에 구현한다.
+상태: **1.9-0(정리) · 1.9-1(예고 밑그림 + 보스의 등장 · 퇴장)을 구현했다.** 1.9-2부터는 아직이다.
 
 새 지면 없이, 지금의 '모눈'과 '오선지'를 더 풍성하게 만든다.
 
@@ -18,12 +18,13 @@
   정예 하나는 예고하지 않는다.
 - 자리는 **내 점을 따라 움직인다.** 지금처럼 일어나는 순간의 내 둘레에 나오므로, 미리 벗어날 수는 없다.
   달라지는 것은 알고 맞는다는 것뿐이라 난이도는 그대로다.
-- 화면 밖의 자리는 화살표 셋으로 방향만 알린다.
+- 화면 밖의 자리는 화살표 셋으로 방향만 알린다. 떼와 줄지어 오기는 지금처럼 화면 밖에서 나와 화살표만 보인다.
 - 알림 글: '곧 사방 포위!' · '책벌레 떼가 온다!'(적 이름) · '줄지어 온다!'. 연필로 사각거리는 소리가 난다.
 
 ## 2. 보스의 등장과 퇴장
 
 **등장.** 보스는 지금 화면 바로 밖에서 걸어 들어온다. 앞으로는 **화면 안**(내 점에서 300 안팎)에 나타난다.
+화면이 옆으로 넓어 가로 320 · 세로 200인 타원 위로 잡았다(위쪽의 보스 체력 띠를 비킨다).
 
 1. 예고 2초: 연필 밑그림(1절).
 2. 1.6초: 펜이 선을 그어 완성하고, 형광펜을 칠한 이름이 뜬다(이름은 조금 더 남는다).
@@ -91,7 +92,7 @@
 | 사건의 시각 | `data/stages/`의 지면 파일(사건 종류에 `box` · `quiz` · `beat`), 수치는 `data/events.ts`(새 파일) |
 | 문구 아이템 | `data/items.ts` · `sim/systems/items.ts` · `render/item-art.ts` · `render/whiteout.ts` |
 | 예고 | `sim/systems/forewarn.ts` · `render/forewarn.ts` |
-| 보스의 등장 · 퇴장 | `sim/systems/director.ts` · `render/boss-entrance.ts` · `render/boss-exit.ts` |
+| 보스의 등장 · 퇴장 | `sim/systems/formations.ts` · `sim/entrance.ts` · `render/boss-entrance.ts` · `render/boss-exit.ts` |
 | 낙서 상자 | `sim/systems/doodle-box.ts` · `render/doodle-box.ts` |
 | 빈칸 문제 | `sim/systems/quiz.ts` · `render/quiz-marks.ts` |
 | 박자 맞추기 | `sim/systems/beat-game.ts` · `render/beat-ring.ts` |

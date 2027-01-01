@@ -2,6 +2,7 @@
 import { WRAP } from '../../data/bosses.ts';
 import { damageEnemy } from '../damage.ts';
 import { enemyDef } from '../enemies/index.ts';
+import { isEntering } from '../entrance.ts';
 import { containsCircle } from '../geometry.ts';
 import type { BossId, Enemy, GameState, Mark, Point, WrapId } from '../types.ts';
 
@@ -36,7 +37,7 @@ function holdBosses(state: GameState, loop: readonly Point[]): void {
 /** 보스가 깔아 둔 것을 지우고, 하나마다 그 보스가 다친다. 제한 시간은 없다. */
 function wipeMarks(state: GameState, loop: readonly Point[]): void {
   for (const boss of state.enemies) {
-    if (boss.hp <= 0 || !boss.wrap) continue;
+    if (boss.hp <= 0 || !boss.wrap || isEntering(boss)) continue;
     for (const mark of enemyDef(boss.type).wipe?.(state, loop) ?? []) {
       record(state, 'wipe', boss, mark, 0);
       damageEnemy(state, boss, boss.maxHp * WRAP.wipe.bossHp, 'loop');

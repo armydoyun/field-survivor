@@ -3,6 +3,8 @@ import { VIEW } from '../data/rules.ts';
 import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState, Point } from '../sim/types.ts';
 import { drawBossArrows } from './boss-arrows.ts';
+import { drawBossNames } from './boss-entrance.ts';
+import { drawBossExits, drawExitWords } from './boss-exit.ts';
 import { drawDashFloor } from './dash-warning.ts';
 import { drawEchoHints } from './echo-hint.ts';
 import { consumeEvents } from './effect-events.ts';
@@ -10,6 +12,7 @@ import { advanceEffects, createEffects } from './effects.ts';
 import type { Effects } from './effects.ts';
 import { drawEnemies } from './enemies.ts';
 import { drawLabels } from './float-text.ts';
+import { drawForewarn, drawForewarnArrows } from './forewarn.ts';
 import { aimGoalMark, drawGoalMark } from './goal-mark.ts';
 import { drawDangerTop, drawHazardFloor } from './hazards.ts';
 import { drawLoopFloor, drawLoopTop } from './loop-effect.ts';
@@ -42,6 +45,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawEchoHints(scene);
   drawGoalMark(scene, fx.goal);
   drawPickups(scene);
+  drawForewarn(scene);
   drawTrail(scene);
   drawHazardFloor(scene);
   drawDashFloor(scene);
@@ -53,10 +57,14 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawShots(scene);
   drawZoneTop(scene);
   for (const loop of fx.loops) drawLoopTop(scene, loop);
+  // 올가미의 지우개가 덮지 않게 그 위에 그린다.
+  drawBossExits(scene, fx.exits);
   drawWrapMarks(scene);
   drawRings(scene, fx);
   drawParticles(scene, fx.particles);
   drawLabels(scene, fx.labels);
+  drawBossNames(scene);
+  drawExitWords(scene, fx.exits);
   drawDangerTop(scene);
   drawPlayer(scene);
 }
@@ -121,6 +129,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       drawWorld(scene, fx);
       drawHurt(scene, fx.hurt);
       drawBossArrows(scene);
+      drawForewarnArrows(scene);
     },
   };
 }

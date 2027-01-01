@@ -48,6 +48,23 @@ export const MOMENT_SOUNDS = {
       notes(kit, at + 0.14, [783.99, 1174.66], 0.09, { gain: 0.2, length: 0.28 });
     },
   },
+  /** 연필이 사각거린다. */
+  sketch: {
+    length: 0.7,
+    rule: { max: 1, gap: 0.4, vital: true },
+    play(kit, at) {
+      for (const [delay, freq] of [
+        [0, 2600],
+        [0.11, 3600],
+        [0.24, 2900],
+        [0.36, 3900],
+        [0.5, 3100],
+      ]) {
+        const spec = { at: at + delay, length: 0.1, gain: 0.13, attack: 0.03 };
+        noise(kit, { ...spec, filter: 'bandpass', freq, to: freq * 0.7, q: 2.2 });
+      }
+    },
+  },
   bossSpawn: {
     length: 1,
     rule: { max: 1, gap: 0.5, vital: true },

@@ -4,6 +4,7 @@
  */
 import { CRUMPLE, METRONOME, SHREDDER } from '../../src/data/bosses.ts';
 import { CLIP, STACCATO } from '../../src/data/enemies.ts';
+import { BOSS_ENTRANCE } from '../../src/data/events.ts';
 import { BEAT } from '../../src/data/rules.ts';
 import type { Enemy, GameState, Point } from '../../src/sim/types.ts';
 
@@ -66,13 +67,18 @@ export function paceOf(enemy: Enemy): number {
   return STACCATO.leap / (STACCATO.cycle * BEAT);
 }
 
-/** 감싸기에 걸려 있는 동안에는 몸에 닿아도 아프지 않다. */
+/** 보스가 다 그려지기까지 남은 시간(초). 그동안은 서 있고 서로 닿지 않는다. */
+export function drawingLeft(enemy: Enemy): number {
+  return Math.max(0, BOSS_ENTRANCE.time - (enemy.entrance ?? BOSS_ENTRANCE.time));
+}
+
+/** 감싸기에 걸려 있거나 그려지는 동안에는 몸에 닿아도 아프지 않다. */
 export function isLimp(enemy: Enemy, time: number): boolean {
-  return (enemy.wrap?.held ?? 0) > time;
+  return Math.max(enemy.wrap?.held ?? 0, drawingLeft(enemy)) > time;
 }
 
 export function moodAt(enemy: Enemy, time: number): Mood {
-  if (Math.max(enemy.stun, enemy.wrap?.held ?? 0) > time) return 'still';
+  if (Math.max(enemy.stun, enemy.wrap?.held ?? 0, drawingLeft(enemy)) > time) return 'still';
   const dash = dashOf(enemy);
   if (dash) {
     if (time < dash.from) return 'still';
@@ -107,7 +113,7 @@ function bossChance(enemy: Enemy): Chance | null {
   const { wrap, x, y, radius } = enemy;
   if (!wrap || wrap.held > 0) return null;
   const at = (center: Point, from: number, until: number): Chance | null => {
-    const open = Math.max(from, wrap.cooldown);
+    const open = Math.max(from, wrap.cooldown, drawingLeft(enemy));
     return open < until ? { key: `boss${enemy.id}`, center, radius, from: open, until } : null;
   };
   const suck = suckOf(enemy);

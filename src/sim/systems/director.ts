@@ -3,16 +3,18 @@ import type { WaveEventData } from '../../data/schema.ts';
 import { stageData } from '../../data/stages/index.ts';
 import type { SimContext } from '../types.ts';
 import { spawnElite } from './elite.ts';
-import { boss, march, ring, swarm } from './formations.ts';
+import { arrive, layout } from './formations.ts';
 
-function apply(ctx: SimContext, event: WaveEventData): void {
-  if (event.type === 'ring') ring(ctx, event);
-  if (event.type === 'march') march(ctx, event);
-  if (event.type === 'swarm') swarm(ctx, event);
+function apply(ctx: SimContext, event: WaveEventData, index: number): void {
   if (event.type === 'elite') {
-    for (let index = 0; index < event.count; index += 1) spawnElite(ctx, event.enemy);
+    for (let count = 0; count < event.count; count += 1) spawnElite(ctx, event.enemy);
+    return;
   }
-  if (event.type === 'boss') boss(ctx, event);
+  const { director } = ctx.state;
+  const plan = director.plans.find((item) => item.event === index);
+  director.plans = director.plans.filter((item) => item !== plan);
+  // 예고 없이 곧장 온 판(점검)은 지금 뽑는다.
+  arrive(ctx, event, plan?.clusters ?? layout(ctx, event));
 }
 
 /** 때가 된 사건을 시각 순서대로 한 번씩 일으킨다. */
@@ -20,7 +22,7 @@ export function runEvents(ctx: SimContext): void {
   const { config, director, time } = ctx.state;
   const { events } = stageData(config.stage);
   while (director.nextEvent < events.length && events[director.nextEvent].at <= time) {
-    apply(ctx, events[director.nextEvent]);
+    apply(ctx, events[director.nextEvent], director.nextEvent);
     director.nextEvent += 1;
   }
 }
