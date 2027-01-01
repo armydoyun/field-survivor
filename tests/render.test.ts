@@ -110,6 +110,16 @@ test('피해 숫자는 끔 · 큰 적만 · 전부를 따른다', () => {
   assert.equal(shown(true, true), 3);
 });
 
+test('찬 체력은 내 점 위에 작게 뜨고, 반올림해 0이면 뜨지 않는다', () => {
+  const texts = (amount: number) => {
+    const fx = createEffects();
+    consumeEvents(fx, [{ type: 'heal', amount }], emptyRun(), DEFAULT_SETTINGS);
+    return fx.labels.map((label) => label.text);
+  };
+  assert.deepEqual(texts(2), ['체력 +2']);
+  assert.deepEqual(texts(0.01), []);
+});
+
 test('화면 밖 보스 표시는 어느 방향이든 화면 안에 있다', () => {
   for (let step = 0; step < 36; step += 1) {
     const angle = (step / 36) * Math.PI * 2;
