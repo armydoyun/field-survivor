@@ -28,7 +28,7 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'shredder',
     name: '파쇄기',
-    hp: 4500,
+    hp: 4000,
     speed: 40,
     damage: 16,
     xp: 0,
