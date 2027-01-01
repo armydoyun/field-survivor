@@ -24,6 +24,8 @@ export const COLOR = {
   tape: '#c49a5c',
   /** 사탕 */
   candy: '#f2b3c3',
+  /** 박자 고리. 위험의 빨강 · 내 파랑과 갈린다. */
+  beat: '#7a68c8',
   /** 색연필 */
   violet: '#7b5bd6',
   teal: '#17899a',

@@ -1,6 +1,6 @@
 /** 규칙이 바깥에 알리는 일. types.ts가 다시 내보내므로 어느 쪽에서 import해도 된다. */
 import type { BossId, FoeAttack, FoeId, StampId, WeaponId, WrapId } from '../../data/schema.ts';
-import type { Choice, DamageSource, PickupKind, Point, Rank } from '../types.ts';
+import type { ChallengeKind, Choice, DamageSource, PickupKind, Point, Rank } from '../types.ts';
 
 export type GameEvent =
   | {
@@ -26,6 +26,20 @@ export type GameEvent =
   | { type: 'heal'; amount: number }
   /** 낙서 상자가 놓였다(drop) · 감싸서 열렸다(open) · 시간이 다 되어 지워졌다(gone) */
   | { type: 'box'; phase: 'drop' | 'open' | 'gone'; x: number; y: number }
+  /**
+   * 지면 고유 사건. tick 박자 맞추기의 박 · score 빈칸 하나를 채웠거나 박에 맞춰 닫음 ·
+   * solved 상을 받음 · end 시간이 다 됨. count는 채운 칸 · 맞춘 수, (x, y)는 일이 난 자리
+   */
+  | {
+      type: 'challenge';
+      kind: ChallengeKind;
+      phase: 'start' | 'tick' | 'score' | 'solved' | 'end';
+      count: number;
+      x: number;
+      y: number;
+      /** solved인 빈칸 문제만: 칸들의 가운데 */
+      blanks?: Point[];
+    }
   | { type: 'levelup'; level: number }
   /** 상자는 자동으로 적용된다. 화면은 멈추지 않고 알림만 띄운다. */
   | { type: 'chest'; gains: Choice[] }

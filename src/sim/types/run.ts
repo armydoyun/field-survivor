@@ -10,7 +10,7 @@ import type {
   WrapId,
 } from '../../data/schema.ts';
 import type { Hazard, Shot, Zone } from './attacks.ts';
-import type { Director, DoodleBox } from './director.ts';
+import type { Challenge, Director, DoodleBox } from './director.ts';
 import type { GameEvent } from './events.ts';
 import type { Enemy } from './foes.ts';
 import type { Choice, PassiveSlot, Pickup, WeaponSlot } from './growth.ts';
@@ -70,6 +70,8 @@ export interface GameState {
   pickups: Pickup[];
   /** 아직 열리지 않은 낙서 상자 */
   boxes: DoodleBox[];
+  /** 하고 있는 지면 고유 사건. 없거나 하나다. */
+  challenges: Challenge[];
   weapons: WeaponSlot[];
   passives: PassiveSlot[];
   /** 캐릭터 · 도구 · 영구 강화를 더한 값. 성장할 때 다시 계산한다. */

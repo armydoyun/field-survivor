@@ -4,7 +4,7 @@
  */
 import { CRUMPLE, METRONOME, SHREDDER } from '../../src/data/bosses.ts';
 import { CLIP, STACCATO } from '../../src/data/enemies.ts';
-import { BOSS_ENTRANCE, BOX } from '../../src/data/events.ts';
+import { BOSS_ENTRANCE, BOX, QUIZ } from '../../src/data/events.ts';
 import { BEAT } from '../../src/data/rules.ts';
 import type { Enemy, GameState, Point } from '../../src/sim/types.ts';
 
@@ -131,11 +131,24 @@ function bossChance(enemy: Enemy): Chance | null {
   return at(land, dash.until, dash.up);
 }
 
+/** 빈칸 문제에서 아직 못 채운 칸 */
+export function blanksLeft({ challenges }: GameState): Point[] {
+  return challenges.flatMap((item) =>
+    item.kind === 'quiz' ? item.blanks.filter((blank) => !blank.done) : [],
+  );
+}
+
 export function chances(state: GameState): Chance[] {
   const found = state.enemies.flatMap((enemy) => bossChance(enemy) ?? []);
   // 낙서 상자는 남은 시간 안에 언제든 감싸면 열린다.
   for (const { id, x, y, left } of state.boxes) {
     found.push({ key: `box${id}`, center: { x, y }, radius: BOX.radius, from: 0, until: left });
+  }
+  // 빈칸은 네 귀퉁이까지 감싸야 한다.
+  for (const [index, { x, y }] of blanksLeft(state).entries()) {
+    const radius = QUIZ.half * Math.SQRT2;
+    const until = state.challenges[0].left;
+    found.push({ key: `quiz${index}`, center: { x, y }, radius, from: 0, until });
   }
   if (!state.enemies.some((enemy) => enemy.type === 'spill')) return found;
   for (const { attack, shape, id, x, y, warn, life } of state.hazards) {

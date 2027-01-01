@@ -87,6 +87,44 @@
   gap: 6px;
 }
 
+/* 지면 고유 사건의 제목 띠. 높이는 event-banner.ts가 보스 체력 띠에 맞춘다. */
+.event-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.event-title {
+  display: flex;
+  gap: 16px;
+  padding: 7px 18px;
+  border-radius: 8px;
+  background: var(--bright);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-left {
+  color: var(--mine);
+  font-weight: 700;
+}
+
+.event-count {
+  color: var(--mine);
+  font-size: 20px;
+  font-weight: 700;
+  text-shadow:
+    0 0 3px var(--bright),
+    0 0 3px var(--bright);
+}
+
+.hud.eventful .warnings {
+  top: 164px;
+}
+
 .toast.forewarn {
   min-width: 0;
   padding: 6px 18px;

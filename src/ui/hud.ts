@@ -4,6 +4,7 @@ import type { Settings } from '../data/settings.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { createBossBars } from './boss-bars.ts';
 import { clock, h, setText } from './dom.ts';
+import { createEventBanner } from './event-banner.ts';
 import { createGauge } from './gauge.ts';
 import { createLoadout } from './loadout.ts';
 import type { Peek } from './loadout.ts';
@@ -53,8 +54,9 @@ export function createHud(makeIcon: MakeIcon, peek: Peek, onPause: (() => void) 
   const left = h('div', { class: 'hud-left' }, level, ...loadout.rows);
   const bosses = createBossBars();
   const toast = createToast();
+  const banner = createEventBanner();
   const root = h('div', { class: 'hud' }, xp.root, time, kills, left, bosses.root);
-  root.append(...toast.roots, ready, coach, onPause ? pauseButton(onPause) : keys);
+  root.append(banner.root, ...toast.roots, ready, coach, onPause ? pauseButton(onPause) : keys);
   return {
     root,
     notify: toast.notify,
@@ -68,6 +70,8 @@ export function createHud(makeIcon: MakeIcon, peek: Peek, onPause: (() => void) 
       setText(kills, `처치 ${stats.kills} · 올가미 ${stats.loops}`);
       const added = [loadout.update(state), bosses.update(state)].includes(true);
       toast.update(state);
+      // 띠가 떠 있으면 곧 올 것의 알림이 그 아래로 간다.
+      root.classList.toggle('eventful', banner.update(state));
       ready.hidden = !waiting;
       const hint = guide ? (GUIDES[guide] ?? '') : '';
       setText(hintText, hint);

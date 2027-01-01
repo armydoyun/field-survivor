@@ -91,6 +91,13 @@ export function summarize(bot: BotKind, reports: readonly Report[]): void {
     `  낙서 상자(모든 판 합): 놓임 ${total(({ boxes }) => boxes.drop)} ·` +
       ` 열림 ${total(({ boxes }) => boxes.open)} · 주운 것 ${found.join(' · ')}`,
   );
+  const started = total(({ challenges }) => challenges.start);
+  const solved = total(({ challenges }) => challenges.solved);
+  console.log(
+    `  지면 사건(모든 판 합): 시작 ${started} · 성공 ${solved}` +
+      ` (${Math.round((solved / Math.max(1, started)) * 100)}%)` +
+      ` · 채운 칸 / 맞춘 박 ${total(({ challenges }) => challenges.score)}`,
+  );
   const cuts = reports.reduce((sum, report) => sum + report.cuts, 0);
   const cutNote = cuts > 0 ? ` · 선이 끊김 ${cuts}번` : '';
   console.log(`  맞은 것(모든 판 합): ${hurtShares(reports)}${cutNote}`);

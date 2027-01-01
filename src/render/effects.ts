@@ -19,6 +19,8 @@ import { SWING_TIME } from './swings.ts';
 import type { Swing } from './swings.ts';
 import { advanceWhiteout } from './whiteout.ts';
 import type { Whiteout } from './whiteout.ts';
+import { advanceSolved } from './quiz-marks.ts';
+import type { Solved } from './quiz-marks.ts';
 
 /** 한 번 퍼지는 고리(레벨업, 보스) */
 export interface Ring {
@@ -62,6 +64,8 @@ export interface Effects {
   opened: Opened[];
   /** 훑고 지나가는 중인 수정액 */
   whiteout: Whiteout | null;
+  /** 다 채운 빈칸 문제의 잔상 */
+  solved: Solved | null;
   /** 방금 맞은 적 id → 남은 번쩍임 시간 */
   flashes: Map<number, number>;
   /** 형광펜에 칠해진 적. 실제 시간이 아니라 판의 시계로 센다. */
@@ -88,6 +92,7 @@ export function createEffects(): Effects {
     exits: [],
     opened: [],
     whiteout: null,
+    solved: null,
     flashes: new Map(),
     paints: createWears(PAINT_HOLD),
     rubs: createWears(RUB_HOLD),
@@ -118,6 +123,7 @@ export function advanceEffects(fx: Effects, dt: number): void {
   fx.exits = advanceExits(fx.exits, dt);
   fx.opened = advanceOpened(fx.opened, dt);
   fx.whiteout = advanceWhiteout(fx.whiteout, dt);
+  fx.solved = advanceSolved(fx.solved, dt);
   for (const swing of fx.swings) swing.age += dt;
   fx.swings = fx.swings.filter((swing) => swing.age < SWING_TIME);
   for (const ring of fx.rings) ring.age += dt;
