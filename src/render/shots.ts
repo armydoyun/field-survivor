@@ -1,4 +1,5 @@
 /** 상태의 발사체를 shot-art.ts의 그림으로 찍는다. */
+import { boilFrame } from './boil.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -21,6 +22,7 @@ export function drawShots(scene: Scene): void {
       size: look.size,
       angle,
       bend: bendOf(look.size / 3) * (look.rough ? 1 : 0.5),
+      boil: { frame: boilFrame(scene, shot.id), reach: look.size / 3 },
       paint: look.paint,
     });
   }

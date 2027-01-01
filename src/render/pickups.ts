@@ -1,6 +1,8 @@
 /** 바닥에 떨어진 것: 경험치 · 별 · 도장 상자. */
 import type { Pickup } from '../sim/types.ts';
+import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
+import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { disc, line, star, wobblyCircle } from './sketch.ts';
@@ -29,6 +31,9 @@ function paintStar(pen: Pen, radius: number): void {
   pen.lineWidth = 1;
   pen.stroke();
 }
+
+/** 상자 그림이 차지하는 반지름 */
+const CHEST_REACH = 18;
 
 /** 도장 상자: 뚜껑 달린 나무 상자에 파란 도장 자국 */
 function paintChest(pen: Pen): void {
@@ -64,7 +69,13 @@ function drawChest(scene: Scene, chest: Pickup): void {
   disc(pen, 0, 0, 18 + pulse * 22);
   pen.stroke();
   pen.globalAlpha = 1;
-  stamp(pen, sprites, { key: `chest:${chest.radius}`, size: 42, paint: paintChest });
+  stamp(pen, sprites, {
+    key: `chest:${chest.radius}`,
+    size: 42,
+    bend: bendOf(CHEST_REACH) / 2,
+    boil: { frame: boilFrame(scene, chest.id), reach: CHEST_REACH },
+    paint: paintChest,
+  });
 }
 
 export function drawPickups(scene: Scene): void {
@@ -84,6 +95,8 @@ export function drawPickups(scene: Scene): void {
     blit(pen, sprites, bobbing, {
       key: `pickup:${kind}:${radius}`,
       size: radius * 2 + 10,
+      bend: bendOf(radius),
+      boil: { frame: boilFrame(scene, pickup.id), reach: radius },
       paint: (brush) => (kind === 'star' ? paintStar : paintGem)(brush, radius),
     });
   }

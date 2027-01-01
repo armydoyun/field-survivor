@@ -1,6 +1,8 @@
 /** 적 탄의 그림. */
 import type { Hazard, Point } from '../sim/types.ts';
+import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
+import { bendOf } from './pen-sprite.ts';
 import type { Scene } from './scene.ts';
 import { disc, spikes, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
@@ -38,6 +40,8 @@ export function drawBullet(scene: Scene, hazard: Hazard, at: Point, size: number
     key: `bullet:${owner}:${radius}`,
     size: radius * 3 + 10,
     angle,
+    bend: bendOf(radius),
+    boil: { frame: boilFrame(scene, hazard.id), reach: radius + 2.5 },
     paint: (brush) => paintBullet(brush, owner, radius),
   });
 }

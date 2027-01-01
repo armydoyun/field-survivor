@@ -1,5 +1,6 @@
 /** 미리 구운 그림 보관함. 같은 그림을 다시 그리지 않는다. */
 import { roughenCanvas } from './pen-sprite.ts';
+import type { Boil } from './pen-sprite.ts';
 import { TURN } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
@@ -19,8 +20,11 @@ export interface SpriteCache {
 
 /** 돌린 그림을 이만큼의 방향으로 나눠 구워 둔다. */
 const TURNS = 32;
-/** 크기가 계속 바뀌는 것이 섞여도 메모리가 늘기만 하지 않게 한다. */
-const SHEET_LIMIT = 3000;
+/**
+ * 크기가 계속 바뀌는 것이 섞여도 메모리가 늘기만 하지 않게 한다. 판 도중에 비워지면 다시 굽느라 끊긴다.
+ * 붐비는 한 판은 2천 남짓, 두 지면 · 모든 무기 · 완성형이 한 창에 쌓여도 5천 남짓이다(라인 보일 3장 포함).
+ */
+const SHEET_LIMIT = 8000;
 /** 결을 입힌 바탕은 이만큼 촘촘히 구워, 돌려 찍어도 흐려지지 않게 한다. */
 const FINE = 2;
 /** 바탕은 이 크기(픽셀)를 넘겨 가며 촘촘히 굽지 않는다. 큰 보스에서 굽는 시간이 튀지 않는다. */
@@ -36,7 +40,7 @@ export function rescaleSprites(cache: SpriteCache, scale: number): void {
 }
 
 /** scale 배율의 네모 캔버스에 한 번 그린다. bend가 있으면 펜의 결을 입힌다. */
-function bake({ size, paint, bend = 0 }: Drawn, scale: number): Sheet | undefined {
+function bake({ size, paint, bend = 0, boil }: Drawn, scale: number): Sheet | undefined {
   const image = document.createElement('canvas');
   image.width = Math.max(1, Math.ceil(size * scale));
   image.height = image.width;
@@ -46,7 +50,7 @@ function bake({ size, paint, bend = 0 }: Drawn, scale: number): Sheet | undefine
   brush.lineCap = 'round';
   brush.lineJoin = 'round';
   paint(brush);
-  roughenCanvas(brush, { scale, bend });
+  roughenCanvas(brush, { scale, bend, boil });
   return { image, size: image.width / scale };
 }
 
@@ -68,7 +72,7 @@ function painterOf(cache: SpriteCache, drawn: Drawn): (pen: Pen) => void {
   if (!drawn.bend) return (pen) => drawn.paint(pen);
   return (pen) => {
     const fine = Math.min(FINE, Math.max(1, FINE_LIMIT / (drawn.size * cache.scale)));
-    const base = keep(cache, `${drawn.key}|rough`, () => bake(drawn, cache.scale * fine));
+    const base = keep(cache, `${nameOf(drawn)}|rough`, () => bake(drawn, cache.scale * fine));
     if (base) pen.drawImage(base.image, -base.size / 2, -base.size / 2, base.size, base.size);
   };
 }
@@ -108,11 +112,18 @@ export interface Drawn {
   paint(pen: Pen): void;
   /** 펜의 결이 선을 휘는 폭(px). 없으면 결 없이 또렷하게 굽는다. */
   bend?: number;
+  /** 라인 보일의 한 장. bend가 있는 그림에만 통한다. 장마다 따로 굽는다. */
+  boil?: Boil;
+}
+
+/** 장마다 다른 그림이라 이름에 장 번호를 붙인다. */
+function nameOf({ key, boil }: Drawn): string {
+  return boil ? `${key}~${boil.frame}` : key;
 }
 
 /** 그림을 (0, 0) 가운데에 찍는다. 지금의 변환(이동 · 확대)을 따른다. */
 export function stamp(pen: Pen, cache: SpriteCache, drawn: Drawn): void {
-  const sheet = sheetFor(cache, drawn.key, drawn.size, painterOf(cache, drawn));
+  const sheet = sheetFor(cache, nameOf(drawn), drawn.size, painterOf(cache, drawn));
   if (sheet) pen.drawImage(sheet.image, -sheet.size / 2, -sheet.size / 2, sheet.size, sheet.size);
 }
 
@@ -130,7 +141,7 @@ export interface Blit extends Drawn {
 export function blit(pen: Pen, cache: SpriteCache, at: { x: number; y: number }, spec: Blit): void {
   const { angle = 0, flip = false } = spec;
   const turn = ((Math.round((angle / TURN) * TURNS) % TURNS) + TURNS) % TURNS;
-  const sheet = sheetFor(cache, `${spec.key}|${turn}|${flip ? 1 : 0}`, spec.size, (brush) => {
+  const sheet = sheetFor(cache, `${nameOf(spec)}|${turn}|${flip ? 1 : 0}`, spec.size, (brush) => {
     brush.rotate((turn / TURNS) * TURN);
     if (flip) brush.scale(1, -1);
     painterOf(cache, spec)(brush);
