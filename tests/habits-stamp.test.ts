@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { characterData } from '../src/data/characters.ts';
+import { BOSSES, SPILL } from '../src/data/bosses.ts';
+import { CHARACTERS, characterData } from '../src/data/characters.ts';
+import { BOX, QUIZ } from '../src/data/events.ts';
 import { PAINT, PROOF, QUICK } from '../src/data/habits.ts';
 import { META } from '../src/data/meta.ts';
 import { passiveData } from '../src/data/passives.ts';
@@ -133,6 +135,24 @@ test('잽싸게: 가장 빠르게 작은 고리를 이어 그어도 무적이 �
       if (state.player.invulnerable <= 0) open = true;
     }
     assert.ok(loops >= 5, `${radius}: 고리 ${loops}번`);
+  }
+});
+
+/** 손으로 그리면 둘레를 꼭 맞춰 돌지 못한다. 남겨 두는 여유 */
+const HAND_SLACK = 1.1;
+
+test('모든 캐릭터가 도구 없이 기본 선으로 감쌀 것을 모두 감쌀 수 있다', () => {
+  const targets: [string, number][] = [
+    ['빈칸 한 칸', 8 * QUIZ.half],
+    ['웅덩이', Math.PI * 2 * SPILL.puddleRadius],
+    ['낙서 상자', Math.PI * 2 * BOX.radius],
+    ...BOSSES.map(({ id, radius }): [string, number] => [id, Math.PI * 2 * radius]),
+  ];
+  for (const { id } of CHARACTERS) {
+    const line = runAs(id).trail.maxLength + LOOP.reach;
+    for (const [name, around] of targets) {
+      assert.ok(line >= around * HAND_SLACK, `${id}: ${name} 둘레 ${around.toFixed(0)} > ${line}`);
+    }
   }
 });
 
