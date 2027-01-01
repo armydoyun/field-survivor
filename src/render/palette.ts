@@ -20,6 +20,8 @@ export const COLOR = {
   xp: '#2e9e6b',
   /** 형광펜. 내 것이지만 선과 겹쳐도 읽히는 노랑 */
   highlight: '#ffdc3d',
+  /** 누런 종이테이프. 형광펜 · 줄자의 노랑보다 탁하다. */
+  tape: '#c49a5c',
   /** 색연필 */
   violet: '#7b5bd6',
   teal: '#17899a',

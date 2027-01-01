@@ -1,7 +1,7 @@
 # 여백 (MARGIN)
 
 종이 위에서 버티는 PC 키보드 · 마우스 게임. TypeScript + Canvas 2D + DOM, 런타임 의존성 없음, `deploy/index.html` 한 파일로 빌드한다.
-규칙과 수치는 `docs/design/GAME.md`, 폴더 사이의 계약은 `docs/design/ARCHITECTURE.md`, 1.1 설계는 `docs/design/UPDATE-1.md`, 1.2 설계는 `docs/design/UPDATE-2.md`, 1.3 설계(질감)는 `docs/design/UPDATE-3.md`, 1.4 설계(마우스 · 터치)는 `docs/design/UPDATE-4.md`, 1.5 설계(오선지)는 `docs/design/UPDATE-5.md`, 1.6 설계(화면의 라인 보일 · UI 소리 · 균형)는 `docs/design/UPDATE-6.md`, 1.7 설계(우클릭 · 가진 것 자세히 보기)는 `docs/design/UPDATE-7.md`.
+규칙과 수치는 `docs/design/GAME.md`, 폴더 사이의 계약은 `docs/design/ARCHITECTURE.md`, 1.1 설계는 `docs/design/UPDATE-1.md`, 1.2 설계는 `docs/design/UPDATE-2.md`, 1.3 설계(질감)는 `docs/design/UPDATE-3.md`, 1.4 설계(마우스 · 터치)는 `docs/design/UPDATE-4.md`, 1.5 설계(오선지)는 `docs/design/UPDATE-5.md`, 1.6 설계(화면의 라인 보일 · UI 소리 · 균형)는 `docs/design/UPDATE-6.md`, 1.7 설계(우클릭 · 가진 것 자세히 보기)는 `docs/design/UPDATE-7.md`, 1.8 설계(지우개 · 테이프 · 이번 판의 낙서)는 `docs/design/UPDATE-8.md`.
 
 ## 구조 원칙
 
@@ -43,7 +43,7 @@
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가와 닦을 것은 그 보스 파일, 표시와 늘임표의 예고 `src/render/wrap-marks.ts`, 수치 `WRAP`(`src/data/bosses.ts`)
 - **질감**: 획으로 바로 그리는 이펙트 `src/render/pen-shapes.ts`, 내 선 `src/render/pen-line.ts`, 적 · 보스 · 내 점 · 발사체 · 아이콘 `src/render/pen-sprite.ts`(입힐 그림은 `blit` · `stamp`에 `bend`를 준다)
 - **형광펜 · 도장 · 띠의 모양**: `src/render/highlighter.ts` · `src/render/chrome/stamp.ts` · `src/render/chrome/gauge.ts`(자르기 `src/ui/gauge.ts`)
-- **화면의 글을 바꿀 때 · 글꼴**: 모든 글은 손글씨 석 벌(`assets/fonts/`)이고 게임의 글자만 담겨 있다. 새 글자가 생기면(`tests/lettering.test.ts`가 잡는다) `python3 tools/font.py`(필요한 것은 그 파일 맨 위). Gaegu에 없는 기호는 그 파일의 `drawn()`, 흔들림 · 크기도 거기서. 화면의 글꼴 `src/ui/lettering.css`, 캔버스는 `src/render/palette.ts`의 `penFont`
+- **화면의 글을 바꿀 때 · 글꼴**: 모든 글은 손글씨 석 벌(`assets/fonts/`)이고 게임의 글자만 담겨 있다. 새 글자가 생기면(`tests/lettering.test.ts`가 잡는다) **사용자에게 맡기지 말고 작업하는 쪽이** `python3 tools/font.py`를 돌려 글꼴 석 벌을 같은 커밋에 넣는다(필요한 것은 그 파일 맨 위). Gaegu에 없는 기호는 그 파일의 `drawn()`, 흔들림 · 크기도 거기서. 화면의 글꼴 `src/ui/lettering.css`, 캔버스는 `src/render/palette.ts`의 `penFont`
 - **흔들리는 그림(라인 보일)**: 화면의 박자 `src/ui/boil-beat.ts`, 보이는 장 `src/ui/boil.css`, 장마다의 그림 `src/ui/penned.ts` · `src/render/chrome/` · `src/render/icons/index.ts` · `src/render/stick-mark.ts`, 내 점 `src/render/player.ts`, 적 `src/render/enemies.ts`, 발사체 · 적 탄 · 줍는 것은 박자 `src/render/boil.ts` + 윤곽 흔들림 `src/render/pen-sprite.ts`
 - **선 색**: 색 `src/data/inks.ts` → 농도 `src/render/ink.ts`, 고르기 `src/ui/screens/settings.ts`
 - **지면**: 웨이브 · 사건 · 바탕 · 최종 보스는 `src/data/stages/`의 그 지면 파일 하나. 새 지면은 id(`src/data/schema/ids.ts`) + 파일 + `stages/index.ts` 한 줄, 새 바탕은 `src/render/paper-staff.ts`처럼 파일 하나 + `src/render/paper.ts` 한 줄. 여는 조건은 그 파일의 `needs`, 잠긴 것을 바로 보려면 주소 끝의 `#debug=staff`(`src/app/debug.ts`)
@@ -71,7 +71,7 @@
 ### `src/data/` — 수치와 글. 로직 없음
 
 - `schema.ts` 표 모양의 입구(다른 곳은 이것만 import) · `schema/ids.ts` 모든 id · `schema/weapons.ts` · `schema/growth.ts` 배율 · 도구 · 캐릭터 · 강화 · `schema/foes.ts` · `schema/waves.ts` · `schema/stages.ts` 지면 · `schema/tiers.ts` · `schema/stamps.ts`
-- `weapons.ts` 무기의 레벨별 · 완성형 수치 · `weapon-rules.ts` 카드에 안 보이는 무기 상수
+- `weapons.ts` 무기의 레벨별 · 완성형 수치(`weapons-guard.ts` 지우개 · 테이프) · `weapon-rules.ts` 카드에 안 보이는 무기 상수
 - `enemies.ts` · `bosses.ts`(감싸기 수치 포함)
 - 지면(언제 무엇이 나오는가 · 바탕 · 최종 보스): `stages/index.ts` 목록 · `stages/grid.ts` 1지면 '모눈' · `stages/staff.ts` 2지면 '오선지'
 - `passives.ts` 도구 · `characters.ts` · `meta.ts` 영구 강화 · `tiers.ts` 덧칠 · `stamps.ts` 도장 · `inks.ts` 선 색
@@ -88,7 +88,7 @@
 
 ### `src/sim/systems/` — 틱의 한 단계씩
 
-- `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간의 순서 · `loop-damage.ts` 올가미 피해 · `loop-spoils.ts` 별 · 흡수 · 탄 지우기 · `wrap.ts` 감싸기 판정 · `echo.ts` 덧그리기의 두 번째 고리 · `ink-slow.ts` 풀
+- `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간의 순서 · `loop-damage.ts` 올가미 피해 · `loop-spoils.ts` 별 · 흡수 · 탄 지우기 · `wrap.ts` 감싸기 판정 · `echo.ts` 덧그리기의 두 번째 고리 · `ink-slow.ts` 풀 · `crumb-slow.ts` 지우개 가루의 느려짐
 - `spawn.ts` 웨이브의 일반 적 · `director.ts` 정예 · 포위 · 보스 등장 · `enemies.ts` 적의 틱
 - `weapons.ts` 무기의 틱 · `projectiles.ts` 내 발사체와 범위 · `hazards.ts` 피격과 패배 · `deaths.ts` 처치 · 승리
 - `pickups.ts` 먹기 · `progression.ts` 레벨업과 고르기 · `choices.ts` 선택지 뽑기 · `chest.ts` 도장 상자 · `stamps.ts` 도장(업적) 판정
@@ -96,7 +96,7 @@
 ### `src/sim/weapons/` · 무기 하나에 파일 하나
 
 - `index.ts` 목록 · `common.ts` 폭발 · 부채꼴 · 끌어당기기
-- `pencil.ts` 연필 · `ruler.ts` 자 · `compass.ts` 컴퍼스 · `tack.ts` 압정 · `band.ts` 고무줄 · `stapler.ts` 스테이플러 · `marker.ts` 형광펜 · `plane.ts` 종이비행기
+- `pencil.ts` 연필 · `ruler.ts` 자 · `compass.ts` 컴퍼스 · `tack.ts` 압정 · `band.ts` 고무줄 · `stapler.ts` 스테이플러 · `marker.ts` 형광펜 · `plane.ts` 종이비행기 · `eraser.ts` 지우개(무기) · `tape.ts` 테이프
 
 ### `src/sim/enemies/` · 적 하나에 파일 하나
 
@@ -113,7 +113,7 @@
 - `index.ts` 입구와 겹치는 순서 · `scene.ts` 함께 들고 다니는 것 · `palette.ts` 색
 - `effects.ts` 연출의 상태와 진행 · `rings.ts` 퍼지는 고리 · 섬광 · `particles.ts` 튀는 잉크 방울과 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
 - 이벤트 → 연출: `effect-events.ts` 입구 · `loop-events.ts` 올가미 · 덧그리기 · 지운 탄 · 끊긴 선 · `wrap-events.ts` 감싸기 · `attack-events.ts` 적의 공격
-- `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스
+- `peel-events.ts` 박스 테이프가 떼어짐 · `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
 - `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `eraser.ts` 그 지우개 · `trail.ts` 잉크 선과 '곧 닫힘' 예고
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결 · `boil.ts` 라인 보일의 박자
@@ -121,7 +121,7 @@
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
 - `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림
-- `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `danger-shapes.ts` 적 위험(원 · 부채 · 띠)의 흔들린 둘레 · `health-bar.ts` 내 체력과 정예 체력의 막대 · `path-cache.ts` 흔들린 도형의 경로 보관 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정
+- `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `danger-shapes.ts` 적 위험(원 · 부채 · 띠)의 흔들린 둘레 · `health-bar.ts` 내 체력과 정예 체력의 막대 · `path-cache.ts` 흔들린 도형의 경로 보관 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정 · `zone-rubber.ts` 무기 지우개와 가루 · `zone-tape.ts` 테이프
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
 
 ### `src/render/icons/` — 카드와 HUD의 아이콘
@@ -160,4 +160,4 @@
 
 - `tests/`: 파일 이름이 다루는 영역이다. 규칙을 확인하고 수치는 `data/`에서 읽는다(스냅숏 금지). 함께 쓰는 것은 `tests/helpers.ts`(규칙) · `tests/browser.ts`(app) · `tests/canvas.ts`(그림) · `tests/fake-audio.ts`(소리 장치).
 - `assets/fonts/`: 잘라 흔든 손글씨 글꼴 석 벌(Yeobaek Pen, Gaegu에서)과 그 라이선스 고지(OFL). 빌드가 배포 파일에 함께 넣는다.
-- `tools/`: 빌드 `tools/build.mjs`(글꼴 넣기 `tools/font-face.mjs`), 글꼴 만들기 `tools/font.py`, 봇 `tools/sim-run.ts` + `tools/sim/`(판단 `bot.ts` · 걸음 `stroll.ts` · 감싸기 `wrapping.ts` · 어림 `foresee.ts` + `habits.ts`), 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`.
+- `tools/`: 빌드 `tools/build.mjs`(글꼴 넣기 `tools/font-face.mjs`), 글꼴 만들기 `tools/font.py`, 봇 `tools/sim-run.ts` + `tools/sim/`(판단 `bot.ts` · 걸음 `stroll.ts` · 감싸기 `wrapping.ts` · 어림 `foresee.ts` + `habits.ts`), 그림 점검 `tools/look.mjs` + `tools/look/`, 통합 점검 `tools/full-run.mjs` + `tools/full/`(점검이 쓰는 무기 목록 `weapon-list.mjs`).

@@ -31,12 +31,17 @@ export function eraseEnemies(
   const [normal, boss] = [loopDamage(state) * rate, loopBossDamage(state) * rate];
   let hits = 0;
   let kills = 0;
+  let stuck = 0;
   for (const enemy of state.enemies) {
     if (enemy.hp <= 0 || !touchesPolygon(enemy, enemy.radius, loop)) continue;
     const amount = enemy.rank === 'boss' ? boss : normal;
     damageEnemy(state, enemy, amount * (enemy.marked > 0 ? LOOP.markedRate : 1), source);
     hits += 1;
-    if (enemy.hp <= 0) kills += 1;
+    if (enemy.hp > 0) continue;
+    kills += 1;
+    if ((enemy.memory.taped ?? 0) > state.time) stuck += 1;
   }
+  // '올가미 한 번'이므로 덧그린 고리는 세지 않는다.
+  if (source === 'loop') state.stats.stuckBest = Math.max(state.stats.stuckBest, stuck);
   return { hits, kills };
 }

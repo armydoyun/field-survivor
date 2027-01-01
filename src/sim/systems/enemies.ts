@@ -1,9 +1,11 @@
 /** 적의 틱: 멈칫 · 멈춤 · 밀림 · 끌림 · 행동 · 서로 비켜서기. */
 import { CROWD, TICK } from '../../data/rules.ts';
+import { ERASER } from '../../data/weapon-rules.ts';
 import { enemyDef } from '../enemies/index.ts';
 import { tickPull } from '../pull.ts';
 import type { Enemy, SimContext } from '../types.ts';
 import { tickWrap } from '../wrap-state.ts';
+import { crumbed } from './crumb-slow.ts';
 import { holdBack, inked } from './ink-slow.ts';
 
 /** 겹친 적끼리 조금씩 비켜서게 한다. 한 점에 뭉치면 몇 마리인지 보이지 않는다. */
@@ -38,15 +40,17 @@ function applyPush(enemy: Enemy): void {
   enemy.push.y *= keep;
 }
 
-/** 행동 파일이 한 틱 움직인다. 선을 밟고 있으면 그만큼 덜 간다. */
-function act(ctx: SimContext, enemy: Enemy, sticky: boolean): void {
+/** 행동 파일이 한 틱 움직인다. 선이나 가루를 밟고 있으면 더 느린 쪽만큼 덜 간다. */
+function act(ctx: SimContext, enemy: Enemy, sticky: boolean, crumby: boolean): void {
   const from = { x: enemy.x, y: enemy.y };
   enemyDef(enemy.type).update(ctx, enemy);
-  if (sticky) holdBack(enemy, from, ctx.state.mods.inkSlow);
+  const slow = Math.min(sticky ? ctx.state.mods.inkSlow : 0, crumby ? -ERASER.dustSlow : 0);
+  if (slow < 0) holdBack(enemy, from, slow);
 }
 
 export function updateEnemies(ctx: SimContext): void {
   const sticky = inked(ctx);
+  const crumby = crumbed(ctx);
   for (const enemy of [...ctx.state.enemies]) {
     enemy.px = enemy.x;
     enemy.py = enemy.y;
@@ -59,7 +63,7 @@ export function updateEnemies(ctx: SimContext): void {
     // 멈칫했거나 감싸기에 걸린 동안에는 움직이지도 공격하지도 않는다.
     const held = tickWrap(enemy);
     if (enemy.stun > 0) enemy.stun = Math.max(0, enemy.stun - TICK);
-    else if (!held) act(ctx, enemy, sticky.has(enemy));
+    else if (!held) act(ctx, enemy, sticky.has(enemy), crumby.has(enemy));
     separate(ctx, enemy);
   }
 }

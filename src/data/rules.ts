@@ -4,7 +4,7 @@
  * 규칙 판 번호. 저장된 판(margin.v1.run)과 다르면 이어하지 않고 골드만 준다.
  * 배포된 뒤에 규칙 · data/ 수치 · GameState 모양을 바꾸면 하나 올린다.
  */
-export const RULES_VERSION = 3;
+export const RULES_VERSION = 5;
 
 /** 한 틱 */
 export const TICK = 1 / 60;

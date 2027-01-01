@@ -197,6 +197,40 @@ const SETUPS: Record<WeaponId, Setup> = {
     const radius = evolution === 'B' ? 150 : 60;
     state.zones.push(zone('plane', 'blast', 180, 40, circle(radius), 0.16, 0.25));
   },
+  eraser(state, _events, evolution) {
+    const sand = evolution === 'B';
+    const at: [number, number][] = sand
+      ? [[90, -20]]
+      : [
+          [-110, -20],
+          [90, 50],
+        ];
+    for (const [x, y] of at) {
+      const rub = zone('eraser', 'eraser', x, y, circle(46), 0.4, 0.6);
+      Object.assign(rub.memory, { rubbing: 1, sand: sand ? 1 : 0 });
+      state.zones.push(rub);
+      state.hazards.push(hazard('pin', x + 55, y - 40, circle(7), { isBullet: true }));
+    }
+    if (evolution === 'A') {
+      state.zones.push(zone('eraser', 'crumbs', -60, 60, circle(46), 2, 3));
+      state.zones.push(zone('eraser', 'crumbs', 10, -80, circle(46), 2, 3));
+    }
+    const flying = zone('eraser', 'eraser', 30, -100, circle(46), 0.8, 1);
+    Object.assign(flying.memory, { rubbing: 0, tx: 120, ty: -130 });
+    if (!sand) state.zones.push(flying);
+  },
+  tape(state, _events, evolution) {
+    const box = evolution === 'B';
+    const size = { length: box ? 230 : 170, width: box ? 44 : 26 };
+    for (const [x, y, angle] of [
+      [-150, -90, 1.3],
+      [40, -95, 0.15],
+    ]) {
+      const shape = { type: 'band' as const, angle, ...size };
+      state.zones.push(zone('tape', 'tape', x, y, shape, 1.6, 2.5));
+    }
+    state.enemies.push(foe('dust', 110, -90, { stun: 1 }), foe('bug', -125, -20, { stun: 1 }));
+  },
 };
 
 /** 무기 한 가지(기본 · A · B)를 가운데만 잘라 낸다. */

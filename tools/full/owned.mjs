@@ -1,9 +1,10 @@
 /**
  * 가진 것 자세히 보기: 올리면 설명(판은 계속), 누르면 멈춤, 레벨업 화면에서도 뜨고,
- * 무기 8 · 완성형 16 · 도구 · 올가미의 설명이 창을 넘치지 않는다.
+ * 모든 무기 · 완성형 · 도구 · 올가미의 설명이 창을 넘치지 않는다.
  */
 
-const WEAPONS = ['pencil', 'ruler', 'compass', 'tack', 'band', 'stapler', 'marker', 'plane'];
+import { WEAPON_GROUPS } from './weapon-list.mjs';
+
 const PASSIVES = ['lead', 'coffee', 'lens', 'shoes', 'magnet', 'bandage'];
 const MORE = ['inkwell', 'carbon', 'glue', 'echo', 'blotter'];
 
@@ -13,10 +14,7 @@ export function fullBuilds() {
   const builds = [];
   for (const [index, evolution] of [null, 'A', 'B', null].entries()) {
     const level = evolution ? 5 : index === 0 ? 3 : 5;
-    for (let half = 0; half < 2; half += 1) {
-      const weapons = WEAPONS.slice(half * 4, half * 4 + 4);
-      builds.push({ weapons, level, evolution });
-    }
+    for (const weapons of WEAPON_GROUPS) builds.push({ weapons, level, evolution });
   }
   return builds.map((build, index) => {
     const from = (index % 3) * 4;

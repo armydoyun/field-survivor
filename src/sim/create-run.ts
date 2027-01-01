@@ -47,6 +47,8 @@ function createStats(): RunStats {
     loops: 0,
     loopBest: 0,
     loopKills: 0,
+    rubbed: 0,
+    stuckBest: 0,
     damage: {},
     bosses: [],
     bonusGold: 0,

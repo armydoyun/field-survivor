@@ -27,7 +27,9 @@ export type GameEvent =
   | { type: 'chest'; gains: Choice[] }
   | { type: 'boss'; boss: BossId; phase: 'spawn' | 'down' }
   | AttackEvent
-  /** 올가미가 지운 적 탄 하나. 같은 틱의 loop보다 먼저 온다. */
+  /** 박스 테이프가 떼어졌다. (x, y)에서 angle 쪽으로 length만큼의 띠 */
+  | { type: 'peel'; x: number; y: number; angle: number; length: number; width: number }
+  /** 올가미나 지우개가 지운 적 탄 하나. 올가미면 같은 틱의 loop보다 먼저 온다. */
   | ({ type: 'erase'; owner: FoeId } & Mark)
   /**
    * 감싸기가 통했다. target은 보스의 id, held는 멈춰 있을 시간(닦기는 0).

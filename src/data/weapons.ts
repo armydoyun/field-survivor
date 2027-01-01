@@ -1,5 +1,6 @@
 /** 무기의 레벨별 · 완성형 수치와 글. */
 import type { WeaponData, WeaponId, WeaponStats } from './schema.ts';
+import { GUARD_WEAPONS } from './weapons-guard.ts';
 
 export const EMPTY_STATS: Readonly<WeaponStats> = {
   damage: 0,
@@ -24,6 +25,9 @@ export const EMPTY_STATS: Readonly<WeaponStats> = {
   pull: 0,
   split: 0,
   mark: 0,
+  dust: 0,
+  chain: 0,
+  snap: 0,
 };
 
 /** '끝까지 관통'. 한 화면에 있을 수 있는 적보다 크다. */
@@ -253,6 +257,7 @@ export const WEAPONS: readonly WeaponData[] = [
       },
     },
   },
+  ...GUARD_WEAPONS,
 ];
 
 export function weaponData(id: WeaponId): WeaponData {

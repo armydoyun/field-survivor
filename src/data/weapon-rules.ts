@@ -78,5 +78,30 @@ export const PLANE = {
   spread: 0.5,
 } as const;
 
+export const ERASER = {
+  /** 목표까지 날아가는 데 이보다 오래 걸리지 않는다. */
+  flight: 0.6,
+  /** 가루 위의 적이 느려지는 비율(보스 제외) */
+  dustSlow: 0.4,
+  /** 가루가 한 적을 다치게 하는 간격과 피해 */
+  dustTick: 0.5,
+  dustDamage: 5,
+  /** 따라갈 적이 없을 때 모래 지우개가 플레이어 곁에서 머무는 거리 */
+  rest: 70,
+} as const;
+
+export const TAPE = {
+  /** 무리를 고를 때 보는 가까운 적의 수와, 무리의 크기를 세는 반경 */
+  candidates: 12,
+  crowd: 60,
+  /** 두 번째 테이프는 첫 테이프와 이만큼은 벌어진 쪽에 붙인다(rad). */
+  apart: 0.9,
+  /** 나와 무리 사이의 이 비율 자리에 붙인다. 아무리 가까워도 near보다 안쪽에는 붙이지 않는다. */
+  between: 0.55,
+  near: 48,
+  /** 정예는 붙잡는 시간이 이 비율이다. */
+  eliteRate: 0.5,
+} as const;
+
 /** 폭발 그림이 남는 시간 */
 export const BLAST_TIME = 0.25;
