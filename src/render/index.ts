@@ -16,6 +16,7 @@ import { drawEnemies } from './enemies.ts';
 import { drawLabels } from './float-text.ts';
 import { drawForewarn, drawForewarnArrows } from './forewarn.ts';
 import { aimGoalMark, drawGoalMark } from './goal-mark.ts';
+import { drawHabits } from './habit-marks.ts';
 import { drawDangerTop, drawHazardFloor } from './hazards.ts';
 import { drawLoopFloor, drawLoopTop } from './loop-effect.ts';
 import { drawResidue } from './loop-residue.ts';
@@ -66,6 +67,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   for (const loop of fx.loops) drawLoopTop(scene, loop);
   // 올가미의 지우개가 덮지 않게 그 위에 그린다.
   drawBossExits(scene, fx.exits);
+  drawHabits(scene, fx.habits);
   drawWrapMarks(scene);
   drawRings(scene, fx);
   // 위험 예고와 내 점은 덮지 않는다.

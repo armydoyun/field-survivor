@@ -7,6 +7,8 @@ import { advanceLabels } from './float-text.ts';
 import type { Label } from './float-text.ts';
 import { advanceGoalMark, createGoalMark } from './goal-mark.ts';
 import type { GoalMark } from './goal-mark.ts';
+import { advanceHabits } from './habit-marks.ts';
+import type { HabitMark } from './habit-marks.ts';
 import { LOOP_ERASED, LOOP_FX_TIME, advanceLoopFx } from './loop-effect.ts';
 import type { LoopFx } from './loop-effect.ts';
 import { PAINT_HOLD, RUB_HOLD, createWears } from './wear-timing.ts';
@@ -60,6 +62,8 @@ export interface Effects {
   slashes: Slash[];
   /** 지워지는 중인 보스 */
   exits: Exit[];
+  /** 버릇이 남긴 둘레(반듯! · 정숙) */
+  habits: HabitMark[];
   /** 열린 낙서 상자 */
   opened: Opened[];
   /** 훑고 지나가는 중인 수정액 */
@@ -90,6 +94,7 @@ export function createEffects(): Effects {
     rings: [],
     slashes: [],
     exits: [],
+    habits: [],
     opened: [],
     whiteout: null,
     solved: null,
@@ -121,6 +126,7 @@ export function advanceEffects(fx: Effects, dt: number): void {
   fx.labels = advanceLabels(fx.labels, dt);
   advanceLoops(fx, dt);
   fx.exits = advanceExits(fx.exits, dt);
+  fx.habits = advanceHabits(fx.habits, dt);
   fx.opened = advanceOpened(fx.opened, dt);
   fx.whiteout = advanceWhiteout(fx.whiteout, dt);
   fx.solved = advanceSolved(fx.solved, dt);
