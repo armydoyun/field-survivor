@@ -156,6 +156,14 @@ export function canRead(): boolean {
   return readable;
 }
 
+/** 픽셀을 읽고 쓸 빈 네모 캔버스(size × size 픽셀)의 붓 */
+export function blankCanvas(size: number): CanvasRenderingContext2D | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  return canvas.getContext('2d', { willReadFrequently: true });
+}
+
 /** 다 그린 네모 캔버스에 결을 입힌다. 붓은 willReadFrequently로 얻은 것이어야 싸다. */
 export function roughenCanvas(pen: CanvasRenderingContext2D, rough: Rough): void {
   const size = pen.canvas.width;

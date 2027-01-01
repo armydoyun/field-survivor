@@ -1,14 +1,14 @@
 /** 오선지의 최종 보스 '메트로놈'의 그림. 몸은 구워 두고, 추는 기울기대로 돌려 찍는다. */
 import type { Enemy, Point } from '../sim/types.ts';
 import type { FoePainter } from './enemy-art.ts';
-import { putCoated } from './marker-coat.ts';
-import type { Coat } from './marker-coat.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
 import type { Scene } from './scene.ts';
 import { disc, jitter, line } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { stamp } from './sprites.ts';
+import { putWorn } from './worn-layers.ts';
+import type { Worn } from './worn-layers.ts';
 
 /** 추가 도는 축의 높이와, 끝까지 기울었을 때의 각(라디안) */
 const PIVOT = 0.25;
@@ -60,13 +60,13 @@ export const metronome: FoePainter = (pen, radius, frame, ink) => {
   line(pen, -radius * 0.2, radius * 0.7, radius * 0.2, radius * 0.7);
 };
 
-/** 추. 결이 몸과 같도록 한 번 구워 돌린다. coat는 몸이 입은 형광펜 칠이다. */
+/** 추. 결이 몸과 같도록 한 번 구워 돌린다. worn은 몸이 입은 것이다. */
 export function drawPendulum(
   scene: Scene,
   enemy: Enemy,
   at: Point,
   ink: string,
-  coat: Coat | null,
+  worn: Worn | null,
 ): void {
   const { pen, sprites } = scene;
   const { radius } = enemy;
@@ -93,7 +93,7 @@ export function drawPendulum(
       brush.fill();
     },
   };
-  putCoated(pen, coat, radius * ROD, (finish, slice) =>
+  putWorn(pen, worn, radius * ROD, (finish, slice) =>
     stamp(pen, sprites, finish ? { ...rod, finish } : rod, slice),
   );
   pen.restore();
