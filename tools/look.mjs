@@ -38,7 +38,10 @@ page.on('console', (message) => {
 });
 page.on('pageerror', (error) => errors.push(String(error)));
 await page.goto(pathToFileURL(page0).href);
-await page.evaluate(() => document.fonts.load("700 40px 'Yeobaek Pen 0'", '가'));
+// 라인 보일의 석 벌을 모두 불러야 어느 장에서도 손글씨다.
+await page.evaluate(() =>
+  Promise.all([0, 1, 2].map((face) => document.fonts.load(`700 40px 'Yeobaek Pen ${face}'`, '가'))),
+);
 
 for (const name of await page.evaluate(() => window.look.names)) {
   await page.evaluate((sheet) => window.look.show(sheet), name);

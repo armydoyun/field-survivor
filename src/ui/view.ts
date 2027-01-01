@@ -34,7 +34,8 @@ export type PenShape =
   | 'blank'
   | 'gauge'
   | 'hatch'
-  | 'title';
+  | 'title'
+  | 'wash';
 
 /** width × height(논리 px)인 요소에 맞는 그림을 canvas에 그리고, 요소의 한가운데에 오게 자리를 잡는다. */
 export type DrawPen = (
