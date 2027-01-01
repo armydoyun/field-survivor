@@ -7,6 +7,7 @@ import { computeMods } from '../../src/sim/mods.ts';
 import { isItem } from '../../src/sim/systems/items.ts';
 import type {
   BossId,
+  CharacterId,
   DamageSource,
   FoeId,
   GameState,
@@ -32,6 +33,8 @@ export interface PlaySpec {
   gift: PassiveId | null;
   /** 시작 무기에 더해 GIFT_LEVEL로 들고 시작하는 무기. 피해로 견줄 수 없는 무기(테이프)를 견줄 때 쓴다. */
   arm?: WeaponId | null;
+  /** 모든 판을 이 캐릭터로. 없으면 시드마다 돌아가며 고른다. */
+  character?: CharacterId | null;
 }
 
 export interface Report {
@@ -96,7 +99,7 @@ function arm(state: GameState, id: WeaponId): void {
 }
 
 export function play(spec: PlaySpec): Report {
-  const characterId = CHARACTER_ORDER[(spec.seed - 1) % CHARACTER_ORDER.length];
+  const characterId = spec.character ?? CHARACTER_ORDER[(spec.seed - 1) % CHARACTER_ORDER.length];
   const { seed, meta, tier, stage } = spec;
   const state = createRun({ seed, characterId, meta, tier, stage });
   if (spec.gift) give(state, spec.gift);

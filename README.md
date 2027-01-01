@@ -39,6 +39,7 @@ npm run check   # 타입 + lint + 형식 + 테스트 + 빌드
 | `npm run sim -- 12 20`               | 봇 자동 플레이(판 수, 최대 분). `loop` · `kite` · `god` · `meta`                                                             |
 | `npm run sim -- stage=staff`         | 2지면 '오선지'에서. 다른 인자와 함께 쓴다                                                                                    |
 | `npm run sim -- weapons`             | 무기를 하나만 들었을 때의 힘                                                                                                 |
+| `npm run sim -- char=drafter`        | 모든 판을 한 캐릭터로. 없으면 시드마다 돌아가며 고른다                                                                       |
 | `npm run sim -- arm=tape`            | 이 무기를 시작 무기에 더해 Lv3으로 들고 시작한다                                                                             |
 | `npm run sim -- wraps`               | 보스마다 감싸기가 얼마나 되는지(손의 솜씨 셋)                                                                                |
 | `npm run play -- 180 test-results/p` | 빌드한 파일을 Chromium에서 실제 키로 진행. Playwright 필요                                                                   |
