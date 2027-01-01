@@ -189,10 +189,12 @@ def thinned(contour):
     return kept if len(kept) >= 3 else contour[:: max(1, len(contour) // 6)]
 
 
-def thin(font):
-    """남은 점을 모두 조절점으로 다시 잇는다. 폭(advance)은 그대로다."""
+def thin(font, keep):
+    """남은 점을 모두 조절점으로 다시 잇는다. 폭(advance)은 그대로다. keep의 글자는 모양 그대로 둔다."""
     glyf = font["glyf"]
-    for name in sorted(font.getBestCmap().values()):
+    names = font.getBestCmap()
+    skipped = {names[ord(letter)] for letter in keep if ord(letter) in names}
+    for name in sorted(set(names.values()) - skipped):
         glyph = glyf[name]
         if glyph.isComposite() or glyph.numberOfContours <= 0:
             continue
@@ -270,11 +272,13 @@ def main():
     source = get("Gaegu-Bold.ttf")
     for frame in range(FRAMES):
         font = cut(source, text)
-        for letter, (width, draw) in drawn(font).items():
+        symbols = drawn(font)
+        for letter, (width, draw) in symbols.items():
             if letter in text:
                 add_glyph(font, letter, width, draw)
         even_digits(font)
-        thin(font)
+        # 코드로 그린 기호는 곧은 변과 모서리가 둥글어지므로 덜지 않는다.
+        thin(font, symbols)
         shake(font, frame)
         resize(font)
         rename(font, f"{FAMILY} {frame}")
