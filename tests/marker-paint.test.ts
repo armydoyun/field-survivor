@@ -55,13 +55,14 @@ test('벗어나면 옅어져 사라지고, 사라진 뒤에 맞으면 다시 긋
   assert.equal(wearLook(paints, 1, 20, true)!.wipe, 1);
 });
 
-test('형광펜 피해는 번쩍이지 않고 칠하고, 다른 무기는 번쩍인다', () => {
+test('형광펜 피해는 번쩍이지 않고 칠하고, 테이프도 번쩍이지 않고, 다른 무기는 번쩍인다', () => {
   const fx = createEffects();
   const hit = (target: number, source: DamageSource) =>
     ({ type: 'hit', target, source, x: 0, y: 0, amount: 5 }) as const;
   const state = emptyRun();
   state.time = 3;
-  consumeEvents(fx, [hit(1, 'marker'), hit(2, 'pencil')], state, DEFAULT_SETTINGS);
+  const events = [hit(1, 'marker'), hit(2, 'pencil'), hit(3, 'tape')];
+  consumeEvents(fx, events, state, DEFAULT_SETTINGS);
   assert.deepEqual([...fx.flashes.keys()], [2]);
   assert.deepEqual([...fx.paints.byId], [[1, { since: 3, last: 3 }]]);
 });

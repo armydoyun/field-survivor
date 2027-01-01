@@ -39,9 +39,9 @@ export function consumeEvents(
     else if (event.type === 'wrap') addWrap(fx, event, calm);
     else if (event.type === 'attack') addAttack(fx, event, state, calm);
     else if (event.type === 'hit') {
-      // 형광펜은 번쩍이지 않고 칠해진다. 0.3초마다 깜빡이게 되기 때문이다.
+      // 형광펜은 번쩍이지 않고 칠해진다. 0.3초마다 깜빡이게 되기 때문이다. 테이프는 조각이 붙는다.
       if (event.source === 'marker') addWear(fx.paints, event.target, state.time);
-      else fx.flashes.set(event.target, FLASH_TIME);
+      else if (event.source !== 'tape') fx.flashes.set(event.target, FLASH_TIME);
       // 올가미로 지운 적은 '몇 지움'이 대신 말한다. 버틴 적의 숫자만 띄운다.
       const shown = !erased.has(event.target) && showsNumber(settings, big.has(event.target));
       if (shown) addHit(fx, event, ink);

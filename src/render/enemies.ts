@@ -13,6 +13,7 @@ import type { Scene } from './scene.ts';
 import { line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { blit } from './sprites.ts';
+import { drawTapePatch } from './tape-patch.ts';
 import { putWorn, wornOf } from './worn-layers.ts';
 import type { Worn, WornEffects } from './worn-layers.ts';
 
@@ -83,9 +84,9 @@ function drawEliteBar(scene: Scene, enemy: Enemy, at: Point): void {
   drawHealthBar(scene, { left, top, width, ratio, frame: boilFrame(scene, enemy.id) });
 }
 
-/** 멈칫한 적에는 심이 박힌다. */
+/** 테이프에 붙은 적에는 테이프 조각이, 그 밖에 멈칫한 적에는 심이 박힌다. */
 function drawStatus(scene: Scene, enemy: Enemy, at: Point): void {
-  if (enemy.stun <= 0) return;
+  if (drawTapePatch(scene, enemy, at) || enemy.stun <= 0) return;
   const top = { x: at.x, y: at.y - enemy.radius * 0.6 };
   blit(scene.pen, scene.sprites, top, {
     key: 'stuck',
