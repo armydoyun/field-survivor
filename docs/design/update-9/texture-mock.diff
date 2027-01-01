@@ -1,5 +1,5 @@
 # 참고용 시안 코드(그대로 붙일 필요는 없다). 범위는 UPDATE-6 12절.
-# 주의: trail.ts의 strokeResting(3번)은 고르지 않았으니 바꾸지 않는다. walk()는 4 · 5번이 쓴다.
+# 8 · 10 · 11번은 아래에 이어 붙였다(shot-art, zone-*, enemies).
 --- /dev/null
 +++ b/src/render/grain.ts
 @@ -0,0 +1,46 @@
@@ -573,3 +573,217 @@
    }
    pen.fillStyle = COLOR.ink;
    pen.beginPath();
+--- a/src/render/shot-art.ts
++++ b/src/render/shot-art.ts
+@@ -1,7 +1,9 @@
+ /** 내 발사체의 그림. 무기와 완성형마다 하나. */
++import { grain } from './grain.ts';
++import { traceStroke } from './pen-shapes.ts';
+ import type { Branch, WeaponId } from '../sim/types.ts';
+ import { COLOR } from './palette.ts';
+-import { disc, line, wobblyCircle } from './sketch.ts';
++import { disc, line, wobblyCircle, jitter } from './sketch.ts';
+ import type { Pen } from './sketch.ts';
+ 
+ /** 발사체 그림. 오른쪽으로 날아가는 모습을 원점에 그린다. */
+@@ -32,10 +34,22 @@
+     name: `lead:${radius}:${tail}:${tip}:${length}`,
+     size: length * 2 + radius * 2 + 8,
+     paint(pen) {
+-      pen.strokeStyle = tail;
+-      pen.lineWidth = radius * 1.4;
+-      line(pen, -length, 0, 2, 0);
++      const colored = tip !== COLOR.ink;
++      pen.fillStyle = grain(pen, colored ? tail : '#6f95ee', 0.38);
++      pen.beginPath();
++      for (const [y, from, w] of [[-radius * 0.5, -length * 0.85, 0.5], [radius * 0.05, -length, 0.75], [radius * 0.6, -length * 0.7, 0.4]] as const) {
++        traceStroke(pen, [{ x: from, y: y + jitter(from) }, { x: from / 2, y: y * 0.8 }, { x: 2, y: y * 0.4 }], radius * w);
++      }
++      pen.fill();
+       outlined(pen, tip, radius, () => line(pen, -length * 0.4, 0, radius + 2, 0));
++      if (!colored) return;
++      // 색연필 심의 결: 흰 종이가 비치는 자잘한 빈틈
++      pen.fillStyle = '#fffdf8';
++      for (let i = 0; i < 12; i += 1) {
++        pen.globalAlpha = 0.75;
++        pen.fillRect(-length * 0.4 + ((jitter(i) + 1) / 2) * (length * 0.4 + radius), jitter(i + 40) * radius * 0.42, 0.9, 0.55);
++      }
++      pen.globalAlpha = 1;
+     },
+   };
+ }
+@@ -107,9 +121,11 @@
+     size: half * 2 + (streak ? 36 : 12),
+     paint(pen) {
+       if (streak) {
+-        pen.strokeStyle = COLOR.mineSoft;
+-        pen.lineWidth = 2;
+-        line(pen, -16, 0, -5, 0);
++        pen.fillStyle = grain(pen, '#6f95ee', 0.38);
++        pen.beginPath();
++        traceStroke(pen, [{ x: -17, y: -1.5 }, { x: -11, y: -0.6 }, { x: -5, y: -1 }], 1.4);
++        traceStroke(pen, [{ x: -14, y: 2 }, { x: -9, y: 1.2 }, { x: -6, y: 1.5 }], 1);
++        pen.fill();
+       }
+       outlined(pen, COLOR.ink, 2.4, () => {
+         pen.beginPath();
+--- a/src/render/zone-tack.ts
++++ b/src/render/zone-tack.ts
+@@ -2,11 +2,12 @@
+ import type { Branch, Zone } from '../sim/types.ts';
+ import { boilFrame } from './boil.ts';
+ import { COLOR } from './palette.ts';
+-import { traceRing } from './pen-shapes.ts';
++import { traceStroke, wobbledArc } from './pen-shapes.ts';
++import { grain } from './grain.ts';
+ import { bendOf } from './pen-sprite.ts';
+ import { between } from './scene.ts';
+ import type { Scene } from './scene.ts';
+-import { disc, line } from './sketch.ts';
++import { disc, jitter, line } from './sketch.ts';
+ import type { Pen } from './sketch.ts';
+ import { blit } from './sprites.ts';
+ 
+@@ -42,9 +43,16 @@
+ 
+ /** 피해 범위의 점선 원. 장마다 따로 구워 둔다. */
+ function paintReach(pen: Pen, radius: number, frame: number): void {
+-  pen.fillStyle = COLOR.mineSoft;
++  pen.fillStyle = grain(pen, '#7fa4f2', 0.36);
+   pen.beginPath();
+-  traceRing(pen, radius, { dash: 3, gap: 7, width: 1.2, frame });
++  for (const [off, w, turn] of [[0, 1.8, 0], [1.4, 1, 0.07]] as const) {
++    const count = Math.round((Math.PI * 2 * radius) / 13);
++    for (let i = 0; i < count; i += 1) {
++      const from = ((i + jitter(i + off) * 0.15) / count) * Math.PI * 2 + turn;
++      const to = from + ((0.55 + 0.2 * jitter(i * 3 + off)) / count) * Math.PI * 2;
++      traceStroke(pen, wobbledArc(radius + jitter(i * 7 + off) * 0.9 + off, from, to, frame, 0.6, 3), w + jitter(i) * 0.4);
++    }
++  }
+   pen.fill();
+ }
+ 
+--- a/src/render/zone-rubber.ts
++++ b/src/render/zone-rubber.ts
+@@ -1,4 +1,6 @@
+ /** 무기 지우개와 그 가루의 그림. 올가미가 닫힐 때의 파란 지우개(loop-eraser.ts)와 다른 흰 고무 · 남색 띠다. */
++import { grain } from './grain.ts';
++import { wobbledArc } from './pen-shapes.ts';
+ import type { Branch, Zone } from '../sim/types.ts';
+ import { boilFrame } from './boil.ts';
+ import { COLOR } from './palette.ts';
+@@ -71,14 +73,22 @@
+   pen.save();
+   pen.translate(at.x, at.y);
+   pen.globalAlpha = 0.75 * alpha;
+-  pen.fillStyle = COLOR.mineSoft;
++  pen.fillStyle = grain(pen, '#7fa4f2', 0.36);
+   pen.beginPath();
+-  traceRing(pen, radius, { dash: 4, gap: 7, width: 1.4, frame });
++  for (const [off, w, turn] of [[0, 1.8, 0], [1.4, 1, 0.07]] as const) {
++    const count = Math.round((Math.PI * 2 * radius) / 13);
++    for (let i = 0; i < count; i += 1) {
++      const from = ((i + jitter(i + off) * 0.15) / count) * Math.PI * 2 + turn;
++      const to = from + ((0.55 + 0.2 * jitter(i * 3 + off)) / count) * Math.PI * 2;
++      traceStroke(pen, wobbledArc(radius + jitter(i * 7 + off) * 0.9 + off, from, to, frame, 0.6, 3), w + jitter(i) * 0.4);
++    }
++  }
+   pen.fill();
+   pen.globalAlpha = 0.5 * alpha;
+-  pen.fillStyle = COLOR.inkSoft;
++  pen.fillStyle = grain(pen, '#5f6a78', 0.4);
++  pen.globalAlpha = 0.6 * alpha;
+   pen.beginPath();
+-  for (const row of [-1, 0, 1]) {
++  for (const row of [-1, -0.75, 0, 0.3, 1]) {
+     const y = radius * (0.18 + row * 0.24);
+     const half = radius * (0.5 - Math.abs(row) * 0.12);
+     const shift = jitter(zone.id + row) * radius * 0.12;
+--- a/src/render/zone-compass.ts
++++ b/src/render/zone-compass.ts
+@@ -1,4 +1,5 @@
+ /** 컴퍼스의 바늘과 바늘이 도는 자취. */
++import { grain } from './grain.ts';
+ import type { Zone } from '../sim/types.ts';
+ import { boilFrame } from './boil.ts';
+ import { COLOR } from './palette.ts';
+@@ -22,18 +23,19 @@
+   const orbits = radii.sort((a, b) => a - b).filter((r, index) => r - (radii[index - 1] ?? 0) > 8);
+   // 컴퍼스로 두 번 돌린 선: 옅게 끊긴 원에 살짝 어긋난 가는 원이 겹친다.
+   const frame = boilFrame(scene);
+-  pen.fillStyle = COLOR.mineSoft;
++  pen.fillStyle = grain(pen, '#7fa4f2', 0.36);
+   pen.save();
+   pen.translate(player.x, player.y);
+   for (const [dash, gap, width, off] of [
+-    [16, 7, 1.7, 0],
+-    [41, 29, 0.9, 1.6],
++    [16, 5, 2.2, 0],
++    [27, 11, 1.2, 1.8],
++    [9, 31, 0.9, -1.6],
+   ] as const) {
+     pen.save();
+     pen.translate(off * 0.6, -off * 0.4);
+     pen.beginPath();
+     for (const radius of orbits) {
+-      if (radius >= 8) traceRing(pen, radius + off, { dash, gap, width, frame });
++      if (radius >= 8) traceRing(pen, radius + off, { dash, gap, width, frame }, 1.4);
+     }
+     pen.fill();
+     pen.restore();
+--- a/src/render/zone-stripe.ts
++++ b/src/render/zone-stripe.ts
+@@ -1,4 +1,5 @@
+ /** 형광펜 띠의 그림. */
++import { grain } from './grain.ts';
+ import type { Branch, Point, Zone } from '../sim/types.ts';
+ import { boilFrame } from './boil.ts';
+ import { drawHighlight } from './highlighter.ts';
+@@ -29,7 +30,10 @@
+         x: from.x + ((to.x - from.x) * d) / side,
+         y: from.y + ((to.y - from.y) * d) / side,
+       });
+-      traceStroke(pen, wobbledLine(point(at), point(Math.min(side, at + 3)), frame), 2.2);
++      const lean = ((at / 14) % 2 ? 1 : -1) * 1.2;
++      const a = point(at);
++      const b = point(Math.min(side, at + 8));
++      traceStroke(pen, [a, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + lean * 0.4 }, b], 2.1);
+     }
+   });
+   pen.fill();
+@@ -52,7 +56,7 @@
+   drawHighlight(pen, { length, width, drawn: painted, alpha: 0.46 * fade, seed: zone.id, frame });
+   if (evolution === 'B') {
+     pen.globalAlpha = 0.8 * fade;
+-    pen.fillStyle = COLOR.mine;
++    pen.fillStyle = grain(pen, COLOR.mine, 0.34);
+     dashedFrame(pen, length * painted, width, frame);
+   }
+   pen.restore();
+--- a/src/render/enemies.ts
++++ b/src/render/enemies.ts
+@@ -1,4 +1,5 @@
+ /** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. */
++import { grain } from './grain.ts';
+ import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
+ import { foeLook } from './enemy-art.ts';
+ import { boilFrame } from './boil.ts';
+@@ -108,9 +109,15 @@
+     size: reach * 3 + 8,
+     angle: -0.25,
+     paint(brush) {
+-      brush.translate(-reach * 1.3, 0);
+-      const [length, width] = [reach * 2.6, reach * 1.1];
+-      drawHighlight(brush, { length, width, drawn: 1, alpha: 0.75, seed: 2 });
++      // 형광펜으로 두세 번 휙 그어 동그랗게 칠한 자국
++      brush.fillStyle = grain(brush, '#ffd21f', 0.3);
++      for (const [y, from, to, w, a] of [[-0.55, -1.0, 0.9, 0.62, 0.75], [0.05, -1.3, 1.25, 0.7, 0.8], [0.62, -0.85, 1.05, 0.55, 0.65]] as const) {
++        brush.globalAlpha = a;
++        brush.beginPath();
++        traceStroke(brush, [{ x: from * reach, y: y * reach + 2 }, { x: 0, y: y * reach - 1 }, { x: to * reach, y: y * reach - 2.5 }], w * reach);
++        brush.fill();
++      }
++      brush.globalAlpha = 1;
+     },
+   });
+ }
