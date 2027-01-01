@@ -7,8 +7,10 @@ import { TIERS } from '../data/tiers.ts';
 import { coatsOf } from './profile.ts';
 import type { Profile } from './profile.ts';
 
-export function isUnlocked(profile: Profile, character: CharacterData): boolean {
-  return !character.unlockedBy || profile.bosses.includes(character.unlockedBy);
+export function isUnlocked(profile: Profile, { unlock }: CharacterData): boolean {
+  if (!unlock) return true;
+  if ('boss' in unlock) return profile.bosses.includes(unlock.boss);
+  return profile.stamps.includes(unlock.stamp);
 }
 
 export function lockedCharacters(profile: Profile): CharacterData[] {

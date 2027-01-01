@@ -62,25 +62,24 @@ export function createPenned(draw: DrawPen) {
     let focus: HTMLCanvasElement[] = [];
     const text = shape === 'title' ? (element.textContent ?? '') : '';
     element.append(...base);
-    const paint = () => {
+    const paint = (canvases: HTMLCanvasElement[], kind: PenShape, ink: string) => {
       if (width === 0) return;
       const style = getComputedStyle(element);
-      const color = (name: string) => style.getPropertyValue(name).trim();
+      const color = style.getPropertyValue(ink).trim();
       const lettering = { text, font: style.font, spacing: parseFloat(style.letterSpacing) || 0 };
-      const size = { width, height, seed };
-      base.forEach((canvas, frame) =>
-        draw(canvas, { ...size, shape, color: color('--pen'), frame, lettering }),
-      );
-      focus.forEach((canvas, frame) =>
-        draw(canvas, { ...size, shape: 'focus', color: color('--mine'), frame }),
+      canvases.forEach((canvas, frame) =>
+        draw(canvas, { width, height, seed, shape: kind, color, frame, lettering }),
       );
     };
+    const paintBase = () => paint(base, shape, '--pen');
+    const paintFocus = () => paint(focus, 'focus', '--mine');
     element.classList.add('penned');
     // 숨으면 크기가 0이 된다. 같은 크기로 돌아오면 그린 것을 그대로 쓴다.
     pens.set(element, ({ inlineSize, blockSize }) => {
       if (inlineSize === 0 || (inlineSize === width && blockSize === height)) return;
       [width, height] = [inlineSize, blockSize];
-      paint();
+      paintBase();
+      paintFocus();
     });
     observer.observe(element);
     if (element.tagName !== 'BUTTON') return;
@@ -88,7 +87,8 @@ export function createPenned(draw: DrawPen) {
       if (focus.length > 0) return;
       focus = layers('focus');
       element.append(...focus);
-      paint();
+      // 바탕의 테는 이미 그어져 있다. 초점이 올 때마다 다시 긋지 않는다.
+      paintFocus();
     });
   }
 

@@ -3,6 +3,7 @@ import { TICK } from '../data/rules.ts';
 import { createContext } from './context.ts';
 import { recordPath } from './doodle.ts';
 import { buildGrid } from './grid.ts';
+import { habitOf } from './habits/index.ts';
 import { updateChallenges } from './systems/challenge.ts';
 import { clearDead } from './systems/deaths.ts';
 import { runEvents } from './systems/director.ts';
@@ -46,6 +47,7 @@ export function step(state: GameState, input: Input): void {
   updateWeapons(after);
   updateShots(after);
   updateZones(after);
+  habitOf(state.config.characterId).tick?.(after);
   updateHazards(state);
   clearDead(after);
   // 이긴 틱에도 승리 도장이 찍혀야 하므로 아래의 return보다 먼저다.

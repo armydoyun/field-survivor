@@ -1,6 +1,7 @@
 /** 잉크 선을 늘이고 줄이며, 고리가 생기면 lasso.ts에 넘긴다. */
 import { LOOP, TICK } from '../../data/rules.ts';
 import { distance } from '../geometry.ts';
+import { trailLength } from '../habits/index.ts';
 import { findLoop, trimTrail } from '../loop-geometry.ts';
 import type { GameState, Point } from '../types.ts';
 import { closeLoop } from './lasso.ts';
@@ -20,7 +21,8 @@ function extend(points: Point[], head: Point): void {
 export function updateTrail(state: GameState): void {
   const { trail, player } = state;
   trail.cooldown = Math.max(0, trail.cooldown - TICK);
-  trail.maxLength = LOOP.length * (1 + state.mods.trail);
+  trail.guard = Math.max(0, trail.guard - TICK);
+  trail.maxLength = trailLength(state.config.characterId, state.mods);
   // 키를 놓고 있어도 끌려가면 선이 따라온다.
   const dragged = player.x !== player.px || player.y !== player.py;
   if (!player.moving && !dragged) {

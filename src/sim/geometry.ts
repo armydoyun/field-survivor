@@ -55,14 +55,35 @@ export function centroid(points: readonly Point[]): Point {
   return { x: x / (CORNERS * doubled), y: y / (CORNERS * doubled) };
 }
 
-/** 둥근 정도 4π×넓이/둘레². 원이 1이고, 찌그러질수록 0에 가깝다. */
-export function roundness(points: readonly Point[]): number {
+/** 닫힌 둘레의 길이 */
+export function perimeter(points: readonly Point[]): number {
   let around = 0;
   let previous = points[points.length - 1];
   for (const point of points) {
     around += distance(previous, point);
     previous = point;
   }
+  return around;
+}
+
+/** 닫힌 둘레를 step 간격의 점으로 */
+export function resample(points: readonly Point[], step: number): Point[] {
+  const spots: Point[] = [];
+  // 다음 점까지 남은 길이
+  let due = 0;
+  let from = points[points.length - 1];
+  for (const to of points) {
+    const length = distance(from, to);
+    for (; due < length; due += step) spots.push(mix(from, to, due / length));
+    due -= length;
+    from = to;
+  }
+  return spots;
+}
+
+/** 둥근 정도 4π×넓이/둘레². 원이 1이고, 찌그러질수록 0에 가깝다. */
+export function roundness(points: readonly Point[]): number {
+  const around = perimeter(points);
   return around > 0 ? (CIRCLE * polygonArea(points)) / (around * around) : 0;
 }
 

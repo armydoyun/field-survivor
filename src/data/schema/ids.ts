@@ -51,8 +51,9 @@ export type PaperId = 'grid' | 'staff';
 /** 적 목록에는 보스도 함께 들어 있다. 무기가 둘을 구별하지 않고 노릴 수 있게 하기 위해서다. */
 export type FoeId = EnemyId | BossId;
 
-/** 서기 · 제도사 · 사서 */
-export type CharacterId = 'clerk' | 'drafter' | 'librarian';
+/** 서기 · 제도사 · 사서 · 화가 · 개구쟁이 · 교정자 */
+export type CharacterId =
+  'clerk' | 'drafter' | 'librarian' | 'painter' | 'prankster' | 'proofreader';
 
 /** 튼튼한 종이 · 좋은 문구 · 가벼운 손 · 긴 팔 · 용돈 · 다시 쓰기 */
 export type MetaId = 'paper' | 'stationery' | 'hand' | 'arm' | 'allowance' | 'rewrite';

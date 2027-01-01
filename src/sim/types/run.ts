@@ -14,7 +14,7 @@ import type { Challenge, Director, DoodleBox } from './director.ts';
 import type { GameEvent } from './events.ts';
 import type { Enemy } from './foes.ts';
 import type { Choice, PassiveSlot, Pickup, WeaponSlot } from './growth.ts';
-import type { Echo, Player, Trail } from './player.ts';
+import type { Echo, PaintPool, Player, Trail } from './player.ts';
 
 /** 가려는 방향. 길이는 상관없다(빠르기는 늘 같다). 둘 다 0이면 선다. */
 export interface Input {
@@ -62,6 +62,8 @@ export interface GameState {
   trail: Trail;
   /** 덧그리기가 곧 다시 그을 고리. 화면은 옅게 미리 보여 준다. */
   echoes: Echo[];
+  /** 화가가 남긴 물감. 오래된 것부터 */
+  pools: PaintPool[];
   /** 일반 적 · 정예 · 보스가 함께 들어 있다. */
   enemies: Enemy[];
   shots: Shot[];
@@ -86,10 +88,10 @@ export interface GameState {
 }
 
 /**
- * 피해를 준 것. loop 올가미(닦기 포함) · echo 덧그린 고리 · item 수정액.
- * echo로 지운 것은 흡수되지 않고, item은 피해 통계에 넣지 않는다.
+ * 피해를 준 것. loop 올가미(닦기 포함) · echo 덧그린 고리 · paint 화가의 물감 · item 수정액.
+ * echo와 paint로 지운 것은 흡수되지 않고, item은 피해 통계에 넣지 않는다.
  */
-export type DamageSource = WeaponId | 'loop' | 'echo' | 'item';
+export type DamageSource = WeaponId | 'loop' | 'echo' | 'paint' | 'item';
 
 export interface RunStats {
   kills: number;

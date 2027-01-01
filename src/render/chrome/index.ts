@@ -120,7 +120,10 @@ function keepable({ shape, lettering }: Drawing): boolean {
 export function createChrome() {
   const reuse = createReuse();
   const paintOrCopy = (canvas: HTMLCanvasElement, drawing: Drawing, scale: number) => {
-    if (!keepable(drawing)) return paint(canvas, drawing, scale);
+    if (!keepable(drawing)) {
+      reuse.forget(canvas);
+      return paint(canvas, drawing, scale);
+    }
     const key = keyOf(drawing, scale);
     const same = reuse.find(key);
     if (same && same !== canvas) {

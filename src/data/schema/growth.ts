@@ -1,5 +1,5 @@
 /** 키우는 것의 모양: 배율(Modifiers) · 도구 · 캐릭터 · 영구 강화. */
-import type { BossId, CharacterId, MetaId, PassiveId, WeaponId } from './ids.ts';
+import type { BossId, CharacterId, MetaId, PassiveId, StampId, WeaponId } from './ids.ts';
 
 /**
  * 캐릭터 · 도구 · 영구 강화가 바꾸는 값. 비율은 0.1 = +10%이고, 같은 칸끼리는 더한다.
@@ -41,14 +41,17 @@ export interface PassiveData {
   levels?: readonly Partial<Modifiers>[];
 }
 
+/** 이 보스를 잡거나 이 도장을 찍으면 풀린다. note는 잠긴 카드에 적는 짧은 글 */
+export type Unlock = { boss: BossId } | { stamp: StampId; note: string };
+
 export interface CharacterData {
   id: CharacterId;
   name: string;
   text: string;
   weapon: WeaponId;
   bonus: Partial<Modifiers>;
-  /** 이 보스를 잡으면 풀린다. 없으면 처음부터 쓸 수 있다. */
-  unlockedBy?: BossId;
+  /** 여는 조건. 없으면 처음부터 쓸 수 있다. */
+  unlock?: Unlock;
 }
 
 export interface MetaData {

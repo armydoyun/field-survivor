@@ -29,6 +29,8 @@ export const COLOR = {
   /** 색연필 */
   violet: '#7b5bd6',
   teal: '#17899a',
+  /** 교정 표시의 초록 */
+  proof: '#2f8f4e',
   /** 자 · 상자의 나무색 */
   wood: '#e9d29a',
   steel: '#b8bfca',

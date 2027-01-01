@@ -7,12 +7,18 @@ import { stamp } from '../sprites.ts';
 import { paintClerk } from './clerk.ts';
 import { paintDrafter } from './drafter.ts';
 import { paintLibrarian } from './librarian.ts';
+import { paintPainter } from './painter.ts';
+import { paintPrankster } from './prankster.ts';
+import { paintProofreader } from './proofreader.ts';
 import type { Look } from './strokes.ts';
 
 const LOOKS: Record<CharacterId, Look> = {
   clerk: paintClerk,
   drafter: paintDrafter,
   librarian: paintLibrarian,
+  painter: paintPainter,
+  prankster: paintPrankster,
+  proofreader: paintProofreader,
 };
 
 /** 소품의 좌표는 점의 반지름이 이만큼일 때의 것이다. */

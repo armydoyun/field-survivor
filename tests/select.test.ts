@@ -79,6 +79,9 @@ test('캐릭터마다 소품의 색이 다르고, 점의 크기는 같다', () =
     clerk: '#f2cf57',
     drafter: '#a9d8e6',
     librarian: 'rgba(255, 253, 248, 0.45)',
+    painter: '#3f7d74',
+    prankster: '#ecca98',
+    proofreader: '#63a97a',
   };
   for (const { id } of CHARACTERS) {
     const { colors, state } = dot(id);

@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import { rimPoints } from '../src/render/chrome/frame.ts';
 import { createChrome } from '../src/render/chrome/index.ts';
 import type { Shape } from '../src/render/chrome/index.ts';
+import { createReuse } from '../src/render/chrome/reuse.ts';
+import { VIEW } from '../src/data/rules.ts';
 import { COLOR } from '../src/render/palette.ts';
 import { createGauge } from '../src/ui/gauge.ts';
 import { installCanvas } from './canvas.ts';
@@ -137,4 +139,26 @@ test('제목의 글자도 옮겨 찍는다. 글 · 글꼴이 다르거나 글꼴
   assert.equal(inked('설정', '44px A', 7), 0, '자리가 달라도 같은 글이면 옮겨 찍는다');
   assert.ok(inked('도장첩', '44px A') > 0);
   assert.ok(inked('설정', '44px B') > 0);
+});
+
+test('크기가 바뀐 캔버스의 옛 그림은 찾지 않고, 넓이의 합은 담을 때의 것으로 뺀다', () => {
+  const { painted } = installCanvas();
+  const chrome = createChrome();
+  const frame = { shape: 'frame', height: 40, color: COLOR.ink, seed: 1 } as const;
+  const first = document.createElement('canvas');
+  chrome.draw(first, { ...frame, width: 100 });
+  chrome.draw(first, { ...frame, width: 200 });
+  painted.colors.clear();
+  chrome.draw(document.createElement('canvas'), { ...frame, width: 100 });
+  assert.ok(painted.colors.size > 0, '넓어진 테를 좁은 자리에 찍지 않고 새로 긋는다');
+
+  const reuse = createReuse();
+  // 상한(화면 넓이의 6배)의 절반을 조금 넘는 그림
+  const big = { width: VIEW.width, height: VIEW.height * 3.6 } as HTMLCanvasElement;
+  reuse.keep('a', big);
+  Object.assign(big, { width: 10, height: 10 });
+  reuse.keep('b', big);
+  assert.equal(reuse.find('a'), undefined);
+  reuse.keep('c', { width: VIEW.width, height: VIEW.height * 3.6 } as HTMLCanvasElement);
+  assert.equal(reuse.find('b'), big, '줄어든 만큼 빼면 넘치지 않는다');
 });

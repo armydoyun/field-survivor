@@ -11,6 +11,7 @@ import { advanceHabits } from './habit-marks.ts';
 import type { HabitMark } from './habit-marks.ts';
 import { LOOP_ERASED, LOOP_FX_TIME, advanceLoopFx } from './loop-effect.ts';
 import type { LoopFx } from './loop-effect.ts';
+import { DAB_HOLD } from './paint-pool.ts';
 import { PAINT_HOLD, RUB_HOLD, createWears } from './wear-timing.ts';
 import type { Wears } from './wear-timing.ts';
 import { advanceResidues, createResidue } from './loop-residue.ts';
@@ -76,6 +77,8 @@ export interface Effects {
   paints: Wears;
   /** 지우개에 문질리는 적 */
   rubs: Wears;
+  /** 물감이 묻은 적 */
+  dabs: Wears;
   /** 다친 뒤 남은 시간 비율(1 → 0) */
   hurt: number;
   /** 남은 흔들림 크기(px) */
@@ -101,6 +104,7 @@ export function createEffects(): Effects {
     flashes: new Map(),
     paints: createWears(PAINT_HOLD),
     rubs: createWears(RUB_HOLD),
+    dabs: createWears(DAB_HOLD),
     hurt: 0,
     shake: 0,
     goal: createGoalMark(),
