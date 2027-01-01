@@ -59,7 +59,7 @@
   background: var(--grain) 0 0 / var(--grain-size) var(--bright);
 }
 
-.plain:disabled {
+.plain[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
 }

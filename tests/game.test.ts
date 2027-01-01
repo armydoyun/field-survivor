@@ -21,6 +21,7 @@ function harness(input: Input = { x: 1, y: 0 }) {
   };
   const audio: AudioPort = {
     unlock() {},
+    ui() {},
     consume: (events) => void heard.push(...events.map((event) => event.type)),
     configure: ({ sound }, muted) => void configured.push({ sound, muted }),
   };

@@ -6,6 +6,8 @@ import type { Cue, Streak } from './cues.ts';
 import { SOUNDS } from './sounds.ts';
 import type { Sound } from './sounds.ts';
 import type { Kit } from './synth.ts';
+import { UI_SOUNDS } from './ui-sounds.ts';
+import type { UiSoundName } from './ui-sounds.ts';
 import { createVoiceGate } from './voices.ts';
 
 /** 설정 음량 1일 때의 전체 크기. 여러 소리가 겹쳐도 찢어지지 않게 낮춘다. */
@@ -66,12 +68,15 @@ export function createAudio(open: () => AudioContext = () => new AudioContext())
   let volume = 0;
   let audible = false;
   const gate = createVoiceGate();
+  // 화면의 소리는 따로 센다. 판의 소리를 밀어내지 않는다.
+  const uiGate = createVoiceGate();
   const streak: Streak = { count: 0, last: -Infinity };
 
   function apply(): void {
     if (!audible) {
       if (rig) silence(rig);
       gate.clear();
+      uiGate.clear();
       return;
     }
     if (!unlocked) return;
@@ -101,6 +106,14 @@ export function createAudio(open: () => AudioContext = () => new AudioContext())
         const cue = cueFor(event, streak, rig.ctx.currentTime);
         if (cue) play(rig, cue);
       }
+    },
+    /** 화면에서 누르고 고를 때. 꺼져 있으면 조용하고, 다른 소리를 낮추지 않는다. */
+    ui(name: UiSoundName): void {
+      if (!rig || !audible) return;
+      const { length, rule, play: sound } = UI_SOUNDS[name];
+      const now = rig.ctx.currentTime;
+      // 낮추기(duck)를 받지 않는 쪽으로 낸다.
+      if (uiGate.take(name, now, length, rule)) sound(rig.clear, now);
     },
     /** 시작할 때, M을 누를 때, F9로 숨기거나 되돌릴 때 */
     configure(settings: Readonly<Settings>, muted: boolean): void {
