@@ -12,7 +12,7 @@ export const CHARACTERS: readonly CharacterData[] = [
   {
     id: 'drafter',
     name: '제도사',
-    text: '범위가 10% 넓다.',
+    text: '범위가 10% 넓다. 둥근 고리는 바깥까지 지운다.',
     weapon: 'compass',
     bonus: { area: 0.1 },
     unlockedBy: 'crumple',
@@ -20,7 +20,7 @@ export const CHARACTERS: readonly CharacterData[] = [
   {
     id: 'librarian',
     name: '사서',
-    text: '흡수 반경이 30% 넓다.',
+    text: '흡수 반경이 30% 넓다. 고리를 닫으면 둘레의 적이 잠깐 멈춘다.',
     weapon: 'plane',
     bonus: { magnetRate: 0.3 },
     unlockedBy: 'spill',

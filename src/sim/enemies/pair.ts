@@ -2,6 +2,7 @@
 import { PAIR, STEM } from '../../data/enemies.ts';
 import { spawnEnemy } from '../entities.ts';
 import { closestOnSegment, distance, mix } from '../geometry.ts';
+import { isHushed } from '../habits/librarian.ts';
 import type { Enemy, EnemyDef, GameState, Point } from '../types.ts';
 import { advance, angleTo } from './steer.ts';
 
@@ -58,7 +59,8 @@ export const pair: EnemyDef = {
   },
   touches(state, enemy) {
     const mate = mateOf(state, enemy);
-    if (!mate) return false;
+    // 한쪽 머리라도 '정숙'에 멈췄으면 보도 아프지 않다.
+    if (!mate || isHushed(mate, state.time)) return false;
     const { player } = state;
     const bar = [stemTip(enemy, enemy.radius), stemTip(mate, mate.radius)];
     const gap = distance(player, closestOnSegment(player, bar[0], bar[1]));

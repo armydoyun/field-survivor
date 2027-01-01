@@ -34,6 +34,38 @@ export function polygonArea(points: readonly Point[]): number {
   return Math.abs(doubled) / 2;
 }
 
+/** 삼각형의 무게 중심은 세 꼭짓점의 평균이다. */
+const CORNERS = 3;
+/** 원의 둘레²÷넓이 */
+const CIRCLE = Math.PI * 2 * 2;
+
+/** 넓이 중심. 넓이가 없는 다각형에는 쓰지 않는다. */
+export function centroid(points: readonly Point[]): Point {
+  let doubled = 0;
+  let x = 0;
+  let y = 0;
+  let previous = points[points.length - 1];
+  for (const point of points) {
+    const cross = previous.x * point.y - point.x * previous.y;
+    doubled += cross;
+    x += (previous.x + point.x) * cross;
+    y += (previous.y + point.y) * cross;
+    previous = point;
+  }
+  return { x: x / (CORNERS * doubled), y: y / (CORNERS * doubled) };
+}
+
+/** 둥근 정도 4π×넓이/둘레². 원이 1이고, 찌그러질수록 0에 가깝다. */
+export function roundness(points: readonly Point[]): number {
+  let around = 0;
+  let previous = points[points.length - 1];
+  for (const point of points) {
+    around += distance(previous, point);
+    previous = point;
+  }
+  return around > 0 ? (CIRCLE * polygonArea(points)) / (around * around) : 0;
+}
+
 /** 감긴 횟수로 판정한다. 선이 스스로 겹친 고리라도 둘러싸인 곳은 모두 안이다. */
 export function isInside(p: Point, polygon: readonly Point[]): boolean {
   let winding = 0;
