@@ -28,9 +28,9 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'shredder',
     name: '파쇄기',
-    hp: 6000,
+    hp: 4500,
     speed: 40,
-    damage: 20,
+    damage: 16,
     xp: 0,
     radius: 64,
     heavy: true,
@@ -104,7 +104,7 @@ export const SHREDDER = {
   bladeWidth: 54,
   bladeWarn: 1.2,
   bladeLife: 0.35,
-  bladeDamage: 16,
+  bladeDamage: 12,
   /** 플레이어를 겨누지 않는 띠가 비켜 가는 거리 */
   bladeOffset: 210,
   /** 체력이 이 비율 아래면 화난다. */
