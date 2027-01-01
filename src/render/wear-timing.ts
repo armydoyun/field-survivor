@@ -1,4 +1,6 @@
-/** 맞은 적의 몸에 남는 것(형광펜 칠)이 지금 얼마나 남아 있나. 판의 시계로 세어, 멈춘 동안에는 그대로다. */
+/** 맞은 적의 몸에 남는 것(형광펜 칠 · 지우개로 문지른 자국)이 지금 얼마나 남아 있나. 판의 시계로 세어, 멈춘 동안에는 그대로다. */
+
+import { ERASER } from '../data/weapon-rules.ts';
 
 /** 한쪽부터 다 입혀지는 시간(초) */
 export const WEAR_WIPE = 0.1;
@@ -6,6 +8,8 @@ export const WEAR_WIPE = 0.1;
 export const WEAR_FADE = 0.25;
 /** 형광펜 칠이 마지막으로 맞은 뒤 그대로인 시간. 피해 간격(0.3초)보다 길어 맞는 동안 옅어지지 않는다. */
 export const PAINT_HOLD = 0.36;
+/** 문지른 자국의 것. 지우개의 가장 긴 피해 간격(가루)보다 길다. */
+export const RUB_HOLD = ERASER.dustTick + 0.06;
 
 /** 입혀지기 시작한 때와 마지막으로 맞은 때(판의 시계) */
 export interface Wear {

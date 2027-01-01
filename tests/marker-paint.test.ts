@@ -75,7 +75,7 @@ test('올가미로 지워지는 적은 입고 있던 칠 그대로 지워진다'
   consumeEvents(fx, [hit], state, DEFAULT_SETTINGS);
   state.time = 1.2;
   consumeEvents(fx, loopEvents([foe('dust', 0, 0, { id: 1 })], 60), state, DEFAULT_SETTINGS);
-  assert.deepEqual(fx.loops[0].ghosts[0].worn, { boss: false, paint: { alpha: 1, wipe: 1 } });
+  assert.deepEqual(fx.loops[0].ghosts[0].worn?.paint, { alpha: 1, wipe: 1 });
 });
 
 test('밝은 곳만 노래지고 잉크 선 · 위험의 빨강 · 투명한 곳은 그대로다', () => {

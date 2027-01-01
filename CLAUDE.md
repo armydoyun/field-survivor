@@ -43,6 +43,7 @@
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가와 닦을 것은 그 보스 파일, 표시와 늘임표의 예고 `src/render/wrap-marks.ts`, 수치 `WRAP`(`src/data/bosses.ts`)
 - **질감**: 획으로 바로 그리는 이펙트 `src/render/pen-shapes.ts`, 그 칠의 종이 결 `src/render/grain.ts`, 내 선 `src/render/pen-line.ts`, 적 · 보스 · 내 점 · 발사체 · 아이콘 `src/render/pen-sprite.ts`(입힐 그림은 `blit` · `stamp`에 `bend`를 준다)
 - **형광펜에 칠해진 적**: 시간(언제 얼마나) `src/render/wear-timing.ts`, 칠(색 · 테) `src/render/marker-coat.ts`, 맨 그림과 겹쳐 찍기 `src/render/worn-layers.ts`, 맞음 알리기 `src/render/effect-events.ts`, 올가미 잔상에 넘기기 `src/render/loop-events.ts`
+- **지우개에 문질리는 적**: 덧칠(줄 · 지우는 양)과 발밑 가루 `src/render/rub-coat.ts`, 시간 `src/render/wear-timing.ts`
 - **테이프에 붙은 적의 조각**: `src/render/tape-patch.ts`(붙어 있는 시간은 `sim`이 적는 `memory.taped`)
 - **형광펜 · 도장 · 띠의 모양**: `src/render/highlighter.ts` · `src/render/chrome/stamp.ts` · `src/render/chrome/gauge.ts`(자르기 `src/ui/gauge.ts`)
 - **화면의 글을 바꿀 때 · 글꼴**: 모든 글은 손글씨 석 벌(`assets/fonts/`)이고 게임의 글자만 담겨 있다. 새 글자가 생기면(`tests/lettering.test.ts`가 잡는다) **사용자에게 맡기지 말고 작업하는 쪽이** `python3 tools/font.py`를 돌려 글꼴 석 벌을 같은 커밋에 넣는다(필요한 것은 그 파일 맨 위). Gaegu에 없는 기호는 그 파일의 `drawn()`, 흔들림 · 크기도 거기서. 화면의 글꼴 `src/ui/lettering.css`, 캔버스는 `src/render/palette.ts`의 `penFont`
@@ -120,7 +121,7 @@
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
 - `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `loop-eraser.ts` 그 지우개 · `eraser-crumb.ts` 남는 지우개 똥 한 조각(무기 지우개의 가루와 함께) · `trail.ts` 잉크 선과 '곧 닫힘' 예고
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결 · `boil.ts` 라인 보일의 박자
-- `enemies.ts` 적과 그 표시 · `wear-timing.ts` 맞은 적의 몸에 남는 것의 시간 · `worn-layers.ts` 그것을 겹쳐 찍기 · `marker-coat.ts` 구운 적 그림에 입히는 형광펜 칠 · `enemy-art.ts` 1지면 적의 그림 · `staff-art.ts` 오선지 적의 그림 · `staff-marks.ts` 쌍음표의 보 · 쉼표의 둘레 · 착지 자리 · `boss-art.ts` 1지면 보스의 그림 · `metronome-art.ts` 메트로놈의 몸과 추 · `boss-arrows.ts` 화면 밖 보스 화살표
+- `enemies.ts` 적과 그 표시 · `wear-timing.ts` 맞은 적의 몸에 남는 것의 시간 · `worn-layers.ts` 그것을 겹쳐 찍기 · `marker-coat.ts` 구운 적 그림에 입히는 형광펜 칠 · `rub-coat.ts` 지우개가 문지른 덧칠과 가루 · `enemy-art.ts` 1지면 적의 그림 · `staff-art.ts` 오선지 적의 그림 · `staff-marks.ts` 쌍음표의 보 · 쉼표의 둘레 · 착지 자리 · `boss-art.ts` 1지면 보스의 그림 · `metronome-art.ts` 메트로놈의 몸과 추 · `boss-arrows.ts` 화면 밖 보스 화살표
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
 - `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `player.ts` · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `shot-lead.ts` 그 가운데 연필 심 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-grain.ts` 종이 결
 - `title-demo.ts` 제목 화면의 반복 그림 · `doodle.ts` 이번 판의 낙서 그림(결과 화면 · PNG)

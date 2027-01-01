@@ -68,7 +68,8 @@ export function drawTapePatch(scene: Scene, enemy: Enemy, at: Point): boolean {
   scene.pen.globalAlpha = before * alpha;
   blit(scene.pen, scene.sprites, at, {
     key: `taped:${enemy.radius}:${elite}`,
-    size: half * 2 + wide * 2 + 8,
+    // 비스듬히 놓이므로 조각이 실제로 뻗는 만큼만 잡는다.
+    size: (half * 0.85 + wide) * 2 + 10,
     paint(brush) {
       for (const angle of angles) {
         brush.save();

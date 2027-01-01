@@ -8,6 +8,7 @@ import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
+import { drawRubCrumbs } from './rub-coat.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { line, wobblyCircle } from './sketch.ts';
@@ -52,7 +53,8 @@ export function drawFoe(
     },
   };
   const where = { x: at.x, y: at.y - rise };
-  putWorn(scene.pen, worn, reachOf(at.radius), (finish, slice) =>
+  const fit = { reach: reachOf(at.radius), radius: at.radius, centerY: rise };
+  putWorn(scene.pen, worn, fit, (finish, slice) =>
     blit(scene.pen, scene.sprites, where, finish ? { ...body, finish } : body, slice),
   );
 }
@@ -188,6 +190,7 @@ function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   const { time } = scene.state;
   const calm = scene.settings.reducedEffects;
   const worn = wornOf(effects, enemy.id, { boss, time, calm });
+  if (worn?.rub) drawRubCrumbs(scene, at, enemy.radius, worn.rub);
   drawFoe(scene, enemy.type, look, enemy.id, ink, worn);
   if (enemy.type === 'metronome') drawPendulum(scene, enemy, at, ink, worn);
   drawStatus(scene, enemy, at);

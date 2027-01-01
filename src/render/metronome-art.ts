@@ -93,7 +93,9 @@ export function drawPendulum(
       brush.fill();
     },
   };
-  putWorn(pen, worn, radius * ROD, (finish, slice) =>
+  // 그림의 가운데가 축이라 적 가운데는 그만큼 위다.
+  const fit = { reach: radius * ROD, radius, centerY: -PIVOT * radius };
+  putWorn(pen, worn, fit, (finish, slice) =>
     stamp(pen, sprites, finish ? { ...rod, finish } : rod, slice),
   );
   pen.restore();
