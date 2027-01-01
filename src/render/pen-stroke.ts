@@ -94,7 +94,7 @@ export function fillRibbon(
 
 /** 띠의 윤곽 하나를 지금 경로에 더한다. 여러 획을 한 번에 칠할 때 쓴다. */
 export function traceRibbon(
-  pen: Pen,
+  pen: Pick<Pen, 'moveTo' | 'lineTo'>,
   spots: readonly Spot[],
   start = 0,
   end = spots.length - 1,
