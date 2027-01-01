@@ -3,10 +3,10 @@ import type { DamageSource, GameEvent, Rank } from '../sim/types.ts';
 import type { Effects } from './effects.ts';
 import type { Ink } from './ink.ts';
 import { createLoopFx, splash } from './loop-effect.ts';
-import type { Coat } from './marker-coat.ts';
 import type { Ghost, LoopFx } from './loop-effect.ts';
 import { COLOR } from './palette.ts';
 import { burst, burstCalm } from './particles.ts';
+import type { Worn } from './worn-layers.ts';
 
 type EventOf<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
 
@@ -17,18 +17,18 @@ const BIG_LOOP = 5;
 export const LOOP_SHAKE = 6;
 const ECHO_SHAKE = LOOP_SHAKE / 2;
 
-/** 지워진 적이 입고 있던 형광펜 칠 */
-type CoatOf = (target: number, rank: Rank) => Coat | null;
+/** 지워진 적이 입고 있던 것 */
+type WornBy = (target: number, rank: Rank) => Worn | null;
 
 /** 같은 틱에 이 공격이 지운 적들. 지우개가 지나갈 때까지 화면에 남는다. */
-function ghostsOf(events: readonly GameEvent[], source: DamageSource, coatOf: CoatOf): Ghost[] {
+function ghostsOf(events: readonly GameEvent[], source: DamageSource, wornBy: WornBy): Ghost[] {
   const ghosts: Ghost[] = [];
   for (const item of events) {
     // 보스는 제 퇴장 그림이 있다.
     if (item.type !== 'kill' || item.source !== source || item.rank === 'boss') continue;
     const { x, y, radius, angle, enemy, target, rank } = item;
-    const coat = coatOf(target, rank);
-    ghosts.push({ x, y, radius, angle, enemy, seed: target, wiped: false, coat });
+    const worn = wornBy(target, rank);
+    ghosts.push({ x, y, radius, angle, enemy, seed: target, wiped: false, worn });
   }
   return ghosts;
 }
@@ -46,9 +46,9 @@ export function addLoop(
   events: readonly GameEvent[],
   ink: Ink,
   calm: boolean,
-  coatOf: CoatOf,
+  wornBy: WornBy,
 ): void {
-  const loop = createLoopFx(event.points, ghostsOf(events, 'loop', coatOf), ink, { calm });
+  const loop = createLoopFx(event.points, ghostsOf(events, 'loop', wornBy), ink, { calm });
   fx.loops.push(loop);
   splash(loop, fx.particles);
   if (event.kills === 0) {
@@ -69,9 +69,9 @@ export function addEcho(
   events: readonly GameEvent[],
   ink: Ink,
   calm: boolean,
-  coatOf: CoatOf,
+  wornBy: WornBy,
 ): void {
-  const ghosts = ghostsOf(events, 'echo', coatOf);
+  const ghosts = ghostsOf(events, 'echo', wornBy);
   const loop = createLoopFx(event.points, ghosts, ink, { calm, light: true });
   fx.loops.push(loop);
   if (event.kills === 0) return;
