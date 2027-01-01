@@ -5,7 +5,7 @@ import { touchesPolygon } from '../../src/sim/geometry.ts';
 import { loopDamage, magnetRadius } from '../../src/sim/index.ts';
 import type { GameState, Input, Pickup, Point } from '../../src/sim/types.ts';
 import { along, foresee, watch } from './foresee.ts';
-import { blanksLeft, drawingLeft, waitingGap } from './habits.ts';
+import { blanksLeft, drawingLeft, fits, waitingGap } from './habits.ts';
 import type { Forecast } from './foresee.ts';
 
 /** 판단하는 간격(틱). 0.15초 */
@@ -135,7 +135,7 @@ export function wish(state: GameState, baits = false): number {
   }
   if (boss) {
     const toward = angleTo(state, boss);
-    const room = (baits && waitingGap(boss)) || BOSS_GAP;
+    const room = (baits && fits(state, boss.radius) && waitingGap(boss)) || BOSS_GAP;
     if (gap(boss) > room + (room > BOSS_GAP ? 30 : 90)) return toward;
     if (room > BOSS_GAP && gap(boss) < room - 30) return toward + Math.PI;
     if (room < BOSS_GAP && gap(boss) > room + 20) return toward + Math.PI / 4;
