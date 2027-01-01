@@ -19,6 +19,7 @@ function corners(shape: ParticleShape, speed: number): number[] {
   const pen = {
     beginPath() {},
     fill() {},
+    stroke() {},
     moveTo: (x: number, y: number) => void (at = [x, y]),
     lineTo(x: number, y: number) {
       go(at[0], at[1], x, y);
