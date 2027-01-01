@@ -7,6 +7,8 @@ import type { Scene } from './scene.ts';
 import { disc, jitter, line } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { stamp } from './sprites.ts';
+import { putWorn } from './worn-layers.ts';
+import type { Worn } from './worn-layers.ts';
 
 /** 추가 도는 축의 높이와, 끝까지 기울었을 때의 각(라디안) */
 const PIVOT = 0.25;
@@ -58,22 +60,23 @@ export const metronome: FoePainter = (pen, radius, frame, ink) => {
   line(pen, -radius * 0.2, radius * 0.7, radius * 0.2, radius * 0.7);
 };
 
-/** 추. 결이 몸과 같도록 한 번 구워 돌린다. */
+/** 추. 결이 몸과 같도록 한 번 구워 돌린다. worn은 몸이 입은 것이다. */
 export function drawPendulum(
   scene: Scene,
   { x, y, radius }: Point & { radius: number },
   tilt: number,
   ink: string,
+  worn: Worn | null,
 ): void {
   const { pen, sprites } = scene;
   pen.save();
   pen.translate(x, y + PIVOT * radius);
   pen.rotate(tilt * FULL_TILT);
-  stamp(pen, sprites, {
+  const rod = {
     key: `pendulum:${radius}:${ink}`,
     size: radius * ROD * 2 + 12,
     bend: bendOf(radius),
-    paint(brush) {
+    paint(brush: Pen) {
       brush.strokeStyle = ink;
       brush.lineWidth = 3.2;
       line(brush, 0, 0, 0, -radius * ROD);
@@ -88,6 +91,11 @@ export function drawPendulum(
       disc(brush, 0, 0, radius * 0.07);
       brush.fill();
     },
-  });
+  };
+  // 그림의 가운데가 축이라 적 가운데는 그만큼 위다.
+  const fit = { reach: radius * ROD, radius, centerY: -PIVOT * radius };
+  putWorn(pen, worn, fit, (finish, slice) =>
+    stamp(pen, sprites, finish ? { ...rod, finish } : rod, slice),
+  );
   pen.restore();
 }

@@ -88,5 +88,8 @@ export type StampId =
 /** 선 색. 모습만 바뀐다. */
 export type InkId = 'blue' | 'violet' | 'teal' | 'brown';
 
+/** 낙서 상자에서 나오는 문구 아이템: 사탕 · 빗자루 · 수정액 */
+export type ItemId = 'candy' | 'broom' | 'whiteout';
+
 /** 처음 한 번만 보이는 안내: 고리 그리기 · 카드 고르기 · 도장 상자 */
 export type GuideId = 'loop' | 'choice' | 'chest';

@@ -10,6 +10,19 @@ export interface Director {
   nextWarn: number;
   /** 예고했고 아직 일어나지 않은 것 */
   plans: Plan[];
+  /** 때가 됐지만 아직 놓지 못한 낙서 상자의 수. 보스가 살아 있으면 쌓인다. */
+  boxesDue: number;
+  /** 이 판에서 놓은 낙서 상자의 수 */
+  boxed: number;
+}
+
+/** 바닥에 놓인 낙서 상자. 올가미로 감싸야 열린다. */
+export interface DoodleBox {
+  readonly id: number;
+  x: number;
+  y: number;
+  /** 지워지기까지 남은 시간 */
+  left: number;
 }
 
 /** 예고할 때 뽑아 둔 자리. event는 사건의 순번 */

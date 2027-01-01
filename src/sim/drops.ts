@@ -6,7 +6,15 @@ const RADIUS: Record<PickupKind, number> = {
   xp: PICKUP.radius,
   star: PICKUP.starRadius,
   chest: PICKUP.chestRadius,
+  candy: PICKUP.itemRadius,
+  broom: PICKUP.itemRadius,
+  whiteout: PICKUP.itemRadius,
 };
+
+/** 걸어가서 줍는 것은 끌려오지도, 올가미에 흡수되지도, 합쳐지지도 않는다. */
+export function isWalkedTo(kind: PickupKind): boolean {
+  return kind !== 'xp' && kind !== 'star';
+}
 
 /** 바닥에 너무 많이 쌓이면 가장 오래된 경험치를 새것에 합친다. 값은 잃지 않는다. */
 function mergeOldest(state: GameState): number {
@@ -24,7 +32,7 @@ export function addPickup(
   y: number,
   value: number,
 ): Pickup {
-  const merged = kind === 'chest' ? 0 : mergeOldest(state);
+  const merged = isWalkedTo(kind) ? 0 : mergeOldest(state);
   const pickup: Pickup = {
     id: state.nextId,
     kind,

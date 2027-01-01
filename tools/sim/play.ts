@@ -4,11 +4,13 @@ import { TICK } from '../../src/data/rules.ts';
 import { choose, createRun, step } from '../../src/sim/index.ts';
 import { newWeapon } from '../../src/sim/create-run.ts';
 import { computeMods } from '../../src/sim/mods.ts';
+import { isItem } from '../../src/sim/systems/items.ts';
 import type {
   BossId,
   DamageSource,
   FoeId,
   GameState,
+  ItemId,
   MetaId,
   PassiveId,
   StageId,
@@ -60,6 +62,10 @@ export interface Report {
   hurtBy: Partial<Record<FoeId, number>>;
   /** 쉼표가 선을 끊은 횟수 */
   cuts: number;
+  /** 놓인 낙서 상자와 그 가운데 연 것 */
+  boxes: { drop: number; open: number };
+  /** 주운 문구 아이템 */
+  items: Partial<Record<ItemId, number>>;
 }
 
 const CHARACTER_ORDER = ['clerk', 'drafter', 'librarian'] as const;
@@ -101,6 +107,8 @@ export function play(spec: PlaySpec): Report {
   const hurtBy: Report['hurtBy'] = {};
   let hurts = 0;
   let cuts = 0;
+  const boxes = { drop: 0, open: 0 };
+  const items: Report['items'] = {};
   let peak = 0;
   const over = () => state.status === 'dead' || state.status === 'won';
   for (let tick = 1; tick <= spec.minutes * TICKS_PER_MINUTE && !over(); tick += 1) {
@@ -113,6 +121,10 @@ export function play(spec: PlaySpec): Report {
         hurtBy[event.foe] = (hurtBy[event.foe] ?? 0) + 1;
       }
       if (event.type === 'cut') cuts += 1;
+      if (event.type === 'box' && event.phase !== 'gone') boxes[event.phase] += 1;
+      if (event.type === 'pickup' && isItem(event.kind)) {
+        items[event.kind] = (items[event.kind] ?? 0) + 1;
+      }
       if (event.type !== 'boss') continue;
       if (event.phase === 'spawn') spawned[event.boss] = state.time;
       else bosses[event.boss] = state.time - (spawned[event.boss] ?? 0);
@@ -144,5 +156,7 @@ export function play(spec: PlaySpec): Report {
     hurts,
     hurtBy,
     cuts,
+    boxes,
+    items,
   };
 }

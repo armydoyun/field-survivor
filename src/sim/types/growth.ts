@@ -1,14 +1,14 @@
 /** 계약: 주울 것 · 무기 칸 · 도구 칸 · 레벨업 선택지. */
-import type { Branch, PassiveId, WeaponId } from '../../data/schema.ts';
+import type { Branch, ItemId, PassiveId, WeaponId } from '../../data/schema.ts';
 import type { Body } from './body.ts';
 
-/** xp 경험치 · star 별 · chest 도장 상자 */
-export type PickupKind = 'xp' | 'star' | 'chest';
+/** xp 경험치 · star 별 · chest 도장 상자 · 문구 아이템 */
+export type PickupKind = 'xp' | 'star' | 'chest' | ItemId;
 
 export interface Pickup extends Body {
   readonly id: number;
   kind: PickupKind;
-  /** 경험치. 상자는 0 */
+  /** 경험치. 상자와 아이템은 0 */
   value: number;
   /** 끌려오는 속도. 0이면 가만히 있다. */
   pull: number;

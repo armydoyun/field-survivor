@@ -1,4 +1,4 @@
-/** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. */
+/** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. 입히는 것은 몸에만 입힌다. */
 import { isEntering } from '../sim/index.ts';
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
@@ -10,11 +10,15 @@ import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
+import { drawRubCrumbs } from './rub-coat.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { blit } from './sprites.ts';
+import { drawTapePatch } from './tape-patch.ts';
+import { putWorn, wornOf } from './worn-layers.ts';
+import type { Worn, WornEffects } from './worn-layers.ts';
 
 const FRAMES = 3;
 const FRAMES_PER_SECOND = 5;
@@ -29,6 +33,7 @@ export function drawFoe(
   at: Mark,
   seed: number,
   ink: string = COLOR.ink,
+  worn: Worn | null = null,
 ): void {
   // '이펙트 줄이기'면 적 · 보스도 첫 장에서 멈춘다.
   const beat = Math.floor(scene.clock * FRAMES_PER_SECOND + seed) % FRAMES;
@@ -37,26 +42,29 @@ export function drawFoe(
   const angle = look.upright ? 0 : at.angle;
   const rise = (look.rise ?? 0) * at.radius;
   const sheet = look.sheet ?? (at.radius > 30 ? BOSS_SHEET : FOE_SHEET);
-  blit(
-    scene.pen,
-    scene.sprites,
-    { x: at.x, y: at.y - rise },
-    {
-      key: `foe:${id}:${at.radius}:${frame}:${ink}`,
-      size: at.radius * sheet + 8,
-      angle,
-      // 왼쪽을 볼 때 뒤집힌 그림이 되지 않게 한다.
-      flip: Math.cos(angle) < 0,
-      bend: bendOf(at.radius),
-      paint(brush) {
-        brush.translate(0, rise);
-        look.paint(brush, at.radius, frame, ink);
-      },
+  const body = {
+    key: `foe:${id}:${at.radius}:${frame}:${ink}`,
+    size: at.radius * sheet + 8,
+    angle,
+    // 왼쪽을 볼 때 뒤집힌 그림이 되지 않게 한다.
+    flip: Math.cos(angle) < 0,
+    bend: bendOf(at.radius),
+    paint(brush: Pen) {
+      brush.translate(0, rise);
+      look.paint(brush, at.radius, frame, ink);
     },
+  };
+  const where = { x: at.x, y: at.y - rise };
+  const fit = { reach: reachOf(at.radius), radius: at.radius, centerY: rise };
+  putWorn(scene.pen, worn, fit, (finish, slice) =>
+    blit(scene.pen, scene.sprites, where, finish ? { ...body, finish } : body, slice),
   );
 }
 
-/** 몸 하나. 메트로놈은 추까지 */
+/** 몸이 좌우로 뻗는 폭. 입히는 것은 이 폭을 왼쪽부터 긋는다. */
+const reachOf = (radius: number): number => radius * 1.5 + 3;
+
+/** 몸 하나. 메트로놈은 추까지. worn은 몸이 입은 것이다. */
 export function drawBody(
   scene: Scene,
   id: FoeId,
@@ -64,9 +72,10 @@ export function drawBody(
   seed: number,
   ink: string,
   tilt = 0,
+  worn: Worn | null = null,
 ): void {
-  drawFoe(scene, id, look, seed, ink);
-  if (id === 'metronome') drawPendulum(scene, look, tilt, ink);
+  drawFoe(scene, id, look, seed, ink, worn);
+  if (id === 'metronome') drawPendulum(scene, look, tilt, ink, worn);
 }
 
 /** 정예: 몸을 두른 테 하나 */
@@ -93,9 +102,9 @@ function drawEliteBar(scene: Scene, enemy: Enemy, at: Point): void {
   drawHealthBar(scene, { left, top, width, ratio, frame: boilFrame(scene, enemy.id) });
 }
 
-/** 멈칫한 적에는 심이 박힌다. */
+/** 테이프에 붙은 적에는 테이프 조각이, 그 밖에 멈칫한 적에는 심이 박힌다. */
 function drawStatus(scene: Scene, enemy: Enemy, at: Point): void {
-  if (enemy.stun <= 0) return;
+  if (drawTapePatch(scene, enemy, at) || enemy.stun <= 0) return;
   const top = { x: at.x, y: at.y - enemy.radius * 0.6 };
   blit(scene.pen, scene.sprites, top, {
     key: 'stuck',
@@ -181,7 +190,12 @@ function drawSuction(scene: Scene, enemy: Enemy, at: Point): void {
   pen.restore();
 }
 
-function drawEnemy(scene: Scene, enemy: Enemy, flashes: ReadonlyMap<number, number>): void {
+/** 적에게 남은 연출: 번쩍임과 몸에 입은 것 */
+export interface FoeEffects extends WornEffects {
+  flashes: ReadonlyMap<number, number>;
+}
+
+function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   const at = between(enemy, scene.alpha);
   const boss = enemy.rank === 'boss';
   const reach = enemy.radius * (boss ? 2.2 : (foeLook(enemy.type).sheet ?? 2));
@@ -191,18 +205,22 @@ function drawEnemy(scene: Scene, enemy: Enemy, flashes: ReadonlyMap<number, numb
     return;
   }
   if (enemy.marked > 0) drawMarked(scene, enemy, at);
-  const ink = flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
+  const ink = effects.flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
   const look = { ...at, radius: enemy.radius, angle: enemy.angle };
-  drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt);
+  const { time } = scene.state;
+  const calm = scene.settings.reducedEffects;
+  const worn = wornOf(effects, enemy.id, { boss, time, calm });
+  if (worn?.rub) drawRubCrumbs(scene, at, enemy.radius, worn.rub);
+  drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt, worn);
   drawStatus(scene, enemy, at);
   if (enemy.rank !== 'elite') return;
   drawEliteRing(scene, enemy, at);
   drawEliteBar(scene, enemy, at);
 }
 
-export function drawEnemies(scene: Scene, flashes: ReadonlyMap<number, number>): void {
+export function drawEnemies(scene: Scene, effects: FoeEffects): void {
   for (const enemy of scene.state.enemies) {
     if (enemy.pose === 'suck') drawSuction(scene, enemy, between(enemy, scene.alpha));
   }
-  for (const enemy of scene.state.enemies) drawEnemy(scene, enemy, flashes);
+  for (const enemy of scene.state.enemies) drawEnemy(scene, enemy, effects);
 }

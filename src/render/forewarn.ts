@@ -23,14 +23,15 @@ const FADE_IN = 0.35;
 /** 화살표 셋 사이의 틈과 길이(px) */
 const ARROW = { apart: 20, length: 26, head: 8 } as const;
 
-type Coming = { plan: Plan; event: Exclude<WaveEventData, { type: 'elite' }>; shown: number };
+type Formation = Exclude<WaveEventData, { type: 'elite' | 'box' }>;
+type Coming = { plan: Plan; event: Formation; shown: number };
 
 /** 예고한 것마다 사건과 진하기. '이펙트 줄이기'면 처음부터 다 보인다. */
 function coming({ state, settings }: Scene): Coming[] {
   const { events } = stageData(state.config.stage);
   return state.director.plans.flatMap((plan) => {
     const event = events[plan.event];
-    if (!event || event.type === 'elite') return [];
+    if (!event || event.type === 'elite' || event.type === 'box') return [];
     const since = FOREWARN.lead - (event.at - state.time);
     const shown = settings.reducedEffects ? 1 : Math.min(1, Math.max(0, since / FADE_IN));
     return [{ plan, event, shown }];

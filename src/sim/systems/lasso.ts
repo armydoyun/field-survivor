@@ -4,6 +4,7 @@ import { tierRules } from '../../data/tiers.ts';
 import { recordLoop } from '../doodle.ts';
 import type { GameState, Point } from '../types.ts';
 import { healByStar } from '../healing.ts';
+import { openBoxes } from './doodle-box.ts';
 import { queueEcho } from './echo.ts';
 import { eraseEnemies } from './loop-damage.ts';
 import { absorbPickups, dropStar, eraseBullets } from './loop-spoils.ts';
@@ -21,6 +22,7 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   // 지운 적의 경험치는 죽음 정리에서 떨어지자마자 흡수된다.
   let absorbed = kills + absorbPickups(state, loop);
   const erased = eraseBullets(state, loop);
+  openBoxes(state, loop);
   if (kills >= LOOP.starKills) {
     dropStar(state, loop);
     healByStar(state);

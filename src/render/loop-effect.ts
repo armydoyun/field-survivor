@@ -14,6 +14,7 @@ import type { Particle } from './particles.ts';
 import type { Scene } from './scene.ts';
 import { polygonPath } from './sketch.ts';
 import type { Pen } from './sketch.ts';
+import type { Worn } from './worn-layers.ts';
 
 /** 닫힘(번쩍) → 문지름(지우개가 왼쪽에서 오른쪽으로) → 사라짐 */
 const SNAP = 0.14;
@@ -31,6 +32,8 @@ export interface Ghost extends Mark {
   enemy: FoeId;
   seed: number;
   wiped: boolean;
+  /** 지워질 때 몸에 입고 있던 것. 지우개가 지나갈 때까지 그대로다. */
+  worn?: Worn | null;
 }
 
 export interface LoopFx {
@@ -188,7 +191,7 @@ export function drawLoopTop(scene: Scene, fx: LoopFx): void {
   const snap = Math.min(1, fx.age / SNAP);
   const fade = Math.min(1, Math.max(0, (fx.age - SNAP - SCRUB) / FADE));
   for (const ghost of fx.ghosts) {
-    if (!ghost.wiped) drawFoe(scene, ghost.enemy, ghost, ghost.seed);
+    if (!ghost.wiped) drawFoe(scene, ghost.enemy, ghost, ghost.seed, undefined, ghost.worn);
   }
   drawRipple(scene, fx);
   if (fx.light) {

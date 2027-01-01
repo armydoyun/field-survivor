@@ -4,7 +4,7 @@
  * 규칙 판 번호. 저장된 판(margin.v1.run)과 다르면 이어하지 않고 골드만 준다.
  * 배포된 뒤에 규칙 · data/ 수치 · GameState 모양을 바꾸면 하나 올린다.
  */
-export const RULES_VERSION = 8;
+export const RULES_VERSION = 9;
 
 /** 한 틱 */
 export const TICK = 1 / 60;
@@ -105,6 +105,9 @@ export const PICKUP = {
   radius: 6,
   starRadius: 10,
   chestRadius: 15,
+  itemRadius: 14,
+  /** 정예가 남긴 아이템은 도장 상자에서 이만큼 옆에 놓는다. */
+  itemBeside: 40,
   /** 끌려올 때의 속도와 가속 */
   pullSpeed: 260,
   pullGain: 900,

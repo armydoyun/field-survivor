@@ -5,6 +5,7 @@ import { recordPath } from './doodle.ts';
 import { buildGrid } from './grid.ts';
 import { clearDead } from './systems/deaths.ts';
 import { runEvents } from './systems/director.ts';
+import { updateBoxes } from './systems/doodle-box.ts';
 import { updateEchoes } from './systems/echo.ts';
 import { updateEnemies } from './systems/enemies.ts';
 import { forewarn } from './systems/forewarn.ts';
@@ -35,6 +36,7 @@ export function step(state: GameState, input: Input): void {
   spawnWave(before);
   forewarn(before);
   runEvents(before);
+  updateBoxes(before);
   updateEnemies(before);
 
   // 적이 움직였으므로 무기가 쓸 공간 해시를 다시 만든다.

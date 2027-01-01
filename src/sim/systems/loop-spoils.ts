@@ -1,6 +1,6 @@
 /** 고리가 닫힐 때의 덤: 별 · 경험치 흡수 · 적 탄 지우기. */
 import { LOOP } from '../../data/rules.ts';
-import { addPickup } from '../drops.ts';
+import { addPickup, isWalkedTo } from '../drops.ts';
 import { isInside, touchesPolygon } from '../geometry.ts';
 import type { GameState, Point } from '../types.ts';
 
@@ -19,7 +19,7 @@ export function dropStar(state: GameState, loop: readonly Point[]): void {
 export function absorbPickups(state: GameState, loop: readonly Point[]): number {
   let absorbed = 0;
   for (const pickup of state.pickups) {
-    if (pickup.kind === 'chest' || !touchesPolygon(pickup, pickup.radius, loop)) continue;
+    if (isWalkedTo(pickup.kind) || !touchesPolygon(pickup, pickup.radius, loop)) continue;
     pickup.absorbed = true;
     absorbed += 1;
   }

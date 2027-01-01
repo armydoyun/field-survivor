@@ -66,14 +66,20 @@ function everyone(): WaveEntry[] {
 
 /** 정해진 시각의 사건(GAME.md 9절). 시각 순서로 적는다. */
 export const EVENTS: readonly WaveEventData[] = [
+  { at: 90, type: 'box' },
   { at: 120, type: 'elite', enemy: 'dust', count: 1 },
+  { at: 210, type: 'box' },
   { at: 240, type: 'ring', enemy: 'dust', count: 32 },
   { at: 300, type: 'boss', boss: 'crumple' },
   { at: 360, type: 'elite', enemy: 'clip', count: 1 },
+  { at: 390, type: 'box' },
   { at: 480, type: 'swarm', enemy: 'bug', count: 60 },
+  { at: 540, type: 'box' },
   { at: 600, type: 'boss', boss: 'spill' },
   { at: 660, type: 'elite', enemy: 'pin', count: 1 },
+  { at: 690, type: 'box' },
   { at: 780, type: 'ring', enemy: 'blot', count: 24 },
+  { at: 810, type: 'box' },
   { at: 840, type: 'elite', enemy: 'smudge', count: 1 },
   { at: 840, type: 'elite', enemy: 'blot', count: 1 },
   { at: 900, type: 'boss', boss: 'shredder' },
