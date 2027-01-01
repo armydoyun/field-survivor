@@ -1,6 +1,9 @@
 /** 내 발사체의 그림. 무기와 완성형마다 하나. */
 import type { Branch, WeaponId } from '../sim/types.ts';
+import { grain } from './grain.ts';
 import { COLOR } from './palette.ts';
+import { traceStroke } from './pen-shapes.ts';
+import { PENCIL_BLUE, lead, outlined } from './shot-lead.ts';
 import { disc, line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
@@ -14,30 +17,6 @@ export interface ShotLook {
   spin?: number;
   /** 펜의 결을 온전히 입힌다. 없으면 절반만 입힌다. 가늘고 작은 것은 많이 휘면 꿈틀대 보인다. */
   rough?: boolean;
-}
-
-/** 굵은 선을 밑에 깔고 색 선을 얹는다. */
-function outlined(pen: Pen, color: string, width: number, path: () => void): void {
-  pen.strokeStyle = COLOR.paperBright;
-  pen.lineWidth = width + 2.5;
-  path();
-  pen.strokeStyle = color;
-  pen.lineWidth = width;
-  path();
-}
-
-/** 심: 짙은 끝과 옅은 꼬리. 색연필은 꼬리가 제 색이다. */
-function lead(radius: number, tail: string, tip: string, length: number): ShotLook {
-  return {
-    name: `lead:${radius}:${tail}:${tip}:${length}`,
-    size: length * 2 + radius * 2 + 8,
-    paint(pen) {
-      pen.strokeStyle = tail;
-      pen.lineWidth = radius * 1.4;
-      line(pen, -length, 0, 2, 0);
-      outlined(pen, tip, radius, () => line(pen, -length * 0.4, 0, radius + 2, 0));
-    },
-  };
 }
 
 /** 고무줄: 찌그러진 고리가 빙글 돈다. */
@@ -107,9 +86,27 @@ function staple(radius: number, streak: boolean): ShotLook {
     size: half * 2 + (streak ? 36 : 12),
     paint(pen) {
       if (streak) {
-        pen.strokeStyle = COLOR.mineSoft;
-        pen.lineWidth = 2;
-        line(pen, -16, 0, -5, 0);
+        pen.fillStyle = grain(pen, PENCIL_BLUE, 0.38);
+        pen.beginPath();
+        traceStroke(
+          pen,
+          [
+            { x: -17, y: -1.5 },
+            { x: -11, y: -0.6 },
+            { x: -5, y: -1 },
+          ],
+          1.4,
+        );
+        traceStroke(
+          pen,
+          [
+            { x: -14, y: 2 },
+            { x: -9, y: 1.2 },
+            { x: -6, y: 1.5 },
+          ],
+          1,
+        );
+        pen.fill();
       }
       outlined(pen, COLOR.ink, 2.4, () => {
         pen.beginPath();

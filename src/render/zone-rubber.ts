@@ -3,7 +3,8 @@ import type { Branch, Zone } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
 import { CRUMB_LINE, paintCrumb } from './eraser-crumb.ts';
-import { traceRing, traceStroke } from './pen-shapes.ts';
+import { grain } from './grain.ts';
+import { traceSketchRing, traceStroke } from './pen-shapes.ts';
 import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -71,14 +72,15 @@ function drawPatch(scene: Scene, zone: Zone, alpha: number): void {
   pen.save();
   pen.translate(at.x, at.y);
   pen.globalAlpha = 0.75 * alpha;
-  pen.fillStyle = COLOR.mineSoft;
+  pen.fillStyle = grain(pen, COLOR.mineSoft, 0.3);
   pen.beginPath();
-  traceRing(pen, radius, { dash: 4, gap: 7, width: 1.4, frame });
+  traceSketchRing(pen, radius, frame);
   pen.fill();
+  // 지우개에 끌린 자국
   pen.globalAlpha = 0.5 * alpha;
-  pen.fillStyle = COLOR.inkSoft;
+  pen.fillStyle = grain(pen, COLOR.inkSoft, 0.35);
   pen.beginPath();
-  for (const row of [-1, 0, 1]) {
+  for (const row of [-1, -0.75, 0, 0.3, 1]) {
     const y = radius * (0.18 + row * 0.24);
     const half = radius * (0.5 - Math.abs(row) * 0.12);
     const shift = jitter(zone.id + row) * radius * 0.12;

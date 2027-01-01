@@ -3,7 +3,7 @@ import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { boilFrame } from './boil.ts';
 import { drawHealthBar } from './health-bar.ts';
-import { drawHighlight } from './highlighter.ts';
+import { grain } from './grain.ts';
 import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
 import { traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
@@ -11,6 +11,7 @@ import { bendOf } from './pen-sprite.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { line, wobblyCircle } from './sketch.ts';
+import type { Pen } from './sketch.ts';
 import { blit } from './sprites.ts';
 
 const FRAMES = 3;
@@ -100,18 +101,38 @@ function drawStatus(scene: Scene, enemy: Enemy, at: Point): void {
   });
 }
 
-/** 형광펜 '표시': 몸 밑에 노란 획 */
+/** 표시를 칠하는 세 번의 획: [높이, 시작, 끝, 굵기, 진하기]. 적 반지름의 배 */
+const MARK_STROKES = [
+  [-0.55, -1, 0.9, 0.62, 0.75],
+  [0.05, -1.3, 1.25, 0.7, 0.8],
+  [0.62, -0.85, 1.05, 0.55, 0.65],
+] as const;
+
+/** 형광펜으로 두세 번 휙 그어 동그랗게 칠한 자국 */
+function paintMarked(pen: Pen, reach: number): void {
+  pen.fillStyle = grain(pen, COLOR.highlight, 0.3);
+  for (const [y, from, to, width, alpha] of MARK_STROKES) {
+    pen.globalAlpha = alpha;
+    pen.beginPath();
+    const points = [
+      { x: from * reach, y: y * reach + 2 },
+      { x: 0, y: y * reach - 1 },
+      { x: to * reach, y: y * reach - 2.5 },
+    ];
+    traceStroke(pen, points, width * reach);
+    pen.fill();
+  }
+  pen.globalAlpha = 1;
+}
+
+/** 형광펜 '표시': 몸 밑에 노란 자국 */
 function drawMarked(scene: Scene, enemy: Enemy, at: Point): void {
   const reach = enemy.radius;
   blit(scene.pen, scene.sprites, at, {
     key: `marked:${reach}`,
     size: reach * 3 + 8,
     angle: -0.25,
-    paint(brush) {
-      brush.translate(-reach * 1.3, 0);
-      const [length, width] = [reach * 2.6, reach * 1.1];
-      drawHighlight(brush, { length, width, drawn: 1, alpha: 0.75, seed: 2 });
-    },
+    paint: (brush) => paintMarked(brush, reach),
   });
 }
 

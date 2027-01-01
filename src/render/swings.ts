@@ -1,10 +1,11 @@
 /** 휘두르는 무기(자 · 줄자 · 삼각자)의 그림. */
 import type { Branch, WeaponId } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
+import { grain } from './grain.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
 import { tracePolygon, wobbledArc, wobbledLine } from './pen-shapes.ts';
-import { fillRibbon, penSpots, strokeFlecks } from './pen-stroke.ts';
+import { fillRibbon, penSpots } from './pen-stroke.ts';
 import type { Scene } from './scene.ts';
 import { line } from './sketch.ts';
 import type { Pen } from './sketch.ts';
@@ -31,11 +32,22 @@ export function swingStyle(weapon: WeaponId, evolution: Branch | null): SwingSty
   return evolution === 'B' ? 'square' : 'ruler';
 }
 
-/** 지나간 부채꼴. 가장자리는 손으로 그은 것처럼 흔들리고 바깥 끝은 펜으로 그은 호다. */
+/** 색연필 움직임 선: [반지름의 배, 시작(지나간 각의 배), 굵기, 진하기의 배] */
+const SWEEP_LINES = [
+  [0.99, 0.02, 3, 3.6],
+  [0.9, 0.34, 2.4, 2.6],
+  [0.8, 0.16, 2, 2.2],
+  [0.69, 0.5, 2.2, 2.4],
+  [0.57, 0.3, 1.6, 1.8],
+  [0.45, 0.6, 1.8, 2],
+  [0.33, 0.42, 1.4, 1.6],
+] as const;
+
+/** 지나간 부채꼴: 옅게 문지른 면 위에 휙휙 그은 선. 끝(지금 자리) 쪽이 진하고 두껍다. */
 function sweep(pen: Pen, swing: Swing, start: number, now: number, alpha: number): void {
   const rim = wobbledArc(swing.radius, start, now, 0);
   const center = { x: 0, y: 0 };
-  pen.globalAlpha = alpha;
+  pen.globalAlpha = alpha * 0.45;
   pen.fillStyle = COLOR.mine;
   pen.beginPath();
   tracePolygon(pen, [
@@ -44,12 +56,13 @@ function sweep(pen: Pen, swing: Swing, start: number, now: number, alpha: number
     ...wobbledLine(rim[rim.length - 1], center, 0),
   ]);
   pen.fill();
-  pen.globalAlpha = Math.min(1, alpha * 3.5);
-  const spots = penSpots(rim, { tail: 1, head: 3 });
-  fillRibbon(pen, spots, 0, spots.length - 1);
-  pen.strokeStyle = COLOR.paper;
-  pen.lineWidth = 0.8;
-  strokeFlecks(pen, spots);
+  pen.fillStyle = grain(pen, COLOR.mine, 0.36);
+  for (const [reach, from, width, strength] of SWEEP_LINES) {
+    const arc = wobbledArc(swing.radius * reach, start + (now - start) * from, now, 1, 1.2, 5);
+    const spots = penSpots(arc, { tail: width * 0.2, head: width });
+    pen.globalAlpha = Math.min(1, alpha * strength);
+    fillRibbon(pen, spots, 0, spots.length - 1);
+  }
   pen.globalAlpha = 1;
 }
 
