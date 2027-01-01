@@ -13,8 +13,9 @@ const MARGIN = 80;
 const CAPTION = 100;
 /** 짧은 판이 지나치게 커지지 않게 하는 배율의 상한 */
 const MAX_SCALE = 2.5;
-/** 길의 모서리를 부드럽게 할 때 토막 수 */
-const SMOOTH = 6;
+/** 길의 모서리를 둥글리는 거리(그림의 px)와 그 토막 수 */
+const ROUND = 12;
+const SMOOTH = 5;
 /** 긴 획을 한 번에 칠하는 점의 수 */
 const CHUNK = 40;
 
@@ -44,24 +45,26 @@ function fitting(points: readonly Point[]): Fit {
   });
 }
 
-/** 점 사이를 둥글게 잇는다(Catmull-Rom). */
+/** 토막은 곧게 두고 꺾이는 자리만 둥글린다. 지나온 길에서 ROUND의 절반 넘게 벗어나지 않는다. */
 function smooth(points: readonly Point[]): Point[] {
   if (points.length < 3) return [...points];
-  const at = (index: number) => points[Math.min(points.length - 1, Math.max(0, index))];
   const result: Point[] = [points[0]];
-  for (let index = 0; index < points.length - 1; index += 1) {
-    const [a, b, c, d] = [at(index - 1), at(index), at(index + 1), at(index + 2)];
-    for (let step = 1; step <= SMOOTH; step += 1) {
+  for (let index = 1; index < points.length - 1; index += 1) {
+    const [before, corner, after] = [points[index - 1], points[index], points[index + 1]];
+    const toward = (to: Point) => {
+      const length = Math.hypot(to.x - corner.x, to.y - corner.y);
+      const ratio = length > 0 ? Math.min(ROUND, length / 2) / length : 0;
+      return { x: corner.x + (to.x - corner.x) * ratio, y: corner.y + (to.y - corner.y) * ratio };
+    };
+    const [enter, leave] = [toward(before), toward(after)];
+    for (let step = 0; step <= SMOOTH; step += 1) {
       const t = step / SMOOTH;
       const blend = (key: 'x' | 'y') =>
-        0.5 *
-        (2 * b[key] +
-          (c[key] - a[key]) * t +
-          (2 * a[key] - 5 * b[key] + 4 * c[key] - d[key]) * t * t +
-          (3 * b[key] - a[key] - 3 * c[key] + d[key]) * t * t * t);
+        (1 - t) * (1 - t) * enter[key] + 2 * (1 - t) * t * corner[key] + t * t * leave[key];
       result.push({ x: blend('x'), y: blend('y') });
     }
   }
+  result.push(points[points.length - 1]);
   return result;
 }
 

@@ -1,12 +1,59 @@
 /** 이번 판의 낙서를 적는다: 지나온 길 · 적을 지운 고리 · 보스를 잡은 자리. 규칙과 난수에는 손대지 않는다. */
 import { DOODLE, TICK } from '../data/rules.ts';
-import { distance, mix } from './geometry.ts';
-import type { GameState, Point } from './types.ts';
+import { closestOnSegment, distance, mix } from './geometry.ts';
+import type { Doodle, GameState, Point } from './types.ts';
 
-/** 초가 바뀌는 틱에 지금 자리를 적는다. */
+const pointAt = (list: readonly number[], index: number): Point => ({
+  x: list[index],
+  y: list[index + 1],
+});
+
+const near = (point: Point, from: Point, to: Point, reach: number): boolean =>
+  distance(point, closestOnSegment(point, from, to)) <= reach;
+
+/** 곧은 점부터 걸러 DOODLE.thinned개까지 줄인다. 모자라면 어긋남을 두 배씩 늘린다. */
+function thin(path: readonly number[]): number[] {
+  let points = Array.from({ length: path.length / 2 }, (_, index) => pointAt(path, index * 2));
+  for (let reach = DOODLE.straight * 2; points.length > DOODLE.thinned; reach *= 2) {
+    const kept = [points[0]];
+    for (let index = 1; index < points.length - 1; index += 1) {
+      const from = kept[kept.length - 1];
+      // 하나를 버리면 다음 점은 남긴다. 한 번에 이어 버리면 모서리가 사라진다.
+      if (near(points[index], from, points[index + 1], reach)) index += 1;
+      if (index < points.length - 1) kept.push(points[index]);
+    }
+    kept.push(points[points.length - 1]);
+    points = kept;
+  }
+  return points.flatMap((point) => [point.x, point.y]);
+}
+
+/** 앞 토막을 늘려도 지나온 점들이 그 위에 있으면 마지막 점을 옮기고, 꺾였으면 새 점을 더한다. */
+function extend(doodle: Doodle, next: Point): void {
+  const { path, merged } = doodle;
+  const last = pointAt(path, path.length - 2);
+  if (path.length >= 2 && last.x === next.x && last.y === next.y) return;
+  if (path.length >= 2 * 2 && merged.length < DOODLE.tail * 2) {
+    const from = pointAt(path, path.length - 2 * 2);
+    const passed = [...merged, last.x, last.y];
+    const straight = passed.every(
+      (_, index) => index % 2 === 1 || near(pointAt(passed, index), from, next, DOODLE.straight),
+    );
+    if (straight) {
+      doodle.merged = passed;
+      path.splice(path.length - 2, 2, next.x, next.y);
+      return;
+    }
+  }
+  doodle.merged = [];
+  path.push(next.x, next.y);
+  if (path.length > DOODLE.path * 2) doodle.path = thin(path);
+}
+
+/** 볼 때가 된 틱에 지금 자리를 적는다. */
 export function recordPath({ doodle, player, time }: GameState): void {
-  if (Math.floor(time) === Math.floor(time - TICK)) return;
-  doodle.path.push(Math.round(player.x), Math.round(player.y));
+  if (Math.floor(time / DOODLE.every) === Math.floor((time - TICK) / DOODLE.every)) return;
+  extend(doodle, { x: Math.round(player.x), y: Math.round(player.y) });
 }
 
 /** 닫힌 둘레를 길이가 고른 count개의 점으로 줄인다. */
