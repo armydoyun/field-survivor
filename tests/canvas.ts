@@ -29,12 +29,20 @@ function fakePen(painted: Painted) {
   return new Proxy(state, { get: (target, key: string) => target[key] ?? (() => {}) });
 }
 
+/** 보관하는 경로: 모양만 받고 버린다. */
+class FakePath {
+  moveTo() {}
+  lineTo() {}
+  closePath() {}
+  rect() {}
+}
+
 export function installCanvas(): { canvas: HTMLCanvasElement; painted: Painted } {
   const painted: Painted = { colors: new Set(), moves: [] };
   const make = () => {
     const pen = fakePen(painted);
     return { width: 0, height: 0, style: {}, getContext: () => pen, toDataURL: () => 'data:,' };
   };
-  Object.assign(globalThis, { document: { createElement: make }, Path2D: class {} });
+  Object.assign(globalThis, { document: { createElement: make }, Path2D: FakePath });
   return { canvas: make() as unknown as HTMLCanvasElement, painted };
 }
