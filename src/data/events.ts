@@ -28,7 +28,7 @@ export const QUIZ = { time: 30, blanks: 3, half: 46, near: 220, far: 320, squash
  * 박자 맞추기. time초 동안, 박의 앞뒤 window초 안에 닫은 고리는 피해와 경험치가 damage · xp배다.
  * goal번 맞추면 도장 상자를 받는다.
  */
-export const BEAT_GAME = { time: 20, window: 0.12, goal: 5, damage: 2, xp: 2 } as const;
+export const BEAT_GAME = { time: 20, window: 0.15, goal: 3, damage: 2, xp: 2 } as const;
 
 /** 지면 고유 사건의 상으로 놓는 도장 상자는 내 점에서 이만큼 옆이다(px). */
 export const REWARD_BESIDE = 60;

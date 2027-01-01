@@ -96,3 +96,23 @@ test('띠는 값만큼만 보인다. 0과 100%에서도 정확하고 넘치지 �
     assert.equal(Number(cut), hidden, `${ratio}`);
   }
 });
+
+test('화면을 다시 만들어도 같은 테는 긋지 않고 옮겨 찍는다. 캐릭터 선택 여섯 장이 다 든다', () => {
+  const { painted } = installCanvas();
+  const chrome = createChrome();
+  // 배율 3(4K)에서 화면 넓이 두 배쯤의 그림: 큰 테 60장
+  const screen = () => {
+    painted.colors.clear();
+    for (let seed = 0; seed < 60; seed += 1) {
+      const canvas = document.createElement('canvas');
+      chrome.draw(canvas, { shape: 'frame', width: 200, height: 130, color: COLOR.ink, seed });
+    }
+    return painted.colors.size;
+  };
+  chrome.resize(3);
+  assert.ok(screen() > 0);
+  assert.equal(screen(), 0);
+  painted.colors.clear();
+  chrome.resize(1);
+  assert.ok(painted.colors.size > 0, '배율이 바뀌면 버리고 다시 긋는다');
+});

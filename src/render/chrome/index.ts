@@ -124,7 +124,7 @@ export function createChrome() {
   };
   const redraws = createRedraws<Drawing>(paintOrCopy);
   const resize = (scale: number) => {
-    reuse.clear();
+    reuse.rescale(scale);
     redraws.resize(scale);
   };
   return { resize, draw: redraws.draw, grain: { url: grainUrl(), size: GRAIN_TILE } };

@@ -9,7 +9,7 @@ const BOSS_ROW = 40;
 
 const TITLES: Record<Challenge['kind'], string> = {
   quiz: '빈칸 문제: 모두 감싸라',
-  beat: '박자에 맞춰 닫아라',
+  beat: '박자에 맞춰 올가미를 닫아라',
 };
 
 function progress(challenge: Challenge): string {
