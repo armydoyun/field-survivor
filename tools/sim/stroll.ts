@@ -51,12 +51,13 @@ export function steer(state: GameState, goal: number, draws: boolean, eager = fa
   for (const input of DIRECTIONS) {
     const off = 1 - Math.cos(Math.atan2(input.y, input.x) - goal);
     const legs = [{ input, time: eager ? 0.35 : AHEAD }];
-    const ahead = foresee(state, seen, along(legs));
+    const closed = draws
+      ? foresee(state, seen, along(legs), Infinity, [...state.trail.points])
+      : null;
+    // 고리가 닫히지 않으면 선을 그려 본 것과 그냥 걸은 것의 어림은 같다.
+    const ahead = closed && !closed.loop ? closed : foresee(state, seen, along(legs));
     let score = ahead.cost + ahead.close * CAUTION + off * (eager ? 6 : 1.5);
-    if (draws) {
-      const closed = foresee(state, seen, along(legs), Infinity, [...state.trail.points]);
-      if (closed.loop) score += WASTE * (1 - catchValue(state, closed));
-    }
+    if (closed?.loop) score += WASTE * (1 - catchValue(state, closed));
     if (score >= bestScore) continue;
     best = input;
     bestScore = score;
