@@ -8,6 +8,7 @@ import { COLOR } from './palette.ts';
 import { cachedPath } from './path-cache.ts';
 import { tracePolygon, traceStroke, wobbledLine } from './pen-shapes.ts';
 import { drawPuddle } from './puddle.ts';
+import { drawRedCircle, drawUnderline } from './redpen-marks.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
 
@@ -81,7 +82,8 @@ function drawActive(scene: Scene, hazard: Hazard, at: Point): void {
   const { pen } = scene;
   const { shape } = hazard;
   if (shape.type === 'band') {
-    drawBlades(scene, hazard, at);
+    if (hazard.attack === 'underline') drawUnderline(scene, hazard, at);
+    else drawBlades(scene, hazard, at);
     return;
   }
   if (hazard.owner === 'spill') {
@@ -97,6 +99,8 @@ function drawActive(scene: Scene, hazard: Hazard, at: Point): void {
 /** 적 아래에 깔리는 위험: 예고의 바탕, 웅덩이, 칼날 띠 */
 export function drawHazardFloor(scene: Scene): void {
   for (const hazard of scene.state.hazards) {
+    // 동그라미는 덮이지 않게 통째로 위에 그린다.
+    if (hazard.attack === 'circle') continue;
     const at = between(hazard, scene.alpha);
     if (!isVisible(scene, at, shapeReach(hazard))) continue;
     if (hazard.warn > 0) drawCharging(scene, hazard, at);
@@ -126,7 +130,8 @@ export function drawDangerTop(scene: Scene): void {
   for (const enemy of state.enemies) outlineDash(scene, enemy);
   for (const hazard of state.hazards) {
     if (hazard.isBullet && hazard.warn <= 0) continue;
-    outline(scene, hazard);
+    if (hazard.attack !== 'circle') outline(scene, hazard);
+    else drawRedCircle(scene, hazard, between(hazard, scene.alpha));
   }
   for (const hazard of state.hazards) {
     if (!hazard.isBullet || hazard.warn > 0) continue;

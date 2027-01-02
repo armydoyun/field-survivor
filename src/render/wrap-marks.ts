@@ -1,5 +1,5 @@
 /** 감싸기 표시: 지금 감싸면 통하는 보스 · 웅덩이의 파란 점선과 그 예고, 걸려 있는 보스의 남은 시간. */
-import { METRONOME } from '../data/bosses.ts';
+import { METRONOME, REDPEN } from '../data/bosses.ts';
 import type { Enemy, Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
@@ -38,10 +38,17 @@ function drawOpen(scene: Scene, at: Point, reach: number): void {
   ring(pen, at, radius, { dash: 16, gap: 11, width: 4.5, frame, phase: scene.clock * 40 });
 }
 
-/** 늘임표가 오는 만큼(0 ~ 1). 왔을 때 감싸기가 통하지 않으면 예고하지 않는다. */
+/** 겨누기 · 추를 기울이기를 마치면 통하는 보스와 그 시간 */
+const LEAD_IN: Partial<Record<Enemy['type'], number>> = {
+  metronome: METRONOME.holdWarn,
+  redpen: REDPEN.aim,
+};
+
+/** 늘임표 · 동그라미가 오는 만큼(0 ~ 1). 왔을 때 감싸기가 통하지 않으면 예고하지 않는다. */
 function restNear({ type, phase, timer, wrap }: Enemy): number {
-  if (type !== 'metronome' || phase !== 'windup' || !wrap || wrap.cooldown > timer) return 0;
-  return 1 - timer / METRONOME.holdWarn;
+  const lead = LEAD_IN[type];
+  if (!lead || phase !== 'windup' || !wrap || wrap.cooldown > timer) return 0;
+  return 1 - timer / lead;
 }
 
 /** 곧 통할 자리를 옅게 미리 두른다. 덧그리기의 미리 보기처럼 때가 가까울수록 진해진다. */

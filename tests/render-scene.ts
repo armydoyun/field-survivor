@@ -70,7 +70,7 @@ export function bossSheetState(): GameState {
   });
   state.enemies.push(...join(foe('pair', -80, 60), foe('pair', 0, 0)), foe('pair', 90, 60));
   state.enemies.push(foe('staccato', 120, 60, { landing: { x: 160, y: 60 } }));
-  for (const id of ['crumple', 'spill', 'shredder', 'metronome']) {
+  for (const id of ['crumple', 'spill', 'shredder', 'metronome', 'redpen']) {
     state.enemies.push(foe(id, 200, 100), foe(id, 3000, 0, { pose: 'suck' }));
   }
   state.enemies[0].warning = { angle: 0, length: 200, width: 30, progress: 0.5 };
@@ -85,6 +85,11 @@ export function bossSheetState(): GameState {
   const fan = { type: 'fan', angle: 1, half: 0.6, radius: 200 } as const;
   state.hazards.push(hazard('metronome', 0, 0, fan, { warn: 0.5 }));
   state.hazards.push(hazard('metronome', 0, 0, fan));
+  const round = { type: 'circle', radius: 230 } as const;
+  for (const warn of [3, 1, 0]) {
+    state.hazards.push(hazard('redpen', 0, 0, round, { attack: 'circle', warn, warnTotal: 3.4 }));
+  }
+  state.hazards.push(hazard('redpen', -80, 0, band, { attack: 'underline' }));
   state.pickups.push(pickup('xp', 10, 10), pickup('star', 30, 10), pickup('chest', 60, 10));
   const unknown = 'eraser' as WeaponId;
   state.shots.push(shot(unknown, 0, 40, 0, 4));

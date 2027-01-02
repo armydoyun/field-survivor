@@ -1,8 +1,9 @@
-/** 1지면 보스 셋의 그림과 보스 그림 찾기. 메트로놈은 metronome-art.ts에 있다. */
+/** 1지면 보스 셋의 그림과 보스 그림 찾기. 메트로놈은 metronome-art.ts, 빨간 펜은 redpen-art.ts에 있다. */
 import type { FoeId } from '../sim/types.ts';
 import type { FoePainter } from './enemy-art.ts';
 import { metronome } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
+import { cappedRedpen, redpen } from './redpen-art.ts';
 import { disc, jitter, line, spikes, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 
@@ -137,8 +138,12 @@ const BOSS_PAINTERS: Partial<Record<FoeId, FoePainter>> = {
   spill,
   shredder,
   metronome,
+  redpen,
 };
 
-export function bossPainter(id: FoeId): FoePainter | undefined {
-  return BOSS_PAINTERS[id];
+/** 감싸기에 걸려 있는 동안 모습이 달라지는 보스 */
+const HELD_PAINTERS: Partial<Record<FoeId, FoePainter>> = { redpen: cappedRedpen };
+
+export function bossPainter(id: FoeId, held = false): FoePainter | undefined {
+  return (held ? HELD_PAINTERS[id] : undefined) ?? BOSS_PAINTERS[id];
 }

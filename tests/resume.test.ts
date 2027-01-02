@@ -60,6 +60,7 @@ const LOADOUTS: [WeaponId[], Branch, number, StageId?][] = [
   [WEAPONS.slice(4).map(({ id }) => id), 'B', 835],
   [WEAPONS.slice(4).map(({ id }) => id), 'A', 479, 'staff'],
   [WEAPONS.slice(0, 4).map(({ id }) => id), 'B', 895, 'staff'],
+  [WEAPONS.slice(4).map(({ id }) => id), 'A', 895, 'manuscript'],
 ];
 
 test('저장했다가 불러와 같은 입력을 주면 저장하지 않은 판과 상태가 똑같다', () => {

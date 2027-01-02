@@ -69,6 +69,10 @@ function act(fx: Effects, event: AttackEvent, state: Readonly<GameState>, calm: 
   } else if (attack === 'hold') {
     // 감쌀 기회다. 위험이 아니므로 빨강을 쓰지 않는다. 파란 점선은 wrap-marks.ts가 그린다.
     ring(100, COLOR.inkSoft);
+  } else if (attack === 'circle') {
+    // 원이 닫혔다.
+    burstCalm(fx.particles, event, { count: 20, speed: 280, color: COLOR.danger }, calm);
+    fx.shake = Math.max(fx.shake, 5);
   } else if (attack === 'suck') {
     // 빨아들이는 그림은 적의 자세(pose)가 그린다. 여기서는 덜컥 한 번 흔든다.
     fx.shake = Math.max(fx.shake, 5);

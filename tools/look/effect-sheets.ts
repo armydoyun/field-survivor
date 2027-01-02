@@ -23,6 +23,7 @@ const WRAPPED: Record<WrapId, BossId> = {
   wipe: 'spill',
   jam: 'shredder',
   halt: 'metronome',
+  cap: 'redpen',
 };
 
 export function wrapEvent(wrap: WrapId, x: number, y: number, radius: number): GameEvent {

@@ -39,16 +39,17 @@ export function drawFoe(
   seed: number,
   ink: string = COLOR.ink,
   worn: Worn | null = null,
+  held = false,
 ): void {
   // '이펙트 줄이기'면 적 · 보스도 첫 장에서 멈춘다.
   const beat = Math.floor(scene.clock * FRAMES_PER_SECOND + seed) % FRAMES;
   const frame = scene.settings.reducedEffects ? 0 : beat;
-  const look = foeLook(id);
+  const look = foeLook(id, held);
   const angle = look.upright ? 0 : at.angle;
   const rise = (look.rise ?? 0) * at.radius;
   const sheet = look.sheet ?? (at.radius > 30 ? BOSS_SHEET : FOE_SHEET);
   const body = {
-    key: `foe:${id}:${at.radius}:${frame}:${ink}`,
+    key: `foe:${id}${held ? ':held' : ''}:${at.radius}:${frame}:${ink}`,
     size: at.radius * sheet + 8,
     angle,
     // 왼쪽을 볼 때 뒤집힌 그림이 되지 않게 한다.
@@ -69,7 +70,7 @@ export function drawFoe(
 /** 몸이 좌우로 뻗는 폭. 입히는 것은 이 폭을 왼쪽부터 긋는다. */
 const reachOf = (radius: number): number => radius * 1.5 + 3;
 
-/** 몸 하나. 메트로놈은 추까지. worn은 몸이 입은 것이다. */
+/** 몸 하나. 메트로놈은 추까지. worn은 몸이 입은 것, held는 감싸기에 걸린 모습이다. */
 export function drawBody(
   scene: Scene,
   id: FoeId,
@@ -78,8 +79,9 @@ export function drawBody(
   ink: string,
   tilt = 0,
   worn: Worn | null = null,
+  held = false,
 ): void {
-  drawFoe(scene, id, look, seed, ink, worn);
+  drawFoe(scene, id, look, seed, ink, worn, held);
   if (id === 'metronome') drawPendulum(scene, look, tilt, ink, worn);
 }
 
@@ -205,7 +207,8 @@ function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   const calm = scene.settings.reducedEffects;
   const worn = wornOf(effects, enemy.id, { boss, time, calm });
   if (worn?.rub) drawRubCrumbs(scene, at, enemy.radius, worn.rub);
-  drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt, worn);
+  const held = (enemy.wrap?.held ?? 0) > 0;
+  drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt, worn, held);
   drawManuscriptMarks(scene, enemy, at, ink);
   // 테이프에 붙은 적에는 테이프 조각이, 그 밖에는 몸 겉의 표시(멈칫의 심)가 붙는다.
   if (!drawTapePatch(scene, enemy, at)) drawFoeStatuses(scene, enemy, at, ['surface']);

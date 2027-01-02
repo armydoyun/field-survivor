@@ -180,8 +180,9 @@ const LOOKS: Partial<Record<FoeId, FoeLook>> = {
   ...MANUSCRIPT_LOOKS,
 };
 
-export function foeLook(id: FoeId): FoeLook {
-  const boss = bossPainter(id);
+/** held는 감싸기에 걸린 보스 */
+export function foeLook(id: FoeId, held = false): FoeLook {
+  const boss = bossPainter(id, held);
   if (boss) return { paint: boss, upright: true };
   return LOOKS[id] ?? { paint: plain, upright: false };
 }

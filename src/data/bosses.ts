@@ -48,6 +48,17 @@ export const BOSSES: readonly BossData[] = [
     heavy: true,
     gold: 200,
   },
+  {
+    id: 'redpen',
+    name: '빨간 펜',
+    hp: 7000,
+    speed: 55,
+    damage: 20,
+    xp: 0,
+    radius: 56,
+    heavy: true,
+    gold: 200,
+  },
 ];
 
 /** 화면 밖으로 이만큼 멀어지면 서둘러 따라온다. */
@@ -148,6 +159,47 @@ export const METRONOME = {
   tiltEase: 0.16,
 } as const;
 
+/** 빨간 펜: 원고지 줄에 밑줄을 긋고, 내 둘레에 동그라미를 치고, 글씨를 부른다(UPDATE-11.md 4절). */
+export const REDPEN = {
+  underlineFirst: 2,
+  underlineEvery: 5,
+  underlineWarn: 1.2,
+  underlineLife: 0.25,
+  underlineDamage: 14,
+  underlineWidth: 40,
+  underlineLength: 1700,
+  /** 두 번째 밑줄은 이만큼 위나 아래 */
+  underlineApart: 150,
+  /** 원고지 줄의 간격과 칸 가운데의 높이(render/paper-manuscript.ts의 칸과 같다) */
+  rowPitch: 50,
+  rowMiddle: 25,
+  circleFirst: 9,
+  circleEvery: 11,
+  circleRadius: 170,
+  /** 화나면 두 겹이다. 바깥 원의 안까지 아프다. */
+  circleOuter: 230,
+  /** 겨누는 시간(아직 감싸기가 통하지 않는다)과 그리는 시간(이때 통한다). 화가 나도 줄지 않는다. */
+  aim: 1,
+  draw: 3.2,
+  circleLife: 0.2,
+  circleDamage: 22,
+  summonFirst: 6,
+  summonEvery: 13,
+  /** 부르는 것과, 나를 보는 방향에서 벌린 각. 각각 summonEach만큼 좌우에 */
+  summons: [
+    ['paren', Math.PI / 2],
+    ['cursive', (Math.PI * 3) / 4],
+  ],
+  summonEach: 2,
+  /** 부른 것이 이만큼 살아 있으면 더 부르지 않는다. */
+  summonLimit: 8,
+  /** 몸 가장자리에서 부른 글씨까지 */
+  summonGap: 40,
+  /** 체력이 이 비율 아래면 화난다. 패턴의 간격이 줄고 원이 두 겹이 된다. */
+  rageAt: 0.5,
+  rageInterval: 0.7,
+} as const;
+
 /**
  * 보스를 감싸기(UPDATE-1.md 2절). 몸 전체가 고리 안에 들어와야 한다.
  * hold는 기절 · 멈춤 시간이고, 그동안 받는 피해에 damageRate를 곱한다.
@@ -158,6 +210,7 @@ export const WRAP = {
   unfold: { hold: 3, damageRate: 1.5 },
   jam: { hold: 4, damageRate: 1.5 },
   halt: { hold: 4, damageRate: 1.5 },
+  cap: { hold: 4, damageRate: 1.5 },
   /** 웅덩이 하나를 지울 때 보스가 잃는 최대 체력의 비율 */
   wipe: { bossHp: 0.05 },
 } as const;
