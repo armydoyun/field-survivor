@@ -38,9 +38,11 @@ export type EnemyId =
   | 'pair'
   | 'rest'
   | 'staccato'
-  // 원고지: 괄호 · 느낌표
+  // 원고지: 괄호 · 느낌표 · 말줄임표 · 흘림 글씨
   | 'paren'
-  | 'bang';
+  | 'bang'
+  | 'ellipsis'
+  | 'cursive';
 
 /** 구겨진 뭉치 · 쏟아진 잉크 · 파쇄기 · 메트로놈(오선지) */
 export type BossId = 'crumple' | 'spill' | 'shredder' | 'metronome';

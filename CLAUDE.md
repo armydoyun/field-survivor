@@ -55,7 +55,7 @@
 - **선 색**: 색 `src/data/inks.ts` → 농도 `src/render/ink.ts`, 고르기 `src/ui/screens/settings.ts`
 - **지면**: 웨이브 · 사건 · 바탕 · 최종 보스는 `src/data/stages/`의 그 지면 파일 하나. 새 지면은 id(`src/data/schema/ids.ts`) + 파일 + `stages/index.ts` 한 줄, 새 바탕은 `src/render/paper-staff.ts`처럼 파일 하나 + `src/render/paper.ts` 한 줄. 여는 조건은 그 파일의 `needs`, 잠긴 것을 바로 보려면 주소 끝의 `#debug=staff`(`src/app/debug.ts`)
 - **지면 고르기 · 잠김**: 줄 `src/ui/screens/select-stage.ts`, 고르기 `src/app/pick-run.ts`, 열렸나 `src/app/unlocks.ts`, 지면마다 따로 세는 덧칠 `src/app/profile.ts`의 `coatsOf`
-- **원고지의 적**: 행동 `src/sim/enemies/`의 그 파일(올가미에 다르게 반응하면 `looped`, 멈춰도 계속 가는 일은 `linger` 훅), 수치 `src/data/enemies.ts`, 그림 `src/render/manuscript-art.ts` · `manuscript-marks.ts`
+- **원고지의 적**: 행동 `src/sim/enemies/`의 그 파일(올가미에 다르게 반응하면 `looped`, 선에 붙어 닫을 때 함께 맞으면 `clings`, 멈춰도 계속 가는 일은 `linger` 훅), 수치 `src/data/enemies.ts`, 그림 `src/render/manuscript-art.ts` · `manuscript-marks.ts`
 - **오선지의 적**: 행동 `src/sim/enemies/`의 그 파일, 수치 `src/data/enemies.ts`, 그림 `src/render/staff-art.ts` · 보와 점선 `src/render/staff-marks.ts`. 박자는 `src/sim/beat.ts`, 선 끊기는 `src/sim/cut-trail.ts`. 봇이 아는 버릇은 `tools/sim/habits.ts`
 - **예고 · 보스의 등장과 퇴장**: 수치 `src/data/events.ts`, 예고의 때 `src/sim/systems/forewarn.ts` · 자리 `formations.ts` · 등장 중의 규칙 `src/sim/entrance.ts`, 그림 `src/render/forewarn.ts` · `boss-entrance.ts` · `boss-exit.ts`, 알림 `src/ui/toast.ts`
 - **낙서 상자 · 문구 아이템**: 상자의 시각 `src/data/stages/`의 `box` 사건, 수치 `src/data/events.ts`의 `BOX`, 놓기 · 열기 `src/sim/systems/doodle-box.ts`, 아이템의 이름 · 비율 `src/data/items.ts`, 하는 일 `src/sim/systems/items.ts`, 그림 `src/render/doodle-box.ts` · `item-art.ts` · `whiteout.ts`, 소리 `src/audio/item-sounds.ts`
@@ -121,7 +121,7 @@
 - `index.ts` 목록(보스 포함) · `steer.ts` 방향 · 걷기 · 공격 알림
 - `dust.ts` 먼지 · `bug.ts` 책벌레 · `blot.ts` 잉크 방울 · `clip.ts` 클립 · `pin.ts` 압정병 · `smudge.ts` 얼룩
 - 오선지: `note.ts` 음표 · `pair.ts` 쌍음표 · `rest.ts` 쉼표 · `staccato.ts` 스타카토
-- 원고지: `paren.ts` 괄호 · `bang.ts` 느낌표
+- 원고지: `paren.ts` 괄호 · `bang.ts` 느낌표 · `ellipsis.ts` 말줄임표 · `cursive.ts` 흘림 글씨
 
 ### `src/sim/bosses/` · 보스 하나에 파일 하나
 
@@ -138,7 +138,7 @@
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
 - `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `loop-eraser.ts` 그 지우개 · `eraser-crumb.ts` 남는 지우개 똥 한 조각(무기 지우개의 가루와 함께) · `trail.ts` 잉크 선과 '곧 닫힘' 예고
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결 · `boil.ts` 라인 보일의 박자
-- `enemies.ts` 적과 그 표시 · `wear-timing.ts` 맞은 적의 몸에 남는 것의 시간 · `worn-layers.ts` 그것을 겹쳐 찍기 · `marker-coat.ts` 구운 적 그림에 입히는 형광펜 칠 · `rub-coat.ts` 지우개가 문지른 덧칠과 가루 · `enemy-art.ts` 1지면 적의 그림 · `staff-art.ts` 오선지 적의 그림 · `staff-marks.ts` 쌍음표의 보 · 쉼표의 둘레 · 착지 자리 · `manuscript-art.ts` 원고지 적의 그림 · `manuscript-marks.ts` 괄호 · 벗겨지는 괄호 · 터진 자리의 얼룩 · `boss-art.ts` 1지면 보스의 그림 · `metronome-art.ts` 메트로놈의 몸과 추 · `boss-arrows.ts` 화면 밖의 보스 · 상자 · 빈칸 화살표
+- `enemies.ts` 적과 그 표시 · `wear-timing.ts` 맞은 적의 몸에 남는 것의 시간 · `worn-layers.ts` 그것을 겹쳐 찍기 · `marker-coat.ts` 구운 적 그림에 입히는 형광펜 칠 · `rub-coat.ts` 지우개가 문지른 덧칠과 가루 · `enemy-art.ts` 1지면 적의 그림 · `staff-art.ts` 오선지 적의 그림 · `staff-marks.ts` 쌍음표의 보 · 쉼표의 둘레 · 착지 자리 · `manuscript-art.ts` 원고지 적의 그림 · `manuscript-marks.ts` 괄호 · 벗겨지는 괄호 · 말줄임표의 눈 · 선을 타는 속도선 · 터진 자리의 얼룩 · `boss-art.ts` 1지면 보스의 그림 · `metronome-art.ts` 메트로놈의 몸과 추 · `boss-arrows.ts` 화면 밖의 보스 · 상자 · 빈칸 화살표
 - `forewarn.ts` 곧 올 것의 연필 밑그림과 화살표 · `boss-sketch.ts` 보스의 밑그림 · `boss-entrance.ts` 등장(펜과 이름) · `boss-exit.ts` 퇴장(지우개와 가루) · `banner.ts` 형광펜을 칠한 큰 글
 - `doodle-box.ts` 낙서 상자와 남은 시간 · 열린 상자 · 화살표 · `item-art.ts` 문구 아이템 · `whiteout.ts` 수정액 띠
 - `quiz-marks.ts` 빈칸 문제의 칸 · `beat-ring.ts` 박자 고리 · `challenge-events.ts` 두 사건의 이벤트 → 연출

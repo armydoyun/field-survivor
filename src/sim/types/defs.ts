@@ -79,6 +79,8 @@ export interface EnemyDef {
    * true면 보통의 올가미 피해를 주지 않는다.
    */
   looped?(state: GameState, enemy: Enemy, drawn: readonly Point[]): boolean;
+  /** 내 선에 붙어 있어, 고리를 닫는 순간(덧그리기 제외)에는 어디에 있든 고리 안처럼 맞는다. */
+  clings?(enemy: Enemy): boolean;
   /** 매 틱, 멈칫했거나 '정숙'에 멈춘 동안에도. 한 번 시작하면 계속 가는 일 */
   linger?(ctx: SimContext, enemy: Enemy): void;
   /** 뒤처져 from에서 맞은편으로 옮겨진 직후 */

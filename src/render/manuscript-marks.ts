@@ -1,10 +1,10 @@
-/** 원고지의 그림 표시: 괄호 적을 싼 괄호, 벗겨져 날아가는 괄호, 터진 자리의 잉크 얼룩. */
+/** 원고지의 그림 표시: 괄호와 벗겨지는 괄호, 말줄임표의 눈, 선을 타는 속도선, 터진 자리의 얼룩. */
 import type { Enemy, Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
 import { bendOf } from './pen-sprite.ts';
 import type { Scene } from './scene.ts';
-import { disc, jitter, wobblyCircle } from './sketch.ts';
+import { disc, jitter, line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { blit } from './sprites.ts';
 
@@ -32,8 +32,7 @@ function paintParen(pen: Pen, radius: number, side: number, frame: number): void
 }
 
 /** 아직 벗기지 않은 괄호 */
-export function drawParens(scene: Scene, enemy: Enemy, at: Point, ink: string): void {
-  if (enemy.type !== 'paren' || enemy.memory.bare) return;
+function drawParens(scene: Scene, enemy: Enemy, at: Point, ink: string): void {
   const { radius } = enemy;
   const frame = boilFrame(scene, enemy.id);
   blit(scene.pen, scene.sprites, at, {
@@ -47,6 +46,51 @@ export function drawParens(scene: Scene, enemy: Enemy, at: Point, ink: string): 
       for (const side of [-1, 1]) paintParen(brush, radius, side, frame);
     },
   });
+}
+
+/** 말줄임표의 앞장선 점만 눈을 뜬다. */
+function drawEyes(scene: Scene, enemy: Enemy, at: Point): void {
+  const { radius } = enemy;
+  blit(scene.pen, scene.sprites, at, {
+    key: `dot-eyes:${radius}`,
+    size: radius * 2 + 4,
+    paint(brush) {
+      brush.fillStyle = COLOR.paperBright;
+      for (const side of [-1, 1]) {
+        disc(brush, side * radius * 0.29 + radius * 0.06, -radius * 0.08, radius * 0.17);
+        brush.fill();
+      }
+    },
+  });
+}
+
+/** 선을 타는 흘림 글씨의 뒤에 긋는 속도선 셋 */
+function drawRush(scene: Scene, enemy: Enemy, at: Point): void {
+  const { pen } = scene;
+  const { radius, angle } = enemy;
+  const frame = boilFrame(scene, enemy.id);
+  pen.save();
+  pen.translate(at.x, at.y);
+  pen.rotate(angle);
+  // 왼쪽으로 갈 때도 몸처럼 선의 위쪽에 둔다.
+  pen.scale(1, Math.cos(angle) < 0 ? -1 : 1);
+  pen.globalAlpha = 0.5;
+  pen.strokeStyle = COLOR.inkSoft;
+  pen.lineWidth = 2;
+  pen.lineCap = 'round';
+  for (let row = 0; row < 3; row += 1) {
+    const y = -radius * (0.15 + row * 0.5) + jitter(frame + row) * 1.2;
+    const from = -radius * (2 + row * 0.2);
+    line(pen, from, y, from - radius * (1.5 - row * 0.2), y);
+  }
+  pen.restore();
+}
+
+/** 원고지 적의 몸에 덧그리는 것 */
+export function drawManuscriptMarks(scene: Scene, enemy: Enemy, at: Point, ink: string): void {
+  if (enemy.type === 'paren' && !enemy.memory.bare) drawParens(scene, enemy, at, ink);
+  if (enemy.type === 'ellipsis' && enemy.memory.lead) drawEyes(scene, enemy, at);
+  if (enemy.type === 'cursive' && enemy.memory.riding) drawRush(scene, enemy, at);
 }
 
 /** 벗겨진 괄호는 양옆으로 벌어지며 옅어진다. */

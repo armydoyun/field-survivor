@@ -6,7 +6,7 @@ import { boilFrame } from './boil.ts';
 import { drawEntrance } from './boss-entrance.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { grain } from './grain.ts';
-import { drawParens } from './manuscript-marks.ts';
+import { drawManuscriptMarks } from './manuscript-marks.ts';
 import { drawDabs } from './paint-pool.ts';
 import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
@@ -206,7 +206,7 @@ function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   const worn = wornOf(effects, enemy.id, { boss, time, calm });
   if (worn?.rub) drawRubCrumbs(scene, at, enemy.radius, worn.rub);
   drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt, worn);
-  drawParens(scene, enemy, at, ink);
+  drawManuscriptMarks(scene, enemy, at, ink);
   // 테이프에 붙은 적에는 테이프 조각이, 그 밖에는 몸 겉의 표시(멈칫의 심)가 붙는다.
   if (!drawTapePatch(scene, enemy, at)) drawFoeStatuses(scene, enemy, at, ['surface']);
   scene.pen.globalAlpha = 1;

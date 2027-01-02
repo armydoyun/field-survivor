@@ -5,7 +5,9 @@ import { bang } from './bang.ts';
 import { blot } from './blot.ts';
 import { bug } from './bug.ts';
 import { clip } from './clip.ts';
+import { cursive } from './cursive.ts';
 import { dust } from './dust.ts';
+import { ellipsis } from './ellipsis.ts';
 import { note } from './note.ts';
 import { pair } from './pair.ts';
 import { paren } from './paren.ts';
@@ -18,7 +20,7 @@ import { staccato } from './staccato.ts';
 export const ENEMY_DEFS: readonly EnemyDef[] = [
   ...[dust, bug, blot, clip, pin, smudge],
   ...[note, pair, rest, staccato],
-  ...[paren, bang],
+  ...[paren, bang, ellipsis, cursive],
 ];
 
 const DEFS: ReadonlyMap<string, EnemyDef> = new Map(
