@@ -27,6 +27,7 @@ const STYLES = [
   'select',
   'owned',
   'options',
+  'book',
   'penned',
   'boil',
   'touch',

@@ -1,10 +1,10 @@
 /** 처음 만난 것의 쪽지: 언제 무엇을 띄울지 고르고 줄을 세우며, 본 것을 기록에 남긴다. 판은 멈추지 않는다. */
 import { BOSS_TEXT } from '../data/book/bosses.ts';
-import { VIEW } from '../data/rules.ts';
 import type { NoteId } from '../data/schema.ts';
 import type { BossId, GameState } from '../sim/types.ts';
 import type { Hints, ScreenData, ScreenName } from '../ui/view.ts';
 import type { Archive } from './archive.ts';
+import { onScreen } from './seen.ts';
 import { fieldGuide } from './guides.ts';
 
 /** 한 장이 떠 있는 시간(판의 시계로 초) */
@@ -18,13 +18,9 @@ function urgency(id: NoteId): number {
 
 /** 지금 화면에 보이는 것들에 붙을 수 있는 쪽지 */
 function inSight(state: Readonly<GameState>): NoteId[] {
-  const { player, enemies, boxes, hazards } = state;
-  const found: NoteId[] = [];
+  const { enemies, boxes, hazards } = state;
+  const found: NoteId[] = onScreen(state).map((id): NoteId => `foe:${id}`);
   for (const enemy of enemies) {
-    const near =
-      Math.abs(enemy.x - player.x) <= VIEW.width / 2 &&
-      Math.abs(enemy.y - player.y) <= VIEW.height / 2;
-    if (near) found.push(`foe:${enemy.type}`);
     if (enemy.wrap?.open) found.push(`wrap:${BOSS_TEXT[enemy.type as BossId].wrap.id}`);
   }
   // 닦기는 여는 때가 따로 없다. 웅덩이가 처음 생기면 알린다.

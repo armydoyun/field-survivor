@@ -5,6 +5,7 @@ import { buttons, moveFocus, startFocused } from './navigate.ts';
 import type { Direction } from './navigate.ts';
 import { startBoil } from './boil-beat.ts';
 import { createHud } from './hud.ts';
+import { bookScreen } from './screens/book.ts';
 import { createPenned } from './penned.ts';
 import { discardScreen } from './screens/discard.ts';
 import { selectScreen } from './screens/select.ts';
@@ -38,6 +39,7 @@ function build(
   if (name === 'upgrade') return upgradeScreen(data, actions);
   if (name === 'settings') return settingsScreen(data, actions);
   if (name === 'stamps') return stampsScreen(data, actions);
+  if (name === 'book') return bookScreen(data, actions, art);
   const { state } = data;
   if (!state || name === 'play') return null;
   if (name === 'choice') return choiceScreen(state, data, actions, art);

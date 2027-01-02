@@ -1,0 +1,107 @@
+/* 도감: 갈피 · 격자 · 펼친 한 장. 창이 낮아도 1280×720 안에 든다. */
+.book {
+  gap: 12px;
+}
+
+.book h2 {
+  margin: 0;
+}
+
+.book-spread {
+  display: flex;
+  gap: 24px;
+  height: 500px;
+  text-align: center;
+}
+
+.book-grid,
+.book-page {
+  border-radius: 8px;
+  background: var(--bright);
+  padding: 16px;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 140px);
+  grid-auto-rows: 105px;
+  align-content: start;
+  gap: 12px;
+}
+
+.book-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 16px;
+}
+
+.book-card[aria-current='true'] {
+  background: color-mix(in srgb, var(--mine) 14%, transparent);
+}
+
+.unmet .icon {
+  filter: brightness(0);
+  opacity: 0.2;
+}
+
+.book-page {
+  width: 440px;
+}
+
+.book-art {
+  display: flex;
+  justify-content: center;
+}
+
+.book-page h3 {
+  margin: 4px 0 0;
+  font-size: 28px;
+}
+
+.book-page p {
+  margin: 2px 0 10px;
+}
+
+.book-page dl {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 8px 10px;
+  margin: 8px 0 12px;
+  text-align: left;
+  font-size: 17px;
+  word-break: keep-all;
+}
+
+.book-page dt {
+  color: var(--mine);
+  font-weight: 700;
+}
+
+.book-page dd {
+  margin: 0;
+}
+
+/* 손가락 기기: 버튼이 커서 틈을 줄인다. */
+.touch .book {
+  gap: 8px;
+}
+
+.touch .screen.book .plain,
+.touch .screen.book .primary {
+  min-height: 68px;
+  padding-block: 8px;
+}
+
+.touch .book-spread {
+  height: 474px;
+}
+
+.touch .book-card {
+  font-size: 19px;
+}

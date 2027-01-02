@@ -64,6 +64,7 @@
 - **낙서 상자 · 문구 아이템**: 상자의 시각 `src/data/stages/`의 `box` 사건, 수치 `src/data/events.ts`의 `BOX`, 놓기 · 열기 `src/sim/systems/doodle-box.ts`, 아이템의 이름 · 비율 `src/data/items.ts`, 하는 일 `src/sim/systems/items.ts`, 그림 `src/render/doodle-box.ts` · `item-art.ts` · `whiteout.ts`, 소리 `src/audio/item-sounds.ts`
 - **지면 고유 사건(빈칸 문제 · 박자 맞추기 · 맞춤법)**: 시각 `src/data/stages/`의 `quiz` · `beat` · `spelling` 사건, 수치 `src/data/events.ts`의 `QUIZ` · `BEAT_GAME` · `SPELLING`, 낱말 쌍 `src/data/spelling.ts`, 카드 `src/sim/systems/spelling.ts` · `src/render/spelling-marks.ts`, 시작 · 남은 시간 · 상 `src/sim/systems/challenge.ts`, 채우기 `quiz.ts` · 박에 맞았나 `beat-game.ts`, 그림 `src/render/quiz-marks.ts` · `beat-ring.ts` · `challenge-events.ts`, 제목 띠 `src/ui/event-banner.ts`, 소리 `src/audio/challenge-sounds.ts`
 - **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts` · `src/render/metronome-art.ts` · `src/render/redpen-art.ts`(빨간 원 · 밑줄은 `src/render/redpen-marks.ts`), 예고 그림 `src/render/hazards.ts` · `src/render/dash-warning.ts`
+- **도감**: 화면 `src/ui/screens/book.ts` · `book-foes.ts`, 모양 `src/ui/book.css`, 넘길 값(나오는 지면 · 수) `src/app/book-view.ts`, 만난 것 · 지운 수 `src/app/seen.ts`
 - **쪽지 · 도감의 글**: `src/data/book/`, 언제 띄우나 `src/app/notes.ts`, 모양 `src/ui/note.ts` · `src/ui/note.css`, 그림 `src/render/book-art.ts`
 - **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts`(갈래별 파일) → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
@@ -166,10 +167,10 @@
 
 - `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `key-hints.ts` 버튼 글의 키 이름 · `cards.ts` 레벨업 선택지를 글로 · `navigate.ts` 메뉴의 방향키 · `options.ts` 동그라미 치는 선택지(설정 · 덧칠) · `penned.ts` 무엇에 어떤 펜 그림을 입히나 · `boil-beat.ts` 라인 보일의 화면 박자
 - `hud.ts` 판 도중의 정보 · `loadout.ts` 왼쪽 위의 가진 것(그림과 레벨 점, 올가미 포함) · `tooltip.ts` 그 아이콘의 작은 설명 · `owned-info.ts` 가진 것의 설명 글(작은 설명과 일시정지 화면이 함께) · `boss-bars.ts` 보스 체력 띠 · `note.ts` 처음 만난 것의 쪽지 · `event-banner.ts` 지면 고유 사건의 제목 띠 · `gauge.ts` 값만큼 보이는 띠 · `toast.ts` 알림 · `practice-card.ts` 연습장의 걸음 상자와 건너뛰기
-- `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 지면 · 캐릭터 · 덧칠(`screens/select-stage.ts` 지면 줄 · `screens/character-card.ts` · `screens/character-panel.ts` · `screens/coat-picker.ts`) · `screens/upgrade.ts` 영구 강화
+- `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 지면 · 캐릭터 · 덧칠(`screens/select-stage.ts` 지면 줄 · `screens/character-card.ts` · `screens/character-panel.ts` · `screens/coat-picker.ts`) · `screens/upgrade.ts` 영구 강화 · `screens/book.ts` 도감(`screens/book-foes.ts` 적 · 보스 갈피)
 - `screens/settings.ts` · `screens/stamps.ts` 도장첩
 - `screens/choice.ts` 레벨업 · `screens/pause.ts`(가진 것의 목록 · 설명은 `screens/owned-view.ts`) · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구
-- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `note.css` 쪽지와 시작 글 · `practice.css` 연습장 · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조 · `select.css` 캐릭터 선택 · `owned.css` 가진 것 자세히 보기 · `options.css` 동그라미 · 음량 막대 · `penned.css` 펜 그림의 자리와 색 · `boil.css` 라인 보일의 장 · `lettering.css` 큰 글자의 손글씨 · `touch.css` 손가락 기기에서만 다른 크기와 일시정지 버튼
+- 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `note.css` 쪽지와 시작 글 · `practice.css` 연습장 · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조 · `select.css` 캐릭터 선택 · `owned.css` 가진 것 자세히 보기 · `options.css` 동그라미 · 음량 막대 · `book.css` 도감 · `penned.css` 펜 그림의 자리와 색 · `boil.css` 라인 보일의 장 · `lettering.css` 큰 글자의 손글씨 · `touch.css` 손가락 기기에서만 다른 크기와 일시정지 버튼
 
 ### `src/audio/` — 이벤트를 소리로
 
@@ -180,7 +181,7 @@
 ### `src/app/` — 모두 잇는 곳
 
 - `main.ts` 시작점 · `index.html` 바탕 문서 · `ports.ts` render · audio · ui에 기대하는 모양 · `viewport.ts` 창 크기
-- `game.ts` 화면 전환과 버튼의 동작 · `menu-choices.ts` 그중 메뉴에서 고르는 것(지면 · 캐릭터 · 덧칠 · 강화) · `practice-run.ts` 연습장을 언제 열고 끝내는가 · `screen-wait.ts` 판이 멈춘 뒤 선택 · 결과 화면까지 기다리기 · `settings-desk.ts` 설정을 바꾸고 저장해 소리에 알리기 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `pick-run.ts` 캐릭터 선택에서 고른 것(`Selection`) · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내 · `notes.ts` 처음 만난 것의 쪽지를 고르고 줄 세우기
+- `game.ts` 화면 전환과 버튼의 동작 · `menu-choices.ts` 그중 메뉴에서 고르는 것(지면 · 캐릭터 · 덧칠 · 강화) · `practice-run.ts` 연습장을 언제 열고 끝내는가 · `seen.ts` 만난 적과 지운 수 세기 · `book-view.ts` 도감에 넘길 것 · `screen-wait.ts` 판이 멈춘 뒤 선택 · 결과 화면까지 기다리기 · `settings-desk.ts` 설정을 바꾸고 저장해 소리에 알리기 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `pick-run.ts` 캐릭터 선택에서 고른 것(`Selection`) · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내 · `notes.ts` 처음 만난 것의 쪽지를 고르고 줄 세우기
 - `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `press.ts` 누른 것의 모양 · `mouse-press.ts` 누른 쪽으로 가기 · `finger-press.ts` 조이스틱과 두 번 치기 잇기 · `joystick.ts` 조이스틱의 셈 · `double-tap.ts` 두 번 톡 치기 알아보기 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `debug.ts` 주소 끝의 `#debug` · `context-menu.ts` 우클릭 메뉴 막기 · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기 · `voiced-actions.ts` 사람의 조작에 붙는 화면의 소리
 - 손가락 기기: `touch-device.ts` 알아보기 · 해상도 상한 · 브라우저의 끼어들기 막기 · `second-tap.ts` 둘째 손가락의 탭 · `orientation.ts` 세로 안내
 - `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산

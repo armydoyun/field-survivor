@@ -1,6 +1,8 @@
 /** 저장된 글을 기록으로 읽는다. 이상한 칸은 초기값으로 되돌리고 1.0의 저장도 읽는다. */
 import { NOTE_IDS } from '../data/book/notes.ts';
 import { BOSSES } from '../data/bosses.ts';
+import { ENEMIES } from '../data/enemies.ts';
+import type { FoeId } from '../data/schema.ts';
 import { CHARACTERS } from '../data/characters.ts';
 import { INKS } from '../data/inks.ts';
 import { META } from '../data/meta.ts';
@@ -100,6 +102,16 @@ function parseStages(saved: Loose, profile: Profile): void {
   if (last) profile.stage = allowedStage(profile, last.id);
 }
 
+function parseSeen(value: unknown): Profile['seen'] {
+  const saved = object(value);
+  const seen: Profile['seen'] = {};
+  for (const { id } of [...ENEMIES, ...BOSSES]) {
+    const foe = id as FoeId;
+    if (saved[foe] !== undefined) seen[foe] = Math.floor(amount(saved[foe]));
+  }
+  return seen;
+}
+
 /** 읽을 수 없으면 통째로, 한 칸만 이상하면 그 칸만 초기값으로 되돌린다. */
 export function parseProfile(raw: string | null): Profile {
   const profile = defaultProfile();
@@ -125,6 +137,7 @@ export function parseProfile(raw: string | null): Profile {
   const notes = list(saved.notes);
   profile.notes = NOTE_IDS.filter((id) => notes.includes(id));
   profile.practiced = saved.practiced === true;
+  profile.seen = parseSeen(saved.seen);
   parseStages(saved, profile);
   profile.settings = parseSettings(saved.settings, profile.stamps.length);
   const character = CHARACTERS.find((item) => item.id === saved.character);

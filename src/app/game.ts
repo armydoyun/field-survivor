@@ -22,11 +22,11 @@ import { ScreenWait } from './screen-wait.ts';
 import { SettingsDesk } from './settings-desk.ts';
 
 /** 화면의 버튼과 키가 부르는 모든 일의 입구. 판 하나를 돌리는 일은 RunSession이 한다. */
-export class Game extends MenuChoices implements UiActions {
+export class Game extends MenuChoices implements Omit<UiActions, 'leafBook'> {
   readonly profile: Profile;
   readonly settings: Settings;
   protected readonly archive: Archive;
-  private readonly session: RunSession;
+  protected readonly session: RunSession;
   /** 캐릭터 선택에서 고른 것 */
   readonly selection: Selection;
   screen: ScreenName = 'title';
@@ -140,16 +140,6 @@ export class Game extends MenuChoices implements UiActions {
     this.archive.adopt(saved, saved.state);
     this.session.open(saved.state);
     this.show('pause');
-  }
-
-  openUpgrade(): void {
-    this.session.close();
-    this.show('upgrade');
-  }
-
-  openStamps(): void {
-    this.session.close();
-    this.show('stamps');
   }
 
   openSettings(): void {
@@ -267,6 +257,7 @@ export class Game extends MenuChoices implements UiActions {
       character: this.selection.character,
       notice: this.notice,
       touch: this.deps.touch ?? false,
+      book: this.bookPage,
     });
     data.note = this.notes.forScreen(this.screen, data);
     this.deps.show(this.screen, data);
