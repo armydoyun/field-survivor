@@ -13,7 +13,7 @@ import type { Hazard, Shot, Zone } from './attacks.ts';
 import type { Challenge, Director, DoodleBox } from './director.ts';
 import type { GameEvent } from './events.ts';
 import type { Enemy } from './foes.ts';
-import type { Choice, PassiveSlot, Pickup, WeaponSlot } from './growth.ts';
+import type { Choice, LassoSlot, PassiveSlot, Pickup, WeaponSlot } from './growth.ts';
 import type { Echo, PaintPool, Player, Trail } from './player.ts';
 
 /** 가려는 방향. 길이는 상관없다(빠르기는 늘 같다). 둘 다 0이면 선다. */
@@ -76,6 +76,7 @@ export interface GameState {
   challenges: Challenge[];
   weapons: WeaponSlot[];
   passives: PassiveSlot[];
+  lasso: LassoSlot;
   /** 캐릭터 · 도구 · 영구 강화를 더한 값. 성장할 때 다시 계산한다. */
   mods: Modifiers;
   /** status === 'choosing'일 때만 있다. */
@@ -91,7 +92,7 @@ export interface GameState {
  * 피해를 준 것. loop 올가미(닦기 포함) · echo 덧그린 고리 · paint 화가의 물감 · item 수정액.
  * echo와 paint로 지운 것은 흡수되지 않고, item은 피해 통계에 넣지 않는다.
  */
-export type DamageSource = WeaponId | 'loop' | 'echo' | 'paint' | 'item';
+export type DamageSource = WeaponId | 'loop' | 'echo' | 'splash' | 'paint' | 'item';
 
 export interface RunStats {
   kills: number;

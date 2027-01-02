@@ -1,7 +1,7 @@
 /** 조여들기: 그은 고리 바깥의 가까운 적과 적 탄까지 지운다. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LOOP } from '../src/data/rules.ts';
+import { LASSO } from '../src/data/lasso.ts';
 import { addHazard, spawnEnemy } from '../src/sim/entities.ts';
 import { queueEcho, updateEchoes } from '../src/sim/systems/echo.ts';
 import { closeLoop } from '../src/sim/systems/lasso.ts';
@@ -9,6 +9,7 @@ import type { FoeId, Point } from '../src/sim/types.ts';
 import { emptyRun, hurt, only, target } from './helpers.ts';
 
 const HALF = 80;
+const PULL = LASSO.levels[0].pull;
 /** 가운데가 (300, 0)인 네모 고리. 오른쪽 변은 x = 380 */
 const SQUARE: Point[] = [
   { x: 220, y: -HALF },
@@ -28,14 +29,14 @@ const beyond = (gap: number, type: FoeId = 'dust') => {
 
 test('바깥의 조이는 거리 안에 있는 적은 함께 지워지고, 그 밖의 적은 남는다', () => {
   for (const [gap, caught] of [
-    [LOOP.pull - 1, true],
-    [LOOP.pull + 1, false],
+    [PULL - 1, true],
+    [PULL + 1, false],
   ] as const) {
     const { state, enemy } = beyond(gap);
     closeLoop(state, SQUARE);
     assert.equal(enemy.hp <= 0, caught, `${gap}`);
     const [loop] = only(state.events, 'loop');
-    assert.equal(loop.pull, LOOP.pull);
+    assert.equal(loop.pull, PULL);
     assert.deepEqual(loop.pulled, caught ? [enemy.id] : []);
   }
 });
@@ -58,8 +59,8 @@ test('적 탄 지우기도 같은 거리만큼 넓어진다', () => {
       life: 1,
       isBullet: true,
     });
-  bullet(EDGE + LOOP.pull - 1);
-  const far = bullet(EDGE + LOOP.pull + 1);
+  bullet(EDGE + PULL - 1);
+  const far = bullet(EDGE + PULL + 1);
   closeLoop(state, SQUARE);
   assert.deepEqual(state.hazards, [far]);
 });

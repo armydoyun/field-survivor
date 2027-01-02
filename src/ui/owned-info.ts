@@ -1,4 +1,5 @@
 /** 가진 것의 설명 글. 아이콘의 작은 설명(tooltip.ts)과 일시정지 화면이 함께 쓴다. 숫자는 모두 data · sim에서 만든다. */
+import { LASSO, LASSO_MAX, LOOP_FORMS, LOOP_FORM_IDS } from '../data/lasso.ts';
 import { passiveBonus, passiveData } from '../data/passives.ts';
 import { PLAYER } from '../data/rules.ts';
 import { MODIFIER_LABELS, STAT_LABELS } from '../data/stat-labels.ts';
@@ -8,16 +9,25 @@ import {
   loopBossDamage,
   loopCooldown,
   loopDamage,
+  loopPull,
   magnetRadius,
+  splashDamage,
   weaponStats,
 } from '../sim/index.ts';
 import type { Choice, GameState, PassiveSlot, WeaponSlot, WeaponStats } from '../sim/types.ts';
-import { formatBonus, formatValue, passiveChange, statChanges, statText } from './cards.ts';
+import {
+  formatBonus,
+  formatValue,
+  lassoChange,
+  passiveChange,
+  statChanges,
+  statText,
+} from './cards.ts';
 
 export interface Info {
   /** 'weapon:pencil' · 'passive:lead' · 'loop' · 'me'. 아이콘과 목록이 같은 것을 가리킨다. */
   key: string;
-  /** 목록의 그림. 올가미와 나는 없다. */
+  /** 목록의 그림. 나는 없다. */
   icon: Choice | null;
   /** 목록의 글이자 작은 설명의 제목: "연필 Lv3" */
   name: string;
@@ -115,22 +125,35 @@ function loopInfo(state: Readonly<GameState>): Info {
   const now = [
     `피해 ${formatValue(hit, 'number')}`,
     `선 ${Math.round(state.trail.maxLength)}`,
+    `조이는 거리 ${loopPull(state)}`,
     `재사용 ${formatValue(loopCooldown(state), 'seconds')}`,
   ];
   const more = [`보스에게 주는 피해 ${formatValue(loopBossDamage(state), 'number')}`];
   if (state.mods.echo > 0) {
     more.push(`덧그린 고리의 피해 ${formatValue(hit * state.mods.echo, 'number')}`);
   }
+  const { level, form } = state.lasso;
+  const done = form ? LOOP_FORMS[form] : null;
+  const name = `${done?.name ?? '올가미'} Lv${level}`;
+  if (form === 'splash') more.push(`튄 얼룩의 피해 ${formatValue(splashDamage(state), 'number')}`);
+  if (!done) {
+    more.push(
+      level < LASSO.levels.length
+        ? `Lv${LASSO_MAX}에서 둘 중 하나로 완성`
+        : '레벨업에서 완성 둘 중 하나를 고릅니다',
+      ...LOOP_FORM_IDS.map((id) => `${LOOP_FORMS[id].name}: ${LOOP_FORMS[id].text}`),
+    );
+  }
   return {
     key: 'loop',
-    icon: null,
-    name: '올가미',
-    title: '올가미',
-    text: '지나온 선에 다시 닿아 고리를 만들면 안에 갇힌 것이 지워진다.',
+    icon: { kind: 'lasso', level, form },
+    name,
+    title: `${name} / ${LASSO_MAX}`,
+    text: done?.text ?? '지나온 선에 다시 닿아 고리를 만들면 안에 갇힌 것이 지워진다.',
     now: now.join(' · '),
-    next: '',
+    next: level < LASSO.levels.length ? `다음 Lv${level + 1}: ${lassoChange(level + 1)}` : '',
     more,
-    foot: dealt((damage.loop ?? 0) + (damage.echo ?? 0)),
+    foot: dealt((damage.loop ?? 0) + (damage.echo ?? 0) + (damage.splash ?? 0)),
   };
 }
 

@@ -4,7 +4,7 @@
  * 규칙 판 번호. 저장된 판(margin.v1.run)과 다르면 이어하지 않고 골드만 준다.
  * 배포된 뒤에 규칙 · data/ 수치 · GameState 모양을 바꾸면 하나 올린다.
  */
-export const RULES_VERSION = 18;
+export const RULES_VERSION = 19;
 
 /** 한 틱 */
 export const TICK = 1 / 60;
@@ -34,8 +34,6 @@ export const LOOP = {
   skip: 80,
   /** 지나온 길에 이만큼 다가가면 닫힌다. */
   reach: 24,
-  /** 조여들기: 닫는 순간 그은 고리 바깥 이만큼 안의 적과 적 탄까지 지운다. 보스와 덧그린 고리는 아니다. */
-  pull: 20,
   minArea: 2500,
   damage: 30,
   damagePerLevel: 6,

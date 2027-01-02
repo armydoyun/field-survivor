@@ -42,7 +42,7 @@ export async function evolutions(driver) {
   const owned = await page.evaluate(() =>
     [...document.querySelectorAll('.owned-row')].map((row) => row.children.length),
   );
-  check('왼쪽 위에 가진 것이 모두 보인다', owned.join() === '4,4', owned.join());
+  check('왼쪽 위에 가진 것이 모두 보인다', owned.join() === '4,4,1', owned.join());
   await press('Escape');
   await shootBoth('13-full-pause');
   // 일시정지에서 계속하면 고르던 카드로 돌아온다.

@@ -22,7 +22,7 @@ export function updateTrail(state: GameState): void {
   const { trail, player } = state;
   trail.cooldown = Math.max(0, trail.cooldown - TICK);
   trail.guard = Math.max(0, trail.guard - TICK);
-  trail.maxLength = loopLength(state.mods);
+  trail.maxLength = loopLength(state.mods, state.lasso);
   // 키를 놓고 있어도 끌려가면 선이 따라온다.
   const dragged = player.x !== player.px || player.y !== player.py;
   if (!player.moving && !dragged) {

@@ -72,7 +72,7 @@ export function createRun(config: RunConfig): GameState {
     trail: {
       points: [{ x: 0, y: 0 }],
       length: 0,
-      maxLength: loopLength(mods),
+      maxLength: loopLength(mods, { level: 1, form: '' }),
       cooldown: 0,
       guard: 0,
     },
@@ -87,6 +87,7 @@ export function createRun(config: RunConfig): GameState {
     challenges: [],
     weapons: [newWeapon(characterData(config.characterId).weapon)],
     passives: [],
+    lasso: { level: 1, form: '' },
     mods,
     choices: null,
     director: {

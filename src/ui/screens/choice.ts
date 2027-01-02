@@ -1,7 +1,7 @@
 /** 레벨업 선택 화면. */
 import { WEAPONS } from '../../data/weapons.ts';
 import type { GameState } from '../../sim/types.ts';
-import { cardText } from '../cards.ts';
+import { cardText, isFinal } from '../cards.ts';
 import { button, h } from '../dom.ts';
 import { withKey } from '../key-hints.ts';
 import type { MakeIcon, ScreenData, UiActions } from '../view.ts';
@@ -26,7 +26,7 @@ export function choiceScreen(
     return h(
       'button',
       {
-        class: choice.kind === 'evolve' ? 'card evolve' : 'card',
+        class: isFinal(choice) ? 'card evolve' : 'card',
         onClick: () => actions.choose(index),
       },
       h('span', { class: 'key' }, String(index + 1)),

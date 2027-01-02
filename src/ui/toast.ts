@@ -3,7 +3,7 @@ import { enemyData } from '../data/enemies.ts';
 import { FOREWARN } from '../data/events.ts';
 import { stampData } from '../data/stamps.ts';
 import type { Choice, EnemyId, GameEvent, GameState } from '../sim/types.ts';
-import { cardText } from './cards.ts';
+import { cardText, isFinal } from './cards.ts';
 import { h } from './dom.ts';
 
 /** 알림이 남아 있는 시간. 판의 시계를 쓰므로 일시정지하면 함께 멈춘다. */
@@ -15,7 +15,9 @@ function gainText(choice: Choice): string {
   if (choice.kind === 'heal') return `체력 +${choice.amount}`;
   if (choice.kind === 'gold') return `골드 +${choice.amount}`;
   const { title } = cardText(choice);
-  return choice.kind === 'evolve' ? `${title} 완성` : `${title} Lv${choice.level}`;
+  return isFinal(choice) || choice.kind === 'evolve'
+    ? `${title} 완성`
+    : `${title} Lv${choice.level}`;
 }
 
 /** 곧 올 것의 글. 보스는 밑그림이 대신 말한다. */

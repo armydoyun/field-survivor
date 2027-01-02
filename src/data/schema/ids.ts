@@ -118,3 +118,6 @@ export type FoeStatusId = 'slow' | 'stun' | 'hush' | 'check';
 
 /** 나에게 표시가 붙는 상태 */
 export type MyStatusId = 'fast';
+
+/** 올가미의 완성 둘: 소용돌이 · 잉크 튐 */
+export type LoopForm = 'swirl' | 'splash';

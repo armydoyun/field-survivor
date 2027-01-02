@@ -1,6 +1,7 @@
 /** 결과 화면: 골드 · 기록 · 무기별 피해. */
 import { bossData } from '../../data/bosses.ts';
 import { characterData } from '../../data/characters.ts';
+import { LOOP_FORMS } from '../../data/lasso.ts';
 import { passiveData } from '../../data/passives.ts';
 import { stageData } from '../../data/stages/index.ts';
 import { STAMP_GOLD, stampData } from '../../data/stamps.ts';
@@ -15,6 +16,7 @@ import { facts } from './facts.ts';
 function sourceName(source: Exclude<DamageSource, 'item'>): string {
   if (source === 'loop') return '올가미';
   if (source === 'paint') return '물감';
+  if (source === 'splash') return LOOP_FORMS.splash.name;
   return source === 'echo' ? passiveData('echo').name : weaponData(source).name;
 }
 
@@ -23,6 +25,7 @@ function damageRows(state: Readonly<GameState>): [string, string][] {
   const sources: Exclude<DamageSource, 'item'>[] = [
     'loop',
     'echo',
+    'splash',
     'paint',
     ...WEAPONS.map((weapon) => weapon.id),
   ];

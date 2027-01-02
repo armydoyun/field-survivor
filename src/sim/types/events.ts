@@ -31,6 +31,8 @@ export type GameEvent =
       pull: number;
       pulled: number[];
     }
+  /** 잉크 튐: 얼룩이 튄 자리들. 같은 틱의 loop보다 먼저 온다. */
+  | { type: 'splash'; spots: Point[] }
   /** 쉼표가 그어 온 선을 끊었다. points는 버린 선, (x, y)는 플레이어 */
   | { type: 'cut'; x: number; y: number; points: Point[] }
   | { type: 'pickup'; kind: PickupKind; x: number; y: number; value: number }
