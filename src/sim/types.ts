@@ -13,6 +13,7 @@ export type {
   FoeAttack,
   FoeId,
   ItemId,
+  LoopForm,
 } from '../data/schema.ts';
 export type { MetaId, Modifiers, PassiveId, StageId, StampId, WeaponId } from '../data/schema.ts';
 export type { WeaponStats, WrapId } from '../data/schema.ts';

@@ -1,6 +1,7 @@
 /** 카드와 HUD에 쓰는 아이콘의 입구. 화면 배율에 맞는 해상도로 그린다. 한 번 구운 것은 옮겨 찍는다. */
 import type { Choice } from '../../sim/types.ts';
 import { EVOLUTION_ICONS } from './evolutions.ts';
+import { LASSO_ICON, LOOP_FORM_ICONS } from './lasso.ts';
 import { ICON_BOX, paintDrawing } from './layers.ts';
 import type { Drawing } from './layers.ts';
 import { bendOf, roughenCanvas } from '../pen-sprite.ts';
@@ -17,6 +18,8 @@ export function iconDrawing(choice: Choice): Drawing {
       return EVOLUTION_ICONS[choice.id][choice.branch];
     case 'passive':
       return PASSIVE_ICONS[choice.id];
+    case 'lasso':
+      return choice.form ? LOOP_FORM_ICONS[choice.form] : LASSO_ICON;
     case 'heal':
       return HEAL_ICON;
     case 'gold':

@@ -42,6 +42,7 @@
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`(피해 `loop-damage.ts`, 덤 `loop-spoils.ts`), 선 `src/sim/systems/trail.ts`, 지금 수치(선 · 피해 · 재사용) `src/sim/loop-stats.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`(빗금 · 테두리 · 지운 자국 · 조여들기는 `loop-*.ts`)
 - **도장 판정**: `src/sim/systems/stamps.ts`, 이름 · 조건의 수 · 골드 `src/data/stamps.ts`
 - **덧칠**: 수치 `src/data/tiers.ts`. 쓰는 곳 — 체력 `src/sim/entities.ts` · 올가미 피해 · 재사용 `loop-stats.ts` · 등장 `systems/spawn.ts` · 회복 `healing.ts` · 보스 간격 `bosses/pace.ts` · 골드 `gold.ts`
+- **올가미 레벨 · 완성**: 수치 `src/data/lasso.ts`, 지금 수치 `src/sim/loop-stats.ts`, 카드에 섞기 `src/sim/systems/choices.ts`, 잉크 튐 `systems/ink-splash.ts`, 소용돌이의 경험치 `systems/loop-spoils.ts`, 카드 글 `src/ui/cards.ts`, 아이콘 `src/render/icons/lasso.ts`
 - **올가미 도구**: 풀 `src/sim/systems/ink-slow.ts`, 덧그리기 `echo.ts`, 압지(재사용 시간) `src/sim/loop-stats.ts`의 `loopCooldown`
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가와 닦을 것은 그 보스 파일, 표시와 늘임표의 예고 `src/render/wrap-marks.ts`, 수치 `WRAP`(`src/data/bosses.ts`)
 - **상태 표시(몸에 붙는 것)**: 자리 `src/data/statuses.ts`(id `src/data/schema/ids.ts`), 남은 시간 읽기 `src/sim/status.ts`, 그림 `src/render/status/`의 그 파일 + `status/index.ts` 한 줄. 상태가 하는 일은 그 규칙이 있는 `sim` 파일
@@ -86,7 +87,7 @@
 - `weapons.ts` 무기의 레벨별 · 완성형 수치(`weapons-guard.ts` 지우개 · 테이프) · `weapon-rules.ts` 카드에 안 보이는 무기 상수
 - `enemies.ts` · `bosses.ts`(감싸기 수치 포함)
 - 지면(언제 무엇이 나오는가 · 바탕 · 최종 보스): `stages/index.ts` 목록 · `stages/grid.ts` 1지면 '모눈' · `stages/staff.ts` 2지면 '오선지' · `stages/manuscript.ts` 3지면 '원고지'
-- `passives.ts` 도구 · `characters.ts` · `meta.ts` 영구 강화 · `tiers.ts` 덧칠 · `stamps.ts` 도장 · `inks.ts` 선 색
+- `passives.ts` 도구 · `lasso.ts` 올가미 레벨과 완성 · `characters.ts` · `meta.ts` 영구 강화 · `tiers.ts` 덧칠 · `stamps.ts` 도장 · `inks.ts` 선 색
 - `rules.ts` 플레이어 · 올가미 · 레벨업 · 등장 · 골드의 공통 수치, `RULES_VERSION`
 - `events.ts` 예고 · 보스의 등장과 퇴장 · 낙서 상자 · 지면 고유 사건 수치 · `items.ts` 문구 아이템 · `spelling.ts` 맞춤법의 낱말 쌍
 - `habits.ts` 캐릭터의 버릇 수치 · `statuses.ts` 상태 표시의 자리
@@ -102,7 +103,7 @@
 
 ### `src/sim/systems/` — 틱의 한 단계씩
 
-- `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간의 순서 · `loop-damage.ts` 고리 안의 적에게 주는 피해 · `loop-spoils.ts` 별 · 흡수 · 탄 지우기 · `wrap.ts` 감싸기 판정 · `echo.ts` 덧그리기의 두 번째 고리 · `ink-slow.ts` 풀 · `crumb-slow.ts` 지우개 가루의 느려짐
+- `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간의 순서 · `loop-damage.ts` 고리 안의 적에게 주는 피해 · `loop-spoils.ts` 별 · 흡수 · 탄 지우기 · `wrap.ts` 감싸기 판정 · `echo.ts` 덧그리기의 두 번째 고리 · `ink-slow.ts` 풀 · `ink-splash.ts` 잉크 튐 · `crumb-slow.ts` 지우개 가루의 느려짐
 - `spawn.ts` 웨이브의 일반 적 · `director.ts` 정해진 시각의 사건(때) · `forewarn.ts` 2초 전의 예고 · `formations.ts` 포위 · 떼 · 줄지어 오기 · 보스가 나오는 모양 · `elite.ts` 정예 · `enemies.ts` 적의 틱
 - `weapons.ts` 무기의 틱 · `projectiles.ts` 내 발사체와 범위 · `hazards.ts` 피격과 패배 · `deaths.ts` 처치 · 승리
 - `pickups.ts` 먹기 · `progression.ts` 레벨업과 고르기 · `choices.ts` 선택지 뽑기 · `chest.ts` 도장 상자 · `doodle-box.ts` 낙서 상자 · `items.ts` 문구 아이템 · `challenge.ts` 지면 고유 사건의 흐름 · `quiz.ts` 빈칸 문제 · `beat-game.ts` 박자 맞추기 · `spelling.ts` 맞춤법 · `stamps.ts` 도장(업적) 판정
@@ -151,7 +152,7 @@
 
 ### `src/render/icons/` — 카드와 HUD의 아이콘
 
-- `index.ts` 선택지 → 그림, 해상도 · `layers.ts` 겹과 칠하는 도구 · `weapons.ts` 무기 · `evolutions.ts` 완성형 · `passives.ts` 도구 · `rests.ts` 회복 · 골드
+- `index.ts` 선택지 → 그림, 해상도 · `layers.ts` 겹과 칠하는 도구 · `weapons.ts` 무기 · `evolutions.ts` 완성형 · `passives.ts` 도구 · `lasso.ts` 올가미 · `rests.ts` 회복 · 골드
 
 ### `src/render/chrome/` — 화면의 버튼 · 카드 · 선택지에 입히는 펜 그림
 
@@ -160,7 +161,7 @@
 ### `src/ui/` — DOM 화면
 
 - `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `key-hints.ts` 버튼 글의 키 이름 · `cards.ts` 레벨업 선택지를 글로 · `navigate.ts` 메뉴의 방향키 · `options.ts` 동그라미 치는 선택지(설정 · 덧칠) · `penned.ts` 무엇에 어떤 펜 그림을 입히나 · `boil-beat.ts` 라인 보일의 화면 박자
-- `hud.ts` 판 도중의 정보 · `loadout.ts` 왼쪽 위의 가진 것(그림과 레벨 점) · `tooltip.ts` 그 아이콘의 작은 설명 · `owned-info.ts` 가진 것의 설명 글(작은 설명과 일시정지 화면이 함께) · `boss-bars.ts` 보스 체력 띠 · `event-banner.ts` 지면 고유 사건의 제목 띠 · `gauge.ts` 값만큼 보이는 띠 · `toast.ts` 알림
+- `hud.ts` 판 도중의 정보 · `loadout.ts` 왼쪽 위의 가진 것(그림과 레벨 점, 올가미 포함) · `tooltip.ts` 그 아이콘의 작은 설명 · `owned-info.ts` 가진 것의 설명 글(작은 설명과 일시정지 화면이 함께) · `boss-bars.ts` 보스 체력 띠 · `event-banner.ts` 지면 고유 사건의 제목 띠 · `gauge.ts` 값만큼 보이는 띠 · `toast.ts` 알림
 - `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 지면 · 캐릭터 · 덧칠(`screens/select-stage.ts` 지면 줄 · `screens/character-card.ts` · `screens/character-panel.ts` · `screens/coat-picker.ts`) · `screens/upgrade.ts` 영구 강화
 - `screens/settings.ts` · `screens/stamps.ts` 도장첩
 - `screens/choice.ts` 레벨업 · `screens/pause.ts`(가진 것의 목록 · 설명은 `screens/owned-view.ts`) · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구

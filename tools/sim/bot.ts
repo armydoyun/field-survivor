@@ -70,6 +70,7 @@ function weigh(state: GameState, choice: Choice): number {
   if (choice.kind === 'evolve') return 1000;
   if (choice.kind === 'heal') return state.player.hp < state.player.maxHp * 0.6 ? 10 : 1;
   if (choice.kind === 'gold') return 1;
+  if (choice.kind === 'lasso') return choice.form ? 1000 : 4;
   if (choice.level === 1) return 2;
   return choice.kind === 'weapon' ? 5 : 3;
 }

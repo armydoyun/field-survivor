@@ -1,4 +1,5 @@
 /** 아이콘 모음: 카드 크기와 HUD 크기로 모두 늘어놓는다. */
+import { LOOP_FORMS } from '../../src/data/lasso.ts';
 import { PASSIVES } from '../../src/data/passives.ts';
 import { WEAPONS } from '../../src/data/weapons.ts';
 import { createIcons } from '../../src/render/icons/index.ts';
@@ -18,6 +19,10 @@ function everyChoice(): [string, Choice][] {
     }
   }
   for (const { id, name } of PASSIVES) list.push([name, { kind: 'passive', id, level: 1 }]);
+  list.push(['올가미', { kind: 'lasso', level: 2, form: '' }]);
+  for (const form of ['swirl', 'splash'] as const) {
+    list.push([LOOP_FORMS[form].name, { kind: 'lasso', level: 5, form }]);
+  }
   list.push(['숨 고르기', { kind: 'heal', amount: 1 }], ['잔돈', { kind: 'gold', amount: 1 }]);
   return list;
 }

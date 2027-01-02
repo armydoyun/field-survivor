@@ -1,4 +1,4 @@
-/** 원고지의 그림 표시: 괄호와 벗겨지는 괄호, 말줄임표의 눈, 선을 타는 속도선, 터진 자리의 얼룩. */
+/** 원고지의 그림 표시: 괄호와 벗겨지는 괄호, 말줄임표의 눈, 선을 타는 속도선, 터진 자리의 얼룩(올가미의 잉크 튐도 이 그림이다). */
 import type { Enemy, Point } from '../sim/types.ts';
 import { boilFrame } from './boil.ts';
 import { COLOR } from './palette.ts';
@@ -14,6 +14,8 @@ export interface InkMark extends Point {
   radius: number;
   age: number;
   total: number;
+  /** 얼룩의 색. 없으면 터진 자리의 색 */
+  color?: string;
 }
 
 export function advanceInkMarks(marks: InkMark[], dt: number): InkMark[] {
@@ -113,7 +115,7 @@ function drawShed(pen: Pen, mark: InkMark, frame: number): void {
 function drawBlot(pen: Pen, mark: InkMark, frame: number): void {
   const progress = mark.age / mark.total;
   pen.globalAlpha = 0.4 * (1 - progress * progress);
-  pen.fillStyle = COLOR.dangerDark;
+  pen.fillStyle = mark.color ?? COLOR.dangerDark;
   pen.save();
   pen.translate(mark.x, mark.y);
   wobblyCircle(pen, mark.radius * 0.38, 0.12, frame * 13 + 5, 18);

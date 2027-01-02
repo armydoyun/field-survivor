@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HUSH, NEAT } from '../src/data/habits.ts';
 import { enemyData } from '../src/data/enemies.ts';
+import { LASSO } from '../src/data/lasso.ts';
 import { LOOP, RULES_VERSION } from '../src/data/rules.ts';
 import { DEFAULT_SETTINGS } from '../src/data/settings.ts';
 import { consumeEvents } from '../src/render/effect-events.ts';
@@ -94,7 +95,7 @@ test('반듯: 바깥까지 지우고 올가미 처치와 똑같이 센다', () =
 test('반듯은 제도사만: 서기의 같은 고리는 바깥을 지우지 않는다', () => {
   const state = runAs('clerk');
   // 서기에게도 조여들기는 있으므로, 그 거리까지 넘어선 자리에 둔다.
-  const clear = INNER + enemyData('dust').radius + LOOP.pull + 8;
+  const clear = INNER + enemyData('dust').radius + LASSO.levels[0].pull + 8;
   const foe = still(state, { x: CENTER.x + clear, y: CENTER.y });
   const events = draw(state, OCTAGON);
   assert.equal(only(events, 'neat').length, 0);

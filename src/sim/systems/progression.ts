@@ -1,5 +1,6 @@
 /** 레벨업과 고른 것 적용, 새로고침. */
 import { newWeapon, xpToNext } from '../create-run.ts';
+import { loopLength } from '../loop-stats.ts';
 import { computeMods } from '../mods.ts';
 import type { Choice, GameState } from '../types.ts';
 import { rollChoices } from './choices.ts';
@@ -40,6 +41,10 @@ export function applyChoice(state: GameState, choice: Choice): void {
   if (choice.kind === 'evolve') {
     const slot = state.weapons.find((weapon) => weapon.id === choice.id);
     if (slot) Object.assign(slot, { evolution: choice.branch, cooldown: 0, memory: {} });
+  }
+  if (choice.kind === 'lasso') {
+    state.lasso = { level: choice.level, form: choice.form };
+    state.trail.maxLength = loopLength(state.mods, state.lasso);
   }
   if (choice.kind === 'passive') {
     const slot = state.passives.find((passive) => passive.id === choice.id);

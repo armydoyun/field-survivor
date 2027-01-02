@@ -160,7 +160,10 @@ export function play(spec: PlaySpec): Report {
     loopBest: stats.loopBest,
     damage: stats.damage,
     held,
-    build: state.weapons.map((slot) => `${slot.id}${slot.evolution ?? slot.level}`).join(' '),
+    build: [
+      ...state.weapons.map((slot) => `${slot.id}${slot.evolution ?? slot.level}`),
+      `lasso${state.lasso.form || state.lasso.level}`,
+    ].join(' '),
     bosses,
     wraps: stats.wraps,
     hurts,

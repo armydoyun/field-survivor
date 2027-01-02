@@ -9,6 +9,7 @@ import { healByStar } from '../healing.ts';
 import { onBeat, scoreBeat } from './beat-game.ts';
 import { openBoxes } from './doodle-box.ts';
 import { queueEcho } from './echo.ts';
+import { splashInk } from './ink-splash.ts';
 import { eraseEnemies } from './loop-damage.ts';
 import { absorbPickups, dropStar, eraseBullets } from './loop-spoils.ts';
 import { fillBlanks } from './quiz.ts';
@@ -29,8 +30,9 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   // 지우는 것만 버릇이 넓힐 수 있다. 감싸기 · 상자 · 빈칸 · 낱말 카드 · 바닥의 경험치는 그은 고리다.
   const wiped = habit.widen?.(state, loop) ?? loop;
   const rate = beat ? BEAT_GAME.damage : 1;
-  const pull = loopPull();
+  const pull = loopPull(state);
   const { hits, kills, pulled } = eraseEnemies(state, wiped, rate, 'loop', loop, pull);
+  splashInk(state);
   habit.after?.(state, loop, kills);
   wrapLoop(state, loop);
   // 박자는 그은 고리로 센다. 끌려 들어온 적만 지운 고리는 빈 고리다.
@@ -39,7 +41,8 @@ export function closeLoop(state: GameState, loop: Point[]): void {
     scoreBeat(state, beat);
   }
   // 지운 적의 경험치는 죽음 정리에서 떨어지자마자 흡수된다.
-  let absorbed = kills + absorbPickups(state, loop);
+  const swirl = state.lasso.form === 'swirl' ? pull : 0;
+  let absorbed = kills + absorbPickups(state, loop, swirl);
   const erased = eraseBullets(state, wiped, pull);
   openBoxes(state, loop);
   fillBlanks(state, loop);

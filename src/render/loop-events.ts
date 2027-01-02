@@ -1,4 +1,5 @@
-/** 올가미의 이벤트 → 연출: 닫힌 고리 · 덧그린 고리 · 지워진 탄 · 끊긴 선. */
+/** 올가미의 이벤트 → 연출: 닫힌 고리 · 덧그린 고리 · 지워진 탄 · 튄 얼룩 · 끊긴 선. */
+import { LOOP_FORMS } from '../data/lasso.ts';
 import type { DamageSource, GameEvent, Rank } from '../sim/types.ts';
 import type { Effects } from './effects.ts';
 import type { Ink } from './ink.ts';
@@ -89,6 +90,14 @@ export function addErase(fx: Effects, event: EventOf<'erase'>, calm: boolean): v
   burst(fx.particles, event, { count: count / 2, speed: 90, color: COLOR.paperBright });
   const radius = event.radius * 3;
   fx.rings.push({ x: event.x, y: event.y, radius, color: COLOR.inkSoft, age: 0, total: 0.3 });
+}
+
+/** 잉크 튐: 지워진 자리마다 선 색의 둥근 얼룩이 남았다 옅어진다. */
+export function addSplash(fx: Effects, event: EventOf<'splash'>, ink: Ink): void {
+  const { radius } = LOOP_FORMS.splash;
+  for (const { x, y } of event.spots) {
+    fx.inkMarks.push({ kind: 'blot', x, y, radius, color: ink.main, age: 0, total: 0.5 });
+  }
 }
 
 /** 끊긴 선에서 가루가 떨어지는 간격(점의 수) */

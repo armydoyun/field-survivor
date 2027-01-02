@@ -1,10 +1,11 @@
 /** 선택지를 글로: 이름 · 바뀌는 수치 · 단위. */
+import { LASSO, LOOP_FORMS } from '../data/lasso.ts';
 import { MODIFIER_LABELS, STAT_LABELS } from '../data/stat-labels.ts';
 import type { Label } from '../data/stat-labels.ts';
 import { passiveBonus, passiveData } from '../data/passives.ts';
 import type { ModifierId, StatId } from '../data/schema.ts';
 import { THROUGH, weaponData } from '../data/weapons.ts';
-import { levelStats } from '../sim/index.ts';
+import { lassoRank, levelStats } from '../sim/index.ts';
 import type { Choice, PassiveId, WeaponId, WeaponStats } from '../sim/types.ts';
 
 /** 카드 한 장에 쓰는 글. 숫자는 모두 데이터에서 만든다. */
@@ -95,6 +96,41 @@ function evolveCard(id: WeaponId, branch: 'A' | 'B'): CardText {
   return { badge: `${data.name} 완성형`, title: evolution.name, change, text: evolution.text };
 }
 
+/** 완성 직전 단계의 조이는 거리 → 완성의 거리 */
+function formChange(form: keyof typeof LOOP_FORMS): string {
+  if (form === 'splash') {
+    return `튄 피해 올가미의 ${Math.round(LOOP_FORMS.splash.rate * 100)}%`;
+  }
+  return `조이는 거리 ${lassoRank(LASSO.levels.length).pull} → ${LOOP_FORMS.swirl.pull}px`;
+}
+
+/** 그 레벨에 오르면 바뀌는 것 */
+export function lassoChange(level: number): string {
+  const [before, after] = [lassoRank(level - 1), lassoRank(level)];
+  if (before.pull !== after.pull) return `조이는 거리 ${before.pull} → ${after.pull}px`;
+  const length = formatBonus(after.trail, 'percent');
+  return before.trail === 0
+    ? `선 길이 ${length}`
+    : `선 길이 ${formatBonus(before.trail, 'percent')} → ${length}`;
+}
+
+function lassoCard(level: number, form: keyof typeof LOOP_FORMS | ''): CardText {
+  if (form) {
+    const { name, text } = LOOP_FORMS[form];
+    return { badge: '올가미 완성', title: name, change: formChange(form), text };
+  }
+  const longer = lassoRank(level).pull === lassoRank(level - 1).pull;
+  const text = longer
+    ? '선이 길어져 더 넓게 두를 수 있다.'
+    : '고리가 닫힐 때 바깥의 적을 더 멀리서 당겨 온다.';
+  return { badge: `올가미 Lv${level}`, title: '올가미', change: lassoChange(level), text };
+}
+
+/** 두 갈래 가운데 하나를 고르는 마지막 것(무기의 완성형 · 올가미의 완성) */
+export function isFinal(choice: Choice): boolean {
+  return choice.kind === 'evolve' || (choice.kind === 'lasso' && choice.form !== '');
+}
+
 export function cardText(choice: Choice): CardText {
   switch (choice.kind) {
     case 'weapon':
@@ -107,6 +143,8 @@ export function cardText(choice: Choice): CardText {
     }
     case 'evolve':
       return evolveCard(choice.id, choice.branch);
+    case 'lasso':
+      return lassoCard(choice.level, choice.form);
     case 'heal':
       return {
         badge: '쉬어 가기',

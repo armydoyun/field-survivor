@@ -1,4 +1,5 @@
 /** 고리가 닫힐 때의 덤: 별 · 경험치 흡수 · 적 탄 지우기. */
+import { PICKUP } from '../../data/rules.ts';
 import { addPickup, isWalkedTo } from '../drops.ts';
 import { touchesPolygon } from '../geometry.ts';
 import type { GameState, Point } from '../types.ts';
@@ -14,11 +15,20 @@ export function dropStar(state: GameState, loop: readonly Point[], value: number
   addPickup(state, 'star', x, y, value).absorbed = true;
 }
 
-/** 안의 경험치를 이 틱에 먹게 표시한다. 표시한 수를 돌려준다. */
-export function absorbPickups(state: GameState, loop: readonly Point[]): number {
+/**
+ * 안의 경험치를 이 틱에 먹게 표시한다. 표시한 수를 돌려준다. reach(소용돌이)는 고리 바깥 이만큼 안의 것도
+ * 끌려오게 한다. 이쪽은 날아와서 먹히므로 세지 않는다.
+ */
+export function absorbPickups(state: GameState, loop: readonly Point[], reach = 0): number {
   let absorbed = 0;
   for (const pickup of state.pickups) {
-    if (isWalkedTo(pickup.kind) || !touchesPolygon(pickup, pickup.radius, loop)) continue;
+    if (isWalkedTo(pickup.kind)) continue;
+    if (!touchesPolygon(pickup, pickup.radius, loop)) {
+      if (reach > 0 && touchesPolygon(pickup, pickup.radius + reach, loop)) {
+        pickup.pull = Math.max(pickup.pull, PICKUP.pullSpeed);
+      }
+      continue;
+    }
     pickup.absorbed = true;
     absorbed += 1;
   }

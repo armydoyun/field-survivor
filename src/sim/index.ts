@@ -13,6 +13,13 @@ export { walkStep } from './systems/movement.ts';
 export { magnetRadius } from './systems/pickups.ts';
 export { choose, reroll } from './systems/progression.ts';
 export { earnedGold } from './gold.ts';
-export { loopBossDamage, loopCooldown, loopDamage } from './loop-stats.ts';
+export {
+  lassoRank,
+  loopBossDamage,
+  loopCooldown,
+  loopDamage,
+  loopPull,
+  splashDamage,
+} from './loop-stats.ts';
 export { cardSize } from './systems/spelling.ts';
 export { loopPoints } from './doodle.ts';
