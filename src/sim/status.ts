@@ -1,6 +1,6 @@
 /** 상태마다 남은 시간을 읽는 곳. 화면은 표시를 그릴 때 이것만 묻는다. */
-import type { FoeStatusId } from '../data/schema.ts';
-import type { Enemy } from './types.ts';
+import type { FoeStatusId, MyStatusId } from '../data/schema.ts';
+import type { Enemy, Player } from './types.ts';
 
 const READ: Record<FoeStatusId, (enemy: Enemy, time: number) => number> = {
   stun: (enemy) => enemy.stun,
@@ -11,4 +11,13 @@ const READ: Record<FoeStatusId, (enemy: Enemy, time: number) => number> = {
 /** 남은 시간(초). 걸려 있지 않으면 0이다. time은 판의 시각 */
 export function foeStatusLeft(id: FoeStatusId, enemy: Enemy, time: number): number {
   return Math.max(0, READ[id](enemy, time));
+}
+
+const MINE: Record<MyStatusId, (player: Player) => number> = {
+  fast: (player) => player.haste,
+};
+
+/** 내 상태의 남은 시간(초). 걸려 있지 않으면 0이다. */
+export function myStatusLeft(id: MyStatusId, player: Readonly<Player>): number {
+  return Math.max(0, MINE[id](player));
 }

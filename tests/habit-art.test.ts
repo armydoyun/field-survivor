@@ -6,6 +6,7 @@ import type { HabitMark } from '../src/render/habit-marks.ts';
 import { drawHabits } from '../src/render/habit-rings.ts';
 import type { Effects } from '../src/render/effects.ts';
 import { drawCheck } from '../src/render/status/check.ts';
+import { drawSpeedLines } from '../src/render/status/fast.ts';
 import { drawEllipsis } from '../src/render/status/hush.ts';
 import { inkOf } from '../src/render/ink.ts';
 import { drawDabs, drawPools } from '../src/render/paint-pool.ts';
@@ -53,6 +54,8 @@ const ART: Record<string, (scene: Scene) => void> = {
   '물감 방울': (scene) => drawDabs(scene, { x: 0, y: 0 }, { radius: 11, seed: 3, alpha: 1 }),
   '교정 표시': (scene) => drawCheck(scene, { x: 0, y: 0 }, { radius: 11, seed: 3, left: 2 }),
   '멈춘 …': (scene) => drawEllipsis(scene, { x: 0, y: 0 }, 11, 3),
+  속도선: (scene) =>
+    drawSpeedLines(scene, { x: 0, y: 0 }, { radius: 9, facing: { x: 1, y: 0 }, left: 1 }),
   '반듯 둘레': (scene) => drawHabits(scene, neat),
   '정숙 호': (scene) => drawHabits(scene, hush),
 };

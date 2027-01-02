@@ -8,6 +8,7 @@ import { COLOR } from './palette.ts';
 import { tracePolygon, traceStroke, wobbledArc } from './pen-shapes.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
+import { drawMyStatuses } from './status/index.ts';
 
 function drawHealth(scene: Scene, at: Point): void {
   const { state } = scene;
@@ -56,6 +57,8 @@ export function drawPlayer(scene: Scene): void {
   // 올가미의 무적은 깜빡이지 않는다. 다친 것처럼 보이기 때문이다. 대신 둘레에 옅은 막을 그린다.
   const guarded = state.trail.guard > 0;
   if (guarded) drawGuard(scene, at);
+  // 상태의 표시는 다친 뒤에 몸이 깜빡여도 깜빡이지 않는다.
+  drawMyStatuses(scene, at);
   const blinking = !guarded && player.invulnerable > 0 && Math.floor(scene.clock * 16) % 2 === 0;
   pen.globalAlpha = blinking ? 0.35 : 1;
   drawDot(scene, at);
