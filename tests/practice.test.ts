@@ -67,6 +67,21 @@ test('처음 켠 사람의 시작은 연습장이고, 건너뛰면 다시 열지
   assert.equal(game.screen, 'select');
 });
 
+test('고리 만들기를 지난 사람에게는 고리 안내를 다시 하지 않는다', () => {
+  const skipped = openTab(memoryStorage().storage).game;
+  skipped.begin();
+  skipped.leavePractice();
+  assert.deepEqual(skipped.profile.guides, []);
+  const { game } = openTab(memoryStorage().storage);
+  game.begin();
+  const run = game.run!;
+  run.practice!.step = 'wrap';
+  run.enemies = [];
+  game.frame(TICK);
+  assert.equal(run.practice?.step, 'box');
+  assert.deepEqual(game.profile.guides, ['loop']);
+});
+
 test('고리를 닫아 본 기록이 있으면 저절로 열지 않는다', () => {
   const save = JSON.stringify({ version: 1, guides: ['loop'] });
   const { game } = openTab(memoryStorage({ 'margin.v1': save }).storage);

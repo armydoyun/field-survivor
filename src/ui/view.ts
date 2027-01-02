@@ -14,6 +14,7 @@ export type ScreenName =
   | 'title'
   | 'select'
   | 'upgrade'
+  | 'book'
   | 'settings'
   | 'play'
   | 'choice'
@@ -164,6 +165,8 @@ export interface ScreenData {
   /** 이 화면에 함께 띄울 쪽지(완성형 카드 · 덧칠) */
   note: NoteId | null;
   upgrades: UpgradeRow[];
+  /** 도감 화면에서만 채운다. */
+  book: BookView | null;
   settings: Readonly<Settings>;
   settlement: Settlement | null;
   /** 제목 · discard 화면에서만 채운다. */
@@ -176,7 +179,31 @@ export interface ScreenData {
   persistent: boolean;
 }
 
+/** 도감의 갈피. 무기 · 도구 · 캐릭터 · 그 밖은 2.3-3 */
+export type BookTab = 'foe' | 'boss';
+
+export interface BookEntry {
+  id: FoeId;
+  name: string;
+  /** 만난 적이 있다 */
+  met: boolean;
+  /** 지금까지 지운 수 */
+  count: number;
+  /** 어느 지면에서 언제 나오는가 */
+  where: readonly { stage: string; from: number }[];
+}
+
+export interface BookView {
+  tab: BookTab;
+  /** 갈피마다의 것. 공개하지 않은 지면에만 나오는 것은 없다. */
+  pages: Record<BookTab, BookEntry[]>;
+}
+
 export interface UiActions {
+  openBook(): void;
+  bookTab(tab: BookTab): void;
+  /** 도감에서 다른 항목을 펼쳤다(소리만) */
+  leafBook(): void;
   openTitle(): void;
   /** 저장된 판이 있으면 먼저 접을지 묻는다. */
   openSelect(): void;

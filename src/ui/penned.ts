@@ -20,7 +20,7 @@ const SHAPES: readonly [string, PenShape][] = [
   ['.hud-pause i', 'bar'],
   ['.primary', 'filled'],
   [
-    '.plain, .card, .line, .facts, .panel, .tip, .stamp-card, .toast, .coach, .coach-line, .note, .ready, .practice-box, .event-title, .character-card, .character-panel, .coat-line',
+    '.plain, .card, .line, .facts, .panel, .tip, .stamp-card, .toast, .coach, .coach-line, .note, .ready, .practice-box, .book-card, .book-page, .book-grid, .event-title, .character-card, .character-panel, .coat-line',
     'frame',
   ],
   ['.ring', 'ring'],

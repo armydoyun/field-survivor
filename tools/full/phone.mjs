@@ -53,6 +53,11 @@ export async function phone(browser, shots, url, { width, height, density }) {
   };
 
   await look('제목');
+  await tap(button('도감'));
+  await look('도감');
+  await tap(button('보스'));
+  check('도감의 보스 갈피', (await page.locator('.book-card').count()) === 5);
+  await tap(button('뒤로'));
   await tap(button('도장첩'));
   check('도장첩', (await screen()) === 'stamps');
   await look('도장첩');

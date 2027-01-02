@@ -7,6 +7,7 @@ import type { Settlement } from '../ui/view.ts';
 import type { Archive } from './archive.ts';
 import { learned, markGuides } from './guides.ts';
 import { recordBoss } from './payout.ts';
+import { Seen } from './seen.ts';
 import type { GameDeps } from './ports.ts';
 import { Ticker } from './ticker.ts';
 import { isUnlocked, lockedCharacters, maxTier, openStages, unlockedInks } from './unlocks.ts';
@@ -25,6 +26,7 @@ export class RunSession {
   /** 다른 탭이 판을 이어받았을 때 부른다. */
   private readonly onTaken: () => void;
   private readonly ticker = new Ticker();
+  private readonly seen: Seen;
   /** 이 판을 시작할 때 잠겨 있던 캐릭터 */
   private locked: CharacterData[] = [];
   /** 마지막으로 저장한 판의 시각 */
@@ -33,6 +35,7 @@ export class RunSession {
   constructor(deps: GameDeps, archive: Archive, onTaken: () => void) {
     this.deps = deps;
     this.archive = archive;
+    this.seen = new Seen(archive);
     this.onTaken = onTaken;
   }
 
@@ -47,6 +50,7 @@ export class RunSession {
     this.settlement = null;
     this.run = run;
     this.ticker.reset();
+    this.seen.clear();
     this.savedAt = run.time;
     this.waiting = run.time === 0 && !run.practice;
     this.deps.renderer.reset();
@@ -63,6 +67,7 @@ export class RunSession {
       this.publish(state);
       return state.status === 'running';
     });
+    if (!state.practice) this.seen.meet(state);
     if (state.time - this.savedAt >= SAVE_EVERY) this.checkpoint(state);
   }
 
@@ -71,8 +76,12 @@ export class RunSession {
     this.deps.audio.consume(state.events, state);
     this.deps.renderer.consume(state.events, state, this.archive.profile.settings);
     this.deps.notify?.(state.events, state);
-    // 연습장은 안내 · 해금 · 저장 어디에도 남기지 않는다.
-    if (state.practice) return;
+    // 연습장은 해금 · 저장에 남기지 않는다. 고리를 만들어 본 것(2걸음 통과)만 적어 두 번 말하지 않는다.
+    if (state.practice) {
+      if (state.practice.step === 'box') markGuides(this.archive, ['loop']);
+      return;
+    }
+    this.seen.count(state.events);
     markGuides(this.archive, learned(state.events));
     this.react(state);
     if (state.status === 'dead' || state.status === 'won') this.settle(state, state.status);
@@ -98,7 +107,10 @@ export class RunSession {
   checkpoint(state: GameState): boolean {
     if (state.practice || (state.status !== 'running' && state.status !== 'choosing')) return true;
     this.savedAt = state.time;
-    return this.archive.keep(state) || this.letGo();
+    if (!this.archive.keep(state)) return this.letGo();
+    // 판을 적은 그때에만 더한다. 이어하면 그 뒤의 처치는 다시 하게 되므로 두 번 세지 않는다.
+    this.seen.flush();
+    return true;
   }
 
   /** 판이 끝난 그 자리에서 골드와 기록을 저장한다. 결과 화면을 기다리다 창을 닫아도 남는다. */
@@ -112,6 +124,7 @@ export class RunSession {
     const inksBefore = unlockedInks(profile).length;
     const payout = this.archive.finish(state, outcome === 'won');
     if (!payout) return this.letGo();
+    this.seen.flush();
     const { gold: earned, stamps } = payout;
     const opened = this.locked.filter((item) => isUnlocked(profile, item));
     const unlocked = opened.map((item) => item.name);

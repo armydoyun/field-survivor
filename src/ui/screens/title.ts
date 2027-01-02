@@ -24,6 +24,7 @@ function menu(data: ScreenData, actions: UiActions): HTMLElement[] {
   const { saved, stamps } = data;
   const others = [
     button('연습장', () => actions.openPractice()),
+    button('도감', () => actions.openBook()),
     button('영구 강화', () => actions.openUpgrade()),
     button(`도장첩 ${stamps.length}/${STAMPS.length}`, () => actions.openStamps()),
     button('설정', () => actions.openSettings()),

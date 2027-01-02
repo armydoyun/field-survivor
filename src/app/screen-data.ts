@@ -3,8 +3,16 @@ import { CHARACTERS, characterData } from '../data/characters.ts';
 import { META } from '../data/meta.ts';
 import { STAGES, stageData } from '../data/stages/index.ts';
 import type { CharacterId, GameState, StageId } from '../sim/types.ts';
-import type { SavedView, ScreenData, ScreenName, Settlement, StageRow } from '../ui/view.ts';
+import type {
+  BookTab,
+  SavedView,
+  ScreenData,
+  ScreenName,
+  Settlement,
+  StageRow,
+} from '../ui/view.ts';
 import type { Archive } from './archive.ts';
+import { bookView } from './book-view.ts';
 import { allowedTier, isUnlocked, maxTier, openStages } from './unlocks.ts';
 import { coatsOf } from './profile.ts';
 import type { Profile } from './profile.ts';
@@ -35,6 +43,7 @@ export interface ScreenSource {
   character: CharacterId;
   notice: string | null;
   touch: boolean;
+  book: BookTab;
 }
 
 function stageRows(profile: Profile, chosen: StageId): StageRow[] {
@@ -53,7 +62,7 @@ function stageRows(profile: Profile, chosen: StageId): StageRow[] {
 
 export function screenData(
   archive: Archive,
-  { screen, state, settlement, stage, character, notice, touch }: ScreenSource,
+  { screen, state, settlement, stage, character, notice, touch, book }: ScreenSource,
 ): ScreenData {
   const { profile, persistent } = archive;
   const menu = screen === 'title' || screen === 'discard';
@@ -79,6 +88,7 @@ export function screenData(
     stamps: profile.stamps,
     firstChoice: profile.settings.notes && !profile.guides.includes('choice'),
     note: null,
+    book: screen === 'book' ? bookView(profile, book) : null,
     fresh: profile.guides.length === 0 && profile.notes.length === 0,
     upgrades: META.map((item) => ({
       item,

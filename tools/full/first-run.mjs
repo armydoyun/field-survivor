@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { lettering } from './lettering.mjs';
+import { bookChecks } from './book.mjs';
 import { practiceRun } from './practice.mjs';
 
 /**
@@ -205,11 +206,12 @@ export async function firstRun(driver) {
   );
 
   await reload();
-  await press('d', 'd', 'd', 'Enter');
+  await bookChecks(driver);
+  await press('d', 'd', 'd', 'd', 'Enter');
   await shootBoth('12-stamps');
   check('도장첩이 열린다', (await screen()) === 'stamps');
   await press('Escape');
-  await press('d', 'd', 'd', 'd', 'Enter', 's', 's', 's', 's', 's');
+  await press('d', 'd', 'd', 'd', 'd', 'Enter', 's', 's', 's', 's', 's');
   await shootBoth('12-settings');
   check('설정에 선 색 줄이 있다', (await focused()).includes('선 색'), await focused());
   const row = (key) => page.locator(`[data-adjust="${key}"]`);

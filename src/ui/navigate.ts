@@ -30,7 +30,7 @@ function turnCard(
 ): boolean {
   const current = list[index];
   const row = current && rowOf(current);
-  if (!row) return false;
+  if (!row || !current.dataset.character) return false;
   const beside = list[index + turn];
   const next = beside && rowOf(beside) === row ? beside : current;
   next.focus();
@@ -57,6 +57,27 @@ export function startFocused(actions: UiActions): boolean {
 }
 
 /** 초점을 옮겼으면 true */
+/** 격자(data-grid="열 수")의 위아래는 한 줄씩. 격자를 벗어나면 null */
+function down(list: HTMLButtonElement[], index: number, step: -1 | 1): HTMLButtonElement | null {
+  const grid = list[index]?.closest<HTMLElement>('[data-grid]');
+  if (!grid) return null;
+  const next = list[index + step * Number(grid.dataset.grid)];
+  if (next && grid.contains(next)) return next;
+  // 맨 윗줄 · 아랫줄에서는 격자의 앞 · 뒤로 나간다.
+  const inside = list.filter((item) => grid.contains(item));
+  const edge = list.indexOf(inside[step < 0 ? 0 : inside.length - 1]);
+  return beyond(list, edge, step);
+}
+
+/** 카드 줄이 아닌 한 줄(도감의 갈피)의 좌우: 옆 버튼. 끝에서는 그대로 */
+function along(list: HTMLButtonElement[], index: number, turn: -1 | 1): HTMLButtonElement | null {
+  const current = list[index];
+  const row = current && rowOf(current);
+  if (!row) return null;
+  const beside = list[index + turn];
+  return beside && rowOf(beside) === row ? beside : current;
+}
+
 export function moveFocus(screen: HTMLElement, direction: Direction, actions: UiActions): boolean {
   const list = buttons(screen);
   const index = list.indexOf(document.activeElement as HTMLButtonElement);
@@ -73,7 +94,8 @@ export function moveFocus(screen: HTMLElement, direction: Direction, actions: Ui
     chosen.focus();
     return true;
   }
-  const next = beyond(list, index, step);
+  const next =
+    (sideways ? along(list, index, turn) : down(list, index, step)) ?? beyond(list, index, step);
   next?.focus();
   return next !== undefined && next !== list[index];
 }

@@ -51,6 +51,25 @@ function judges(game: Game, audio: AudioPort) {
   return { go, change, setting, card };
 }
 
+/** 메뉴에서 고르는 것: 지면 · 카드 · 덧칠 · 강화 · 도감의 갈피 */
+function picks(game: Game, audio: AudioPort) {
+  const { change } = judges(game, audio);
+  const recorded = () => JSON.stringify(game.profile);
+  return {
+    pickStage: (direction) => change(recorded, () => game.pickStage(direction), 'circle'),
+    setStage: (stage) => change(recorded, () => game.setStage(stage), 'circle'),
+    pickCharacter: (id) =>
+      change(
+        () => game.selection.character,
+        () => game.pickCharacter(id),
+        'circle',
+      ),
+    pickTier: (id, direction) => change(recorded, () => game.pickTier(id, direction), 'circle'),
+    setTier: (id, tier) => change(recorded, () => game.setTier(id, tier), 'circle'),
+    buy: (id) => change(recorded, () => game.buy(id), 'buy'),
+  } satisfies Partial<UiActions>;
+}
+
 /**
  * Game의 동작을 부르고 무엇이 달라졌는지 보고 한 번 소리 낸다.
  * Game이 안에서 스스로 부르는 것(자동 일시정지, 이어받긴 판)은 거치지 않아 조용하다.
@@ -69,6 +88,14 @@ export function voiced(game: Game, audio: AudioPort) {
     discardRun: () => go('press', () => game.discardRun()),
     openUpgrade: () => go('press', () => game.openUpgrade()),
     openStamps: () => go('press', () => game.openStamps()),
+    openBook: () => go('press', () => game.openBook()),
+    bookTab: (tab) =>
+      change(
+        () => game.bookPage,
+        () => game.bookTab(tab),
+        'circle',
+      ),
+    leafBook: () => audio.ui('move'),
     openSettings: () => go('press', () => game.openSettings()),
     back: () => go('back', () => game.back()),
     resetNotes: () => change(recorded, () => game.resetNotes(), 'press'),
@@ -89,17 +116,7 @@ export function voiced(game: Game, audio: AudioPort) {
         () => game.start(character, tier),
         'press',
       ),
-    pickStage: (direction) => change(recorded, () => game.pickStage(direction), 'circle'),
-    setStage: (stage) => change(recorded, () => game.setStage(stage), 'circle'),
-    pickCharacter: (id) =>
-      change(
-        () => game.selection.character,
-        () => game.pickCharacter(id),
-        'circle',
-      ),
-    pickTier: (id, direction) => change(recorded, () => game.pickTier(id, direction), 'circle'),
-    setTier: (id, tier) => change(recorded, () => game.setTier(id, tier), 'circle'),
-    buy: (id) => change(recorded, () => game.buy(id), 'buy'),
+    ...picks(game, audio),
     adjust: (key, direction) => setting(key, () => game.adjust(key, direction)),
     setSetting: (key, index) => setting(key, () => game.setSetting(key, index)),
     choose: (index) => card(() => game.choose(index)),
