@@ -242,7 +242,7 @@ test('카드로 완성형을 고른 순간의 도장도 소리와 알림에 닿�
 test('고리를 닫거나 상자를 주우면 본 것으로 적는다', () => {
   assert.deepEqual(
     learned([
-      { type: 'loop', points: [], kills: 0, hits: 0, absorbed: 0, erased: 0 },
+      { type: 'loop', points: [], kills: 0, hits: 0, absorbed: 0, erased: 0, pull: 0, pulled: [] },
       { type: 'chest', gains: [] },
       { type: 'levelup', level: 2 },
     ]),

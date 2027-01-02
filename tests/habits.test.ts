@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HUSH, NEAT } from '../src/data/habits.ts';
+import { enemyData } from '../src/data/enemies.ts';
 import { LOOP, RULES_VERSION } from '../src/data/rules.ts';
 import { DEFAULT_SETTINGS } from '../src/data/settings.ts';
 import { consumeEvents } from '../src/render/effect-events.ts';
@@ -92,7 +93,9 @@ test('반듯: 바깥까지 지우고 올가미 처치와 똑같이 센다', () =
 
 test('반듯은 제도사만: 서기의 같은 고리는 바깥을 지우지 않는다', () => {
   const state = runAs('clerk');
-  const foe = still(state, OUTSIDE);
+  // 서기에게도 조여들기는 있으므로, 그 거리까지 넘어선 자리에 둔다.
+  const clear = INNER + enemyData('dust').radius + LOOP.pull + 8;
+  const foe = still(state, { x: CENTER.x + clear, y: CENTER.y });
   const events = draw(state, OCTAGON);
   assert.equal(only(events, 'neat').length, 0);
   assert.ok(foe.hp > 0);
@@ -256,7 +259,7 @@ test('반듯!은 몇 지움보다 아래에, 둘레 바깥에 뜬다', () => {
         const settings = { ...DEFAULT_SETTINGS, reducedEffects };
         const events: GameEvent[] = [
           { type: 'neat', points, drawn },
-          { ...loop, absorbed: 0, erased: 0 },
+          { ...loop, absorbed: 0, erased: 0, pull: 20, pulled: [] },
         ];
         consumeEvents(fx, events, runAs('drafter'), settings);
         const [word, count] = fx.labels;
