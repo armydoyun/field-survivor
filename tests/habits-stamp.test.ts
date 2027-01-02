@@ -40,7 +40,6 @@ function runAs(characterId: CharacterId): GameState {
   return state;
 }
 
-/** 도구를 끝까지 든 판 */
 test('새 캐릭터 셋은 도장으로 열리고, 이미 찍은 사람은 바로 열린다', () => {
   const wanted = [
     ['painter', 'bigLoop'],

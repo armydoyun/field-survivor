@@ -94,3 +94,6 @@ export type ItemId = 'candy' | 'broom' | 'whiteout';
 
 /** 처음 한 번만 보이는 안내: 고리 그리기 · 카드 고르기 · 도장 상자 */
 export type GuideId = 'loop' | 'choice' | 'chest';
+
+/** 몸에 표시가 붙는 상태 */
+export type FoeStatusId = 'stun' | 'hush' | 'check';

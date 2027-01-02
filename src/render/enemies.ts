@@ -1,12 +1,11 @@
 /** 상태의 적을 그린다: 정예 테 · 체력 띠 · 멈칫 · 표시 · 빨아들이기. 입히는 것은 몸에만 입힌다. */
-import { isChecked, isEntering, isHushed } from '../sim/index.ts';
+import { foeStatusLeft, isEntering } from '../sim/index.ts';
 import type { Enemy, FoeId, Mark, Point } from '../sim/types.ts';
 import { foeLook } from './enemy-art.ts';
 import { boilFrame } from './boil.ts';
 import { drawEntrance } from './boss-entrance.ts';
 import { drawHealthBar } from './health-bar.ts';
 import { grain } from './grain.ts';
-import { drawCheck, drawEllipsis } from './habit-tags.ts';
 import { drawDabs } from './paint-pool.ts';
 import { drawPendulum } from './metronome-art.ts';
 import { COLOR } from './palette.ts';
@@ -15,9 +14,10 @@ import { bendOf } from './pen-sprite.ts';
 import { drawRubCrumbs } from './rub-coat.ts';
 import { between, isVisible } from './scene.ts';
 import type { Scene } from './scene.ts';
-import { line, wobblyCircle } from './sketch.ts';
+import { wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
 import { blit } from './sprites.ts';
+import { drawFoeStatuses } from './status/index.ts';
 import { drawTapePatch } from './tape-patch.ts';
 import { wearLook } from './wear-timing.ts';
 import type { Wears } from './wear-timing.ts';
@@ -109,29 +109,6 @@ function drawEliteBar(scene: Scene, enemy: Enemy, at: Point): void {
   drawHealthBar(scene, { left, top, width, ratio, frame: boilFrame(scene, enemy.id) });
 }
 
-/** 테이프에 붙은 적에는 테이프 조각이, 그 밖에 멈칫한 적에는 심이 박힌다. */
-function drawStatus(scene: Scene, enemy: Enemy, at: Point): void {
-  if (drawTapePatch(scene, enemy, at) || enemy.stun <= 0) return;
-  const top = { x: at.x, y: at.y - enemy.radius * 0.6 };
-  blit(scene.pen, scene.sprites, top, {
-    key: 'stuck',
-    size: 22,
-    angle: 0.35,
-    paint(brush) {
-      for (const [width, color] of [
-        [4.5, COLOR.paperBright],
-        [2.4, COLOR.mine],
-      ] as const) {
-        brush.strokeStyle = color;
-        brush.lineWidth = width;
-        line(brush, -6, -3, 6, -3);
-        line(brush, -6, -3, -6, 4);
-        line(brush, 6, -3, 6, 4);
-      }
-    },
-  });
-}
-
 /** 표시를 칠하는 세 번의 획: [높이, 시작, 끝, 굵기, 진하기]. 적 반지름의 배 */
 const MARK_STROKES = [
   [-0.55, -1, 0.9, 0.62, 0.75],
@@ -203,18 +180,6 @@ export interface FoeEffects extends WornEffects {
   dabs: Wears;
 }
 
-/** 버릇이 남긴 표시: 멈춘 '…' · 교정 표시 · 물감 방울 */
-function drawHabitTags(scene: Scene, enemy: Enemy, at: Point, dabs: Wears): void {
-  const { time } = scene.state;
-  const { radius, id } = enemy;
-  const dab = wearLook(dabs, id, time, scene.settings.reducedEffects);
-  if (dab) drawDabs(scene, at, { radius, seed: id, alpha: dab.alpha });
-  if (isChecked(enemy, time)) {
-    drawCheck(scene, at, { radius, seed: id, left: enemy.memory.checked - time });
-  }
-  if (isHushed(enemy, time)) drawEllipsis(scene, at, radius, id);
-}
-
 function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   const at = between(enemy, scene.alpha);
   const boss = enemy.rank === 'boss';
@@ -226,7 +191,7 @@ function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   }
   if (enemy.marked > 0) drawMarked(scene, enemy, at);
   // '정숙'에 멈춘 적은 옅어지고 머리 위에 '…'가 뜬다.
-  const hushed = isHushed(enemy, scene.state.time);
+  const hushed = foeStatusLeft('hush', enemy, scene.state.time) > 0;
   if (hushed) scene.pen.globalAlpha = HUSHED_ALPHA;
   const ink = effects.flashes.has(enemy.id) ? COLOR.flash : COLOR.ink;
   const look = { ...at, radius: enemy.radius, angle: enemy.angle };
@@ -235,9 +200,12 @@ function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   const worn = wornOf(effects, enemy.id, { boss, time, calm });
   if (worn?.rub) drawRubCrumbs(scene, at, enemy.radius, worn.rub);
   drawBody(scene, enemy.type, look, enemy.id, ink, enemy.memory.tilt, worn);
-  drawStatus(scene, enemy, at);
+  // 테이프에 붙은 적에는 테이프 조각이, 그 밖에는 몸 겉의 표시(멈칫의 심)가 붙는다.
+  if (!drawTapePatch(scene, enemy, at)) drawFoeStatuses(scene, enemy, at, ['surface']);
   scene.pen.globalAlpha = 1;
-  drawHabitTags(scene, enemy, at, effects.dabs);
+  const dab = wearLook(effects.dabs, enemy.id, time, calm);
+  if (dab) drawDabs(scene, at, { radius: enemy.radius, seed: enemy.id, alpha: dab.alpha });
+  drawFoeStatuses(scene, enemy, at, ['corner', 'head']);
   if (enemy.rank !== 'elite') return;
   drawEliteRing(scene, enemy, at);
   drawEliteBar(scene, enemy, at);

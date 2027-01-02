@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DEFAULT_SETTINGS } from '../src/data/settings.ts';
-import { drawCheck, drawEllipsis } from '../src/render/habit-tags.ts';
 import { addHush, addNeat } from '../src/render/habit-marks.ts';
 import type { HabitMark } from '../src/render/habit-marks.ts';
 import { drawHabits } from '../src/render/habit-rings.ts';
 import type { Effects } from '../src/render/effects.ts';
+import { drawCheck } from '../src/render/status/check.ts';
+import { drawEllipsis } from '../src/render/status/hush.ts';
 import { inkOf } from '../src/render/ink.ts';
 import { drawDabs, drawPools } from '../src/render/paint-pool.ts';
 import type { Scene } from '../src/render/scene.ts';
