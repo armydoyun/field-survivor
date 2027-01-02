@@ -30,6 +30,7 @@ import { drawPaper } from './paper.ts';
 import { drawParticles } from './particles.ts';
 import { drawPickups } from './pickups.ts';
 import { drawPlayer } from './player.ts';
+import { drawPracticeMarks } from './practice-marks.ts';
 import { drawQuiz, openBlanks } from './quiz-marks.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
@@ -55,6 +56,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawEchoHints(scene);
   drawGoalMark(scene, fx.goal);
   drawQuiz(scene, fx.solved);
+  drawPracticeMarks(scene);
   drawSpelling(scene);
   drawBoxes(scene);
   drawOpened(scene, fx.opened);

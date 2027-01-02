@@ -62,6 +62,9 @@ export function voiced(game: Game, audio: AudioPort) {
   const actions: UiActions = {
     openTitle: () => go('back', () => game.openTitle()),
     openSelect: () => go('press', () => game.openSelect()),
+    begin: () => go('press', () => game.begin()),
+    openPractice: () => go('press', () => game.openPractice()),
+    leavePractice: () => go('press', () => game.leavePractice()),
     continueRun: () => go('press', () => game.continueRun()),
     discardRun: () => go('press', () => game.discardRun()),
     openUpgrade: () => go('press', () => game.openUpgrade()),
@@ -107,6 +110,10 @@ export function voiced(game: Game, audio: AudioPort) {
     ...actions,
     get screen() {
       return game.screen;
+    },
+    /** 연습장의 판이 앞에 있다. */
+    get practicing() {
+      return game.run?.practice !== undefined && ['play', 'choice'].includes(game.screen);
     },
     toggleSound() {
       game.toggleSound();

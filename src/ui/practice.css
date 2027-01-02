@@ -1,0 +1,56 @@
+/* 연습장: 걸음 상자 · 안심 글 · 건너뛰기. 연습 중에는 시각 · 처치 · 키 안내를 치운다. */
+.practice-box {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 28px;
+  border-radius: 8px;
+  background: var(--bright);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.practice-box b {
+  font-size: 22px;
+}
+
+.practice-box p {
+  margin: 2px 0 0;
+  font-size: 18px;
+}
+
+.practice-calm {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  color: var(--soft);
+  font-size: 16px;
+}
+
+.practice .practice-skip {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  pointer-events: auto;
+}
+
+#stage:not([data-screen='play']) .practice {
+  display: none;
+}
+
+.hud.practicing .time,
+.hud.practicing .kills,
+.hud.practicing .keys,
+.hud.practicing .hud-pause {
+  display: none;
+}
+
+.touch .practice-box b {
+  font-size: 26px;
+}
+
+.touch .practice-box p,
+.touch .practice-calm {
+  font-size: 21px;
+}

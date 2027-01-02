@@ -17,6 +17,7 @@ const STYLES = [
   'base',
   'hud',
   'note',
+  'practice',
   'loadout',
   'screens',
   'cards',

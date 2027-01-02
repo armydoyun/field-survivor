@@ -180,6 +180,11 @@ export interface UiActions {
   openTitle(): void;
   /** 저장된 판이 있으면 먼저 접을지 묻는다. */
   openSelect(): void;
+  /** 제목의 '시작'. 처음 켠 사람에게는 연습장이 먼저 열린다. */
+  begin(): void;
+  openPractice(): void;
+  /** 연습장의 건너뛰기. 연습 중이 아니면 아무 일도 없다. */
+  leavePractice(): void;
   /** 저장된 판을 일시정지 상태로 연다. */
   continueRun(): void;
   /** 저장된 판을 접고 골드를 받은 뒤 캐릭터 선택으로 간다. */

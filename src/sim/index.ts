@@ -9,6 +9,7 @@ export { createRun } from './create-run.ts';
 export { isEntering } from './entrance.ts';
 export { mateOf, stemTip } from './enemies/pair.ts';
 export { step } from './step.ts';
+export { createPractice } from './systems/practice.ts';
 export { walkStep } from './systems/movement.ts';
 export { magnetRadius } from './systems/pickups.ts';
 export { choose, reroll } from './systems/progression.ts';

@@ -124,6 +124,7 @@ export function parseProfile(raw: string | null): Profile {
   parseAdded(saved, profile);
   const notes = list(saved.notes);
   profile.notes = NOTE_IDS.filter((id) => notes.includes(id));
+  profile.practiced = saved.practiced === true;
   parseStages(saved, profile);
   profile.settings = parseSettings(saved.settings, profile.stamps.length);
   const character = CHARACTERS.find((item) => item.id === saved.character);

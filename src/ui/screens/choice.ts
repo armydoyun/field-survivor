@@ -5,6 +5,7 @@ import { cardText, isFinal } from '../cards.ts';
 import { button, h } from '../dom.ts';
 import { withKey } from '../key-hints.ts';
 import { noteCard } from '../note.ts';
+import { skipButton } from '../practice-card.ts';
 import type { Art, ScreenData, UiActions } from '../view.ts';
 
 const ICON_SIZE = 96;
@@ -60,5 +61,6 @@ export function choiceScreen(
     again,
     ...(firstChoice ? [firstHint()] : []),
     ...(note ? [noteCard(note, art.foe)] : []),
+    ...(state.practice ? [skipButton(touch, () => actions.leavePractice())] : []),
   );
 }

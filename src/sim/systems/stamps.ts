@@ -32,7 +32,7 @@ const PROGRESS: Record<StampId, (state: GameState) => number> = {
 
 export function checkStamps(state: GameState): void {
   // 아직 공개하지 않은 지면에서는 도장을 찍지 않는다.
-  if (stageData(state.config.stage).hidden) return;
+  if (state.practice || stageData(state.config.stage).hidden) return;
   for (const { id, goal } of STAMPS) {
     if (state.config.stamps.includes(id) || state.stats.stamps.includes(id)) continue;
     if (PROGRESS[id](state) < goal) continue;

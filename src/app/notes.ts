@@ -48,6 +48,8 @@ export class Notes {
   /** 전투 화면에 지금 띄울 것. 쪽지가 떠 있는 동안 상자 안내 한 줄은 비켜 있다. */
   hints(run: Readonly<GameState> | null): Hints {
     const { profile } = this.archive;
+    // 연습장은 제 안내가 따로 있다.
+    if (run?.practice) return { note: null, guide: null };
     const note = profile.settings.notes && run ? (this.current?.id ?? null) : null;
     return { note, guide: run && !note ? fieldGuide(profile, run) : null };
   }
@@ -57,7 +59,8 @@ export class Notes {
     const { profile } = this.archive;
     if (state !== this.owner) this.clear(state);
     // 고리 긋기를 아직 못 해 봤으면 그 안내가 먼저다.
-    if (!profile.settings.notes || state.time === 0 || !profile.guides.includes('loop')) return;
+    if (state.practice || state.time === 0) return;
+    if (!profile.settings.notes || !profile.guides.includes('loop')) return;
     for (const id of inSight(state)) {
       if (profile.notes.includes(id) || this.queue.includes(id)) continue;
       this.queue.push(id);

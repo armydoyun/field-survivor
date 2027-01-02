@@ -48,7 +48,7 @@ export class RunSession {
     this.run = run;
     this.ticker.reset();
     this.savedAt = run.time;
-    this.waiting = run.time === 0;
+    this.waiting = run.time === 0 && !run.practice;
     this.deps.renderer.reset();
   }
 
@@ -71,7 +71,15 @@ export class RunSession {
     this.deps.audio.consume(state.events, state);
     this.deps.renderer.consume(state.events, state, this.archive.profile.settings);
     this.deps.notify?.(state.events, state);
+    // 연습장은 안내 · 해금 · 저장 어디에도 남기지 않는다.
+    if (state.practice) return;
     markGuides(this.archive, learned(state.events));
+    this.react(state);
+    if (state.status === 'dead' || state.status === 'won') this.settle(state, state.status);
+  }
+
+  /** 이벤트에 바로 할 일: 보스의 기록과 큰 처치의 멈칫 */
+  private react(state: GameState): void {
     for (const event of state.events) {
       // 해금은 판이 끝나기를 기다리지 않고 바로 남긴다.
       const kept = !stageData(state.config.stage).hidden;
@@ -84,12 +92,11 @@ export class RunSession {
         this.deps.pointer?.dropGoal();
       }
     }
-    if (state.status === 'dead' || state.status === 'won') this.settle(state, state.status);
   }
 
   /** 하던 판을 저장한다. 다른 탭이 이어받았으면 판을 놓고 false */
   checkpoint(state: GameState): boolean {
-    if (state.status !== 'running' && state.status !== 'choosing') return true;
+    if (state.practice || (state.status !== 'running' && state.status !== 'choosing')) return true;
     this.savedAt = state.time;
     return this.archive.keep(state) || this.letGo();
   }

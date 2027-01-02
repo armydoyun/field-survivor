@@ -14,6 +14,7 @@ import { forewarn } from './systems/forewarn.ts';
 import { updateHazards } from './systems/hazards.ts';
 import { movePlayer } from './systems/movement.ts';
 import { collectPickups } from './systems/pickups.ts';
+import { stepPractice } from './systems/practice.ts';
 import { checkLevelUp } from './systems/progression.ts';
 import { updateShots, updateZones } from './systems/projectiles.ts';
 import { spawnWave } from './systems/spawn.ts';
@@ -27,6 +28,10 @@ export function step(state: GameState, input: Input): void {
   state.events = [];
   if (state.status !== 'running') return;
   state.time += TICK;
+  if (state.practice) {
+    stepPractice(state, input);
+    return;
+  }
 
   movePlayer(state, input);
   recordPath(state);

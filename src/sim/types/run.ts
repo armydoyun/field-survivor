@@ -49,7 +49,19 @@ export interface Doodle {
   bosses: number[];
 }
 
+export type PracticeStep = 'move' | 'wrap' | 'box' | 'grow' | 'done';
+
+/** 연습장의 지금 걸음. x, y는 가야 할 자리(먼지 · 상자 · 별의 가운데), since는 걸음이 시작한 시각 */
+export interface Practice {
+  step: PracticeStep;
+  x: number;
+  y: number;
+  since: number;
+}
+
 export interface GameState {
+  /** 연습장의 판에만 있다. 저장하지 않는다. */
+  practice?: Practice;
   readonly config: Readonly<Required<RunConfig>>;
   /** 초 */
   time: number;

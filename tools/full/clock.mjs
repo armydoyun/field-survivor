@@ -53,6 +53,16 @@ export function takeClock() {
     return codes;
   };
   const screen = () => document.getElementById('stage').dataset.screen;
+  /** 연습장의 지금 걸음에서 갈 곳. 고리 만들기와 상자는 둘레를 돈다. */
+  const practiceKeys = ({ practice, player, pickups }) => {
+    if (practice.step === 'wrap') return circle(player, { ...practice, radius: 44 });
+    if (practice.step === 'box') return circle(player, { ...practice, radius: 30 });
+    const goal = practice.step === 'grow' ? (pickups[0] ?? practice) : practice;
+    const codes = [];
+    if (Math.abs(goal.x - player.x) > 6) codes.push(goal.x > player.x ? 'KeyD' : 'KeyA');
+    if (Math.abs(goal.y - player.y) > 6) codes.push(goal.y > player.y ? 'KeyS' : 'KeyW');
+    return codes;
+  };
   window.drive = {
     screen,
     hold,
@@ -71,6 +81,19 @@ export function takeClock() {
         // 손놀림을 재는 것이 아니므로 쉬는 보스는 감쌀 때까지 쉬게 둔다.
         if (center?.phase === 'rest') center.timer = 1;
         hold(center ? circle(run.player, center) : steer(run));
+        frame();
+      }
+      return false;
+    },
+    /** 연습장을 step 걸음이 끝날 때까지 한다. 다음 걸음에 갔으면 true */
+    practice(step) {
+      for (let count = 0; count < 60 * 30; count += 1) {
+        const run = window.marginRun();
+        if (run?.practice?.step !== step || screen() !== 'play') {
+          hold([]);
+          return true;
+        }
+        hold(practiceKeys(run));
         frame();
       }
       return false;
