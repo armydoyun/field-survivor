@@ -9,8 +9,8 @@ import { blit } from '../sprites.ts';
 import { COLOR } from '../palette.ts';
 
 /** 자국의 가로 · 세로 반지름과 발밑의 깊이. 적 반지름의 배 */
-const WIDE = 1.1;
-const FLAT = 0.3;
+const WIDE = 1.25;
+const FLAT = 0.38;
 const DEPTH = 1.12;
 /** 둘레의 점 수 */
 const POINTS = 30;
@@ -48,7 +48,7 @@ export function drawSmear(
 ): void {
   const { pen } = scene;
   const frame = boilFrame(scene, seed);
-  const color = scene.ink.soft;
+  const color = scene.ink.main;
   const before = pen.globalAlpha;
   pen.globalAlpha = before * Math.min(1, alpha);
   blit(
