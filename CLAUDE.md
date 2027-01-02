@@ -107,7 +107,7 @@
 
 ### `src/sim/habits/` · 버릇이 있는 캐릭터마다 파일 하나
 
-- `index.ts` 목록과 버릇의 모양(선을 긋는 법 포함) · `drafter.ts` 제도사 '반듯하게' · `librarian.ts` 사서 '정숙' · `painter.ts` 화가 '덧칠' · `prankster.ts` 개구쟁이 '잽싸게' · `proofreader.ts` 교정자 '교정 표시'
+- `index.ts` 목록과 버릇의 모양 · `drafter.ts` 제도사 '반듯하게' · `librarian.ts` 사서 '정숙' · `painter.ts` 화가 '덧칠' · `prankster.ts` 개구쟁이 '잽싸게' · `proofreader.ts` 교정자 '교정 표시'
 
 ### `src/sim/weapons/` · 무기 하나에 파일 하나
 

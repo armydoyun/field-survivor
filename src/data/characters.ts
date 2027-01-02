@@ -36,7 +36,7 @@ export const CHARACTERS: readonly CharacterData[] = [
   {
     id: 'prankster',
     name: '개구쟁이',
-    text: '선이 짧은 대신 올가미를 아주 빨리 다시 쓴다.',
+    text: '올가미로 적을 지우면 잠깐 빨라진다.',
     weapon: 'band',
     bonus: {},
     unlock: { stamp: 'hundredLoops', note: '올가미 100번' },

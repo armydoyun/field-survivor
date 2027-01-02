@@ -9,6 +9,8 @@ export interface Player extends Body {
   moving: boolean;
   /** 남은 피격 무적 시간 */
   invulnerable: number;
+  /** 빨라져 있는 남은 시간(개구쟁이의 '잽싸게') */
+  haste: number;
   level: number;
   xp: number;
   /** 다음 레벨까지 필요한 양 */
