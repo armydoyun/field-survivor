@@ -4,10 +4,10 @@ import type { LoopForm } from './schema/ids.ts';
 export const LASSO = {
   /** Lv1(처음)부터 완성 전까지. pull은 조이는 거리(px), trail은 선 길이에 더하는 비율(도구와 더해진다) */
   levels: [
-    { pull: 20, trail: 0 },
-    { pull: 20, trail: 0.1 },
-    { pull: 35, trail: 0.1 },
-    { pull: 35, trail: 0.2 },
+    { pull: 15, trail: 0 },
+    { pull: 15, trail: 0.05 },
+    { pull: 30, trail: 0.05 },
+    { pull: 30, trail: 0.1 },
   ],
 } as const;
 

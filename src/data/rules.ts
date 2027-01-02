@@ -85,9 +85,9 @@ export const SCALING = {
   hpQuadratic: 0.025,
   damageLinear: 0.015,
   /** 단단해지기: 체력에 한 번 더 곱하는 1 + toughRate × 시간 ÷ toughSpan(많아야 toughMax). 보스는 아니다. */
-  toughRate: 0.8,
+  toughRate: 1.2,
   toughSpan: 15 * 60,
-  toughMax: 1.8,
+  toughMax: 2.2,
 } as const;
 
 export const SPAWN = {

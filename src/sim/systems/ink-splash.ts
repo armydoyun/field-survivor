@@ -20,8 +20,9 @@ export function splashInk(state: GameState): void {
   for (const enemy of state.enemies) {
     if (enemy.hp <= 0 || enemy.rank === 'boss' || isEntering(enemy)) continue;
     const reach = LOOP_FORMS.splash.radius + enemy.radius;
-    for (const spot of spots) {
-      if (distance(spot, enemy) <= reach) damageEnemy(state, enemy, amount, 'splash');
+    // 여러 얼룩이 닿아도 한 번만 다친다.
+    if (spots.some((spot) => distance(spot, enemy) <= reach)) {
+      damageEnemy(state, enemy, amount, 'splash');
     }
   }
   state.events.push({ type: 'splash', spots });
