@@ -4,19 +4,26 @@ import { BOSSES, SPILL } from '../src/data/bosses.ts';
 import { CHARACTERS, characterData } from '../src/data/characters.ts';
 import { BOX, QUIZ } from '../src/data/events.ts';
 import { PAINT, PROOF, QUICK } from '../src/data/habits.ts';
-import { META } from '../src/data/meta.ts';
-import { passiveData } from '../src/data/passives.ts';
 import { LOOP, TICK } from '../src/data/rules.ts';
 import { defaultProfile } from '../src/app/profile.ts';
 import { parseProfile } from '../src/app/profile-parse.ts';
 import { isUnlocked } from '../src/app/unlocks.ts';
 import { spawnEnemy } from '../src/sim/entities.ts';
-import { isChecked, loopBossDamage, loopCooldown, loopDamage, step } from '../src/sim/index.ts';
-import { computeMods } from '../src/sim/mods.ts';
-import type { CharacterId, Enemy, GameState, PassiveId } from '../src/sim/types.ts';
+import {
+  isChecked,
+  loopBossDamage,
+  loopCooldown,
+  loopDamage,
+  step,
+  walkStep,
+} from '../src/sim/index.ts';
+import { pop } from '../src/sim/habits/prankster.ts';
+import type { CharacterId, Enemy, GameState } from '../src/sim/types.ts';
 import { RIGHT, STILL, emptyRun, hold, lasso, only, travel } from './helpers.ts';
 
 const ticks = (seconds: number) => Math.round(seconds / TICK);
+const near = (got: number, want: number) =>
+  assert.ok(Math.abs(got - want) < 1e-9, `${got} ≈ ${want}`);
 /** 선 600px로 닫히는 네모의 반 변 */
 const HALF = 70;
 
@@ -34,12 +41,6 @@ function runAs(characterId: CharacterId): GameState {
 }
 
 /** 도구를 끝까지 든 판 */
-function carrying(state: GameState, ids: readonly PassiveId[]): GameState {
-  state.passives = ids.map((id) => ({ id, level: passiveData(id).maxLevel }));
-  state.mods = computeMods(state.config, state.passives);
-  return state;
-}
-
 test('새 캐릭터 셋은 도장으로 열리고, 이미 찍은 사람은 바로 열린다', () => {
   const wanted = [
     ['painter', 'bigLoop'],
@@ -101,40 +102,40 @@ test('덧칠: 물감으로 지운 것은 올가미 처치가 아니라 바닥에
   assert.equal(state.stats.loopKills, 0);
 });
 
-test('잽싸게: 선이 짧고 재사용이 빠르며, 재사용은 아래 끝 밑으로 가지 않는다', () => {
+test('잽싸게: 선 · 재사용 · 무적은 다른 캐릭터와 같다', () => {
   const state = runAs('prankster');
-  assert.equal(state.trail.maxLength, LOOP.length * QUICK.length);
-  assert.equal(loopCooldown(state), QUICK.cooldown);
-  carrying(state, ['blotter']);
-  assert.equal(loopCooldown(state), QUICK.floor);
-  travel(state, RIGHT, 500);
-  assert.equal(state.trail.length, LOOP.length * QUICK.length);
-  // 다른 캐릭터는 아래 끝이 없다.
-  const clerk = carrying(runAs('clerk'), ['blotter']);
-  assert.ok(loopCooldown(clerk) > QUICK.floor);
+  assert.equal(state.trail.maxLength, LOOP.length);
+  assert.equal(loopCooldown(state), LOOP.cooldown);
 });
 
-test('잽싸게: 가장 빠르게 작은 고리를 이어 그어도 무적이 끊긴다', () => {
-  const meta = Object.fromEntries(META.map((item) => [item.id, item.maxLevel]));
-  for (const radius of [28, 30, 34, 40]) {
-    const state = emptyRun({ characterId: 'prankster', meta });
-    carrying(state, ['blotter', 'shoes', 'inkwell']);
-    const speed = 200 * (1 + state.mods.speed);
-    let angle = 0;
-    let loops = 0;
-    let open = true;
-    for (let tick = 0; tick < ticks(12); tick += 1) {
-      angle += (speed * TICK) / radius;
-      step(state, { x: Math.cos(angle), y: Math.sin(angle) });
-      if (only(state.events, 'loop').length > 0) {
-        assert.ok(open, `${radius}: 무적인 채 다음 고리가 닫혔다`);
-        assert.equal(state.player.invulnerable, QUICK.invulnerable);
-        loops += 1;
-        open = false;
-      }
-      if (state.player.invulnerable <= 0) open = true;
-    }
-    assert.ok(loops >= 5, `${radius}: 고리 ${loops}번`);
+test('잽싸게: 올가미로 지우면 잠깐 빨라지고, 다시 지우면 처음부터 센다', () => {
+  const state = runAs('prankster');
+  const slow = walkStep(state);
+  spawnEnemy(state, 'dust', 0, 0).stun = Infinity;
+  lasso(state, { x: 0, y: 0 }, HALF);
+  assert.equal(state.stats.loopKills, 1);
+  assert.ok(state.player.haste > 0);
+  near(walkStep(state), slow * QUICK.haste);
+  const from = state.player.x;
+  step(state, RIGHT);
+  near(state.player.x - from, slow * QUICK.haste);
+
+  hold(state, STILL, ticks(QUICK.hold / 2));
+  pop(state, [], 3);
+  assert.equal(state.player.haste, QUICK.hold);
+  hold(state, STILL, ticks(QUICK.hold) - 2);
+  near(walkStep(state), slow * QUICK.haste);
+  hold(state, STILL, 3);
+  assert.equal(walkStep(state), slow);
+});
+
+test('잽싸게: 빈 고리와 다른 캐릭터의 고리는 빨라지지 않는다', () => {
+  for (const id of ['prankster', 'clerk'] as const) {
+    const state = runAs(id);
+    if (id === 'clerk') spawnEnemy(state, 'dust', 0, 0).stun = Infinity;
+    lasso(state, { x: 0, y: 0 }, HALF);
+    assert.equal(state.stats.loops, 1);
+    assert.equal(state.player.haste, 0);
   }
 });
 

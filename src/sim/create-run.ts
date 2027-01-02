@@ -35,6 +35,7 @@ function createPlayer(mods: Modifiers): Player {
     facing: { x: 1, y: 0 },
     moving: false,
     invulnerable: 0,
+    haste: 0,
     level: 1,
     xp: 0,
     xpNeed: xpToNext(1),

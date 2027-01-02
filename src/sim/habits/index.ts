@@ -1,5 +1,4 @@
 /** 캐릭터마다의 버릇 목록. 올가미 · 선 · 한 틱의 순서가 여기서 찾아 부른다. */
-import { QUICK } from '../../data/habits.ts';
 import { LOOP } from '../../data/rules.ts';
 import type { CharacterId } from '../../data/schema.ts';
 import type { GameState, Modifiers, Point, SimContext } from '../types.ts';
@@ -41,7 +40,7 @@ const HABITS: Partial<Record<CharacterId, Habit>> = {
   drafter: { widen: neat },
   librarian: { after: hush },
   painter: { after: paint, tick: tickPools },
-  prankster: { after: pop, line: QUICK },
+  prankster: { after: pop },
   proofreader: { tick: proofread },
 };
 

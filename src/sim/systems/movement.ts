@@ -1,4 +1,5 @@
 /** 플레이어 이동과 끌려가기. */
+import { QUICK } from '../../data/habits.ts';
 import { PLAYER, TICK } from '../../data/rules.ts';
 import { healRate } from '../healing.ts';
 import type { GameState, Input } from '../types.ts';
@@ -8,6 +9,7 @@ export function movePlayer(state: GameState, input: Input): void {
   player.px = player.x;
   player.py = player.y;
   player.invulnerable = Math.max(0, player.invulnerable - TICK);
+  player.haste = Math.max(0, player.haste - TICK);
   player.hp = Math.min(player.maxHp, player.hp + mods.regen * healRate(state) * TICK);
   player.moving = input.x !== 0 || input.y !== 0;
   if (player.moving) walk(state, input);
@@ -15,8 +17,9 @@ export function movePlayer(state: GameState, input: Input): void {
 }
 
 /** 한 틱에 걷는 거리(px) */
-export function walkStep({ mods }: Readonly<GameState>): number {
-  return PLAYER.speed * (1 + mods.speed) * TICK;
+export function walkStep({ mods, player }: Readonly<GameState>): number {
+  const haste = player.haste > 0 ? QUICK.haste : 1;
+  return PLAYER.speed * (1 + mods.speed) * haste * TICK;
 }
 
 function walk(state: GameState, input: Input): void {
