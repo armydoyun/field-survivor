@@ -3,7 +3,7 @@
  * 언제부터 언제까지 빨아들이는가. 감쌀 수 있는 순간도 여기서 어림한다.
  */
 import { CRUMPLE, METRONOME, REDPEN, SHREDDER } from '../../src/data/bosses.ts';
-import { CLIP, STACCATO } from '../../src/data/enemies.ts';
+import { CLIP, CURSIVE, STACCATO } from '../../src/data/enemies.ts';
 import { BOSS_ENTRANCE, BOX, QUIZ } from '../../src/data/events.ts';
 import { BEAT } from '../../src/data/rules.ts';
 import { cardSize } from '../../src/sim/systems/spelling.ts';
@@ -69,8 +69,19 @@ export function leapOf(
   return { to: enemy.landing, from, until: from + BEAT };
 }
 
+/** 불붙은 느낌표는 그 자리에 선다. */
+export function isLit(enemy: Enemy): boolean {
+  return enemy.type === 'bang' && enemy.memory.fuse !== undefined;
+}
+
+/** 선에 올라탄 흘림 글씨는 닫을 때 함께 맞는다. */
+export function isRiding(enemy: Enemy): boolean {
+  return enemy.type === 'cursive' && enemy.memory.riding === 1;
+}
+
 /** 표시가 없을 때의 걸음. 박자마다 뛰는 것은 평균 빠르기로 어림한다. */
 export function paceOf(enemy: Enemy): number {
+  if (isRiding(enemy)) return CURSIVE.ride;
   if (enemy.type !== 'staccato') return enemy.speed;
   return STACCATO.leap / (STACCATO.cycle * BEAT);
 }

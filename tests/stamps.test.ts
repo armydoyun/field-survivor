@@ -27,9 +27,9 @@ function quiet(config: Parameters<typeof emptyRun>[0] = {}): GameState {
   return state;
 }
 
-test('도장은 16개이고 저마다 다르다', () => {
-  assert.equal(STAMPS.length, 16);
-  assert.equal(new Set(STAMPS.map((stamp) => stamp.id)).size, 16);
+test('도장은 18개이고 저마다 다르다', () => {
+  assert.equal(STAMPS.length, 18);
+  assert.equal(new Set(STAMPS.map((stamp) => stamp.id)).size, 18);
 });
 
 test('올가미 도장: 처음 지우기 · 한 번에 많이 · 더 많이', () => {
@@ -162,4 +162,16 @@ test('연주 끝은 오선지에서 이겨야 찍히고, 승리와 덧칠 3은 �
   assert.deepEqual(win(0, 'staff').got, ['won', 'finale']);
   assert.deepEqual(win(stampData('thirdCoat').goal, 'staff').got, ['won', 'finale', 'thirdCoat']);
   assert.ok(!win(0).got.includes('finale'));
+});
+
+test('탈고는 원고지에서 이겨야 찍힌다', () => {
+  assert.deepEqual(win(0, 'manuscript').got, ['won', 'proofed']);
+  assert.ok(!win(0, 'staff').got.includes('proofed'));
+});
+
+test('마개: 원을 그리는 빨간 펜의 뚜껑을 닫은 판에 찍힌다', () => {
+  const state = quiet({ stage: 'manuscript' });
+  state.stats.wraps.cap = 1;
+  step(state, STILL);
+  assert.deepEqual(stamped(state.events), ['cap']);
 });

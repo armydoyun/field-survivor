@@ -26,6 +26,11 @@ const IDS: Record<StageId, readonly string[]> = {
   staff: ['dust', 'note', 'dust', 'bug', 'pair', 'pair', 'staccato', 'blot'],
   manuscript: ['dust', 'paren', 'ellipsis', 'bug', 'bang', 'cursive', 'blot', 'dust'],
 };
+const ELITES: Record<StageId, readonly [string, string]> = {
+  grid: ['clip', 'smudge'],
+  staff: ['note', 'staccato'],
+  manuscript: ['paren', 'cursive'],
+};
 /** 정예 둘 · 보스 둘을 뺀 일반 적의 수 */
 const NORMAL = SPAWN.eventCap - 4;
 const circle = (radius: number) => ({ type: 'circle' as const, radius });
@@ -50,7 +55,7 @@ function addFoes(state: GameState): void {
     state.enemies.push(foe(ids[index % ids.length], at.x, at.y * 0.62));
   }
   if (state.config.stage === 'staff') joinPairs(state);
-  const elites = state.config.stage === 'staff' ? ['note', 'staccato'] : ['clip', 'smudge'];
+  const elites = ELITES[state.config.stage];
   state.enemies.push(elite(elites[0], -250, -140), elite(elites[1], 300, 160));
   state.enemies.push(foe('spill', 250, -170), foe('shredder', 1200, 500));
   state.enemies[9].warning = { angle: 0.4, length: 300, width: 34, progress: 0.7 };

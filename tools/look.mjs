@@ -47,7 +47,7 @@ for (const name of await page.evaluate(() => window.look.names)) {
   await page.evaluate((sheet) => window.look.show(sheet), name);
   await page.locator('canvas').screenshot({ path: join(out, `${name}.png`) });
 }
-for (const stage of ['grid', 'staff']) {
+for (const stage of ['grid', 'staff', 'manuscript']) {
   await page.evaluate((id) => window.look.crowd(1366, 768, id), stage);
   await page.screenshot({ path: join(out, stage === 'grid' ? 'crowd.png' : `crowd-${stage}.png`) });
   const timing = await page.evaluate((id) => window.look.measure(1366, 768, 240, id), stage);

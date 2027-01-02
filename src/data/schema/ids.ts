@@ -100,7 +100,9 @@ export type StampId =
   | 'finale'
   | 'thirdCoat'
   | 'crumbs'
-  | 'stuck';
+  | 'stuck'
+  | 'cap'
+  | 'proofed';
 
 /** 선 색. 모습만 바뀐다. */
 export type InkId = 'blue' | 'violet' | 'teal' | 'brown';

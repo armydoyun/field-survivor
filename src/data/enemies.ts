@@ -12,10 +12,10 @@ export const ENEMIES: readonly EnemyData[] = [
   { id: 'pair', name: '쌍음표', hp: 34, speed: 55, damage: 5, xp: 3, radius: 11, group: 2 },
   { id: 'rest', name: '쉼표', hp: 80, speed: 20, damage: 0, xp: 5, radius: 15, limit: 3 },
   { id: 'staccato', name: '스타카토', hp: 30, speed: 0, damage: 6, xp: 3, radius: 13 },
-  { id: 'paren', name: '괄호', hp: 30, speed: 55, damage: 4, xp: 3, radius: 15 },
+  { id: 'paren', name: '괄호', hp: 36, speed: 55, damage: 6, xp: 2, radius: 15 },
   { id: 'bang', name: '느낌표', hp: 28, speed: 50, damage: 4, xp: 3, radius: 13, limit: 4 },
-  { id: 'ellipsis', name: '말줄임표', hp: 20, speed: 65, damage: 4, xp: 1, radius: 10, group: 3 },
-  { id: 'cursive', name: '흘림 글씨', hp: 24, speed: 60, damage: 6, xp: 3, radius: 13, limit: 6 },
+  { id: 'ellipsis', name: '말줄임표', hp: 26, speed: 65, damage: 5, xp: 1, radius: 10, group: 3 },
+  { id: 'cursive', name: '흘림 글씨', hp: 32, speed: 60, damage: 8, xp: 2, radius: 13, limit: 6 },
 ];
 
 /** 책벌레: 플레이어 쪽을 기준으로 좌우로 꺾으며 온다. */

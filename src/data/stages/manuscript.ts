@@ -1,11 +1,11 @@
-/** 3지면 '원고지': 웨이브 줄 · 정예 · 보스 등장 시각(UPDATE-11.md 3절). 아직 공개하지 않았다. */
+/** 3지면 '원고지': 웨이브 줄 · 정예 · 보스 등장 시각(UPDATE-11.md 3절). */
 import type { PackData, StageData, WaveData, WaveEntry } from '../schema.ts';
 
 const DUST_PACK: PackData = { size: 6, radius: 40 };
 
 const dust: WaveEntry = { id: 'dust', weight: 6, pack: DUST_PACK };
 const bug: WaveEntry = { id: 'bug', weight: 2.4 };
-const paren: WaveEntry = { id: 'paren', weight: 1.6 };
+const paren: WaveEntry = { id: 'paren', weight: 2.1 };
 const blot: WaveEntry = { id: 'blot', weight: 2 };
 const bang: WaveEntry = { id: 'bang', weight: 0.5 };
 const ellipsis: WaveEntry = { id: 'ellipsis', weight: 2 };
@@ -14,12 +14,12 @@ const cursive: WaveEntry = { id: 'cursive', weight: 1.2 };
 /** 등장 속도와 상한은 오선지의 표에서 시작한다. */
 const WAVES: readonly WaveData[] = [
   { from: 0, rate: 1.4, cap: 40, enemies: [dust] },
-  { from: 60, rate: 2.4, cap: 80, enemies: [dust, bug, paren] },
-  { from: 180, rate: 2.7, cap: 110, enemies: [dust, bug, paren, ellipsis] },
-  { from: 300, rate: 2.7, cap: 160, enemies: [dust, bug, paren, ellipsis, blot] },
-  { from: 420, rate: 3.8, cap: 200, enemies: [dust, bug, paren, ellipsis, blot, cursive] },
-  { from: 600, rate: 4.4, cap: 250, enemies: [dust, bug, paren, ellipsis, blot, cursive, bang] },
-  { from: 780, rate: 5.6, cap: 300, enemies: [dust, bug, paren, ellipsis, blot, cursive, bang] },
+  { from: 60, rate: 2.6, cap: 80, enemies: [dust, bug, paren] },
+  { from: 180, rate: 3, cap: 120, enemies: [dust, bug, paren, ellipsis] },
+  { from: 300, rate: 3, cap: 170, enemies: [dust, bug, paren, ellipsis, blot] },
+  { from: 420, rate: 4.1, cap: 210, enemies: [dust, bug, paren, ellipsis, blot, cursive] },
+  { from: 600, rate: 4.7, cap: 260, enemies: [dust, bug, paren, ellipsis, blot, cursive, bang] },
+  { from: 780, rate: 6, cap: 300, enemies: [dust, bug, paren, ellipsis, blot, cursive, bang] },
   { from: 900, rate: 2, cap: 80, enemies: [dust], fixedRate: true },
 ];
 
@@ -27,7 +27,6 @@ export const MANUSCRIPT: StageData = {
   id: 'manuscript',
   name: '원고지',
   needs: { won: 'staff', text: '오선지를 한 번 이기면 열립니다' },
-  hidden: true,
   paper: 'manuscript',
   opening: { enemy: 'dust', distance: 280, pack: DUST_PACK },
   waves: WAVES,

@@ -9,7 +9,7 @@ export interface DebugOptions {
   stage: StageId | null;
 }
 
-/** '#debug'는 고른 지면, '#debug=staff'는 언제나 오선지로 새 판을 시작한다. */
+/** '#debug'는 고른 지면, '#debug=staff'는 언제나 그 지면(staff · manuscript)으로 새 판을 시작한다. */
 export function readDebug(hash: string): DebugOptions {
   const [name, wanted] = hash.split('=');
   const open = name === '#debug';

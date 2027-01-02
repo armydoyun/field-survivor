@@ -4,10 +4,8 @@ import { test } from 'node:test';
 import { BANG, CURSIVE, ELLIPSIS } from '../src/data/enemies.ts';
 import { NEAT } from '../src/data/habits.ts';
 import { TICK } from '../src/data/rules.ts';
-import type { Archive } from '../src/app/archive.ts';
 import { defaultProfile } from '../src/app/profile.ts';
-import { screenData } from '../src/app/screen-data.ts';
-import type { StageId } from '../src/data/schema.ts';
+import { allowedStage, openStages } from '../src/app/unlocks.ts';
 import { stageData } from '../src/data/stages/index.ts';
 import { createContext } from '../src/sim/context.ts';
 import { buildGrid } from '../src/sim/grid.ts';
@@ -103,21 +101,14 @@ test('제도사가 넓힌 자리는 느낌표에 불을 붙이지 않고 괄호�
   }
 });
 
-test('공개 전의 지면은 그것을 골랐을 때만 고르기 줄에 나오고 기록을 만들지 않는다', () => {
+test('원고지는 오선지를 이긴 저장에만 열린다. 예전 저장의 승리로도 열린다', () => {
   const profile = defaultProfile();
-  const rows = (stage: StageId) =>
-    screenData({ profile, saved: () => null } as unknown as Archive, {
-      screen: 'select',
-      state: null,
-      settlement: null,
-      stage,
-      character: 'clerk',
-      notice: null,
-      touch: false,
-    }).stages;
-  assert.ok(rows('grid').every(({ data }) => !data.hidden));
-  assert.ok(rows('manuscript').some(({ data, chosen }) => data.id === 'manuscript' && chosen));
-  assert.deepEqual(profile.stages.manuscript, undefined);
+  const open = () => openStages(profile).some(({ id }) => id === 'manuscript');
+  assert.equal(open(), false);
+  assert.equal(allowedStage(profile, 'manuscript'), 'grid');
+  profile.stages.staff = { tier: 0, tiers: { clerk: 0 } };
+  assert.equal(open(), true);
+  assert.equal(allowedStage(profile, 'manuscript'), 'manuscript');
 });
 
 function dots() {

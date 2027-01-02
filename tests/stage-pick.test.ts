@@ -56,7 +56,7 @@ test('이긴 적이 없으면 오선지는 잠겨 있고, 키로도 손으로도
   game.openSelect();
   assert.deepEqual(
     latest().stages.map((row) => row.unlocked),
-    [true, false],
+    [true, false, false],
   );
   for (const direction of [1, 0, -1] as const) game.pickStage(direction);
   game.setStage('staff');

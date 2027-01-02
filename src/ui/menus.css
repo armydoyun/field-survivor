@@ -111,10 +111,10 @@
   transform: rotate(-9deg);
 }
 
-/* 도장첩. 16개를 4×4로, 720 높이에 들어오게 */
+/* 도장첩. 18개를 다섯 칸씩 네 줄로, 720 높이에 들어오게 */
 .stamps {
   display: grid;
-  grid-template-columns: repeat(4, 300px);
+  grid-template-columns: repeat(5, 240px);
   gap: 8px;
 }
 

@@ -1,9 +1,13 @@
 /** 이번 판의 낙서: 지나온 길 · 지운 고리 · 보스를 잡은 자리를 그림 한 장으로. 움직이지 않는 그림이다. */
+import type { PaperId } from '../data/schema.ts';
 import type { Settings } from '../data/settings.ts';
+import { stageData } from '../data/stages/index.ts';
 import { loopPoints } from '../sim/index.ts';
 import type { GameState, Point } from '../sim/types.ts';
 import { inkOf } from './ink.ts';
 import { COLOR, penFont } from './palette.ts';
+import { GRAIN_TILE } from './paper-grain.ts';
+import { paintManuscript } from './paper-manuscript.ts';
 import { tracePolygon, traceRing, traceStroke, wobbledLine } from './pen-shapes.ts';
 import type { Pen } from './sketch.ts';
 
@@ -79,11 +83,23 @@ function penLine(pen: Pen, points: readonly Point[], width: number): void {
   }
 }
 
-/** 종이: 옅은 모눈. 오선지는 다섯 줄씩 */
-function paper(pen: Pen, staff: boolean): void {
+/** 종이: 옅은 모눈. 오선지는 다섯 줄씩, 원고지는 판의 바탕과 같은 칸 */
+function paper(pen: Pen, id: PaperId): void {
   const { width, height } = DOODLE_SIZE;
   pen.fillStyle = COLOR.paper;
   pen.fillRect(0, 0, width, height);
+  if (id === 'manuscript') {
+    for (let x = 0; x < width; x += GRAIN_TILE) {
+      for (let y = 0; y < height; y += GRAIN_TILE) {
+        pen.save();
+        pen.translate(x, y);
+        paintManuscript(pen);
+        pen.restore();
+      }
+    }
+    return;
+  }
+  const staff = id === 'staff';
   pen.fillStyle = COLOR.grid;
   for (let y = 40; y < height; y += staff ? 110 : 40) {
     for (let line = 0; line < (staff ? 5 : 1); line += 1) {
@@ -177,7 +193,7 @@ export function drawDoodle(
   const pen = canvas.getContext('2d');
   if (!pen) return canvas;
   const ink = inkOf(settings.ink);
-  paper(pen, state.config.stage === 'staff');
+  paper(pen, stageData(state.config.stage).paper);
   const here = { x: state.player.x, y: state.player.y };
   const walked = [...pairs(state.doodle.path), here];
   const spots = pairs(state.doodle.bosses);
