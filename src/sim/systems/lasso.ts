@@ -1,9 +1,9 @@
 /** 올가미가 닫힌 순간에 일어나는 일의 순서. */
 import { BEAT_GAME } from '../../data/events.ts';
 import { LOOP } from '../../data/rules.ts';
-import { tierRules } from '../../data/tiers.ts';
 import { recordLoop } from '../doodle.ts';
 import { habitOf } from '../habits/index.ts';
+import { loopCooldown } from '../loop-stats.ts';
 import type { GameState, Point } from '../types.ts';
 import { healByStar } from '../healing.ts';
 import { onBeat, scoreBeat } from './beat-game.ts';
@@ -14,12 +14,6 @@ import { absorbPickups, dropStar, eraseBullets } from './loop-spoils.ts';
 import { fillBlanks } from './quiz.ts';
 import { answerSpelling } from './spelling.ts';
 import { wrapLoop } from './wrap.ts';
-
-/** 이 판에서 올가미를 다시 쓰기까지. 화면이 남은 비율을 그릴 때도 쓴다. */
-export function loopCooldown(state: GameState): number {
-  const added = state.mods.loopCooldown + tierRules(state.config.tier).loopCooldown;
-  return Math.max(0, LOOP.cooldown + added);
-}
 
 /** 방금 올가미가 지운 적(죽음 정리 전)의 경험치를 박자 맞추기의 배율로 올린다. */
 function doubleXp(state: GameState): void {

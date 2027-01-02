@@ -2,6 +2,7 @@
 import { LOOP, TICK } from '../../data/rules.ts';
 import { distance } from '../geometry.ts';
 import { findLoop, trimTrail } from '../loop-geometry.ts';
+import { loopLength } from '../loop-stats.ts';
 import type { GameState, Point } from '../types.ts';
 import { closeLoop } from './lasso.ts';
 
@@ -21,7 +22,7 @@ export function updateTrail(state: GameState): void {
   const { trail, player } = state;
   trail.cooldown = Math.max(0, trail.cooldown - TICK);
   trail.guard = Math.max(0, trail.guard - TICK);
-  trail.maxLength = LOOP.length * (1 + state.mods.trail);
+  trail.maxLength = loopLength(state.mods);
   // 키를 놓고 있어도 끌려가면 선이 따라온다.
   const dragged = player.x !== player.px || player.y !== player.py;
   if (!player.moving && !dragged) {

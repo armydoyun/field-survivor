@@ -11,7 +11,8 @@ import { addHazard, spawnEnemy } from '../src/sim/entities.ts';
 import { createContext } from '../src/sim/context.ts';
 import { ENEMY_DEFS } from '../src/sim/enemies/index.ts';
 import { buildGrid } from '../src/sim/grid.ts';
-import { levelStats, weaponStats } from '../src/sim/index.ts';
+import { levelStats, loopBossDamage, loopDamage, weaponStats } from '../src/sim/index.ts';
+import { toughness } from '../src/sim/scaling.ts';
 import { computeMods } from '../src/sim/mods.ts';
 import { newWeapon } from '../src/sim/create-run.ts';
 import { currentWave } from '../src/sim/systems/spawn.ts';
@@ -123,9 +124,31 @@ test('적의 체력과 피해는 시간에 따라 커진다', () => {
   state.time = 600;
   const enemy = spawnEnemy(state, 'dust', 500, 0);
   const { hp, damage } = enemyData('dust');
-  const { hpLinear, hpQuadratic, damageLinear } = SCALING;
-  assert.ok(Math.abs(enemy.maxHp - hp * (1 + hpLinear * 10 + hpQuadratic * 100)) < 1e-9);
+  const { hpLinear, hpQuadratic, damageLinear, toughRate, toughSpan } = SCALING;
+  const tough = 1 + (toughRate * state.time) / toughSpan;
+  const grown = (1 + hpLinear * 10 + hpQuadratic * 100) * tough;
+  assert.ok(Math.abs(enemy.maxHp - hp * grown) < 1e-9);
   assert.ok(Math.abs(enemy.damage - damage * (1 + damageLinear * 10)) < 1e-9);
+});
+
+test('단단해지기는 정해진 배율에서 멈추고, 올가미는 함께 커지며 보스에게는 닿지 않는다', () => {
+  const measure = (time: number) => {
+    const state = emptyRun();
+    state.time = time;
+    const enemy = spawnEnemy(state, 'dust', 500, 0).maxHp;
+    const boss = spawnEnemy(state, 'crumple', 600, 0).maxHp;
+    return { share: loopDamage(state) / enemy, boss, hit: loopBossDamage(state) };
+  };
+  const start = measure(0);
+  for (const time of [450, 900, SCALING.toughSpan * 3]) {
+    const late = measure(time);
+    assert.ok(Math.abs(late.share - start.share) < 1e-9);
+    assert.equal(late.boss, start.boss);
+    assert.equal(late.hit, start.hit);
+    assert.ok(toughness(time) <= SCALING.toughMax);
+  }
+  assert.equal(toughness(0), 1);
+  assert.equal(toughness(SCALING.toughSpan * 3), SCALING.toughMax);
 });
 
 test('일반 적은 처음 나올 때의 낮은 레벨에서도 올가미 한 번에 지워진다', () => {

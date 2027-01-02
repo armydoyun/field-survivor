@@ -4,7 +4,7 @@
  * 규칙 판 번호. 저장된 판(margin.v1.run)과 다르면 이어하지 않고 골드만 준다.
  * 배포된 뒤에 규칙 · data/ 수치 · GameState 모양을 바꾸면 하나 올린다.
  */
-export const RULES_VERSION = 16;
+export const RULES_VERSION = 17;
 
 /** 한 틱 */
 export const TICK = 1 / 60;
@@ -72,8 +72,17 @@ export const LEVELING = {
   gold: 25,
 } as const;
 
-/** 적이 태어나는 시각에 따른 배율. 1 + a×분 + b×분² */
-export const SCALING = { hpLinear: 0.52, hpQuadratic: 0.025, damageLinear: 0.015 } as const;
+/** 적이 태어나는 시각에 따른 배율 */
+export const SCALING = {
+  /** 체력: 1 + a×분 + b×분² */
+  hpLinear: 0.52,
+  hpQuadratic: 0.025,
+  damageLinear: 0.015,
+  /** 단단해지기: 체력에 한 번 더 곱하는 1 + toughRate × 시간 ÷ toughSpan(많아야 toughMax). 보스는 아니다. */
+  toughRate: 0.8,
+  toughSpan: 15 * 60,
+  toughMax: 1.8,
+} as const;
 
 export const SPAWN = {
   /** 화면 가장자리에서 이만큼 밖에 나타난다. */
