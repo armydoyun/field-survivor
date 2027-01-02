@@ -2,17 +2,17 @@
 import { CHARACTERS } from '../data/characters.ts';
 import type { Settings } from '../data/settings.ts';
 import { choose, reroll } from '../sim/index.ts';
-import type { CharacterId, GameState, MetaId, StageId } from '../sim/types.ts';
+import type { CharacterId, GameState } from '../sim/types.ts';
 import type { ScreenName, SettingKey, UiActions } from '../ui/view.ts';
 import { Archive } from './archive.ts';
 import { markGuides } from './guides.ts';
+import { MenuChoices } from './menu-choices.ts';
 import { newRun } from './new-run.ts';
 import { Notes } from './notes.ts';
 import { Selection } from './pick-run.ts';
 import type { GameDeps } from './ports.ts';
 import { saveDoodle } from './save-doodle.ts';
 import { RunSession } from './run-session.ts';
-import { buy } from './shop.ts';
 import { isUnlocked } from './unlocks.ts';
 import type { Profile } from './profile.ts';
 import { MAX_FRAME } from './ticker.ts';
@@ -21,10 +21,10 @@ import { ScreenWait } from './screen-wait.ts';
 import { SettingsDesk } from './settings-desk.ts';
 
 /** 화면의 버튼과 키가 부르는 모든 일의 입구. 판 하나를 돌리는 일은 RunSession이 한다. */
-export class Game implements UiActions {
+export class Game extends MenuChoices implements UiActions {
   readonly profile: Profile;
   readonly settings: Settings;
-  private readonly archive: Archive;
+  protected readonly archive: Archive;
   private readonly session: RunSession;
   /** 캐릭터 선택에서 고른 것 */
   readonly selection: Selection;
@@ -39,6 +39,7 @@ export class Game implements UiActions {
   private notice: string | null = null;
 
   constructor(deps: GameDeps) {
+    super();
     this.deps = deps;
     this.archive = new Archive(deps.store);
     this.profile = this.archive.profile;
@@ -129,33 +130,6 @@ export class Game implements UiActions {
     this.show('stamps');
   }
 
-  pickStage(direction: -1 | 0 | 1): void {
-    this.reselect(() => this.selection.stageStep(direction));
-  }
-
-  setStage(stage: StageId): void {
-    this.reselect(() => this.selection.setStage(stage));
-  }
-
-  pickCharacter(character: CharacterId): void {
-    this.reselect(() => this.selection.pickCharacter(character));
-  }
-
-  pickTier(character: CharacterId, direction: -1 | 1): void {
-    this.reselect(() => this.selection.tierStep(character, direction));
-  }
-
-  setTier(character: CharacterId, tier: number): void {
-    this.reselect(() => this.selection.setTier(character, tier));
-  }
-
-  /** 캐릭터 선택에서만 고르고, 고른 대로 다시 그린다. */
-  private reselect(change: () => void): void {
-    if (this.screen !== 'select') return;
-    change();
-    this.show('select');
-  }
-
   openSettings(): void {
     this.returnTo = this.screen === 'pause' ? 'pause' : 'title';
     this.show('settings');
@@ -172,12 +146,6 @@ export class Game implements UiActions {
     else if (this.screen !== 'play' && this.screen !== 'choice' && this.screen !== 'pause') {
       this.openTitle();
     }
-  }
-
-  buy(id: MetaId): void {
-    if (this.screen !== 'upgrade') return;
-    this.archive.update((profile) => buy(profile, id));
-    this.show('upgrade');
   }
 
   setCovered(covered: boolean): void {
@@ -253,7 +221,7 @@ export class Game implements UiActions {
     deps.renderer.draw(run, this.session.alpha, this.settings, deps.pointer?.goal ?? null);
   }
 
-  private show(name: ScreenName): void {
+  protected show(name: ScreenName): void {
     if (name !== this.screen) this.notes.leave();
     this.screen = name;
     this.wait.reset();

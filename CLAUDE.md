@@ -34,7 +34,7 @@
 - **도구 추가**: `src/data/schema/ids.ts` → `src/data/passives.ts` → 아이콘 `src/render/icons/passives.ts` → 새 규칙이면 쓰는 곳(아래 '올가미 도구')
 - **아이콘 모양**: `src/render/icons/`. 고친 뒤 `node tools/look.mjs`의 `icons.png`에서 카드 크기와 HUD 크기를 함께 본다
 - **레벨업 카드**: 글 `src/ui/cards.ts`, 배치 `src/ui/screens/choice.ts` · `src/ui/cards.css`
-- **캐릭터 선택**: 배치 `src/ui/screens/select.ts` · `src/ui/select.css`, 카드 `screens/character-card.ts`, 패널 `screens/character-panel.ts`, 고른 것은 `src/app/game.ts`, 키(줄 옮기기 · Enter) `src/ui/navigate.ts` · `src/app/shortcuts.ts`
+- **캐릭터 선택**: 배치 `src/ui/screens/select.ts` · `src/ui/select.css`, 카드 `screens/character-card.ts`, 패널 `screens/character-panel.ts`, 고른 것은 `src/app/menu-choices.ts` · `pick-run.ts`, 키(줄 옮기기 · Enter) `src/ui/navigate.ts` · `src/app/shortcuts.ts`
 - **캐릭터의 소품**: `src/render/looks/`의 그 캐릭터 파일 하나(좌표는 점 반지름 9), 초상 `src/render/portrait.ts`
 - **제목 화면의 그림**: `src/render/title-demo.ts`, 자리와 글 `src/ui/screens/title.ts`
 - **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/stages/`(나오는 지면마다) → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
@@ -179,7 +179,7 @@
 ### `src/app/` — 모두 잇는 곳
 
 - `main.ts` 시작점 · `index.html` 바탕 문서 · `ports.ts` render · audio · ui에 기대하는 모양 · `viewport.ts` 창 크기
-- `game.ts` 화면 전환과 버튼의 동작 · `screen-wait.ts` 판이 멈춘 뒤 선택 · 결과 화면까지 기다리기 · `settings-desk.ts` 설정을 바꾸고 저장해 소리에 알리기 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `pick-run.ts` 캐릭터 선택에서 고른 것(`Selection`) · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내 · `notes.ts` 처음 만난 것의 쪽지를 고르고 줄 세우기
+- `game.ts` 화면 전환과 버튼의 동작 · `menu-choices.ts` 그중 메뉴에서 고르는 것(지면 · 캐릭터 · 덧칠 · 강화) · `screen-wait.ts` 판이 멈춘 뒤 선택 · 결과 화면까지 기다리기 · `settings-desk.ts` 설정을 바꾸고 저장해 소리에 알리기 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `pick-run.ts` 캐릭터 선택에서 고른 것(`Selection`) · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내 · `notes.ts` 처음 만난 것의 쪽지를 고르고 줄 세우기
 - `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `press.ts` 누른 것의 모양 · `mouse-press.ts` 누른 쪽으로 가기 · `finger-press.ts` 조이스틱과 두 번 치기 잇기 · `joystick.ts` 조이스틱의 셈 · `double-tap.ts` 두 번 톡 치기 알아보기 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `debug.ts` 주소 끝의 `#debug` · `context-menu.ts` 우클릭 메뉴 막기 · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기 · `voiced-actions.ts` 사람의 조작에 붙는 화면의 소리
 - 손가락 기기: `touch-device.ts` 알아보기 · 해상도 상한 · 브라우저의 끼어들기 막기 · `second-tap.ts` 둘째 손가락의 탭 · `orientation.ts` 세로 안내
 - `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산
