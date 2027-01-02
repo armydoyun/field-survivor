@@ -12,6 +12,7 @@ import { DOWN, LEFT, RIGHT, UP, newRun } from './helpers.ts';
 const IDS: Record<StageId, readonly EnemyId[]> = {
   grid: ['dust', 'dust', 'dust', 'bug', 'clip', 'blot', 'pin', 'smudge'],
   staff: ['dust', 'note', 'pair', 'pair', 'bug', 'pair', 'pair', 'staccato'],
+  manuscript: ['dust', 'paren', 'paren', 'bug', 'bang', 'dust', 'blot', 'dust'],
 };
 const SHOTS = 400;
 /** 한 프레임은 16.7ms. 느린 노트북과 그리는 시간을 생각해 이만큼만 쓴다(ARCHITECTURE.md 6절). */

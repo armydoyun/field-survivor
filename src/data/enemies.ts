@@ -12,6 +12,8 @@ export const ENEMIES: readonly EnemyData[] = [
   { id: 'pair', name: '쌍음표', hp: 34, speed: 55, damage: 5, xp: 3, radius: 11, group: 2 },
   { id: 'rest', name: '쉼표', hp: 80, speed: 20, damage: 0, xp: 5, radius: 15, limit: 3 },
   { id: 'staccato', name: '스타카토', hp: 30, speed: 0, damage: 6, xp: 3, radius: 13 },
+  { id: 'paren', name: '괄호', hp: 30, speed: 55, damage: 4, xp: 3, radius: 15 },
+  { id: 'bang', name: '느낌표', hp: 28, speed: 50, damage: 4, xp: 3, radius: 13, limit: 4 },
 ];
 
 /** 책벌레: 플레이어 쪽을 기준으로 좌우로 꺾으며 온다. */
@@ -93,6 +95,16 @@ export const STACCATO = {
   leap: 110,
   /** 늦게 뛰기 시작했을 때 이 배까지만 서두른다. */
   hurry: 2,
+} as const;
+
+/** 느낌표: 고리에 몸 가운데가 들면 fuse초 뒤 터진다. 올가미 뒤의 무적(1초)보다 길어야 한다. */
+export const BANG = {
+  fuse: 1.4,
+  radius: 90,
+  /** 일반 적의 접촉 피해처럼 시간에 따라 커진다. */
+  damage: 14,
+  /** 터진 자리가 아픈 시간 */
+  burst: 0.1,
 } as const;
 
 /** 정예: 같은 적의 체력 8배 · 크기 1.6배. 죽으면 도장 상자 */

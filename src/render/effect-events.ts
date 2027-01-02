@@ -58,7 +58,9 @@ export function consumeEvents(
     else if (event.type === 'pop') addPop(fx, event);
     else if (event.type === 'proof') addProof(fx, event);
     else if (event.type === 'peel') addPeel(fx, event, calm);
-    else if (event.type === 'box') addBox(fx, event);
+    else if (event.type === 'strip') {
+      fx.inkMarks.push({ ...event, kind: 'parens', age: 0, total: 0.45 });
+    } else if (event.type === 'box') addBox(fx, event);
     else if (event.type === 'challenge') addChallenge(fx, event, events, calm);
     else if (event.type === 'cut') addCut(fx, event, ink, calm);
     else if (event.type === 'wrap') addWrap(fx, event, calm);

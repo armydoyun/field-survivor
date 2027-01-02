@@ -1,5 +1,6 @@
 /** 지금 하는 판 하나: 시간을 돌리고, 일어난 일을 알리고, 저장하고, 끝나면 정산한다. 화면은 모른다. */
 import type { CharacterData } from '../data/schema.ts';
+import { stageData } from '../data/stages/index.ts';
 import { step } from '../sim/index.ts';
 import type { GameState } from '../sim/types.ts';
 import type { Settlement } from '../ui/view.ts';
@@ -73,7 +74,8 @@ export class RunSession {
     markGuides(this.archive, learned(state.events));
     for (const event of state.events) {
       // 해금은 판이 끝나기를 기다리지 않고 바로 남긴다.
-      if (event.type === 'boss' && event.phase === 'down') {
+      const kept = !stageData(state.config.stage).hidden;
+      if (kept && event.type === 'boss' && event.phase === 'down') {
         const { boss } = event;
         this.archive.update((profile) => recordBoss(profile, boss));
       }

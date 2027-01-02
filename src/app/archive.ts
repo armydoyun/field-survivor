@@ -7,6 +7,7 @@
  * - 판을 이어받은 탭이 주인이 된다. 먼저 하던 탭은 다음 저장 때 알아채고 판을 놓는다.
  */
 import type { GameState } from '../sim/types.ts';
+import { stageData } from '../data/stages/index.ts';
 import { recordRun } from './payout.ts';
 import type { Payout, RunSummary } from './payout.ts';
 import type { Profile } from './profile.ts';
@@ -80,13 +81,18 @@ export class Archive {
   /** 하던 판을 적어 둔다. 다른 탭이 이어받았거나 끝냈으면 적지 않고 false */
   keep(state: Readonly<GameState>): boolean {
     if (this.isLost()) return false;
-    if (state.time > 0) this.store.writeRun(encodeRun(this.runId, this.owner, state));
+    if (state.time > 0 && !stageData(state.config.stage).hidden) {
+      this.store.writeRun(encodeRun(this.runId, this.owner, state));
+    }
     return true;
   }
 
   /** 끝난 판을 정산한다. 다른 탭이 이어받았거나 끝냈으면 null */
   finish(state: Readonly<GameState>, won: boolean): Payout | null {
-    return this.isLost() ? null : this.pay(this.runId, summarize(state), won);
+    if (this.isLost()) return null;
+    // 공개 전의 지면은 골드도 기록도 남기지 않는다.
+    if (stageData(state.config.stage).hidden) return { gold: 0, stamps: [] };
+    return this.pay(this.runId, summarize(state), won);
   }
 
   /** 저장된 판을 접는다. 포기와 같아서 거기까지의 골드를 받는다. */

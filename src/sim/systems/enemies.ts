@@ -67,6 +67,8 @@ export function updateEnemies(ctx: SimContext): void {
     enemy.marked = Math.max(0, enemy.marked - TICK);
     applyPush(enemy);
     tickPull(enemy, ctx.state.player);
+    enemyDef(enemy.type).linger?.(ctx, enemy);
+    if (enemy.hp <= 0) continue;
     // 멈칫했거나 감싸기에 걸렸거나 '정숙'에 멈춘 동안에는 움직이지도 공격하지도 않는다.
     const held = tickWrap(enemy);
     if (enemy.stun > 0) enemy.stun = Math.max(0, enemy.stun - TICK);

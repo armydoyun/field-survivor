@@ -6,6 +6,8 @@ export const COLOR = {
   grid: '#e6e1d5',
   gridBold: '#d9d3c4',
   speck: '#ded8c8',
+  /** 원고지의 칸: 옅은 연두. 빨강은 위험의 색이라 붉은 원고지는 쓰지 않는다. */
+  manuscript: '#cbdab2',
   ink: '#23303f',
   inkSoft: '#8a93a0',
   /** 낙서의 옅은 속칠 */

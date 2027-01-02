@@ -39,11 +39,12 @@ export interface ScreenSource {
 
 function stageRows(profile: Profile, chosen: StageId): StageRow[] {
   const open = openStages(profile);
-  return STAGES.map((data) => {
+  // 공개 전의 지면은 #debug로 그것을 골랐을 때만 줄에 나온다.
+  return STAGES.filter((data) => !data.hidden || data.id === chosen).map((data) => {
     const cleared = Object.values(coatsOf(profile, data.id).tiers);
     return {
       data,
-      unlocked: open.includes(data),
+      unlocked: data.hidden || open.includes(data),
       chosen: data.id === chosen,
       cleared: cleared.length > 0 ? Math.max(...cleared) : null,
     };

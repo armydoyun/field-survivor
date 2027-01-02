@@ -3,7 +3,7 @@ import { CHARACTERS } from '../data/characters.ts';
 import type { BossId, CharacterId, GuideId, MetaId, StageId, StampId } from '../data/schema.ts';
 import { DEFAULT_SETTINGS } from '../data/settings.ts';
 import type { Settings } from '../data/settings.ts';
-import { STAGES } from '../data/stages/index.ts';
+import { STAGES, stageData } from '../data/stages/index.ts';
 
 export interface Records {
   /** 가장 오래 버틴 시간(초) */
@@ -70,5 +70,7 @@ export function defaultProfile(): Profile {
 /** 그 지면의 덧칠. 받은 것을 고치면 기록이 바뀐다. */
 export function coatsOf(profile: Profile, stage: StageId): Coats {
   if (stage === STAGES[0].id) return profile;
+  // 공개 전의 지면은 기록에 남기지 않는다. 고쳐도 버려지는 빈 것을 준다.
+  if (stageData(stage).hidden) return { tier: 0, tiers: {} };
   return (profile.stages[stage] ??= { tier: 0, tiers: {} });
 }
