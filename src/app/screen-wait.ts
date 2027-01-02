@@ -18,3 +18,17 @@ export function screenDue(
   if (status === 'choosing') return !busy || waited >= CHOICE_WAIT ? 'choice' : null;
   return waited >= (status === 'won' ? BOSS_EXIT.time : RESULT_WAIT) ? 'result' : null;
 }
+
+/** 멈추고 지난 시간을 세어 가며 위의 것을 묻는다. 화면이 바뀌면 다시 센다. */
+export class ScreenWait {
+  private waited = 0;
+
+  reset(): void {
+    this.waited = 0;
+  }
+
+  due(status: GameState['status'], dt: number, busy: boolean): 'choice' | 'result' | null {
+    this.waited += dt;
+    return screenDue(status, this.waited, busy);
+  }
+}

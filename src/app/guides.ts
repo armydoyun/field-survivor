@@ -6,6 +6,7 @@ import type { Profile } from './profile.ts';
 
 /** 전투 화면에 띄울 안내. 고리 그리기가 먼저이고, 상자는 바닥에 떨어져 있을 때만 알린다. */
 export function fieldGuide(profile: Profile, state: Readonly<GameState>): GuideId | null {
+  if (!profile.settings.notes) return null;
   if (!profile.guides.includes('loop')) return 'loop';
   if (profile.guides.includes('chest')) return null;
   return state.pickups.some((pickup) => pickup.kind === 'chest') ? 'chest' : null;

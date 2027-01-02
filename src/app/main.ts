@@ -1,5 +1,6 @@
 /** 시작점. 화면 · 소리 · 입력 · 저장을 만들어 Game에 잇고 프레임을 돌린다. */
 import { createAudio } from '../audio/index.ts';
+import { createFoeArt } from '../render/book-art.ts';
 import { createChrome } from '../render/chrome/index.ts';
 import { drawDoodle } from '../render/doodle.ts';
 import { createIcons } from '../render/icons/index.ts';
@@ -59,16 +60,17 @@ function preparePage(): boolean {
 
 type TitleDemo = ReturnType<typeof createTitleDemo>;
 
-/** 화면이 쓰는 render의 그림들 */
-function createArt(
-  icons: ReturnType<typeof createIcons>,
-  portraits: ReturnType<typeof createPortraits>,
-  chrome: ReturnType<typeof createChrome>,
-  titleDemo: TitleDemo,
-): Art {
+/** 화면이 쓰는 render의 그림들과, 배율이 바뀌면 다시 구워야 하는 것들 */
+function createArt() {
+  const icons = createIcons();
+  const portraits = createPortraits();
+  const chrome = createChrome();
+  const titleDemo = createTitleDemo();
+  const foes = createFoeArt();
   const { draw: pen, grain } = chrome;
-  const pictures = { icon: icons.make, portrait: portraits.make, title: titleDemo.open };
-  return { ...pictures, pen, grain, doodle: drawDoodle };
+  const pictures = { icon: icons.make, portrait: portraits.make, foe: foes.make };
+  const art: Art = { ...pictures, title: titleDemo.open, pen, grain, doodle: drawDoodle };
+  return { art, titleDemo, baked: [icons, portraits, chrome, titleDemo, foes] };
 }
 
 /** 화면이 갱신될 때마다 판과 정보, 제목의 그림을 진행한다. */
@@ -79,7 +81,8 @@ function runFrames(game: Game, ui: Ui, titleDemo: TitleDemo, drawStick: () => vo
     before = now;
     game.frame(elapsed);
     drawStick();
-    if (game.run && !game.covered) ui.update(game.run, game.settings, game.waiting, game.guide);
+    const { run, notes } = game;
+    if (run && !game.covered) ui.update(run, game.settings, game.waiting, notes.hints(run));
     if (game.titleShown && !document.hidden) titleDemo.advance(Math.min(elapsed, MAX_FRAME));
     requestAnimationFrame(frame);
   };
@@ -92,13 +95,10 @@ function main(): void {
   const canvas = byId<HTMLCanvasElement>('paper');
   const stage = byId('stage');
   const renderer = createRenderer(canvas);
-  const icons = createIcons();
-  const portraits = createPortraits();
-  const chrome = createChrome();
-  const titleDemo = createTitleDemo();
+  const { art, titleDemo, baked } = createArt();
   const audio: AudioPort = createAudio();
   const resize = (scale: number) => {
-    for (const item of [renderer, icons, portraits, chrome, titleDemo]) item.resize(scale);
+    for (const item of [renderer, ...baked]) item.resize(scale);
   };
   const toView = fitStage(canvas, stage, resize, touch ? touchPixels : undefined);
   const pointer = createPointer(window, {
@@ -107,7 +107,6 @@ function main(): void {
     now: () => performance.now(),
   });
   // 화면의 버튼은 Game이 만들어진 뒤에야 눌리므로 늦게 묶는다.
-  const art = createArt(icons, portraits, chrome, titleDemo);
   const ui: Ui = createUi(stage, () => actions, art, touch);
   const arrived = ignoreStrayPresses(window, () => performance.now());
   const game: Game = new Game({

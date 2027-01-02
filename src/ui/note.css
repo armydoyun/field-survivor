@@ -1,0 +1,56 @@
+/* 쪽지와 시작 글: 적에 가리지 않게 종이 바탕에 올린다. */
+.note {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 660px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  background: var(--bright);
+  text-align: left;
+}
+
+.note-words b {
+  font-size: 20px;
+}
+
+.note-words p {
+  margin: 2px 0 0;
+  color: var(--soft);
+  font-size: 17px;
+  word-break: keep-all;
+}
+
+.note-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 44px;
+  display: flex;
+  justify-content: center;
+}
+
+/* 덧칠 쪽지는 선택 화면의 자리를 밀지 않게 오른쪽 위에 붙인다. */
+.select > .note {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  max-width: 330px;
+}
+
+.ready {
+  position: absolute;
+  top: 250px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  border-radius: 8px;
+  background: var(--bright);
+  font-size: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#stage:not([data-screen='play']) .note-slot {
+  display: none;
+}

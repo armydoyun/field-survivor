@@ -16,6 +16,7 @@ const { outputFiles } = await build({
 const STYLES = [
   'base',
   'hud',
+  'note',
   'loadout',
   'screens',
   'cards',

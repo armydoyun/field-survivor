@@ -1,6 +1,5 @@
 /** ui의 입구. 화면을 하나씩 띄우고 초점을 옮긴다. */
 import type { Settings } from '../data/settings.ts';
-import type { GuideId } from '../data/schema.ts';
 import type { GameEvent, GameState } from '../sim/types.ts';
 import { buttons, moveFocus, startFocused } from './navigate.ts';
 import type { Direction } from './navigate.ts';
@@ -18,7 +17,7 @@ import { pauseScreen } from './screens/pause.ts';
 import type { Picks } from './screens/owned-view.ts';
 import { createTooltip } from './tooltip.ts';
 import { resultScreen } from './screens/result.ts';
-import type { Art, ScreenData, ScreenName, UiActions } from './view.ts';
+import type { Art, Hints, ScreenData, ScreenName, UiActions } from './view.ts';
 
 export type { Art, ScreenData, ScreenName, UiActions } from './view.ts';
 
@@ -35,13 +34,13 @@ function build(
 ): HTMLElement | null {
   if (name === 'title') return titleScreen(data, actions, art);
   if (name === 'discard') return discardScreen(data, actions);
-  if (name === 'select') return selectScreen(data, actions, art.portrait);
+  if (name === 'select') return selectScreen(data, actions, art);
   if (name === 'upgrade') return upgradeScreen(data, actions);
   if (name === 'settings') return settingsScreen(data, actions);
   if (name === 'stamps') return stampsScreen(data, actions);
   const { state } = data;
   if (!state || name === 'play') return null;
-  if (name === 'choice') return choiceScreen(state, data, actions, art.icon);
+  if (name === 'choice') return choiceScreen(state, data, actions, art);
   if (name === 'pause') return pauseScreen(state, data, actions, art.icon, picks);
   return resultScreen(state, data, actions, art);
 }
@@ -60,7 +59,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art,
       actions().inspect();
     },
   });
-  const hud = createHud(art.icon, tooltip.peek, touch ? () => actions().pause() : null);
+  const hud = createHud(art, tooltip.peek, touch ? () => actions().pause() : null);
 
   const pen = createPenned(art.pen);
   startBoil(stage);
@@ -106,9 +105,9 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art,
       state: Readonly<GameState>,
       settings: Readonly<Settings>,
       waiting: boolean,
-      guide: GuideId | null,
+      hints: Hints,
     ): void {
-      if (hud.update(state, settings, waiting, guide)) pen(hud.root);
+      if (hud.update(state, settings, waiting, hints)) pen(hud.root);
       tooltip.update(state, settings.reducedEffects);
     },
   };

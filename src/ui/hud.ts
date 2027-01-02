@@ -7,9 +7,10 @@ import { clock, h, setText } from './dom.ts';
 import { createEventBanner } from './event-banner.ts';
 import { createGauge } from './gauge.ts';
 import { createLoadout } from './loadout.ts';
+import { createNoteSlot } from './note.ts';
 import type { Peek } from './loadout.ts';
 import { createToast } from './toast.ts';
-import type { MakeIcon } from './view.ts';
+import type { Art, Hints } from './view.ts';
 
 /** 첫 판 안내. 무엇을 언제 띄울지는 app/guides.ts가 정한다. */
 const GUIDES: Partial<Record<GuideId, string>> = {
@@ -29,7 +30,7 @@ export interface Hud {
     state: Readonly<GameState>,
     settings: Readonly<Settings>,
     waiting: boolean,
-    guide: GuideId | null,
+    hints: Hints,
   ): boolean;
 }
 
@@ -41,7 +42,7 @@ function pauseButton(onPause: () => void): HTMLElement {
 }
 
 /** onPause는 손가락 기기에만 있다. 키 안내 대신 일시정지 버튼을 둔다. */
-export function createHud(makeIcon: MakeIcon, peek: Peek, onPause: (() => void) | null): Hud {
+export function createHud(art: Art, peek: Peek, onPause: (() => void) | null): Hud {
   const xp = createGauge('xp');
   const time = h('div', { class: 'time' });
   const level = h('span', { class: 'level' });
@@ -50,17 +51,25 @@ export function createHud(makeIcon: MakeIcon, peek: Peek, onPause: (() => void) 
   const coach = h('div', { class: 'coach' }, hintText);
   const ready = h('div', { class: 'ready' }, onPause ? READY_TOUCH : READY);
   const keys = h('div', { class: 'keys' });
-  const loadout = createLoadout(makeIcon, peek);
+  const loadout = createLoadout(art.icon, peek);
   const left = h('div', { class: 'hud-left' }, level, ...loadout.rows);
   const bosses = createBossBars();
   const toast = createToast();
   const banner = createEventBanner();
+  const note = createNoteSlot(art.foe);
   const root = h('div', { class: 'hud' }, xp.root, time, kills, left, bosses.root);
-  root.append(banner.root, ...toast.roots, ready, coach, onPause ? pauseButton(onPause) : keys);
+  root.append(
+    banner.root,
+    ...toast.roots,
+    ready,
+    coach,
+    note.root,
+    onPause ? pauseButton(onPause) : keys,
+  );
   return {
     root,
     notify: toast.notify,
-    update(state, settings, waiting, guide) {
+    update(state, settings, waiting, { guide, note: noteId }) {
       root.classList.toggle('calm', settings.reducedEffects);
       const { player, stats } = state;
       xp.set(player.xp / player.xpNeed);
@@ -68,7 +77,7 @@ export function createHud(makeIcon: MakeIcon, peek: Peek, onPause: (() => void) 
       const { tier } = state.config;
       setText(level, tier > 0 ? `Lv ${player.level} · 덧칠 ${tier}` : `Lv ${player.level}`);
       setText(kills, `처치 ${stats.kills} · 올가미 ${stats.loops}`);
-      const added = [loadout.update(state), bosses.update(state)].includes(true);
+      const added = [loadout.update(state), bosses.update(state), note.update(noteId)];
       toast.update(state);
       // 띠가 떠 있으면 곧 올 것의 알림이 그 아래로 간다.
       root.classList.toggle('eventful', banner.update(state));
@@ -78,7 +87,7 @@ export function createHud(makeIcon: MakeIcon, peek: Peek, onPause: (() => void) 
       coach.hidden = hint === '';
       const sound = settings.sound ? '켜짐' : '꺼짐';
       setText(keys, `ESC 일시정지 · F9 숨기기 · M 소리 ${sound}`);
-      return added;
+      return added.includes(true);
     },
   };
 }

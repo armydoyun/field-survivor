@@ -166,7 +166,10 @@ test('1.0의 저장을 그대로 읽고, 새 칸은 이미 해 본 사람에 맞
   const { gold, upgrades, bosses, records, character, settings } = profile;
   assert.deepEqual(
     { version: 1, gold, upgrades, bosses, records, character, settings },
-    { ...FIRST_SAVE, settings: { ...FIRST_SAVE.settings, allNumbers: false, ink: INKS[0].id } },
+    {
+      ...FIRST_SAVE,
+      settings: { ...FIRST_SAVE.settings, allNumbers: false, ink: INKS[0].id, notes: true },
+    },
   );
   // 1.0은 누구로 이겼는지 적지 않았다. 풀린 캐릭터는 모두 다음 단계를 고를 수 있다.
   assert.deepEqual(profile.tiers, { clerk: 0, drafter: 0 });

@@ -15,6 +15,8 @@ export interface Settings {
   reducedEffects: boolean;
   /** 내 선의 색. 도장을 모으면 풀린다(data/inks.ts). */
   ink: InkId;
+  /** 처음 만난 것의 쪽지와 첫 판 안내(2.3에서 더한 칸) */
+  notes: boolean;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
@@ -25,4 +27,5 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   allNumbers: false,
   reducedEffects: false,
   ink: 'blue',
+  notes: true,
 };

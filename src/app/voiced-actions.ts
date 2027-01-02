@@ -40,16 +40,6 @@ function judges(game: Game, audio: AudioPort) {
     if (game.settings.sound && !wasOn) audio.ui('press');
   }
 
-  return { go, change, setting };
-}
-
-/**
- * Game의 동작을 부르고 무엇이 달라졌는지 보고 한 번 소리 낸다.
- * Game이 안에서 스스로 부르는 것(자동 일시정지, 이어받긴 판)은 거치지 않아 조용하다.
- */
-export function voiced(game: Game, audio: AudioPort) {
-  const { go, change, setting } = judges(game, audio);
-  const recorded = () => JSON.stringify(game.profile);
   /** 카드가 새로 놓이거나 판으로 돌아가면 달라진다. */
   const offered = () => game.run?.choices;
 
@@ -57,6 +47,17 @@ export function voiced(game: Game, audio: AudioPort) {
   function card(act: () => void): void {
     if (game.screen === 'choice') change(offered, act, 'pick');
   }
+
+  return { go, change, setting, card };
+}
+
+/**
+ * Game의 동작을 부르고 무엇이 달라졌는지 보고 한 번 소리 낸다.
+ * Game이 안에서 스스로 부르는 것(자동 일시정지, 이어받긴 판)은 거치지 않아 조용하다.
+ */
+export function voiced(game: Game, audio: AudioPort) {
+  const { go, change, setting, card } = judges(game, audio);
+  const recorded = () => JSON.stringify(game.profile);
 
   const actions: UiActions = {
     openTitle: () => go('back', () => game.openTitle()),
@@ -67,6 +68,7 @@ export function voiced(game: Game, audio: AudioPort) {
     openStamps: () => go('press', () => game.openStamps()),
     openSettings: () => go('press', () => game.openSettings()),
     back: () => go('back', () => game.back()),
+    resetNotes: () => change(recorded, () => game.resetNotes(), 'press'),
     pause: () => go('back', () => game.pause()),
     resume: () => go('press', () => game.resume()),
     inspect() {

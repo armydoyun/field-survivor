@@ -200,10 +200,10 @@ test('첫 판 안내는 고리 → 카드 → 상자 순서로 한 번씩만 뜨
   const { game, store, latest } = harness();
   game.start();
   assert.ok(game.run);
-  assert.equal(game.guide, 'loop');
+  assert.equal(game.notes.hints(game.run).guide, 'loop');
   // 상자가 있어도 고리를 먼저 알린다.
   game.run.pickups.push(pickup('chest', 500, 500));
-  assert.equal(game.guide, 'loop');
+  assert.equal(game.notes.hints(game.run).guide, 'loop');
 
   game.run.player.xp = game.run.player.xpNeed;
   game.frame(TICK);
@@ -215,10 +215,10 @@ test('첫 판 안내는 고리 → 카드 → 상자 순서로 한 번씩만 뜨
 
   markGuides(new Archive(store), ['loop']);
   game.profile.guides.push('loop');
-  assert.equal(game.guide, 'chest');
+  assert.equal(game.notes.hints(game.run).guide, 'chest');
   markGuides(new Archive(store), ['chest']);
   game.profile.guides.push('chest');
-  assert.equal(game.guide, null);
+  assert.equal(game.notes.hints(game.run).guide, null);
   assert.deepEqual([...store.load().guides].sort(), ['chest', 'choice', 'loop']);
 });
 
