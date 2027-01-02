@@ -5,6 +5,7 @@ import { stageData } from '../data/stages/index.ts';
 import { COLOR } from './palette.ts';
 import { GRAIN_TILE, paintGrain } from './paper-grain.ts';
 import { paintGrid } from './paper-grid.ts';
+import { paintManuscript } from './paper-manuscript.ts';
 import { paintStaff } from './paper-staff.ts';
 import type { Scene } from './scene.ts';
 import { jitter } from './sketch.ts';
@@ -14,7 +15,11 @@ import { tileOf } from './sprites.ts';
 const SPECKS = 40;
 
 /** 바탕마다 한 장에 긋는 줄 */
-const LINES: Record<PaperId, (pen: Pen) => void> = { grid: paintGrid, staff: paintStaff };
+const LINES: Record<PaperId, (pen: Pen) => void> = {
+  grid: paintGrid,
+  staff: paintStaff,
+  manuscript: paintManuscript,
+};
 
 function specks(pen: Pen): void {
   pen.fillStyle = COLOR.speck;

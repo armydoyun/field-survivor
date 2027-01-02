@@ -9,7 +9,7 @@ import type {
   StageId,
   StageNeeds,
 } from '../data/schema.ts';
-import { STAGES } from '../data/stages/index.ts';
+import { PUBLIC_STAGES, STAGES } from '../data/stages/index.ts';
 import { TIERS } from '../data/tiers.ts';
 import { coatsOf } from './profile.ts';
 import type { Profile } from './profile.ts';
@@ -25,7 +25,7 @@ export function lockedCharacters(profile: Profile): CharacterData[] {
 }
 
 export function openStages(profile: Profile): StageData[] {
-  return STAGES.filter(({ needs }) => !needs || isMet(profile, needs));
+  return PUBLIC_STAGES.filter(({ needs }) => !needs || isMet(profile, needs));
 }
 
 function isMet(profile: Profile, needs: StageNeeds): boolean {

@@ -47,6 +47,8 @@ export type GameEvent =
   /** 2초 뒤에 온다. foe는 올 적(보스면 그 보스) */
   | { type: 'forewarn'; kind: 'ring' | 'swarm' | 'march' | 'boss'; foe: FoeId }
   | AttackEvent
+  /** 올가미가 괄호를 벗겼다. (x, y)는 적 */
+  | { type: 'strip'; x: number; y: number; radius: number }
   /** 박스 테이프가 떼어졌다. (x, y)에서 angle 쪽으로 length만큼의 띠 */
   | { type: 'peel'; x: number; y: number; angle: number; length: number; width: number }
   /** 올가미나 지우개가 지운 적 탄 하나. 올가미면 같은 틱의 loop보다 먼저 온다. */

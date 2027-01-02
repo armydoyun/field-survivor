@@ -1,4 +1,5 @@
 /** 도장 판정: 조건이 찬 순간에 stats.stamps에 적고 알린다. 골드는 판이 끝날 때 app이 준다. */
+import { stageData } from '../../data/stages/index.ts';
 import { STAMPS } from '../../data/stamps.ts';
 import type { GameState, StampId } from '../types.ts';
 
@@ -26,6 +27,8 @@ const PROGRESS: Record<StampId, (state: GameState) => number> = {
 };
 
 export function checkStamps(state: GameState): void {
+  // 아직 공개하지 않은 지면에서는 도장을 찍지 않는다.
+  if (stageData(state.config.stage).hidden) return;
   for (const { id, goal } of STAMPS) {
     if (state.config.stamps.includes(id) || state.stats.stamps.includes(id)) continue;
     if (PROGRESS[id](state) < goal) continue;

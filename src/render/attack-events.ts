@@ -1,4 +1,5 @@
 /** 적의 공격이 예고 · 시작된 순간 → 연출. 아픈 것은 빨강, 부스러기는 잉크 색이다. */
+import { BANG } from '../data/enemies.ts';
 import type { AttackEvent } from '../sim/types/events.ts';
 import type { GameState } from '../sim/types.ts';
 import type { Effects } from './effects.ts';
@@ -55,6 +56,13 @@ function act(fx: Effects, event: AttackEvent, state: Readonly<GameState>, calm: 
   } else if (attack === 'summon') {
     burstCalm(fx.particles, event, { count: 18, speed: 210, color: COLOR.ink }, calm);
     ring(110, COLOR.ink);
+  } else if (attack === 'burst') {
+    // 느낌표가 터진다: 둥근 잉크 얼룩과 고리
+    const { radius } = BANG;
+    fx.inkMarks.push({ kind: 'blot', x, y, radius, age: 0, total: 0.9 });
+    burstCalm(fx.particles, event, { count: 14, speed: 240, color: COLOR.danger }, calm);
+    ring(radius, COLOR.danger);
+    fx.shake = Math.max(fx.shake, 4);
   } else if (attack === 'beat') {
     burstCalm(fx.particles, event, { count: 14, speed: 300, color: COLOR.inkSoft }, calm);
     fx.shake = Math.max(fx.shake, 4);

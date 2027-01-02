@@ -1,5 +1,6 @@
 /** 고른 지면 · 캐릭터 · 덧칠 단계와 기록으로 새 판을 만든다. */
 import type { CharacterId, StageId } from '../data/schema.ts';
+import { stageData } from '../data/stages/index.ts';
 import { createRun } from '../sim/index.ts';
 import type { GameState } from '../sim/types.ts';
 import { allowedTier } from './unlocks.ts';
@@ -14,7 +15,8 @@ export function newRun(
   tier?: number,
 ): GameState {
   profile.character = characterId;
-  profile.stage = stage;
+  // 공개 전의 지면은 마지막에 고른 지면으로 기억하지 않는다.
+  if (!stageData(stage).hidden) profile.stage = stage;
   const coats = coatsOf(profile, stage);
   coats.tier = allowedTier(profile, characterId, stage, tier);
   return createRun({

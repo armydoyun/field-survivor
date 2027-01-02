@@ -33,7 +33,8 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   const habit = habitOf(state.config.characterId);
   // 지우는 것만 버릇이 넓힐 수 있다. 감싸기 · 상자 · 빈칸 · 바닥의 경험치는 그은 고리다.
   const wiped = habit.widen?.(state, loop) ?? loop;
-  const { hits, kills } = eraseEnemies(state, wiped, beat ? BEAT_GAME.damage : 1);
+  const rate = beat ? BEAT_GAME.damage : 1;
+  const { hits, kills } = eraseEnemies(state, wiped, rate, 'loop', loop);
   habit.after?.(state, loop, kills);
   wrapLoop(state, loop);
   if (beat && hits > 0) {

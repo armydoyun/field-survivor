@@ -2,6 +2,7 @@
 import { LOOP } from '../../data/rules.ts';
 import { tierRules } from '../../data/tiers.ts';
 import { damageEnemy } from '../damage.ts';
+import { enemyDef } from '../enemies/index.ts';
 import { isEntering } from '../entrance.ts';
 import { touchesPolygon } from '../geometry.ts';
 import { hpScale } from '../scaling.ts';
@@ -22,12 +23,13 @@ export function loopBossDamage(state: GameState): number {
   return baseDamage(state) * LOOP.bossRate;
 }
 
-/** 몸이 고리에 닿은 적은 모두 다친다. rate는 덧그린 고리의 피해 비율 */
+/** 몸이 고리에 닿은 적은 모두 다친다(looped가 대신하는 적은 빼고). rate는 덧그린 고리의 피해 비율 */
 export function eraseEnemies(
   state: GameState,
   loop: readonly Point[],
   rate = 1,
   source: DamageSource = 'loop',
+  drawn: readonly Point[] = loop,
 ): { hits: number; kills: number } {
   const [normal, boss] = [loopDamage(state) * rate, loopBossDamage(state) * rate];
   let hits = 0;
@@ -35,6 +37,7 @@ export function eraseEnemies(
   let stuck = 0;
   for (const enemy of state.enemies) {
     if (enemy.hp <= 0 || isEntering(enemy) || !touchesPolygon(enemy, enemy.radius, loop)) continue;
+    if (enemyDef(enemy.type).looped?.(state, enemy, drawn)) continue;
     const amount = enemy.rank === 'boss' ? boss : normal;
     damageEnemy(state, enemy, amount * (enemy.marked > 0 ? LOOP.markedRate : 1), source);
     hits += 1;

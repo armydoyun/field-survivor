@@ -74,6 +74,13 @@ export interface EnemyDef {
   gather?(state: GameState, at: Point, count: number): Enemy[];
   /** head에서 toward를 보고 지었을 때의 자리. 줄지어 오는 것을 미리 보일 때 쓴다. 첫 자리가 head다. */
   spots?(head: Point, toward: Point, count: number): Point[];
+  /**
+   * 올가미(덧그린 것 포함)가 몸에 닿으면 불린다. drawn은 버릇이 넓히기 전의 그은 고리.
+   * true면 보통의 올가미 피해를 주지 않는다.
+   */
+  looped?(state: GameState, enemy: Enemy, drawn: readonly Point[]): boolean;
+  /** 매 틱, 멈칫했거나 '정숙'에 멈춘 동안에도. 한 번 시작하면 계속 가는 일 */
+  linger?(ctx: SimContext, enemy: Enemy): void;
   /** 뒤처져 from에서 맞은편으로 옮겨진 직후 */
   recalled?(state: GameState, enemy: Enemy, from: Point): void;
   /** 매 틱. 멈칫한 동안에는 불리지 않는다. */

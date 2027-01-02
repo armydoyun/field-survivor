@@ -14,6 +14,8 @@ import type { LoopFx } from './loop-effect.ts';
 import { DAB_HOLD } from './paint-pool.ts';
 import { PAINT_HOLD, RUB_HOLD, createWears } from './wear-timing.ts';
 import type { Wears } from './wear-timing.ts';
+import { advanceInkMarks } from './manuscript-marks.ts';
+import type { InkMark } from './manuscript-marks.ts';
 import { advanceResidues, createResidue } from './loop-residue.ts';
 import type { Residue } from './loop-residue.ts';
 import { advanceParticles } from './particles.ts';
@@ -60,6 +62,8 @@ export interface Effects {
   residues: Residue[];
   swings: Swing[];
   rings: Ring[];
+  /** 벗겨진 괄호 · 터진 자리의 얼룩 */
+  inkMarks: InkMark[];
   slashes: Slash[];
   /** 지워지는 중인 보스 */
   exits: Exit[];
@@ -95,6 +99,7 @@ export function createEffects(): Effects {
     residues: [],
     swings: [],
     rings: [],
+    inkMarks: [],
     slashes: [],
     exits: [],
     habits: [],
@@ -136,6 +141,7 @@ export function advanceEffects(fx: Effects, dt: number): void {
   fx.solved = advanceSolved(fx.solved, dt);
   for (const swing of fx.swings) swing.age += dt;
   fx.swings = fx.swings.filter((swing) => swing.age < SWING_TIME);
+  fx.inkMarks = advanceInkMarks(fx.inkMarks, dt);
   for (const ring of fx.rings) ring.age += dt;
   fx.rings = fx.rings.filter((ring) => ring.age < ring.total);
   for (const slash of fx.slashes) slash.age += dt;

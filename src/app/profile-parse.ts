@@ -6,7 +6,7 @@ import { META } from '../data/meta.ts';
 import type { GuideId, StampId } from '../data/schema.ts';
 import { DEFAULT_SETTINGS } from '../data/settings.ts';
 import type { Settings } from '../data/settings.ts';
-import { STAGES } from '../data/stages/index.ts';
+import { PUBLIC_STAGES } from '../data/stages/index.ts';
 import { STAMPS } from '../data/stamps.ts';
 import { TIERS } from '../data/tiers.ts';
 import { amount, object } from './loose-json.ts';
@@ -83,12 +83,12 @@ function parseAdded(saved: Loose, profile: Profile): void {
 /** 1.5에서 더한 칸: 고른 지면과, 1지면이 아닌 지면의 덧칠 */
 function parseStages(saved: Loose, profile: Profile): void {
   const stages = object(saved.stages);
-  for (const { id } of STAGES.slice(1)) {
+  for (const { id } of PUBLIC_STAGES.slice(1)) {
     if (stages[id] === undefined) continue;
     const { tier, tiers } = object(stages[id]);
     profile.stages[id] = { tier: parseTier(tier), tiers: parseCleared(tiers) };
   }
-  const last = STAGES.find(({ id }) => id === saved.stage);
+  const last = PUBLIC_STAGES.find(({ id }) => id === saved.stage);
   if (last) profile.stage = allowedStage(profile, last.id);
 }
 

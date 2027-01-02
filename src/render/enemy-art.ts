@@ -1,6 +1,7 @@
 /** 1지면의 일반 적 그림과 모든 적의 그림 찾기. 오선지의 적은 staff-art.ts, 보스는 boss-art.ts에 있다. */
 import type { FoeId } from '../sim/types.ts';
 import { bossPainter } from './boss-art.ts';
+import { MANUSCRIPT_LOOKS } from './manuscript-art.ts';
 import { COLOR } from './palette.ts';
 import { disc, jitter, line, wobblyCircle } from './sketch.ts';
 import type { Pen } from './sketch.ts';
@@ -176,6 +177,7 @@ const LOOKS: Partial<Record<FoeId, FoeLook>> = {
   pin: { paint: pin, upright: false },
   smudge: { paint: smudge, upright: true },
   ...STAFF_LOOKS,
+  ...MANUSCRIPT_LOOKS,
 };
 
 export function foeLook(id: FoeId): FoeLook {

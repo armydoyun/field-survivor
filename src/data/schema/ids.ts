@@ -37,16 +37,19 @@ export type EnemyId =
   | 'note'
   | 'pair'
   | 'rest'
-  | 'staccato';
+  | 'staccato'
+  // 원고지: 괄호 · 느낌표
+  | 'paren'
+  | 'bang';
 
 /** 구겨진 뭉치 · 쏟아진 잉크 · 파쇄기 · 메트로놈(오선지) */
 export type BossId = 'crumple' | 'spill' | 'shredder' | 'metronome';
 
-/** 지면: 모눈 · 오선지 */
-export type StageId = 'grid' | 'staff';
+/** 지면: 모눈 · 오선지 · 원고지 */
+export type StageId = 'grid' | 'staff' | 'manuscript';
 
-/** 바탕 종이의 줄: 모눈 · 오선 */
-export type PaperId = 'grid' | 'staff';
+/** 바탕 종이의 줄: 모눈 · 오선 · 원고지 */
+export type PaperId = 'grid' | 'staff' | 'manuscript';
 
 /** 적 목록에는 보스도 함께 들어 있다. 무기가 둘을 구별하지 않고 노릴 수 있게 하기 위해서다. */
 export type FoeId = EnemyId | BossId;
@@ -63,9 +66,9 @@ export type Branch = 'A' | 'B';
 /** 보스를 감쌌을 때 통하는 것: 펴기(구겨진 뭉치) · 닦기(쏟아진 잉크) · 종이 걸림(파쇄기) · 멈춤(메트로놈) */
 export type WrapId = 'unfold' | 'wipe' | 'jam' | 'halt';
 
-/** 적의 공격: 돌진 · 조각 뿌리기 · 웅덩이 · 소환 · 빨아들이기 · 칼날 띠 · 탄 한 발 · 박자 부채 · 늘임표 */
+/** 적의 공격: 돌진 · 조각 뿌리기 · 웅덩이 · 소환 · 빨아들이기 · 칼날 띠 · 탄 한 발 · 박자 부채 · 늘임표 · 터짐 */
 export type FoeAttack =
-  'dash' | 'scatter' | 'puddle' | 'summon' | 'suck' | 'blade' | 'shot' | 'beat' | 'hold';
+  'dash' | 'scatter' | 'puddle' | 'summon' | 'suck' | 'blade' | 'shot' | 'beat' | 'hold' | 'burst';
 
 /** 도장(업적). 이름과 조건은 data/stamps.ts */
 export type StampId =

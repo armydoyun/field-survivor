@@ -13,6 +13,7 @@ import { consumeEvents } from './effect-events.ts';
 import { advanceEffects, createEffects } from './effects.ts';
 import type { Effects } from './effects.ts';
 import { drawEnemies } from './enemies.ts';
+import { drawInkMarks } from './manuscript-marks.ts';
 import { drawLabels } from './float-text.ts';
 import { drawForewarn, drawForewarnArrows } from './forewarn.ts';
 import { aimGoalMark, drawGoalMark } from './goal-mark.ts';
@@ -62,6 +63,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawTacks(scene);
   drawStaffMarks(scene);
   drawEnemies(scene, fx);
+  drawInkMarks(scene, fx.inkMarks);
   drawTrailOver(scene);
   drawSwings(scene, fx.swings);
   drawShots(scene);
