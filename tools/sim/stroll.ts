@@ -5,7 +5,7 @@ import { touchesPolygon } from '../../src/sim/geometry.ts';
 import { loopDamage, magnetRadius } from '../../src/sim/index.ts';
 import type { GameState, Input, Pickup, Point } from '../../src/sim/types.ts';
 import { along, foresee, watch } from './foresee.ts';
-import { blanksLeft, drawingLeft, waitingGap } from './habits.ts';
+import { blanksLeft, drawingLeft, waitingGap, wrongCards } from './habits.ts';
 import type { Forecast } from './foresee.ts';
 
 /** 판단하는 간격(틱). 0.15초 */
@@ -134,10 +134,11 @@ export function wish(state: GameState, baits = false): number {
     best = score;
     target = pickup;
   }
-  // 올가미를 쓰는 봇만 낙서 상자와 빈칸을 찾아간다.
+  // 올가미를 쓰는 봇만 낙서 상자 · 빈칸 · 틀린 낱말 카드를 찾아간다.
   const lures = [
     ...state.boxes.map((at) => ({ at, ...BOX })),
     ...blanksLeft(state).map((at) => ({ at, ...BLANK })),
+    ...wrongCards(state).map((at) => ({ at, ...BLANK })),
   ];
   for (const { at, worth, gap: near } of baits ? lures : []) {
     const score = worth / (gap(at) + 60);

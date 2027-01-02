@@ -1,4 +1,4 @@
-/** 화면 밖의 것의 방향 화살표: 보스(빨강) · 낙서 상자와 빈칸(파랑). */
+/** 화면 밖의 것의 방향 화살표: 보스(빨강) · 낙서 상자 · 빈칸 · 낱말 카드(파랑). */
 import { bossData } from '../data/bosses.ts';
 import { VIEW } from '../data/rules.ts';
 import type { BossId, Enemy, Point } from '../sim/types.ts';

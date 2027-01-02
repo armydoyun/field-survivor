@@ -12,6 +12,7 @@ import { queueEcho } from './echo.ts';
 import { eraseEnemies } from './loop-damage.ts';
 import { absorbPickups, dropStar, eraseBullets } from './loop-spoils.ts';
 import { fillBlanks } from './quiz.ts';
+import { answerSpelling } from './spelling.ts';
 import { wrapLoop } from './wrap.ts';
 
 /** 이 판에서 올가미를 다시 쓰기까지. 화면이 남은 비율을 그릴 때도 쓴다. */
@@ -31,7 +32,7 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   const { stats, trail, player } = state;
   const beat = onBeat(state);
   const habit = habitOf(state.config.characterId);
-  // 지우는 것만 버릇이 넓힐 수 있다. 감싸기 · 상자 · 빈칸 · 바닥의 경험치는 그은 고리다.
+  // 지우는 것만 버릇이 넓힐 수 있다. 감싸기 · 상자 · 빈칸 · 낱말 카드 · 바닥의 경험치는 그은 고리다.
   const wiped = habit.widen?.(state, loop) ?? loop;
   const rate = beat ? BEAT_GAME.damage : 1;
   const { hits, kills } = eraseEnemies(state, wiped, rate, 'loop', loop);
@@ -46,6 +47,7 @@ export function closeLoop(state: GameState, loop: Point[]): void {
   const erased = eraseBullets(state, wiped);
   openBoxes(state, loop);
   fillBlanks(state, loop);
+  answerSpelling(state, loop);
   if (kills >= LOOP.starKills) {
     dropStar(state, loop, LOOP.starXp * (beat ? BEAT_GAME.xp : 1));
     healByStar(state);

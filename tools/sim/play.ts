@@ -71,7 +71,7 @@ export interface Report {
   /** 주운 문구 아이템 */
   items: Partial<Record<ItemId, number>>;
   /** 지면 고유 사건: 시작한 수, 상을 받은 수, 채운 칸이나 박에 맞춘 수 */
-  challenges: { start: number; solved: number; score: number };
+  challenges: { start: number; solved: number; score: number; miss: number };
 }
 
 const CHARACTER_ORDER = CHARACTERS.map(({ id }) => id);
@@ -115,7 +115,7 @@ export function play(spec: PlaySpec): Report {
   let cuts = 0;
   const boxes = { drop: 0, open: 0 };
   const items: Report['items'] = {};
-  const challenges = { start: 0, solved: 0, score: 0 };
+  const challenges = { start: 0, solved: 0, score: 0, miss: 0 };
   let peak = 0;
   const over = () => state.status === 'dead' || state.status === 'won';
   for (let tick = 1; tick <= spec.minutes * TICKS_PER_MINUTE && !over(); tick += 1) {

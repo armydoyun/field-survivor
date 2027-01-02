@@ -30,5 +30,19 @@ export const QUIZ = { time: 30, blanks: 3, half: 46, near: 220, far: 320, squash
  */
 export const BEAT_GAME = { time: 20, window: 0.15, goal: 3, damage: 2, xp: 2 } as const;
 
+/**
+ * 맞춤법. time초 동안 rounds문제, goal문제를 맞히면 도장 상자. 카드는 글자마다 원고지 칸(한 변 cell) 하나다.
+ * 두 장은 내 점의 왼쪽과 오른쪽에, 가로로 near ~ far, 세로로 sway 안에 놓인다.
+ */
+export const SPELLING = {
+  time: 30,
+  rounds: 3,
+  goal: 2,
+  cell: 44,
+  near: 200,
+  far: 280,
+  sway: 110,
+} as const;
+
 /** 지면 고유 사건의 상으로 놓는 도장 상자는 내 점에서 이만큼 옆이다(px). */
 export const REWARD_BESIDE = 60;

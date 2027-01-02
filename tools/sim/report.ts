@@ -98,6 +98,9 @@ export function summarize(bot: BotKind, reports: readonly Report[]): void {
       ` (${Math.round((solved / Math.max(1, started)) * 100)}%)` +
       ` · 채운 칸 / 맞춘 박 ${total(({ challenges }) => challenges.score)}`,
   );
+  const missed = total(({ challenges }) => challenges.miss);
+  // 틀리는 것은 맞춤법뿐이다. 그때 '맞춘' 수는 맞힌 문제다.
+  if (missed > 0) console.log(`  맞춤법에서 틀린 문제: ${missed}`);
   const cuts = reports.reduce((sum, report) => sum + report.cuts, 0);
   const cutNote = cuts > 0 ? ` · 선이 끊김 ${cuts}번` : '';
   console.log(`  맞은 것(모든 판 합): ${hurtShares(reports)}${cutNote}`);

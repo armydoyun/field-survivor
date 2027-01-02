@@ -71,8 +71,13 @@ function isLoopDamage(source: DamageSource): boolean {
 /** 지면 고유 사건. 시간이 다 되어 끝나는 것은 조용하다. */
 function challengeCue({ kind, phase }: ChallengeEvent): Cue | null {
   if (phase === 'end') return null;
-  if (phase === 'score') return { name: kind === 'quiz' ? 'blank' : 'clack', amount: 0 };
-  const names = { start: 'challengeStart', tick: 'beatTick', solved: 'solved' } as const;
+  if (phase === 'score') return { name: kind === 'beat' ? 'clack' : 'blank', amount: 0 };
+  const names = {
+    start: 'challengeStart',
+    tick: 'beatTick',
+    miss: 'misspelt',
+    solved: 'solved',
+  } as const;
   return { name: names[phase], amount: 0 };
 }
 
