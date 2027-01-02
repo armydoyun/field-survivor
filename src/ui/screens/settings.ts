@@ -14,6 +14,7 @@ const SETTING_NAMES: readonly [SettingKey, string][] = [
   ['damageNumbers', '피해 숫자'],
   ['reducedEffects', '이펙트 줄이기'],
   ['ink', '선 색'],
+  ['notes', '안내 쪽지'],
 ];
 
 const VOLUME_BARS = 10;
@@ -76,12 +77,18 @@ export function settingsScreen(data: ScreenData, actions: UiActions): HTMLElemen
     if (index === 0) entry.dataset.autofocus = 'true';
     return entry;
   });
+  const again = h(
+    'button',
+    { class: 'line setting', onClick: () => actions.resetNotes() },
+    h('strong', {}, '처음부터 다시 보기'),
+    h('span', { class: 'dim small' }, data.fresh ? '처음부터 보입니다' : '본 쪽지를 잊습니다'),
+  );
   const help = data.touch ? '눌러서 바꿉니다.' : '위아래로 고르고 좌우 또는 Enter로 바꿉니다.';
   return h(
     'section',
     { class: data.state ? 'screen veil' : 'screen solid' },
     h('h2', {}, '설정'),
-    h('div', { class: 'lines narrow' }, ...rows),
+    h('div', { class: 'lines narrow settings' }, ...rows, again),
     ...nextInk(data.stamps.length),
     h('p', { class: 'dim small' }, help),
     button(withKey('뒤로', 'ESC', data.touch), () => actions.back()),

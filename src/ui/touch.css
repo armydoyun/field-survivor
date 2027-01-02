@@ -116,6 +116,12 @@
   padding: 3px 18px;
 }
 
+/* 설정은 줄이 많아 두 칸으로 놓는다. */
+.touch .lines.settings {
+  grid-template-columns: 1fr 1fr;
+  width: 1160px;
+}
+
 /* 동그라미 치는 선택지와 음량 막대 */
 .touch .options,
 .touch .bars {

@@ -1,6 +1,14 @@
 /** 판 밖에 남는 것(골드 · 강화 · 해금 · 기록 · 도장 · 설정)의 모양과 초기값. */
 import { CHARACTERS } from '../data/characters.ts';
-import type { BossId, CharacterId, GuideId, MetaId, StageId, StampId } from '../data/schema.ts';
+import type {
+  BossId,
+  CharacterId,
+  GuideId,
+  MetaId,
+  NoteId,
+  StageId,
+  StampId,
+} from '../data/schema.ts';
 import { DEFAULT_SETTINGS } from '../data/settings.ts';
 import type { Settings } from '../data/settings.ts';
 import { STAGES, stageData } from '../data/stages/index.ts';
@@ -39,6 +47,8 @@ export interface Profile extends Coats {
   stamps: StampId[];
   /** 이미 본 첫 판 안내 */
   guides: GuideId[];
+  /** 이미 본 쪽지(2.3에서 더한 칸) */
+  notes: NoteId[];
   /** 골드를 이미 준 판의 id. 최근 것만 남긴다. 두 탭에서 같은 판의 골드를 두 번 주지 않게 한다. */
   settled: string[];
 }
@@ -63,6 +73,7 @@ export function defaultProfile(): Profile {
     stages: {},
     stamps: [],
     guides: [],
+    notes: [],
     settled: [],
   };
 }

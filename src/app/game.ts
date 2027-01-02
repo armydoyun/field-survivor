@@ -2,12 +2,12 @@
 import { CHARACTERS } from '../data/characters.ts';
 import type { Settings } from '../data/settings.ts';
 import { choose, reroll } from '../sim/index.ts';
-import type { GuideId } from '../data/schema.ts';
 import type { CharacterId, GameState, MetaId, StageId } from '../sim/types.ts';
 import type { ScreenName, SettingKey, UiActions } from '../ui/view.ts';
 import { Archive } from './archive.ts';
-import { fieldGuide, markGuides } from './guides.ts';
+import { markGuides } from './guides.ts';
 import { newRun } from './new-run.ts';
+import { Notes } from './notes.ts';
 import { Selection } from './pick-run.ts';
 import type { GameDeps } from './ports.ts';
 import { saveDoodle } from './save-doodle.ts';
@@ -30,6 +30,7 @@ export class Game implements UiActions {
   readonly selection: Selection;
   screen: ScreenName = 'title';
   private readonly desk: SettingsDesk;
+  readonly notes: Notes;
   private readonly deps: GameDeps;
   private readonly wait = new ScreenWait();
   /** 설정 화면에서 돌아갈 곳 */
@@ -41,6 +42,7 @@ export class Game implements UiActions {
     this.deps = deps;
     this.archive = new Archive(deps.store);
     this.profile = this.archive.profile;
+    this.notes = new Notes(this.archive);
     this.settings = this.profile.settings;
     this.selection = new Selection(this.archive, deps.stage ?? null);
     this.session = new RunSession(deps, this.archive, () => this.openTitle(NOTICES.taken));
@@ -59,11 +61,6 @@ export class Game implements UiActions {
   /** 새 판에서 처음 움직이기를 기다리는 중 */
   get waiting(): boolean {
     return this.session.waiting;
-  }
-
-  /** 전투 화면에 지금 띄울 첫 판 안내 */
-  get guide(): GuideId | null {
-    return this.run ? fieldGuide(this.profile, this.run) : null;
   }
 
   /** 제목 화면이 보인다. 그 그림은 이때만 움직인다. */
@@ -164,6 +161,12 @@ export class Game implements UiActions {
     this.show('settings');
   }
 
+  resetNotes(): void {
+    if (this.screen !== 'settings') return;
+    this.notes.forget();
+    this.show('settings');
+  }
+
   back(): void {
     if (this.screen === 'settings') this.show(this.returnTo);
     else if (this.screen !== 'play' && this.screen !== 'choice' && this.screen !== 'pause') {
@@ -241,6 +244,7 @@ export class Game implements UiActions {
     if (!run || this.covered) return;
     const dt = Math.min(elapsed, MAX_FRAME);
     if (this.screen === 'play') {
+      this.notes.watch(run);
       if (run.status === 'running') this.session.advance(run, dt);
       else this.waitForScreen(run, dt);
     }
@@ -250,6 +254,7 @@ export class Game implements UiActions {
   }
 
   private show(name: ScreenName): void {
+    if (name !== this.screen) this.notes.leave();
     this.screen = name;
     this.wait.reset();
     this.present();
@@ -267,6 +272,7 @@ export class Game implements UiActions {
       notice: this.notice,
       touch: this.deps.touch ?? false,
     });
+    data.note = this.notes.forScreen(this.screen, data);
     this.deps.show(this.screen, data);
   }
 

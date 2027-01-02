@@ -4,7 +4,8 @@ import type { GameState } from '../../sim/types.ts';
 import { cardText, isFinal } from '../cards.ts';
 import { button, h } from '../dom.ts';
 import { withKey } from '../key-hints.ts';
-import type { MakeIcon, ScreenData, UiActions } from '../view.ts';
+import { noteCard } from '../note.ts';
+import type { Art, ScreenData, UiActions } from '../view.ts';
 
 const ICON_SIZE = 96;
 
@@ -17,9 +18,9 @@ function firstHint(): HTMLElement {
 
 export function choiceScreen(
   state: Readonly<GameState>,
-  { firstChoice, touch }: ScreenData,
+  { firstChoice, touch, note }: ScreenData,
   actions: UiActions,
-  makeIcon: MakeIcon,
+  art: Art,
 ): HTMLElement {
   const cards = (state.choices ?? []).map((choice, index) => {
     const { badge, title, change, text } = cardText(choice);
@@ -31,7 +32,7 @@ export function choiceScreen(
       },
       h('span', { class: 'key' }, String(index + 1)),
       h('span', { class: 'badge' }, badge),
-      makeIcon(choice, ICON_SIZE),
+      art.icon(choice, ICON_SIZE),
       h('strong', {}, title),
       h('span', { class: 'change' }, change),
       ...(text ? [h('span', { class: 'text' }, text)] : []),
@@ -58,5 +59,6 @@ export function choiceScreen(
     h('div', { class: 'cards' }, ...cards),
     again,
     ...(firstChoice ? [firstHint()] : []),
+    ...(note ? [noteCard(note, art.foe)] : []),
   );
 }

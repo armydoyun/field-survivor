@@ -1,4 +1,5 @@
 /** 저장된 글을 기록으로 읽는다. 이상한 칸은 초기값으로 되돌리고 1.0의 저장도 읽는다. */
+import { NOTE_IDS } from '../data/book/notes.ts';
 import { BOSSES } from '../data/bosses.ts';
 import { CHARACTERS } from '../data/characters.ts';
 import { INKS } from '../data/inks.ts';
@@ -23,7 +24,14 @@ function list(value: unknown): unknown[] {
 function parseSettings(value: unknown, stamps: number): Settings {
   const saved = object(value);
   const settings: Settings = { ...DEFAULT_SETTINGS };
-  const flags = ['sound', 'shake', 'damageNumbers', 'allNumbers', 'reducedEffects'] as const;
+  const flags = [
+    'sound',
+    'shake',
+    'damageNumbers',
+    'allNumbers',
+    'reducedEffects',
+    'notes',
+  ] as const;
   for (const key of flags) {
     const item = saved[key];
     if (typeof item === 'boolean') settings[key] = item;
@@ -114,6 +122,8 @@ export function parseProfile(raw: string | null): Profile {
     wins: Math.floor(amount(records.wins)),
   };
   parseAdded(saved, profile);
+  const notes = list(saved.notes);
+  profile.notes = NOTE_IDS.filter((id) => notes.includes(id));
   parseStages(saved, profile);
   profile.settings = parseSettings(saved.settings, profile.stamps.length);
   const character = CHARACTERS.find((item) => item.id === saved.character);

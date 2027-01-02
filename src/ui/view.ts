@@ -1,7 +1,14 @@
 /** 화면에 필요한 것과 화면이 바깥에 부탁하는 일. app이 채우고 ui는 그리기만 한다. */
-import type { CharacterData, MetaData, MetaId, StageData } from '../data/schema.ts';
+import type {
+  CharacterData,
+  GuideId,
+  MetaData,
+  MetaId,
+  NoteId,
+  StageData,
+} from '../data/schema.ts';
 import type { Settings } from '../data/settings.ts';
-import type { CharacterId, Choice, GameState, StageId, StampId } from '../sim/types.ts';
+import type { CharacterId, Choice, FoeId, GameState, StageId, StampId } from '../sim/types.ts';
 
 export type ScreenName =
   | 'title'
@@ -60,6 +67,8 @@ export interface Art {
   pen: DrawPen;
   /** 캐릭터의 초상: 게임 안의 내 점에 소품을 얹은 그림(size × size 논리 px) */
   portrait(character: CharacterId, size: number): HTMLElement;
+  /** 적 · 보스의 그림(size × size 논리 px) */
+  foe(id: FoeId, size: number): HTMLElement;
   /** 이번 판의 낙서를 그린 그림 한 장(1240×1000) */
   doodle(
     state: Readonly<GameState>,
@@ -74,6 +83,12 @@ export interface Art {
 
 /** 설정 화면의 한 줄. allNumbers는 damageNumbers 줄이 함께 바꾼다. */
 export type SettingKey = Exclude<keyof Settings, 'allNumbers'>;
+
+/** 지금 띄울 첫 판 안내 한 줄과 쪽지. 고르는 것은 app */
+export interface Hints {
+  guide: GuideId | null;
+  note: NoteId | null;
+}
 
 export interface UpgradeRow {
   item: MetaData;
@@ -144,6 +159,10 @@ export interface ScreenData {
   stamps: readonly StampId[];
   /** 아직 카드를 골라 본 적이 없다(첫 판 안내). */
   firstChoice: boolean;
+  /** 본 안내와 쪽지가 하나도 없다. */
+  fresh: boolean;
+  /** 이 화면에 함께 띄울 쪽지(완성형 카드 · 덧칠) */
+  note: NoteId | null;
   upgrades: UpgradeRow[];
   settings: Readonly<Settings>;
   settlement: Settlement | null;
@@ -178,6 +197,8 @@ export interface UiActions {
   /** 그 단계로 바로 바꾼다. 안 열린 단계면 그대로다. */
   setTier(character: CharacterId, tier: number): void;
   openSettings(): void;
+  /** 본 안내와 쪽지를 잊어 처음부터 다시 보인다. */
+  resetNotes(): void;
   back(): void;
   /** 적지 않은 것은 마지막에 고른 대로 */
   start(character?: CharacterId, tier?: number): void;
