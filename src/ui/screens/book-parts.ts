@@ -16,21 +16,21 @@ export function listRow(
   return h('button', { class: 'book-row', onClick }, art, h('span', {}, name));
 }
 
-/** 그림 · 이름 · 한 줄 설명. aside는 오른쪽 위의 덧말 */
+/** 그림 · 이름 · 한 줄 설명. aside는 이름 줄 오른쪽 끝의 덧말 */
 export function head(
   picture: HTMLElement | null,
   name: string,
   lines: readonly string[],
   aside = '',
 ): HTMLElement {
+  const side = aside ? [h('p', { class: 'book-aside dim small' }, aside)] : [];
   const words = h(
     'div',
-    {},
-    h('h3', {}, name),
+    { class: 'book-words' },
+    h('div', { class: 'book-title' }, h('h3', {}, name), ...side),
     ...lines.filter(Boolean).map((line) => h('p', {}, line)),
   );
-  const side = aside ? [h('p', { class: 'book-aside dim small' }, aside)] : [];
-  return h('div', { class: 'book-head' }, ...(picture ? [picture] : []), words, ...side);
+  return h('div', { class: 'book-head' }, ...(picture ? [picture] : []), words);
 }
 
 export function facts(rows: readonly (readonly [string, string])[]): HTMLElement {

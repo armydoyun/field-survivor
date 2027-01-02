@@ -101,9 +101,15 @@
   margin: 2px 0 0;
 }
 
-.book-aside {
-  margin-left: auto;
-  align-self: start;
+.book-words {
+  flex: 1;
+}
+
+.book-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .book-branches {
