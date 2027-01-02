@@ -29,24 +29,29 @@ const paren: FoePainter = (pen, radius, frame, ink) => {
   pen.stroke();
 };
 
-/** 느낌표: 위가 넓고 끝이 둥근 획과 아래의 둥근 점. 눈은 획에 있다. */
+/** 느낌표: 위는 먹으로 꽉 칠한 쐐기 획, 아래 점 자리는 눈 있는 작은 흰 얼굴 */
 const bang: FoePainter = (pen, radius, frame, ink) => {
-  const sway = jitter(frame * 5) * 0.05 * radius;
-  pen.fillStyle = COLOR.inkWash;
+  const sway = jitter(frame * 5) * 0.06 * radius;
+  pen.fillStyle = ink;
   pen.strokeStyle = ink;
-  pen.lineWidth = 2.2;
+  pen.lineWidth = 1.8;
+  pen.lineJoin = 'round';
   pen.beginPath();
-  pen.moveTo(-radius * 0.2 + sway, radius * 0.25);
-  pen.quadraticCurveTo(-radius * 0.72, -radius * 0.85, -radius * 0.5, -radius * 1.15);
-  pen.quadraticCurveTo(sway, -radius * 1.55, radius * 0.5, -radius * 1.15);
-  pen.quadraticCurveTo(radius * 0.72, -radius * 0.85, radius * 0.2 + sway, radius * 0.25);
-  pen.quadraticCurveTo(sway, radius * 0.48, -radius * 0.2 + sway, radius * 0.25);
+  pen.moveTo(-radius * 0.38 + sway, -radius * 1.5);
+  pen.quadraticCurveTo(sway, -radius * 1.72, radius * 0.4 + sway, -radius * 1.52);
+  pen.lineTo(radius * 0.12, -radius * 0.22);
+  pen.quadraticCurveTo(0, -radius * 0.12, -radius * 0.13, -radius * 0.22);
+  pen.closePath();
   pen.fill();
   pen.stroke();
-  eyes(pen, -radius * 0.75, radius * 0.2, radius * 0.12, ink);
-  pen.fillStyle = ink;
-  disc(pen, sway * 0.5, radius * 0.88, radius * 0.32);
+  pen.save();
+  pen.translate(0, radius * 0.55);
+  pen.fillStyle = COLOR.paperBright;
+  wobblyCircle(pen, radius * 0.6, 0.08, frame * 29 + 11);
   pen.fill();
+  pen.stroke();
+  eyes(pen, 0, radius * 0.22, radius * 0.11, ink);
+  pen.restore();
 };
 
 export const MANUSCRIPT_LOOKS: Partial<Record<FoeId, FoeLook>> = {
