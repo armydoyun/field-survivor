@@ -5,7 +5,7 @@
 import { CRUMPLE, METRONOME, SHREDDER } from '../../src/data/bosses.ts';
 import { CLIP, STACCATO } from '../../src/data/enemies.ts';
 import { BOSS_ENTRANCE, BOX, QUIZ } from '../../src/data/events.ts';
-import { BEAT, LOOP, PLAYER } from '../../src/data/rules.ts';
+import { BEAT } from '../../src/data/rules.ts';
 import type { Enemy, GameState, Point } from '../../src/sim/types.ts';
 
 /** t초 뒤의 모습 */
@@ -138,16 +138,7 @@ export function blanksLeft({ challenges }: GameState): Point[] {
   );
 }
 
-/** 이 반지름의 둘레를 몸이 닿지 않게 한 바퀴 돌 만큼 선이 긴가. 짧은 선(개구쟁이)은 큰 것을 못 감싼다. */
-export function fits({ trail }: GameState, radius: number): boolean {
-  return Math.PI * 2 * (radius + PLAYER.radius) <= trail.maxLength + LOOP.reach;
-}
-
 export function chances(state: GameState): Chance[] {
-  return candidates(state).filter(({ radius }) => fits(state, radius));
-}
-
-function candidates(state: GameState): Chance[] {
   const found = state.enemies.flatMap((enemy) => bossChance(enemy) ?? []);
   // 낙서 상자는 남은 시간 안에 언제든 감싸면 열린다.
   for (const { id, x, y, left } of state.boxes) {

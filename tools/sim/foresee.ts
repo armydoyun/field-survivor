@@ -53,6 +53,8 @@ interface Ghost {
   y: number;
   /** 걷거나 멈춰 있기만 하는 적이 다시 걷는 때(초). 돌진 · 뜀 · 패턴이 있으면 null */
   plain: number | null;
+  /** 사서의 '정숙'으로 멈춰 있는 남은 시간(초). 그동안은 서 있고 닿아도 아프지 않다 */
+  hush: number;
 }
 
 /** 대부분의 적은 걷기만 한다. 길마다 수백 번 묻지 않게 한 번만 본다. */
@@ -78,6 +80,7 @@ export interface Forecast {
 /** now는 판의 시각, time은 지금부터 지난 시간 */
 function walk(ghost: Ghost, px: number, py: number, time: number, now: number): void {
   const { enemy } = ghost;
+  if (time < ghost.hush) return;
   if (ghost.plain !== null) {
     if (time < ghost.plain) return;
     const reach = enemy.speed * DT;
@@ -168,6 +171,7 @@ export function foresee(
     x: enemy.x,
     y: enemy.y,
     plain: plainUntil(enemy),
+    hush: (enemy.memory.hushed ?? 0) - state.time,
   }));
   const speed = PLAYER.speed * (1 + state.mods.speed);
   let { x, y } = state.player;
@@ -194,6 +198,7 @@ export function foresee(
       walk(ghost, x, y, time, state.time);
       const dx = ghost.x - x;
       const dy = ghost.y - y;
+      if (time < ghost.hush) continue;
       const gap = Math.sqrt(dx * dx + dy * dy) - ghost.enemy.radius - PLAYER.radius;
       if (gap <= 0 && isLimp(ghost.enemy, time)) continue;
       if (gap <= 0 || hitsBar(ghosts, ghost, x, y)) pain = Math.max(pain, ghost.enemy.damage);
