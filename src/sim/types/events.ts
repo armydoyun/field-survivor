@@ -31,6 +31,8 @@ export type GameEvent =
       pull: number;
       pulled: number[];
     }
+  /** 큰 고리가 남은 적을 from에서 바깥으로 밀쳤다. spots는 밀린 적의 자리. 같은 틱의 loop보다 먼저 온다. */
+  | { type: 'shove'; from: Point; spots: Point[] }
   /** 잉크 튐: 얼룩이 튄 자리들. 같은 틱의 loop보다 먼저 온다. */
   | { type: 'splash'; spots: Point[] }
   /** 쉼표가 그어 온 선을 끊었다. points는 버린 선, (x, y)는 플레이어 */

@@ -46,6 +46,17 @@ function weaponShares(reports: readonly Report[]): string {
   return WEAPONS.map(({ id }) => `${id} ${cell(rates.get(id))}`).join(' · ');
 }
 
+/** 구간마다 모든 판의 처치를 합쳐 올가미의 몫을 낸다. */
+function spanShares(reports: readonly Report[]): string {
+  return ['0–5분', '5–10분', '10분 뒤']
+    .map((name, index) => {
+      const sum = (key: 'kills' | 'loopKills') =>
+        reports.reduce((total, { spans }) => total + (spans[index]?.[key] ?? 0), 0);
+      return `${name} ${percent(sum('loopKills') / Math.max(1, sum('kills')))}`;
+    })
+    .join(' · ');
+}
+
 export function summarize(bot: BotKind, reports: readonly Report[]): void {
   const middle = (pick: (report: Report) => number) => median(reports.map(pick));
   const won = reports.filter(({ status }) => status === 'won');
@@ -67,6 +78,7 @@ export function summarize(bot: BotKind, reports: readonly Report[]): void {
       ` · 맞은 횟수/분 ${middle((report) => report.hurts / report.minutes).toFixed(1)}` +
       ` · 가장 많은 적 ${Math.max(...reports.map(({ peak }) => peak))}`,
   );
+  console.log(`  구간별 올가미 처치 몫: ${spanShares(reports)}`);
   const at = [1, 2, 3, 5, 7, 10, 12, 15].map((minute) => {
     const levels = reports.flatMap(({ levels }) => levels[minute] ?? []);
     return levels.length > 0 ? `${minute}분 ${median(levels)}` : '';

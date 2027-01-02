@@ -42,6 +42,7 @@
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`(피해 `loop-damage.ts`, 덤 `loop-spoils.ts`), 선 `src/sim/systems/trail.ts`, 지금 수치(선 · 피해 · 재사용) `src/sim/loop-stats.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`(빗금 · 테두리 · 지운 자국 · 조여들기는 `loop-*.ts`)
 - **도장 판정**: `src/sim/systems/stamps.ts`, 이름 · 조건의 수 · 골드 `src/data/stamps.ts`
 - **덧칠**: 수치 `src/data/tiers.ts`. 쓰는 곳 — 체력 `src/sim/entities.ts` · 올가미 피해 · 재사용 `loop-stats.ts` · 등장 `systems/spawn.ts` · 회복 `healing.ts` · 보스 간격 `bosses/pace.ts` · 골드 `gold.ts`
+- **큰 고리의 보상**: 수치 `src/data/rules.ts`의 `LOOP`(`bigKills` · `hugeKills` · `shove`), 밀치기와 끌어오기 `src/sim/systems/big-loop.ts`, 획 `src/render/shove-marks.ts`, 'N마리!' `src/render/loop-events.ts`
 - **올가미 레벨 · 완성**: 수치 `src/data/lasso.ts`, 지금 수치 `src/sim/loop-stats.ts`, 카드에 섞기 `src/sim/systems/choices.ts`, 잉크 튐 `systems/ink-splash.ts`, 소용돌이의 경험치 `systems/loop-spoils.ts`, 카드 글 `src/ui/cards.ts`, 아이콘 `src/render/icons/lasso.ts`
 - **올가미 도구**: 풀 `src/sim/systems/ink-slow.ts`, 덧그리기 `echo.ts`, 압지(재사용 시간) `src/sim/loop-stats.ts`의 `loopCooldown`
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가와 닦을 것은 그 보스 파일, 표시와 늘임표의 예고 `src/render/wrap-marks.ts`, 수치 `WRAP`(`src/data/bosses.ts`)
@@ -103,7 +104,7 @@
 
 ### `src/sim/systems/` — 틱의 한 단계씩
 
-- `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간의 순서 · `loop-damage.ts` 고리 안의 적에게 주는 피해 · `loop-spoils.ts` 별 · 흡수 · 탄 지우기 · `wrap.ts` 감싸기 판정 · `echo.ts` 덧그리기의 두 번째 고리 · `ink-slow.ts` 풀 · `ink-splash.ts` 잉크 튐 · `crumb-slow.ts` 지우개 가루의 느려짐
+- `movement.ts` 플레이어 이동 · `trail.ts` 잉크 선 · `lasso.ts` 올가미가 닫힌 순간의 순서 · `loop-damage.ts` 고리 안의 적에게 주는 피해 · `loop-spoils.ts` 별 · 흡수 · 탄 지우기 · `wrap.ts` 감싸기 판정 · `echo.ts` 덧그리기의 두 번째 고리 · `ink-slow.ts` 풀 · `ink-splash.ts` 잉크 튐 · `big-loop.ts` 큰 고리의 보상 · `crumb-slow.ts` 지우개 가루의 느려짐
 - `spawn.ts` 웨이브의 일반 적 · `director.ts` 정해진 시각의 사건(때) · `forewarn.ts` 2초 전의 예고 · `formations.ts` 포위 · 떼 · 줄지어 오기 · 보스가 나오는 모양 · `elite.ts` 정예 · `enemies.ts` 적의 틱
 - `weapons.ts` 무기의 틱 · `projectiles.ts` 내 발사체와 범위 · `hazards.ts` 피격과 패배 · `deaths.ts` 처치 · 승리
 - `pickups.ts` 먹기 · `progression.ts` 레벨업과 고르기 · `choices.ts` 선택지 뽑기 · `chest.ts` 도장 상자 · `doodle-box.ts` 낙서 상자 · `items.ts` 문구 아이템 · `challenge.ts` 지면 고유 사건의 흐름 · `quiz.ts` 빈칸 문제 · `beat-game.ts` 박자 맞추기 · `spelling.ts` 맞춤법 · `stamps.ts` 도장(업적) 판정
@@ -137,7 +138,7 @@
 - `habit-marks.ts` 버릇의 이벤트 → 연출('반듯!' · '쉿' · '톡!' · '×2') · `habit-rings.ts` 그 둘레(제도사의 자 눈금 · 사서의 연필 호) · `paint-pool.ts` 화가의 붓질과 발치의 방울
 - `peel-events.ts` 박스 테이프가 떼어짐 · `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스 · `item-events.ts` 낙서 상자 · 아이템
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
-- `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-squeeze.ts` 조여들기 · `loop-residue.ts` 지운 자국 · `loop-eraser.ts` 그 지우개 · `eraser-crumb.ts` 남는 지우개 똥 한 조각(무기 지우개의 가루와 함께) · `trail.ts` 잉크 선과 '곧 닫힘' 예고
+- `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-squeeze.ts` 조여들기 · `loop-residue.ts` 지운 자국 · `loop-eraser.ts` 그 지우개 · `shove-marks.ts` 밀쳐 낸 바람 획 · `eraser-crumb.ts` 남는 지우개 똥 한 조각(무기 지우개의 가루와 함께) · `trail.ts` 잉크 선과 '곧 닫힘' 예고
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결 · `boil.ts` 라인 보일의 박자
 - `enemies.ts` 적과 그 표시 · `wear-timing.ts` 맞은 적의 몸에 남는 것의 시간 · `worn-layers.ts` 그것을 겹쳐 찍기 · `marker-coat.ts` 구운 적 그림에 입히는 형광펜 칠 · `rub-coat.ts` 지우개가 문지른 덧칠과 가루 · `enemy-art.ts` 1지면 적의 그림 · `staff-art.ts` 오선지 적의 그림 · `staff-marks.ts` 쌍음표의 보 · 쉼표의 둘레 · 착지 자리 · `manuscript-art.ts` 원고지 적의 그림 · `manuscript-marks.ts` 괄호 · 벗겨지는 괄호 · 말줄임표의 눈 · 선을 타는 속도선 · 터진 자리의 얼룩 · `boss-art.ts` 1지면 보스의 그림 · `metronome-art.ts` 메트로놈의 몸과 추 · `redpen-art.ts` 빨간 펜의 몸과 뚜껑 · `redpen-marks.ts` 빨간 펜의 밑줄과 그려 나가는 원 · `boss-arrows.ts` 화면 밖의 보스 · 상자 · 빈칸 화살표
 - `forewarn.ts` 곧 올 것의 연필 밑그림과 화살표 · `boss-sketch.ts` 보스의 밑그림 · `boss-entrance.ts` 등장(펜과 이름) · `boss-exit.ts` 퇴장(지우개와 가루) · `banner.ts` 형광펜을 칠한 큰 글

@@ -13,6 +13,7 @@ import { consumeEvents } from './effect-events.ts';
 import { advanceEffects, createEffects } from './effects.ts';
 import type { Effects } from './effects.ts';
 import { drawEnemies } from './enemies.ts';
+import { drawShoveMarks } from './shove-marks.ts';
 import { drawInkMarks } from './manuscript-marks.ts';
 import { drawLabels } from './float-text.ts';
 import { drawForewarn, drawForewarnArrows } from './forewarn.ts';
@@ -71,6 +72,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawShots(scene);
   drawZoneTop(scene);
   for (const loop of fx.loops) drawLoopTop(scene, loop);
+  drawShoveMarks(scene, fx.shoves);
   // 올가미의 지우개가 덮지 않게 그 위에 그린다.
   drawBossExits(scene, fx.exits);
   drawHabits(scene, fx.habits);

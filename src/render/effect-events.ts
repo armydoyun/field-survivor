@@ -8,7 +8,7 @@ import type { Effects } from './effects.ts';
 import { addHush, addNeat, addPop, addProof } from './habit-marks.ts';
 import { addBox, addErased } from './item-events.ts';
 import { inkOf } from './ink.ts';
-import { addCut, addEcho, addErase, addLoop, addSplash } from './loop-events.ts';
+import { addCut, addEcho, addErase, addLoop, addShove, addSplash } from './loop-events.ts';
 import { addPeel } from './peel-events.ts';
 import { addMoment } from './moment-events.ts';
 import { addWrap } from './wrap-events.ts';
@@ -55,6 +55,7 @@ export function consumeEvents(
     else if (event.type === 'erase') addErase(fx, event, calm);
     else if (event.type === 'neat') addNeat(fx, event, ink);
     else if (event.type === 'splash') addSplash(fx, event, ink);
+    else if (event.type === 'shove') addShove(fx, event, ink, calm);
     else if (event.type === 'hush') addHush(fx, event, ink);
     else if (event.type === 'pop') addPop(fx, event);
     else if (event.type === 'proof') addProof(fx, event);
