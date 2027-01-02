@@ -18,8 +18,8 @@ export interface Director {
   challengesDue: ChallengeKind[];
 }
 
-/** 지면 고유 사건: 빈칸 문제 · 박자 맞추기 */
-export type ChallengeKind = 'quiz' | 'beat';
+/** 지면 고유 사건: 빈칸 문제 · 박자 맞추기 · 맞춤법 */
+export type ChallengeKind = 'quiz' | 'beat' | 'spelling';
 
 /** 감싸야 하는 빈칸 하나. (x, y)는 가운데 */
 export interface Blank {
@@ -28,11 +28,29 @@ export interface Blank {
   done: boolean;
 }
 
+/** 맞춤법의 낱말 카드 한 장. (x, y)는 가운데 */
+export interface WordCard {
+  x: number;
+  y: number;
+  word: string;
+  /** 틀린 표기. 이쪽만 감싼다. */
+  wrong: boolean;
+}
+
 /** 하고 있는 지면 고유 사건. left는 남은 시간 */
 export type Challenge =
   | { kind: 'quiz'; left: number; blanks: Blank[] }
   /** hits는 박에 맞춰 닫은 수 */
-  | { kind: 'beat'; left: number; hits: number };
+  | { kind: 'beat'; left: number; hits: number }
+  /** picks는 이번에 낼 낱말 쌍의 순번, round는 지금 문제(0부터), right는 맞힌 수 */
+  | {
+      kind: 'spelling';
+      left: number;
+      picks: number[];
+      round: number;
+      right: number;
+      cards: WordCard[];
+    };
 
 /** 바닥에 놓인 낙서 상자. 올가미로 감싸야 열린다. */
 export interface DoodleBox {

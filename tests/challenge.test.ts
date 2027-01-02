@@ -8,7 +8,7 @@ import { STAGES } from '../src/data/stages/index.ts';
 import { spawnEnemy } from '../src/sim/entities.ts';
 import { loopDamage } from '../src/sim/index.ts';
 import { closeLoop } from '../src/sim/systems/lasso.ts';
-import type { Challenge, ChallengeKind, GameState, Point } from '../src/sim/types.ts';
+import type { Challenge, GameState, Point } from '../src/sim/types.ts';
 import { STILL, emptyRun, hold, only } from './helpers.ts';
 
 const STAGE_OF = { quiz: 'grid', beat: 'staff' } as const;
@@ -16,7 +16,7 @@ const STAGE_OF = { quiz: 'grid', beat: 'staff' } as const;
 const seconds = (value: number) => Math.round(value / TICK);
 
 /** 사건이 밀려 있는 빈 판에서 한 틱 */
-function started(kind: ChallengeKind, seed = 7): GameState {
+function started(kind: keyof typeof STAGE_OF, seed = 7): GameState {
   const state = emptyRun({ stage: STAGE_OF[kind], seed });
   state.player.invulnerable = Infinity;
   state.player.xpNeed = 1e9;

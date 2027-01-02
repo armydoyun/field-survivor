@@ -33,10 +33,12 @@ export type GameEvent =
   | {
       type: 'challenge';
       kind: ChallengeKind;
-      phase: 'start' | 'tick' | 'score' | 'solved' | 'end';
+      phase: 'start' | 'tick' | 'score' | 'miss' | 'solved' | 'end';
       count: number;
       x: number;
       y: number;
+      /** miss인 맞춤법만: 옳은 표기 */
+      word?: string;
       /** solved인 빈칸 문제만: 칸들의 가운데 */
       blanks?: Point[];
     }

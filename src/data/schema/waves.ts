@@ -46,9 +46,10 @@ export type WaveEventData =
   | { at: number; type: 'boss'; boss: BossId }
   /** 낙서 상자 하나. 보스가 살아 있으면 쓰러질 때까지 미룬다. */
   | { at: number; type: 'box' }
-  /** 지면 고유 사건: 빈칸 문제(모눈) · 박자 맞추기(오선지). 보스가 살아 있으면 쓰러질 때까지 미룬다. */
+  /** 지면 고유 사건: 빈칸 문제(모눈) · 박자 맞추기(오선지) · 맞춤법(원고지). 보스가 살아 있으면 쓰러질 때까지 미룬다. */
   | { at: number; type: 'quiz' }
-  | { at: number; type: 'beat' };
+  | { at: number; type: 'beat' }
+  | { at: number; type: 'spelling' };
 
 /** 무리가 나타나는 사건. 예고가 붙는다. */
 export type ArrivalData = Extract<WaveEventData, { type: 'ring' | 'swarm' | 'march' | 'boss' }>;

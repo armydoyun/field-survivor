@@ -6,7 +6,8 @@ import { CRUMPLE, METRONOME, REDPEN, SHREDDER } from '../../src/data/bosses.ts';
 import { CLIP, STACCATO } from '../../src/data/enemies.ts';
 import { BOSS_ENTRANCE, BOX, QUIZ } from '../../src/data/events.ts';
 import { BEAT } from '../../src/data/rules.ts';
-import type { Enemy, GameState, Point } from '../../src/sim/types.ts';
+import { cardSize } from '../../src/sim/systems/spelling.ts';
+import type { Enemy, GameState, Point, WordCard } from '../../src/sim/types.ts';
 
 /** t초 뒤의 모습 */
 export type Mood = 'walk' | 'still' | 'dash';
@@ -145,6 +146,13 @@ export function blanksLeft({ challenges }: GameState): Point[] {
   );
 }
 
+/** 맞춤법에서 감쌀 카드. 봇은 어느 쪽이 틀렸는지 안다(손의 성공률만 본다). */
+export function wrongCards({ challenges }: GameState): WordCard[] {
+  return challenges.flatMap((item) =>
+    item.kind === 'spelling' ? item.cards.filter((card) => card.wrong) : [],
+  );
+}
+
 export function chances(state: GameState): Chance[] {
   const found = state.enemies.flatMap((enemy) => bossChance(enemy) ?? []);
   // 낙서 상자는 남은 시간 안에 언제든 감싸면 열린다.
@@ -156,6 +164,14 @@ export function chances(state: GameState): Chance[] {
     const radius = QUIZ.half * Math.SQRT2;
     const until = state.challenges[0].left;
     found.push({ key: `quiz${index}`, center: { x, y }, radius, from: 0, until });
+  }
+  // 낱말 카드도 네 귀퉁이까지다. 문제마다 다른 key라 앞 카드를 노리던 것을 잇지 않는다.
+  for (const card of wrongCards(state)) {
+    const { width, height } = cardSize(card);
+    const radius = Math.hypot(width, height) / 2;
+    const key = `spelling${card.x},${card.y}`;
+    const until = state.challenges[0].left;
+    found.push({ key, center: { x: card.x, y: card.y }, radius, from: 0, until });
   }
   if (!state.enemies.some((enemy) => enemy.type === 'spill')) return found;
   for (const { attack, shape, id, x, y, warn, life } of state.hazards) {

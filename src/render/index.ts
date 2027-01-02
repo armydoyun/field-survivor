@@ -33,6 +33,7 @@ import { drawQuiz, openBlanks } from './quiz-marks.ts';
 import { between } from './scene.ts';
 import type { Scene } from './scene.ts';
 import { drawShots } from './shots.ts';
+import { drawSpelling, openCards } from './spelling-marks.ts';
 import { createSprites, rescaleSprites } from './sprites.ts';
 import { drawStaffMarks } from './staff-marks.ts';
 import { drawSwings } from './swings.ts';
@@ -53,6 +54,7 @@ function drawLayers(scene: Scene, fx: Effects): void {
   drawEchoHints(scene);
   drawGoalMark(scene, fx.goal);
   drawQuiz(scene, fx.solved);
+  drawSpelling(scene);
   drawBoxes(scene);
   drawOpened(scene, fx.opened);
   drawPickups(scene);
@@ -146,7 +148,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       drawHurt(scene, fx.hurt);
       drawBossArrows(scene);
       drawForewarnArrows(scene);
-      drawMineArrows(scene, [...state.boxes, ...openBlanks(scene)]);
+      const targets = [...state.boxes, ...openBlanks(scene), ...openCards(scene)];
+      drawMineArrows(scene, targets);
     },
   };
 }

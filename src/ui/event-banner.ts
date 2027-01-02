@@ -1,5 +1,5 @@
 /** 지면 고유 사건의 제목 띠: 무엇을 하는가, 남은 시간, 몇 개 했는가. */
-import { BEAT_GAME, QUIZ } from '../data/events.ts';
+import { BEAT_GAME, QUIZ, SPELLING } from '../data/events.ts';
 import type { Challenge, GameState } from '../sim/types.ts';
 import { clock, h, setText } from './dom.ts';
 
@@ -10,11 +10,15 @@ const BOSS_ROW = 40;
 const TITLES: Record<Challenge['kind'], string> = {
   quiz: '빈칸 문제: 모두 감싸라',
   beat: '박자에 맞춰 올가미를 닫아라',
+  spelling: '맞춤법: 틀린 글자만 감싸라',
 };
 
 function progress(challenge: Challenge): string {
   if (challenge.kind === 'beat') {
     return `♪ ${Math.min(challenge.hits, BEAT_GAME.goal)} / ${BEAT_GAME.goal}`;
+  }
+  if (challenge.kind === 'spelling') {
+    return `${challenge.round + 1} / ${SPELLING.rounds} 문제 · 맞힘 ${challenge.right}`;
   }
   return `${challenge.blanks.filter((blank) => blank.done).length} / ${QUIZ.blanks}`;
 }

@@ -8,12 +8,13 @@ import { addPickup } from '../drops.ts';
 import type { Challenge, ChallengeKind, GameState, Point, SimContext } from '../types.ts';
 import { newBeatGame } from './beat-game.ts';
 import { newQuiz } from './quiz.ts';
+import { newSpelling } from './spelling.ts';
 
-type Phase = 'start' | 'tick' | 'score' | 'solved' | 'end';
+type Phase = 'start' | 'tick' | 'score' | 'miss' | 'solved' | 'end';
 
 interface Kind<C extends Challenge> {
   create(ctx: SimContext): C;
-  /** 채운 칸 · 맞춘 수 */
+  /** 채운 칸 · 맞춘 수 · 맞힌 문제 */
   count(challenge: C): number;
   /** 박마다 알리는가 */
   beats?: boolean;
@@ -29,6 +30,7 @@ const KINDS: { [K in ChallengeKind]: Kind<Extract<Challenge, { kind: K }>> } = {
     marks: ({ blanks }) => blanks.map(({ x, y }) => ({ x, y })),
   },
   beat: { create: newBeatGame, count: ({ hits }) => hits, beats: true },
+  spelling: { create: newSpelling, count: ({ right }) => right },
 };
 
 const kindOf = (challenge: Challenge) => KINDS[challenge.kind] as Kind<Challenge>;
@@ -49,10 +51,12 @@ export function announce(
   challenge: Challenge,
   phase: Phase,
   { x, y } = state.player as { x: number; y: number },
+  word?: string,
 ): void {
   const { kind } = challenge;
   const blanks = phase === 'solved' ? kindOf(challenge).marks?.(challenge) : undefined;
-  state.events.push({ type: 'challenge', kind, phase, count: countOf(challenge), x, y, blanks });
+  const count = countOf(challenge);
+  state.events.push({ type: 'challenge', kind, phase, count, x, y, blanks, word });
 }
 
 /** 상: 도장 상자를 내 옆에 놓는다. 걸어가서 줍는다. */

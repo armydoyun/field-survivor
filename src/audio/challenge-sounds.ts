@@ -1,4 +1,4 @@
-/** 지면 고유 사건: 시작 · 빈칸 채움 · 박의 똑딱 · '딱!' · 상. */
+/** 지면 고유 사건: 시작 · 빈칸 채움(맞춤법을 맞힘) · 틀림 · 박의 똑딱 · '딱!' · 상. */
 import { notes, tap } from './sound-shape.ts';
 import type { Sound } from './sound-shape.ts';
 import { noise, tone } from './synth.ts';
@@ -22,6 +22,14 @@ export const CHALLENGE_SOUNDS = {
       const spec = { at, length: 0.16, gain: 0.22, attack: 0.04 };
       noise(kit, { ...spec, filter: 'bandpass', freq: 2400, to: 4200, q: 1.2 });
       notes(kit, at + 0.14, [783.99, 1046.5], 0.07, { gain: 0.17, length: 0.22 });
+    },
+  },
+  /** 맞춤법을 틀림: 낮은 두 음이 내려간다. 벌이 아니라 작게. */
+  misspelt: {
+    length: 0.4,
+    rule: { max: 2, gap: 0.2, vital: true },
+    play(kit, at) {
+      notes(kit, at, [392, 311.13], 0.12, { gain: 0.16, length: 0.22 });
     },
   },
   /** 박의 똑딱. 작고 짧다. */
