@@ -2,7 +2,7 @@
 import { PAINT } from '../../data/habits.ts';
 import { TICK } from '../../data/rules.ts';
 import { perimeter, resample, touchesPolygon } from '../geometry.ts';
-import { loopBossDamage, loopDamage } from '../systems/loop-damage.ts';
+import { loopBossDamage, loopDamage } from '../loop-stats.ts';
 import type { GameState, Point, SimContext } from '../types.ts';
 
 export function paint(state: GameState, drawn: Point[]): void {
