@@ -49,8 +49,7 @@ export const MANUSCRIPT: StageData = {
     { at: 810, type: 'box' },
     { at: 840, type: 'elite', enemy: 'paren', count: 1 },
     { at: 840, type: 'elite', enemy: 'cursive', count: 1 },
-    // 빨간 펜(2.1-3) 전까지의 임시
-    { at: 900, type: 'boss', boss: 'shredder' },
+    { at: 900, type: 'boss', boss: 'redpen' },
   ],
-  finalBoss: 'shredder',
+  finalBoss: 'redpen',
 };

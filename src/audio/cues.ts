@@ -37,6 +37,8 @@ const ATTACKS: Record<FoeAttack, { warn: SoundName | null; act: SoundName | null
   beat: { warn: 'beatWarn', act: 'beat' },
   hold: { warn: 'holdWarn', act: 'hold' },
   burst: { warn: 'bladeWarn', act: 'puddle' },
+  underline: { warn: 'bladeWarn', act: 'scatter' },
+  circle: { warn: 'holdWarn', act: 'puddle' },
 };
 
 export interface Streak {

@@ -103,5 +103,5 @@ export interface EnemyDef {
 export interface BossWrap {
   id: Exclude<WrapId, 'wipe'>;
   /** 멈추기 전에 하던 공격을 끊는다. */
-  interrupt?(enemy: Enemy): void;
+  interrupt?(enemy: Enemy, state: GameState): void;
 }

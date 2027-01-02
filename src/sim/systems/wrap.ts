@@ -28,7 +28,7 @@ function holdBosses(state: GameState, loop: readonly Point[]): void {
     const { hold } = WRAP[way.id];
     Object.assign(wrap, { open: false, cooldown: WRAP.cooldown, held: hold, heldTotal: hold });
     enemy.warning = null;
-    way.interrupt?.(enemy);
+    way.interrupt?.(enemy, state);
     const { x, y, radius, angle } = enemy;
     record(state, way.id, enemy, { x, y, radius, angle }, hold);
   }

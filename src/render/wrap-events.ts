@@ -11,6 +11,7 @@ const WORDS: Record<WrapEvent['wrap'], string> = {
   wipe: '닦기!',
   jam: '종이 걸림!',
   halt: '멈춤!',
+  cap: '뚜껑 닫기!',
 };
 
 /** 구겨진 뭉치가 펴지며 종이 조각이 사방으로 날린다. */
@@ -58,11 +59,20 @@ function halt(fx: Effects, event: WrapEvent, calm: boolean): void {
   }
 }
 
+/** 펜촉에 뚜껑이 딸깍 씌워지고, 그리던 붉은 잉크가 흩어진다. */
+function cap(fx: Effects, event: WrapEvent, calm: boolean): void {
+  const { x, y, radius } = event;
+  burstCalm(fx.particles, event, { count: 24, speed: 300, color: COLOR.danger, size: 5 }, calm);
+  burstCalm(fx.particles, event, { count: 14, speed: 220, color: COLOR.ink }, calm);
+  fx.rings.push({ x, y, radius: radius * 2.6, color: COLOR.mine, age: 0, total: 0.5 });
+}
+
 export function addWrap(fx: Effects, event: WrapEvent, calm: boolean): void {
   if (event.wrap === 'unfold') unfold(fx, event, calm);
   else if (event.wrap === 'wipe') wipe(fx, event, calm);
   else if (event.wrap === 'jam') jam(fx, event, calm);
-  else halt(fx, event, calm);
+  else if (event.wrap === 'halt') halt(fx, event, calm);
+  else cap(fx, event, calm);
   fx.shake = Math.max(fx.shake, event.wrap === 'wipe' ? 4 : 9);
   fx.labels.push({
     x: event.x,

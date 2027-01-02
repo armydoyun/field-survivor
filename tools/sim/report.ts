@@ -79,7 +79,7 @@ export function summarize(bot: BotKind, reports: readonly Report[]): void {
     return `${id} ${times.length}판 ${times.length > 0 ? median(times).toFixed(0) : '-'}초`;
   });
   console.log(`  보스 처치: ${bosses.join(' · ')}`);
-  const last = reports[0].spec.stage === 'staff' ? 'halt' : 'jam';
+  const last = ({ grid: 'jam', staff: 'halt', manuscript: 'cap' } as const)[reports[0].spec.stage];
   const wraps = (['unfold', 'wipe', last] as const).map(
     (id) => `${id} ${reports.reduce((sum, report) => sum + (report.wraps[id] ?? 0), 0)}번`,
   );

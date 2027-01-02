@@ -60,7 +60,7 @@
 - **예고 · 보스의 등장과 퇴장**: 수치 `src/data/events.ts`, 예고의 때 `src/sim/systems/forewarn.ts` · 자리 `formations.ts` · 등장 중의 규칙 `src/sim/entrance.ts`, 그림 `src/render/forewarn.ts` · `boss-entrance.ts` · `boss-exit.ts`, 알림 `src/ui/toast.ts`
 - **낙서 상자 · 문구 아이템**: 상자의 시각 `src/data/stages/`의 `box` 사건, 수치 `src/data/events.ts`의 `BOX`, 놓기 · 열기 `src/sim/systems/doodle-box.ts`, 아이템의 이름 · 비율 `src/data/items.ts`, 하는 일 `src/sim/systems/items.ts`, 그림 `src/render/doodle-box.ts` · `item-art.ts` · `whiteout.ts`, 소리 `src/audio/item-sounds.ts`
 - **지면 고유 사건(빈칸 문제 · 박자 맞추기)**: 시각 `src/data/stages/`의 `quiz` · `beat` 사건, 수치 `src/data/events.ts`의 `QUIZ` · `BEAT_GAME`, 시작 · 남은 시간 · 상 `src/sim/systems/challenge.ts`, 채우기 `quiz.ts` · 박에 맞았나 `beat-game.ts`, 그림 `src/render/quiz-marks.ts` · `beat-ring.ts` · `challenge-events.ts`, 제목 띠 `src/ui/event-banner.ts`, 소리 `src/audio/challenge-sounds.ts`
-- **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts` · `src/render/metronome-art.ts`, 예고 그림 `src/render/hazards.ts` · `src/render/dash-warning.ts`
+- **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts` · `src/render/metronome-art.ts` · `src/render/redpen-art.ts`(빨간 원 · 밑줄은 `src/render/redpen-marks.ts`), 예고 그림 `src/render/hazards.ts` · `src/render/dash-warning.ts`
 - **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts`(갈래별 파일) → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
 - **가진 것 자세히 보기**: 설명 글 `src/ui/owned-info.ts`(숫자는 `data/` · `sim`에서), 아이콘 `src/ui/loadout.ts`, 작은 설명 `src/ui/tooltip.ts`, 일시정지 화면 `src/ui/screens/owned-view.ts`, 모양 `src/ui/owned.css`
@@ -125,7 +125,7 @@
 
 ### `src/sim/bosses/` · 보스 하나에 파일 하나
 
-- `index.ts` 목록 · `chase.ts` 걷기 · `pace.ts` 덧칠이 줄이는 패턴 간격 · `crumple.ts` 구겨진 뭉치 · `spill.ts` 쏟아진 잉크 · `shredder.ts` 파쇄기 · `metronome.ts` 메트로놈(오선지)
+- `index.ts` 목록 · `chase.ts` 걷기 · `pace.ts` 덧칠이 줄이는 패턴 간격 · `crumple.ts` 구겨진 뭉치 · `spill.ts` 쏟아진 잉크 · `shredder.ts` 파쇄기 · `metronome.ts` 메트로놈(오선지) · `redpen.ts` 빨간 펜(원고지)
 
 ### `src/render/` — 상태를 읽어 캔버스에 그린다
 
@@ -138,7 +138,7 @@
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
 - `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `loop-eraser.ts` 그 지우개 · `eraser-crumb.ts` 남는 지우개 똥 한 조각(무기 지우개의 가루와 함께) · `trail.ts` 잉크 선과 '곧 닫힘' 예고
 - 질감: `pen-stroke.ts` 필압이 있는 획 · `pen-line.ts` 볼펜 선의 결(겹획 · 고인 잉크) · `pen-sprite.ts` 구운 그림과 아이콘의 펜 결 · `boil.ts` 라인 보일의 박자
-- `enemies.ts` 적과 그 표시 · `wear-timing.ts` 맞은 적의 몸에 남는 것의 시간 · `worn-layers.ts` 그것을 겹쳐 찍기 · `marker-coat.ts` 구운 적 그림에 입히는 형광펜 칠 · `rub-coat.ts` 지우개가 문지른 덧칠과 가루 · `enemy-art.ts` 1지면 적의 그림 · `staff-art.ts` 오선지 적의 그림 · `staff-marks.ts` 쌍음표의 보 · 쉼표의 둘레 · 착지 자리 · `manuscript-art.ts` 원고지 적의 그림 · `manuscript-marks.ts` 괄호 · 벗겨지는 괄호 · 말줄임표의 눈 · 선을 타는 속도선 · 터진 자리의 얼룩 · `boss-art.ts` 1지면 보스의 그림 · `metronome-art.ts` 메트로놈의 몸과 추 · `boss-arrows.ts` 화면 밖의 보스 · 상자 · 빈칸 화살표
+- `enemies.ts` 적과 그 표시 · `wear-timing.ts` 맞은 적의 몸에 남는 것의 시간 · `worn-layers.ts` 그것을 겹쳐 찍기 · `marker-coat.ts` 구운 적 그림에 입히는 형광펜 칠 · `rub-coat.ts` 지우개가 문지른 덧칠과 가루 · `enemy-art.ts` 1지면 적의 그림 · `staff-art.ts` 오선지 적의 그림 · `staff-marks.ts` 쌍음표의 보 · 쉼표의 둘레 · 착지 자리 · `manuscript-art.ts` 원고지 적의 그림 · `manuscript-marks.ts` 괄호 · 벗겨지는 괄호 · 말줄임표의 눈 · 선을 타는 속도선 · 터진 자리의 얼룩 · `boss-art.ts` 1지면 보스의 그림 · `metronome-art.ts` 메트로놈의 몸과 추 · `redpen-art.ts` 빨간 펜의 몸과 뚜껑 · `redpen-marks.ts` 빨간 펜의 밑줄과 그려 나가는 원 · `boss-arrows.ts` 화면 밖의 보스 · 상자 · 빈칸 화살표
 - `forewarn.ts` 곧 올 것의 연필 밑그림과 화살표 · `boss-sketch.ts` 보스의 밑그림 · `boss-entrance.ts` 등장(펜과 이름) · `boss-exit.ts` 퇴장(지우개와 가루) · `banner.ts` 형광펜을 칠한 큰 글
 - `doodle-box.ts` 낙서 상자와 남은 시간 · 열린 상자 · 화살표 · `item-art.ts` 문구 아이템 · `whiteout.ts` 수정액 띠
 - `quiz-marks.ts` 빈칸 문제의 칸 · `beat-ring.ts` 박자 고리 · `challenge-events.ts` 두 사건의 이벤트 → 연출

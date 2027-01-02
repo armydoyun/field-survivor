@@ -1,6 +1,6 @@
 /** 봇의 걸음: 어디로 가고 싶은가, 그쪽으로 가면서 어떻게 피하는가. 두 봇이 똑같이 쓴다. */
 import { CANDY_HEAL } from '../../src/data/items.ts';
-import { TICK } from '../../src/data/rules.ts';
+import { PLAYER, TICK } from '../../src/data/rules.ts';
 import { touchesPolygon } from '../../src/sim/geometry.ts';
 import { loopDamage, magnetRadius } from '../../src/sim/index.ts';
 import type { GameState, Input, Pickup, Point } from '../../src/sim/types.ts';
@@ -106,10 +106,22 @@ function worthOf(state: GameState, pickup: Pickup): number {
   return Math.min(25, floor / 4);
 }
 
+/** 빨간 원에서 나갈 때 더 두는 여유(초) */
+const LEEWAY = 0.6;
+
 /** 가고 싶은 쪽. 상자 → 값에 비해 가까운 경험치 → 보스 둘레 */
 export function wish(state: GameState, baits = false): number {
   const { player } = state;
   const gap = (item: Point) => Math.hypot(item.x - player.x, item.y - player.y);
+  // 빨간 원 안이면 걸어 나갈 시간만 남기고는 밖으로 나간다. 그 전에는 펜 곁에서 감쌀 길을 찾는다.
+  const round = state.hazards.find(
+    (hazard) =>
+      hazard.attack === 'circle' &&
+      hazard.shape.type === 'circle' &&
+      gap(hazard) <= hazard.shape.radius + player.radius * 2 &&
+      hazard.warn < (hazard.shape.radius - gap(hazard)) / PLAYER.speed + LEEWAY,
+  );
+  if (round) return Math.atan2(player.y - round.y, player.x - round.x);
   const boss = state.enemies.find((enemy) => enemy.rank === 'boss');
   let target: Point | null = null;
   let best = 0;

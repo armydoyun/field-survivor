@@ -44,8 +44,8 @@ export type EnemyId =
   | 'ellipsis'
   | 'cursive';
 
-/** 구겨진 뭉치 · 쏟아진 잉크 · 파쇄기 · 메트로놈(오선지) */
-export type BossId = 'crumple' | 'spill' | 'shredder' | 'metronome';
+/** 구겨진 뭉치 · 쏟아진 잉크 · 파쇄기 · 메트로놈(오선지) · 빨간 펜(원고지) */
+export type BossId = 'crumple' | 'spill' | 'shredder' | 'metronome' | 'redpen';
 
 /** 지면: 모눈 · 오선지 · 원고지 */
 export type StageId = 'grid' | 'staff' | 'manuscript';
@@ -65,12 +65,23 @@ export type MetaId = 'paper' | 'stationery' | 'hand' | 'arm' | 'allowance' | 're
 
 export type Branch = 'A' | 'B';
 
-/** 보스를 감쌌을 때 통하는 것: 펴기(구겨진 뭉치) · 닦기(쏟아진 잉크) · 종이 걸림(파쇄기) · 멈춤(메트로놈) */
-export type WrapId = 'unfold' | 'wipe' | 'jam' | 'halt';
+/** 보스를 감쌌을 때 통하는 것: 펴기(구겨진 뭉치) · 닦기(쏟아진 잉크) · 종이 걸림(파쇄기) · 멈춤(메트로놈) · 뚜껑 닫기(빨간 펜) */
+export type WrapId = 'unfold' | 'wipe' | 'jam' | 'halt' | 'cap';
 
-/** 적의 공격: 돌진 · 조각 뿌리기 · 웅덩이 · 소환 · 빨아들이기 · 칼날 띠 · 탄 한 발 · 박자 부채 · 늘임표 · 터짐 */
+/** 적의 공격: 돌진 · 조각 뿌리기 · 웅덩이 · 소환 · 빨아들이기 · 칼날 띠 · 탄 한 발 · 박자 부채 · 늘임표 · 터짐 · 밑줄 · 동그라미 */
 export type FoeAttack =
-  'dash' | 'scatter' | 'puddle' | 'summon' | 'suck' | 'blade' | 'shot' | 'beat' | 'hold' | 'burst';
+  | 'dash'
+  | 'scatter'
+  | 'puddle'
+  | 'summon'
+  | 'suck'
+  | 'blade'
+  | 'shot'
+  | 'beat'
+  | 'hold'
+  | 'burst'
+  | 'underline'
+  | 'circle';
 
 /** 도장(업적). 이름과 조건은 data/stamps.ts */
 export type StampId =

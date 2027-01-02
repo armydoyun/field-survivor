@@ -2,7 +2,7 @@
  * 적의 버릇. 몇 번 겪은 사람이 아는 만큼만 안다: 예고 뒤에 어디까지 굴러가 얼마나 쉬는가,
  * 언제부터 언제까지 빨아들이는가. 감쌀 수 있는 순간도 여기서 어림한다.
  */
-import { CRUMPLE, METRONOME, SHREDDER } from '../../src/data/bosses.ts';
+import { CRUMPLE, METRONOME, REDPEN, SHREDDER } from '../../src/data/bosses.ts';
 import { CLIP, STACCATO } from '../../src/data/enemies.ts';
 import { BOSS_ENTRANCE, BOX, QUIZ } from '../../src/data/events.ts';
 import { BEAT } from '../../src/data/rules.ts';
@@ -39,11 +39,18 @@ function suckOf(enemy: Enemy): { from: number; until: number } | null {
   return { from, until: from + SHREDDER.suckTime / haste };
 }
 
-/** 늘임표의 시작과 끝(초). 추가 끝까지 기울기 시작하면 안다. */
+/** 서서 감쌀 수 있는 동안: 늘임표와 동그라미 치기 */
+const STANDS: Partial<Record<Enemy['type'], number>> = {
+  metronome: METRONOME.holdTime,
+  redpen: REDPEN.draw,
+};
+
+/** 그 시작과 끝(초). 추가 끝까지 기울기 · 원을 겨누기 시작하면 안다. */
 function restOf(enemy: Enemy): { from: number; until: number } | null {
-  if (enemy.type !== 'metronome' || enemy.phase === 'move') return null;
+  const time = STANDS[enemy.type];
+  if (!time || enemy.phase === 'move') return null;
   if (enemy.phase === 'act') return { from: 0, until: enemy.timer };
-  return { from: enemy.timer, until: enemy.timer + METRONOME.holdTime };
+  return { from: enemy.timer, until: enemy.timer + time };
 }
 
 /** 곧게 지나가는 줄은 방향을 바꾸지 않는다. */
@@ -167,15 +174,21 @@ const HUG_GAP = 110;
 /** 박자를 세던 사람은 늘임표가 오기 이만큼 전에 다가간다(초). */
 const SOON = 2.5;
 
-/** 늘임표가 곧 온다. 다른 고리에 선을 쓰지 않고 다가가 기다린다. */
+/** 늘임표 · 동그라미가 곧 온다. 다른 고리에 선을 쓰지 않고 다가가 기다린다. */
 export function isRestSoon(enemy: Enemy): boolean {
-  return enemy.type === 'metronome' && enemy.memory.hold < SOON && enemy.wrap?.cooldown === 0;
+  const next =
+    enemy.type === 'metronome'
+      ? enemy.memory.hold
+      : enemy.type === 'redpen'
+        ? enemy.memory.circle
+        : Infinity;
+  return next < SOON && enemy.wrap?.cooldown === 0;
 }
 
 /** 곧 감쌀 수 있는 보스를 기다리기 좋은 거리. 기다릴 것이 없으면 null */
 export function waitingGap(enemy: Enemy): number | null {
   if ((enemy.wrap?.cooldown ?? Infinity) > 0) return null;
   if (enemy.type === 'crumple') return BAIT_GAP;
-  if (enemy.type === 'metronome') return isRestSoon(enemy) ? HUG_GAP : null;
+  if (STANDS[enemy.type]) return isRestSoon(enemy) ? HUG_GAP : null;
   return enemy.type === 'shredder' ? HUG_GAP : null;
 }
