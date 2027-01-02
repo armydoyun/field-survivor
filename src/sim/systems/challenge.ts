@@ -1,18 +1,47 @@
 /** 지면 고유 사건의 흐름: 때가 되면 시작하고, 남은 시간을 줄이고, 상을 놓는다(UPDATE-9.md 5 ~ 7절). */
 import { REWARD_BESIDE } from '../../data/events.ts';
+import type { WaveEventData } from '../../data/schema.ts';
 import { TICK } from '../../data/rules.ts';
 import { stageData } from '../../data/stages/index.ts';
 import { beatStarts } from '../beat.ts';
 import { addPickup } from '../drops.ts';
-import type { Challenge, GameState, SimContext } from '../types.ts';
+import type { Challenge, ChallengeKind, GameState, Point, SimContext } from '../types.ts';
 import { newBeatGame } from './beat-game.ts';
 import { newQuiz } from './quiz.ts';
 
 type Phase = 'start' | 'tick' | 'score' | 'solved' | 'end';
 
+interface Kind<C extends Challenge> {
+  create(ctx: SimContext): C;
+  /** 채운 칸 · 맞춘 수 */
+  count(challenge: C): number;
+  /** 박마다 알리는가 */
+  beats?: boolean;
+  /** 상을 받을 때 함께 알리는 자리 */
+  marks?(challenge: C): Point[];
+}
+
+/** 사건의 갈래마다 다른 것. 새 사건은 types/director.ts에 모양을, 여기에 한 항목을 더한다. */
+const KINDS: { [K in ChallengeKind]: Kind<Extract<Challenge, { kind: K }>> } = {
+  quiz: {
+    create: newQuiz,
+    count: ({ blanks }) => blanks.filter((blank) => blank.done).length,
+    marks: ({ blanks }) => blanks.map(({ x, y }) => ({ x, y })),
+  },
+  beat: { create: newBeatGame, count: ({ hits }) => hits, beats: true },
+};
+
+const kindOf = (challenge: Challenge) => KINDS[challenge.kind] as Kind<Challenge>;
+
+/** 웨이브 표의 사건 가운데 지면 고유 사건인가 */
+export function isChallenge(
+  event: WaveEventData,
+): event is Extract<WaveEventData, { type: ChallengeKind }> {
+  return Object.hasOwn(KINDS, event.type);
+}
+
 export function countOf(challenge: Challenge): number {
-  if (challenge.kind === 'beat') return challenge.hits;
-  return challenge.blanks.filter((blank) => blank.done).length;
+  return kindOf(challenge).count(challenge);
 }
 
 export function announce(
@@ -22,10 +51,7 @@ export function announce(
   { x, y } = state.player as { x: number; y: number },
 ): void {
   const { kind } = challenge;
-  const blanks =
-    phase === 'solved' && challenge.kind === 'quiz'
-      ? challenge.blanks.map((blank) => ({ x: blank.x, y: blank.y }))
-      : undefined;
+  const blanks = phase === 'solved' ? kindOf(challenge).marks?.(challenge) : undefined;
   state.events.push({ type: 'challenge', kind, phase, count: countOf(challenge), x, y, blanks });
 }
 
@@ -53,7 +79,7 @@ function startDue(ctx: SimContext): void {
     return;
   }
   const kind = director.challengesDue.shift();
-  const challenge = kind === 'quiz' ? newQuiz(ctx) : newBeatGame();
+  const challenge = KINDS[kind!].create(ctx);
   state.challenges.push(challenge);
   announce(state, challenge, 'start');
 }
@@ -64,7 +90,7 @@ export function updateChallenges(ctx: SimContext): void {
     challenge.left -= TICK;
     if (challenge.left <= 0) {
       announce(state, challenge, 'end');
-    } else if (challenge.kind === 'beat' && beatStarts(state.time)) {
+    } else if (kindOf(challenge).beats && beatStarts(state.time)) {
       announce(state, challenge, 'tick');
     }
   }

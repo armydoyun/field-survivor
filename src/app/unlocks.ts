@@ -1,7 +1,14 @@
 /** 무엇이 풀렸는가: 캐릭터 · 지면 · 덧칠 단계 · 선 색. */
 import { CHARACTERS } from '../data/characters.ts';
 import { INKS } from '../data/inks.ts';
-import type { CharacterData, CharacterId, InkData, StageData, StageId } from '../data/schema.ts';
+import type {
+  CharacterData,
+  CharacterId,
+  InkData,
+  StageData,
+  StageId,
+  StageNeeds,
+} from '../data/schema.ts';
 import { STAGES } from '../data/stages/index.ts';
 import { TIERS } from '../data/tiers.ts';
 import { coatsOf } from './profile.ts';
@@ -18,7 +25,13 @@ export function lockedCharacters(profile: Profile): CharacterData[] {
 }
 
 export function openStages(profile: Profile): StageData[] {
-  return STAGES.filter(({ needs }) => profile.records.wins >= (needs?.wins ?? 0));
+  return STAGES.filter(({ needs }) => !needs || isMet(profile, needs));
+}
+
+function isMet(profile: Profile, needs: StageNeeds): boolean {
+  if ('wins' in needs) return profile.records.wins >= needs.wins;
+  // 지면마다의 승리는 그 지면의 덧칠 기록에 남는다. 예전 저장에도 있다.
+  return Object.keys(coatsOf(profile, needs.won).tiers).length > 0;
 }
 
 /** 잠긴 지면이면 1지면으로 */

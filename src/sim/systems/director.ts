@@ -2,6 +2,7 @@
 import type { WaveEventData } from '../../data/schema.ts';
 import { stageData } from '../../data/stages/index.ts';
 import type { SimContext } from '../types.ts';
+import { isChallenge } from './challenge.ts';
 import { spawnElite } from './elite.ts';
 import { arrive, layout } from './formations.ts';
 
@@ -12,7 +13,7 @@ function apply(ctx: SimContext, event: WaveEventData, index: number): void {
     director.boxesDue += 1;
     return;
   }
-  if (event.type === 'quiz' || event.type === 'beat') {
+  if (isChallenge(event)) {
     // 시작할 수 있을 때 challenge.ts가 시작한다.
     director.challengesDue.push(event.type);
     return;
