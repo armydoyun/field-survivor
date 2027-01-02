@@ -68,6 +68,13 @@ export async function phone(browser, shots, url, { width, height, density }) {
   await look('영구 강화');
   await tap(button('뒤로'));
   await tap(button('시작'));
+  check('처음에는 연습장이 열린다', (await run('run.practice?.step')) === 'move');
+  await page.screenshot({ path: `${shots}/20-${width}-연습장.png`, animations: 'disabled' });
+  const skip = page.locator('.hud .practice-skip');
+  const size = await skip.boundingBox();
+  check('건너뛰기가 누를 만하다', size.height >= FINGER.button, `${size.height.toFixed(0)}px`);
+  await tap(skip);
+  check('건너뛰면 캐릭터 선택이다', (await screen()) === 'select');
   await look('캐릭터');
   const locked = page.locator('.line.stage .option.locked');
   // 잠긴 지면은 둘(오선지 · 원고지)이다.

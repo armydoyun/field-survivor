@@ -1,7 +1,7 @@
 /** 화면 전환과 화면의 버튼 · 키가 부르는 모든 동작(UiActions). */
 import { CHARACTERS } from '../data/characters.ts';
 import type { Settings } from '../data/settings.ts';
-import { choose, reroll } from '../sim/index.ts';
+import { choose, createPractice, reroll } from '../sim/index.ts';
 import type { CharacterId, GameState } from '../sim/types.ts';
 import type { ScreenName, SettingKey, UiActions } from '../ui/view.ts';
 import { Archive } from './archive.ts';
@@ -11,6 +11,7 @@ import { newRun } from './new-run.ts';
 import { Notes } from './notes.ts';
 import { Selection } from './pick-run.ts';
 import type { GameDeps } from './ports.ts';
+import { needsPractice, practiceOver } from './practice-run.ts';
 import { saveDoodle } from './save-doodle.ts';
 import { RunSession } from './run-session.ts';
 import { isUnlocked } from './unlocks.ts';
@@ -94,6 +95,27 @@ export class Game extends MenuChoices implements UiActions {
     this.show('title');
   }
 
+  /** 제목의 '시작'. 처음 켠 사람은 연습장부터 */
+  begin(): void {
+    if (!this.archive.saved() && needsPractice(this.profile)) this.openPractice();
+    else this.openSelect();
+  }
+
+  openPractice(): void {
+    this.session.open(createPractice());
+    this.show('play');
+  }
+
+  /** 끝내거나 건너뛴다. 하던 판이 있으면 제목으로, 없으면 캐릭터 선택으로 */
+  leavePractice(): void {
+    if (!this.run?.practice) return;
+    this.archive.update((profile) => {
+      profile.practiced = true;
+    });
+    if (this.archive.saved()) this.openTitle();
+    else this.openSelect();
+  }
+
   openSelect(): void {
     this.session.close();
     this.selection.forgetCharacter();
@@ -173,7 +195,7 @@ export class Game extends MenuChoices implements UiActions {
   choose(index: number): void {
     if (!this.run || this.screen !== 'choice' || !this.run.choices?.[index]) return;
     choose(this.run, index);
-    markGuides(this.archive, ['choice']);
+    if (!this.run.practice) markGuides(this.archive, ['choice']);
     this.afterChoice(this.run);
   }
 
@@ -184,7 +206,9 @@ export class Game extends MenuChoices implements UiActions {
   }
 
   pause(): void {
-    if (this.screen !== 'play' || !this.run || !this.session.checkpoint(this.run)) return;
+    // 연습장은 다치지 않고 저장하지 않으므로 멈출 일이 없다. ESC는 건너뛰기다.
+    if (this.screen !== 'play' || !this.run || this.run.practice) return;
+    if (!this.session.checkpoint(this.run)) return;
     if (this.run.status === 'running') this.show('pause');
   }
 
@@ -211,6 +235,10 @@ export class Game extends MenuChoices implements UiActions {
     const { run, deps } = this;
     if (!run || this.covered) return;
     const dt = Math.min(elapsed, MAX_FRAME);
+    if (this.screen === 'play' && practiceOver(run)) {
+      this.leavePractice();
+      return;
+    }
     if (this.screen === 'play') {
       this.notes.watch(run);
       if (run.status === 'running') this.session.advance(run, dt);

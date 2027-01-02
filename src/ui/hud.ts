@@ -8,6 +8,7 @@ import { createEventBanner } from './event-banner.ts';
 import { createGauge } from './gauge.ts';
 import { createLoadout } from './loadout.ts';
 import { createNoteSlot } from './note.ts';
+import { createPracticeCard } from './practice-card.ts';
 import type { Peek } from './loadout.ts';
 import { createToast } from './toast.ts';
 import type { Art, Hints } from './view.ts';
@@ -42,7 +43,12 @@ function pauseButton(onPause: () => void): HTMLElement {
 }
 
 /** onPause는 손가락 기기에만 있다. 키 안내 대신 일시정지 버튼을 둔다. */
-export function createHud(art: Art, peek: Peek, onPause: (() => void) | null): Hud {
+export function createHud(
+  art: Art,
+  peek: Peek,
+  onPause: (() => void) | null,
+  onSkip: () => void,
+): Hud {
   const xp = createGauge('xp');
   const time = h('div', { class: 'time' });
   const level = h('span', { class: 'level' });
@@ -57,6 +63,7 @@ export function createHud(art: Art, peek: Peek, onPause: (() => void) | null): H
   const toast = createToast();
   const banner = createEventBanner();
   const note = createNoteSlot(art.foe);
+  const practice = createPracticeCard(onPause !== null, onSkip);
   const root = h('div', { class: 'hud' }, xp.root, time, kills, left, bosses.root);
   root.append(
     banner.root,
@@ -64,6 +71,7 @@ export function createHud(art: Art, peek: Peek, onPause: (() => void) | null): H
     ready,
     coach,
     note.root,
+    practice.root,
     onPause ? pauseButton(onPause) : keys,
   );
   return {
@@ -81,6 +89,7 @@ export function createHud(art: Art, peek: Peek, onPause: (() => void) | null): H
       toast.update(state);
       // 띠가 떠 있으면 곧 올 것의 알림이 그 아래로 간다.
       root.classList.toggle('eventful', banner.update(state));
+      root.classList.toggle('practicing', practice.update(state));
       ready.hidden = !waiting;
       const hint = guide ? (GUIDES[guide] ?? '') : '';
       setText(hintText, hint);

@@ -59,7 +59,9 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art,
       actions().inspect();
     },
   });
-  const hud = createHud(art, tooltip.peek, touch ? () => actions().pause() : null);
+  const hud = createHud(art, tooltip.peek, touch ? () => actions().pause() : null, () =>
+    actions().leavePractice(),
+  );
 
   const pen = createPenned(art.pen);
   startBoil(stage);

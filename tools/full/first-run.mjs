@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { lettering } from './lettering.mjs';
+import { practiceRun } from './practice.mjs';
 
 /**
  * 처음 켠 사람의 한 판: 제목 → 전투 → 상자 → 일시정지 · F9 → 새로고침 · 이어하기 → 보스 셋 → 승리
@@ -38,6 +39,7 @@ export async function firstRun(driver) {
   await shootBoth('01-title');
   await lettering(driver);
   await press('Enter');
+  await practiceRun(driver);
   await shootBoth('02-select');
   await press('w', 'd');
   check('이기기 전에는 지면이 모눈뿐이다', (await circled()) === '모눈', await focused());
@@ -203,11 +205,11 @@ export async function firstRun(driver) {
   );
 
   await reload();
-  await press('d', 'd', 'Enter');
+  await press('d', 'd', 'd', 'Enter');
   await shootBoth('12-stamps');
   check('도장첩이 열린다', (await screen()) === 'stamps');
   await press('Escape');
-  await press('d', 'd', 'd', 'Enter', 's', 's', 's', 's', 's');
+  await press('d', 'd', 'd', 'd', 'Enter', 's', 's', 's', 's', 's');
   await shootBoth('12-settings');
   check('설정에 선 색 줄이 있다', (await focused()).includes('선 색'), await focused());
   const row = (key) => page.locator(`[data-adjust="${key}"]`);

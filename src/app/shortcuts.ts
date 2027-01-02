@@ -32,7 +32,8 @@ export function handleKey(game: VoicedGame, ui: Ui, code: string): boolean {
       return game.screen === 'select' && ui.confirm();
     case 'Escape':
     case 'KeyP':
-      if (game.screen === 'play') game.pause();
+      if (game.practicing) game.leavePractice();
+      else if (game.screen === 'play') game.pause();
       else if (game.screen === 'pause') game.resume();
       else game.back();
       return true;

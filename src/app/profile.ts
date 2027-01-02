@@ -49,6 +49,8 @@ export interface Profile extends Coats {
   guides: GuideId[];
   /** 이미 본 쪽지(2.3에서 더한 칸) */
   notes: NoteId[];
+  /** 연습장을 끝냈거나 건너뛰었다(2.3에서 더한 칸). 저절로는 다시 열지 않는다. */
+  practiced: boolean;
   /** 골드를 이미 준 판의 id. 최근 것만 남긴다. 두 탭에서 같은 판의 골드를 두 번 주지 않게 한다. */
   settled: string[];
 }
@@ -74,6 +76,7 @@ export function defaultProfile(): Profile {
     stamps: [],
     guides: [],
     notes: [],
+    practiced: false,
     settled: [],
   };
 }

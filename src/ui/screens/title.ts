@@ -23,12 +23,13 @@ function record(data: ScreenData): string {
 function menu(data: ScreenData, actions: UiActions): HTMLElement[] {
   const { saved, stamps } = data;
   const others = [
+    button('연습장', () => actions.openPractice()),
     button('영구 강화', () => actions.openUpgrade()),
     button(`도장첩 ${stamps.length}/${STAMPS.length}`, () => actions.openStamps()),
     button('설정', () => actions.openSettings()),
   ];
   if (!saved) {
-    const start = primary(withKey('시작', 'Enter', data.touch), () => actions.openSelect());
+    const start = primary(withKey('시작', 'Enter', data.touch), () => actions.begin());
     return [h('div', { class: 'row' }, start, ...others)];
   }
   const resume = primary(`이어하기 (${runLabel(saved)})`, () => actions.continueRun());
