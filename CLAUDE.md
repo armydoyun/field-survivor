@@ -75,7 +75,7 @@
 - **동그라미 선택지의 모양**: `src/ui/options.ts` · `src/ui/options.css`, 그림 `src/render/chrome/marks.ts`
 - **테 · 버튼의 칠 · 초점**: 무엇에 입히나 `src/ui/penned.ts`, 색 `src/ui/penned.css`, 그림 `src/render/chrome/frame.ts`
 - **화면의 소리**: 모양 `src/audio/ui-sounds.ts`, 어느 조작에 어느 소리인가 `src/app/voiced-actions.ts`(키로 초점 옮김은 `src/app/shortcuts.ts`)
-- **설정 한 칸**: `src/data/settings.ts` → 읽기 `src/app/profile-parse.ts` → 바꾸기 `src/app/adjust-setting.ts` → `src/ui/screens/settings.ts`
+- **설정 한 칸**: `src/data/settings.ts` → 읽기 `src/app/profile-parse.ts` → 바꾸기 `src/app/adjust-setting.ts`(저장 `settings-desk.ts`) → `src/ui/screens/settings.ts`
 - **저장되는 기록의 새 칸**: `src/app/profile.ts` → `src/app/profile-parse.ts`. 정산 `src/app/payout.ts`, 이어하기 `src/app/saved-run.ts` · `src/app/archive.ts`
 
 ## 코드 지도
@@ -177,7 +177,7 @@
 ### `src/app/` — 모두 잇는 곳
 
 - `main.ts` 시작점 · `index.html` 바탕 문서 · `ports.ts` render · audio · ui에 기대하는 모양 · `viewport.ts` 창 크기
-- `game.ts` 화면 전환과 버튼의 동작 · `screen-wait.ts` 판이 멈춘 뒤 선택 · 결과 화면까지 기다리기 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `pick-run.ts` 캐릭터 선택에서 고른 것(`Selection`) · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내
+- `game.ts` 화면 전환과 버튼의 동작 · `screen-wait.ts` 판이 멈춘 뒤 선택 · 결과 화면까지 기다리기 · `settings-desk.ts` 설정을 바꾸고 저장해 소리에 알리기 · `run-session.ts` 하는 판 하나(진행 · 알림 · 저장 · 정산) · `ticker.ts` 고정 간격 · `pick-run.ts` 캐릭터 선택에서 고른 것(`Selection`) · `new-run.ts` 새 판의 설정 · `screen-data.ts` 화면에 넘길 값과 알림 글 · `guides.ts` 첫 판 안내
 - `keyboard.ts` 키 읽기 · `pointer.ts` 마우스 · 손가락 읽기와 목적지 · `press.ts` 누른 것의 모양 · `mouse-press.ts` 누른 쪽으로 가기 · `finger-press.ts` 조이스틱과 두 번 치기 잇기 · `joystick.ts` 조이스틱의 셈 · `double-tap.ts` 두 번 톡 치기 알아보기 · `steering.ts` 둘을 한 방향으로 · `stray-press.ts` 저절로 뜬 화면의 직후에 누른 것 무시 · `shortcuts.ts` 키 → 동작 · `disguise.ts` F9 · `debug.ts` 주소 끝의 `#debug` · `context-menu.ts` 우클릭 메뉴 막기 · `unlock-audio.ts` 첫 입력에 소리 풀기 · `adjust-setting.ts` 설정 바꾸기 · `voiced-actions.ts` 사람의 조작에 붙는 화면의 소리
 - 손가락 기기: `touch-device.ts` 알아보기 · 해상도 상한 · 브라우저의 끼어들기 막기 · `second-tap.ts` 둘째 손가락의 탭 · `orientation.ts` 세로 안내
 - `profile.ts` 기록의 모양 · `profile-parse.ts` 저장된 글 읽기 · `unlocks.ts` 무엇이 풀렸나 · `shop.ts` 구매 · `payout.ts` 끝난 판 정산

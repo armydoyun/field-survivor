@@ -5,7 +5,6 @@ import { choose, reroll } from '../sim/index.ts';
 import type { GuideId } from '../data/schema.ts';
 import type { CharacterId, GameState, MetaId, StageId } from '../sim/types.ts';
 import type { ScreenName, SettingKey, UiActions } from '../ui/view.ts';
-import { adjustSetting, setSetting } from './adjust-setting.ts';
 import { Archive } from './archive.ts';
 import { fieldGuide, markGuides } from './guides.ts';
 import { newRun } from './new-run.ts';
@@ -18,7 +17,8 @@ import { isUnlocked } from './unlocks.ts';
 import type { Profile } from './profile.ts';
 import { MAX_FRAME } from './ticker.ts';
 import { NOTICES, screenData } from './screen-data.ts';
-import { screenDue } from './screen-wait.ts';
+import { ScreenWait } from './screen-wait.ts';
+import { SettingsDesk } from './settings-desk.ts';
 
 /** 화면의 버튼과 키가 부르는 모든 일의 입구. 판 하나를 돌리는 일은 RunSession이 한다. */
 export class Game implements UiActions {
@@ -29,11 +29,9 @@ export class Game implements UiActions {
   /** 캐릭터 선택에서 고른 것 */
   readonly selection: Selection;
   screen: ScreenName = 'title';
-  /** F9로 숨긴 상태. 그동안 판도 연출도 소리도 멈춘다. */
-  covered = false;
+  private readonly desk: SettingsDesk;
   private readonly deps: GameDeps;
-  /** 판이 멈춘 뒤 선택 · 결과 화면을 띄우기까지 지난 시간 */
-  private waited = 0;
+  private readonly wait = new ScreenWait();
   /** 설정 화면에서 돌아갈 곳 */
   private returnTo: 'title' | 'pause' = 'title';
   /** 제목 화면에 보일 알림. 제목을 다시 열면 사라진다. */
@@ -46,7 +44,12 @@ export class Game implements UiActions {
     this.settings = this.profile.settings;
     this.selection = new Selection(this.archive, deps.stage ?? null);
     this.session = new RunSession(deps, this.archive, () => this.openTitle(NOTICES.taken));
-    this.configureAudio();
+    this.desk = new SettingsDesk(this.archive, deps.audio);
+  }
+
+  /** F9로 숨긴 상태. 그동안 판도 연출도 소리도 멈춘다. */
+  get covered(): boolean {
+    return this.desk.covered;
   }
 
   get run(): GameState | null {
@@ -69,20 +72,20 @@ export class Game implements UiActions {
   }
 
   toggleSound(): void {
-    this.settings.sound = !this.settings.sound;
-    this.applySettings();
+    this.desk.toggleSound();
+    this.redrawSettings();
   }
 
   adjust(key: SettingKey, direction: -1 | 0 | 1): void {
     if (this.screen !== 'settings') return;
-    adjustSetting(this.profile, key, direction);
-    this.applySettings();
+    this.desk.adjust(key, direction);
+    this.redrawSettings();
   }
 
   setSetting(key: SettingKey, index: number): void {
     if (this.screen !== 'settings') return;
-    setSetting(this.profile, key, index);
-    this.applySettings();
+    this.desk.set(key, index);
+    this.redrawSettings();
   }
 
   openTitle(notice: string | null = null): void {
@@ -176,8 +179,7 @@ export class Game implements UiActions {
 
   setCovered(covered: boolean): void {
     if (covered) this.pause();
-    this.covered = covered;
-    this.configureAudio();
+    this.desk.cover(covered);
     // 감췄던 화면이 돌아오면 초점도 되돌린다.
     if (!covered) this.present();
   }
@@ -249,7 +251,7 @@ export class Game implements UiActions {
 
   private show(name: ScreenName): void {
     this.screen = name;
-    this.waited = 0;
+    this.wait.reset();
     this.present();
   }
 
@@ -268,19 +270,12 @@ export class Game implements UiActions {
     this.deps.show(this.screen, data);
   }
 
-  private applySettings(): void {
-    this.archive.update(() => {});
-    this.configureAudio();
+  private redrawSettings(): void {
     if (this.screen === 'settings') this.show('settings');
   }
 
-  private configureAudio(): void {
-    this.deps.audio.configure(this.settings, this.covered);
-  }
-
   private waitForScreen(state: GameState, dt: number): void {
-    this.waited += dt;
-    const due = screenDue(state.status, this.waited, this.deps.renderer.isBusy());
+    const due = this.wait.due(state.status, dt, this.deps.renderer.isBusy());
     if (due === 'result') this.show('result');
     else if (due === 'choice') this.offer(state);
   }
