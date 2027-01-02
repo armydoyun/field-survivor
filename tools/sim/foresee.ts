@@ -10,7 +10,17 @@ import { closestOnSegment, touchesFan } from '../../src/sim/geometry.ts';
 import { stemTip } from '../../src/sim/index.ts';
 import { findLoop, trimTrail } from '../../src/sim/loop-geometry.ts';
 import type { Enemy, GameState, Hazard, Input, Point } from '../../src/sim/types.ts';
-import { dashOf, goesStraight, isLimp, leapOf, moodAt, paceOf, pullAt } from './habits.ts';
+import {
+  dashOf,
+  goesStraight,
+  isLimp,
+  isLit,
+  isRiding,
+  leapOf,
+  moodAt,
+  paceOf,
+  pullAt,
+} from './habits.ts';
 
 export interface Leg {
   input: Input;
@@ -55,11 +65,15 @@ interface Ghost {
   plain: number | null;
   /** 사서의 '정숙'으로 멈춰 있는 남은 시간(초). 그동안은 서 있고 닿아도 아프지 않다 */
   hush: number;
+  /** 흘림 글씨가 내 선에 올라탔는가(탄 것은 빠르게 오고, 닫을 때 함께 맞는다) */
+  rides: boolean;
 }
 
 /** 대부분의 적은 걷기만 한다. 길마다 수백 번 묻지 않게 한 번만 본다. */
 function plainUntil(enemy: Enemy): number | null {
   if (enemy.wrap || enemy.type === 'clip' || enemy.type === 'staccato') return null;
+  if (isLit(enemy)) return Infinity;
+  if (isRiding(enemy)) return null;
   return Math.max(enemy.stun, enemy.phase === 'rest' ? enemy.timer : 0);
 }
 
@@ -125,6 +139,17 @@ function hitsBar(ghosts: readonly Ghost[], ghost: Ghost, x: number, y: number): 
   return Math.hypot(near.x - x, near.y - y) < PAIR.barWidth / 2 + PLAYER.radius;
 }
 
+function touchesTrail({ enemy, x, y }: Ghost, trail: readonly Point[]): boolean {
+  return trail.some((point) => Math.hypot(point.x - x, point.y - y) <= enemy.radius);
+}
+
+/** 선에 올라탄 것은 그때부터 빠르게 온다. 선을 따라가는 길은 곧장 오는 것으로 어림한다. */
+function board(ghost: Ghost): void {
+  ghost.rides = true;
+  ghost.plain = null;
+  ghost.enemy = { ...ghost.enemy, memory: { ...ghost.enemy.memory, riding: 1 } };
+}
+
 /** 그 시각에 그 자리에 서 있으면 아픈가 */
 function burns(hazard: Hazard, x: number, y: number, time: number): boolean {
   const since = time - hazard.warn;
@@ -172,7 +197,9 @@ export function foresee(
     y: enemy.y,
     plain: plainUntil(enemy),
     hush: (enemy.memory.hushed ?? 0) - state.time,
+    rides: isRiding(enemy),
   }));
+  const writers = trail ? ghosts.filter(({ enemy }) => enemy.type === 'cursive') : [];
   const speed = PLAYER.speed * (1 + state.mods.speed);
   let { x, y } = state.player;
   let time = 0;
@@ -218,6 +245,9 @@ export function foresee(
     trail.push({ x, y });
     trimTrail(trail, state.trail.maxLength);
     if (time < state.trail.cooldown) continue;
+    for (const ghost of writers) {
+      if (!ghost.rides && touchesTrail(ghost, trail)) board(ghost);
+    }
     const found = findLoop(trail, LOOP.reach);
     if (found) return { cost, close, x, y, time, loop: found.points, ghosts };
   }

@@ -2,6 +2,7 @@
 import { createDriver } from './driver.mjs';
 import { createFingers } from './fingers.mjs';
 import { joystick } from './joystick.mjs';
+import { manuscriptOnPhone } from './manuscript-run.mjs';
 import { ownedOnPhone } from './owned.mjs';
 import { staffOnPhone } from './staff-run.mjs';
 
@@ -69,10 +70,11 @@ export async function phone(browser, shots, url, { width, height, density }) {
   await tap(button('시작'));
   await look('캐릭터');
   const locked = page.locator('.line.stage .option.locked');
-  await tap(locked);
+  // 잠긴 지면은 둘(오선지 · 원고지)이다.
+  await tap(locked.first());
   check(
     '잠긴 지면은 눌러도 그대로다',
-    (await locked.count()) === 1 && (await screen()) === 'select',
+    (await locked.count()) === 2 && (await screen()) === 'select',
   );
   const start = page.locator('.character-panel .primary');
   await tap(page.locator('[data-character="drafter"]'));
@@ -193,7 +195,7 @@ async function crammed({ driver, tap, button, look, check }) {
   const stamps = [
     ...['firstLoop', 'bigLoop', 'hugeLoop', 'hundredLoops', 'evolved', 'fourEvolved'],
     ...['unfold', 'wipe', 'jam', 'halt', 'untouched', 'won', 'finale', 'thirdCoat'],
-    ...['crumbs', 'stuck'],
+    ...['crumbs', 'stuck', 'cap', 'proofed'],
   ];
   const profile = await saved();
   Object.assign(profile, { gold: 5000, stamps, tier: 5, bosses: ['crumple', 'spill', 'shredder'] });
@@ -258,4 +260,5 @@ async function crammed({ driver, tap, button, look, check }) {
   await tap(button('포기'));
   await tap(button('캐릭터 선택'));
   await staffOnPhone({ driver, tap, look, check });
+  await manuscriptOnPhone({ driver, tap, button, look, check });
 }

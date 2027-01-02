@@ -6,8 +6,8 @@
  */
 const SEED = 1;
 
-/** 다른 적 없이 메트로놈만 불러낸다. 무기를 내려놓아 감싸기 전에 죽지 않게 한다. */
-async function summon({ page, play, settle }) {
+/** 다른 적 없이 최종 보스만 불러낸다. 무기를 내려놓아 감싸기 전에 죽지 않게 한다. */
+export async function summon({ page, play, settle }) {
   await page.evaluate(() => {
     const state = window.marginRun();
     Object.assign(state, { time: 899.9, enemies: [], hazards: [], shots: [], weapons: [] });
@@ -19,8 +19,8 @@ async function summon({ page, play, settle }) {
   await settle();
 }
 
-/** 다 지친 메트로놈을 컴퍼스로 마저 잡고 결과 화면까지 간다. */
-async function finish({ page, play, frames }) {
+/** 다 지친 최종 보스를 컴퍼스로 마저 잡고 결과 화면까지 간다. */
+export async function finish({ page, play, frames }) {
   await page.evaluate(() => {
     const state = window.marginRun();
     state.enemies.find((enemy) => enemy.rank === 'boss').hp = 1;

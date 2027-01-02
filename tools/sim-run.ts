@@ -7,7 +7,7 @@
  * god   점검용 무적. 최종 보스까지 오류 없이 가는지, 레벨 곡선이 어떤지 본다.
  * meta  영구 강화를 모두 끝까지 올리고 시작한다.
  * tier  덧칠 단계(예: tier=3).
- * stage 지면(grid 모눈 · staff 오선지). 예: stage=staff
+ * stage 지면(grid 모눈 · staff 오선지 · manuscript 원고지). 예: stage=staff
  * char  모든 판을 이 캐릭터로(예: char=drafter). 없으면 시드마다 돌아가며 고른다.
  * with  이 도구를 Lv3(먹지는 Lv2)으로 들고 시작한다(예: with=echo).
  * arm   이 무기를 시작 무기에 더해 Lv3으로 들고 시작한다(예: arm=tape).

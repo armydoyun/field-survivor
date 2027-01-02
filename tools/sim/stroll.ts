@@ -1,7 +1,7 @@
 /** 봇의 걸음: 어디로 가고 싶은가, 그쪽으로 가면서 어떻게 피하는가. 두 봇이 똑같이 쓴다. */
 import { CANDY_HEAL } from '../../src/data/items.ts';
 import { PLAYER, TICK } from '../../src/data/rules.ts';
-import { touchesPolygon } from '../../src/sim/geometry.ts';
+import { isInside, touchesPolygon } from '../../src/sim/geometry.ts';
 import { loopDamage, magnetRadius } from '../../src/sim/index.ts';
 import type { GameState, Input, Pickup, Point } from '../../src/sim/types.ts';
 import { along, foresee, watch } from './foresee.ts';
@@ -14,6 +14,9 @@ export const REACT = 9;
 const AHEAD = 0.9;
 /** 정예는 몇 마리로 치는가 */
 const WORTH_ELITE = 3;
+/** 괄호를 벗기는 것은 지우기의 절반이다. 느낌표에 불을 붙이는 것은 여럿을 지울 만큼 싫다. */
+const STRIP_WORTH = 0.5;
+const BANG_COST = 3;
 export const DIRECTIONS: readonly Input[] = [
   { x: 1, y: 0 },
   { x: 1, y: 1 },
@@ -30,10 +33,18 @@ export function catchValue(state: GameState, { ghosts, loop, time }: Forecast): 
   if (!loop) return 0;
   const power = loopDamage(state);
   let value = 0;
-  for (const { enemy, x, y } of ghosts) {
-    // 아직 그려지는 보스는 지워지지 않는다.
-    if (drawingLeft(enemy) > time || !touchesPolygon({ x, y }, enemy.radius, loop)) continue;
-    if (enemy.rank === 'elite') value += WORTH_ELITE;
+  for (const { enemy, x, y, rides } of ghosts) {
+    // 느낌표는 감싸면 터진다. 몸 가운데가 들면 불이 붙으므로 그만큼 깎는다.
+    if (enemy.type === 'bang') {
+      if (enemy.memory.fuse === undefined && isInside({ x, y }, loop)) value -= BANG_COST;
+      continue;
+    }
+    // 아직 그려지는 보스는 지워지지 않는다. 선에 올라탄 것은 고리 밖이어도 함께 맞는다.
+    const caught = rides || touchesPolygon({ x, y }, enemy.radius, loop);
+    if (drawingLeft(enemy) > time || !caught) continue;
+    // 괄호는 첫 고리에 벗겨지기만 한다.
+    if (enemy.type === 'paren' && !enemy.memory.bare) value += STRIP_WORTH;
+    else if (enemy.rank === 'elite') value += WORTH_ELITE;
     else if (enemy.rank === 'boss') value += 1;
     else if (enemy.hp <= power) value += 1;
   }
