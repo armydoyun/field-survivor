@@ -1,6 +1,7 @@
 /** 시작점. 화면 · 소리 · 입력 · 저장을 만들어 Game에 잇고 프레임을 돌린다. */
 import { createAudio } from '../audio/index.ts';
 import { createFoeArt } from '../render/book-art.ts';
+import { createMarkArt } from '../render/book-marks.ts';
 import { createChrome } from '../render/chrome/index.ts';
 import { drawDoodle } from '../render/doodle.ts';
 import { createIcons } from '../render/icons/index.ts';
@@ -67,10 +68,11 @@ function createArt() {
   const chrome = createChrome();
   const titleDemo = createTitleDemo();
   const foes = createFoeArt();
+  const marks = createMarkArt();
   const { draw: pen, grain } = chrome;
-  const pictures = { icon: icons.make, portrait: portraits.make, foe: foes.make };
+  const pictures = { icon: icons.make, portrait: portraits.make, foe: foes.make, mark: marks.make };
   const art: Art = { ...pictures, title: titleDemo.open, pen, grain, doodle: drawDoodle };
-  return { art, titleDemo, baked: [icons, portraits, chrome, titleDemo, foes] };
+  return { art, titleDemo, baked: [icons, portraits, chrome, titleDemo, foes, marks] };
 }
 
 /** 화면이 갱신될 때마다 판과 정보, 제목의 그림을 진행한다. */

@@ -89,3 +89,26 @@ test('연습장의 처치는 세지 않는다', () => {
   game.leavePractice();
   assert.deepEqual(game.profile.seen, {});
 });
+
+test('일시정지에서 연 도감은 닫으면 일시정지이고, 판도 저장도 그대로다', () => {
+  const { storage, items } = memoryStorage();
+  const { game, latest } = openTab(storage);
+  game.start();
+  play(game, 5);
+  game.pause();
+  const run = game.run;
+  const saved = items.get('margin.v1.run');
+  game.openBook();
+  assert.equal(game.screen, 'book');
+  game.bookTab('weapon');
+  play(game, 30);
+  assert.equal(latest().book?.tab, 'weapon');
+  game.back();
+  assert.equal(game.screen, 'pause');
+  assert.equal(game.run, run);
+  assert.equal(items.get('margin.v1.run'), saved);
+  game.openTitle();
+  game.openBook();
+  game.back();
+  assert.equal(game.screen, 'title');
+});

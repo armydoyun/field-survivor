@@ -34,6 +34,7 @@ export function pauseScreen(
       { class: 'row' },
       primary(withKey('계속', 'ESC', touch), () => actions.resume()),
       button('설정', () => actions.openSettings()),
+      button('도감', () => actions.openBook()),
       button('포기', () => actions.quit()),
     ),
   );

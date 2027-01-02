@@ -70,21 +70,23 @@ export async function createDriver(browser, shots, options = {}) {
       await page.setViewportSize(SMALL);
       await driver.frames(2);
     },
-    /** 화면의 요소가 창을 벗어나면 실패다. 펜 그림의 빈 둘레는 빼고, 버튼은 초점 선(7px)까지 본다. */
+    /** 화면의 요소가 창을 벗어나면 실패다. 안에서 스크롤하는 목록의 줄은 그 목록이 본다. 펜 그림의 빈 둘레는 빼고, 버튼은 초점 선(7px)까지 본다. */
     async whole(name) {
       const cut = await page.evaluate(
         () =>
-          [...document.querySelectorAll('.screen, .screen :not(.pen)')].filter((item) => {
-            const more = item.tagName === 'BUTTON' ? 6 : -1;
-            const { top, left, right, bottom, width } = item.getBoundingClientRect();
-            return (
-              width > 0 &&
-              (top < more ||
-                left < more ||
-                right > innerWidth - more ||
-                bottom > innerHeight - more)
-            );
-          }).length,
+          [...document.querySelectorAll('.screen, .screen :not(.pen, .book-scroll *)')].filter(
+            (item) => {
+              const more = item.tagName === 'BUTTON' ? 6 : -1;
+              const { top, left, right, bottom, width } = item.getBoundingClientRect();
+              return (
+                width > 0 &&
+                (top < more ||
+                  left < more ||
+                  right > innerWidth - more ||
+                  bottom > innerHeight - more)
+              );
+            },
+          ).length,
       );
       const { width, height } = page.viewportSize();
       driver.check(
