@@ -3,7 +3,7 @@ import { BEAT_GAME } from '../../data/events.ts';
 import { LOOP } from '../../data/rules.ts';
 import { tierRules } from '../../data/tiers.ts';
 import { recordLoop } from '../doodle.ts';
-import { habitOf, lineOf } from '../habits/index.ts';
+import { habitOf } from '../habits/index.ts';
 import type { GameState, Point } from '../types.ts';
 import { healByStar } from '../healing.ts';
 import { onBeat, scoreBeat } from './beat-game.ts';
@@ -16,9 +16,8 @@ import { wrapLoop } from './wrap.ts';
 
 /** 이 판에서 올가미를 다시 쓰기까지. 화면이 남은 비율을 그릴 때도 쓴다. */
 export function loopCooldown(state: GameState): number {
-  const line = lineOf(state.config.characterId);
   const added = state.mods.loopCooldown + tierRules(state.config.tier).loopCooldown;
-  return Math.max(line.floor, line.cooldown + added);
+  return Math.max(0, LOOP.cooldown + added);
 }
 
 /** 방금 올가미가 지운 적(죽음 정리 전)의 경험치를 박자 맞추기의 배율로 올린다. */
@@ -52,9 +51,8 @@ export function closeLoop(state: GameState, loop: Point[]): void {
     absorbed += 1;
   }
 
-  const guard = lineOf(state.config.characterId).invulnerable;
-  player.invulnerable = Math.max(player.invulnerable, guard);
-  trail.guard = guard;
+  player.invulnerable = Math.max(player.invulnerable, LOOP.invulnerable);
+  trail.guard = LOOP.invulnerable;
   stats.loops += 1;
   stats.loopKills += kills;
   stats.loopBest = Math.max(stats.loopBest, kills);
