@@ -14,6 +14,8 @@ export const ENEMIES: readonly EnemyData[] = [
   { id: 'staccato', name: '스타카토', hp: 30, speed: 0, damage: 6, xp: 3, radius: 13 },
   { id: 'paren', name: '괄호', hp: 30, speed: 55, damage: 4, xp: 3, radius: 15 },
   { id: 'bang', name: '느낌표', hp: 28, speed: 50, damage: 4, xp: 3, radius: 13, limit: 4 },
+  { id: 'ellipsis', name: '말줄임표', hp: 20, speed: 65, damage: 4, xp: 1, radius: 10, group: 3 },
+  { id: 'cursive', name: '흘림 글씨', hp: 24, speed: 60, damage: 6, xp: 3, radius: 13, limit: 6 },
 ];
 
 /** 책벌레: 플레이어 쪽을 기준으로 좌우로 꺾으며 온다. */
@@ -105,6 +107,26 @@ export const BANG = {
   damage: 14,
   /** 터진 자리가 아픈 시간 */
   burst: 0.1,
+} as const;
+
+/** 말줄임표: 점 셋이 한 줄로 이어 다닌다. */
+export const ELLIPSIS = {
+  /** 앞뒤 점의 몸 사이 틈 */
+  space: 10,
+  /** 뒤처진 점이 따라붙는 빠르기(걷는 속도의 배) */
+  catchUp: 1.5,
+  /** 하나라도 남기고 이만큼 지나면 다시 셋이 된다. */
+  regrow: 3,
+  /** 셋을 한 고리에 지웠을 때의 경험치 배율 */
+  togetherXp: 2,
+} as const;
+
+/** 흘림 글씨: 내 선에 닿으면 선을 타고 온다. */
+export const CURSIVE = {
+  /** 선 위의 속도 */
+  ride: 170,
+  /** 타고 있던 것이 선에서 몸 밖으로 이만큼 벗어나면 내린다. */
+  slack: 20,
 } as const;
 
 /** 정예: 같은 적의 체력 8배 · 크기 1.6배. 죽으면 도장 상자 */

@@ -24,7 +24,7 @@ const SETTINGS = { ...DEFAULT_SETTINGS, allNumbers: true };
 const IDS: Record<StageId, readonly string[]> = {
   grid: ['dust', 'dust', 'dust', 'bug', 'clip', 'blot', 'pin', 'smudge'],
   staff: ['dust', 'note', 'dust', 'bug', 'pair', 'pair', 'staccato', 'blot'],
-  manuscript: ['dust', 'paren', 'dust', 'bug', 'bang', 'paren', 'blot', 'dust'],
+  manuscript: ['dust', 'paren', 'ellipsis', 'bug', 'bang', 'cursive', 'blot', 'dust'],
 };
 /** 정예 둘 · 보스 둘을 뺀 일반 적의 수 */
 const NORMAL = SPAWN.eventCap - 4;

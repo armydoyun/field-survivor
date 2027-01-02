@@ -23,7 +23,7 @@ export function loopBossDamage(state: GameState): number {
   return baseDamage(state) * LOOP.bossRate;
 }
 
-/** 몸이 고리에 닿은 적은 모두 다친다(looped가 대신하는 적은 빼고). rate는 덧그린 고리의 피해 비율 */
+/** 몸이 고리에 닿은 적(닫는 순간에는 선을 탄 적도)은 모두 다친다(looped가 대신하는 적은 빼고). rate는 덧그린 고리의 피해 비율 */
 export function eraseEnemies(
   state: GameState,
   loop: readonly Point[],
@@ -36,8 +36,11 @@ export function eraseEnemies(
   let kills = 0;
   let stuck = 0;
   for (const enemy of state.enemies) {
-    if (enemy.hp <= 0 || isEntering(enemy) || !touchesPolygon(enemy, enemy.radius, loop)) continue;
-    if (enemyDef(enemy.type).looped?.(state, enemy, drawn)) continue;
+    if (enemy.hp <= 0 || isEntering(enemy)) continue;
+    const def = enemyDef(enemy.type);
+    const clung = source === 'loop' && def.clings?.(enemy);
+    if (!clung && !touchesPolygon(enemy, enemy.radius, loop)) continue;
+    if (def.looped?.(state, enemy, drawn)) continue;
     const amount = enemy.rank === 'boss' ? boss : normal;
     damageEnemy(state, enemy, amount * (enemy.marked > 0 ? LOOP.markedRate : 1), source);
     hits += 1;
