@@ -36,7 +36,8 @@ function ghostsOf(events: readonly GameEvent[], source: DamageSource, wornBy: Wo
 /** 고리 위쪽에 '몇 지움'을 띄운다. 지워지는 모습을 가리지 않게 한다. */
 function addCount(fx: Effects, loop: LoopFx, text: string, size: number, badge: boolean): void {
   const x = (loop.left + loop.right) / 2;
-  const y = loop.top - (badge ? 48 : 32);
+  // 조여들기 전의 둘레 위에 둔다.
+  const y = Math.min(...loop.drawn.map((point) => point.y)) - (badge ? 48 : 32);
   fx.labels.push({ x, y, text, size, color: loop.ink.main, age: 0, total: 1.2, badge });
 }
 
@@ -48,7 +49,9 @@ export function addLoop(
   calm: boolean,
   wornBy: WornBy,
 ): void {
-  const loop = createLoopFx(event.points, ghostsOf(events, 'loop', wornBy), ink, { calm });
+  const { pull, pulled } = event;
+  const ghosts = ghostsOf(events, 'loop', wornBy);
+  const loop = createLoopFx(event.points, ghosts, ink, { calm, pull, pulled });
   fx.loops.push(loop);
   splash(loop, fx.particles);
   if (event.kills === 0) {

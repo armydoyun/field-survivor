@@ -247,6 +247,8 @@ test('올가미는 6px까지만 흔들고, 덧그린 고리는 더 약하고, �
     hits: 0,
     absorbed: 0,
     erased: 0,
+    pull: 20,
+    pulled: [],
   });
   const echo = (kills: number): GameEvent => ({ type: 'echo', points, kills, hits: 0 });
   const shakeAfter = (event: GameEvent, before = 0) => {

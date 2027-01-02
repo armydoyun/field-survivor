@@ -213,6 +213,8 @@ export function loopEvents(enemies: readonly Enemy[], radius: number): GameEvent
     hits: 0,
     absorbed: kills.length,
     erased: 0,
+    pull: 0,
+    pulled: [],
   };
   return [...kills, loop];
 }

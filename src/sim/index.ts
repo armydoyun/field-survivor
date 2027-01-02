@@ -2,7 +2,7 @@
 export { isHushed } from './habits/librarian.ts';
 export { isChecked } from './habits/proofreader.ts';
 export { foeStatusLeft, myStatusLeft } from './status.ts';
-export { centroid, perimeter, resample } from './geometry.ts';
+export { centroid, closestOnSegment, distance, perimeter, resample } from './geometry.ts';
 export { findLoop } from './loop-geometry.ts';
 export { levelStats, weaponStats } from './weapon-stats.ts';
 export { createRun } from './create-run.ts';

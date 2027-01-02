@@ -1,6 +1,6 @@
 /** 고리가 닫힐 때의 덤: 별 · 경험치 흡수 · 적 탄 지우기. */
 import { addPickup, isWalkedTo } from '../drops.ts';
-import { isInside, touchesPolygon } from '../geometry.ts';
+import { touchesPolygon } from '../geometry.ts';
 import type { GameState, Point } from '../types.ts';
 
 /** 보상 별은 주우러 갈 것 없이 이 틱에 먹는다. */
@@ -25,9 +25,11 @@ export function absorbPickups(state: GameState, loop: readonly Point[]): number 
   return absorbed;
 }
 
-/** 안의 적 탄을 없앤다. 자리는 이벤트에 남겨 화면이 지워지는 것을 보여 주게 한다. */
-export function eraseBullets(state: GameState, loop: readonly Point[]): number {
-  const caught = state.hazards.filter((hazard) => hazard.isBullet && isInside(hazard, loop));
+/** 안(과 바깥 reach 안)의 적 탄을 없앤다. 자리는 이벤트에 남겨 화면이 지워지는 것을 보여 주게 한다. */
+export function eraseBullets(state: GameState, loop: readonly Point[], reach: number): number {
+  const caught = state.hazards.filter(
+    (hazard) => hazard.isBullet && touchesPolygon(hazard, reach, loop),
+  );
   if (caught.length === 0) return 0;
   state.hazards = state.hazards.filter((hazard) => !caught.includes(hazard));
   for (const { owner, x, y, vx, vy, shape } of caught) {

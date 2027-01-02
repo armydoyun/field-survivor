@@ -7,6 +7,16 @@ import { hatchStrokes, strokeHatch } from './loop-hatch.ts';
 import type { Hatch } from './loop-hatch.ts';
 import { RIM_WIDTH, createEchoRim, createRim, drawEchoRim, drawRim } from './loop-rim.ts';
 import type { Rim } from './loop-rim.ts';
+import {
+  SQUEEZE_TIME,
+  createSqueeze,
+  drawTrace,
+  scaled,
+  shrunk,
+  slideIn,
+  tension,
+} from './loop-squeeze.ts';
+import type { Squeeze } from './loop-squeeze.ts';
 import { COLOR } from './palette.ts';
 import { burst } from './particles.ts';
 import { fillRibbon } from './pen-stroke.ts';
@@ -37,7 +47,12 @@ export interface Ghost extends Mark {
 }
 
 export interface LoopFx {
+  /** 조여든 뒤의 고리. 빗금 · 테두리 · 지우개가 이 안에서 움직인다. */
   points: Point[];
+  /** 그은 고리 */
+  drawn: Point[];
+  /** 조여들기. 덧그린 고리에는 없다. */
+  squeeze: Squeeze | null;
   left: number;
   right: number;
   top: number;
@@ -61,15 +76,20 @@ export interface LoopFx {
 }
 
 export function createLoopFx(
-  points: Point[],
+  drawn: Point[],
   ghosts: Ghost[],
   ink: Ink,
-  { calm = false, light = false } = {},
+  { calm = false, light = false, pull = 0, pulled = [] as readonly number[] } = {},
 ): LoopFx {
+  const inward = ghosts.filter((ghost) => pulled.includes(ghost.seed));
+  const squeeze = pull > 0 ? createSqueeze(drawn, pull, inward, calm) : null;
+  const points = squeeze ? shrunk(drawn, squeeze) : drawn;
   const xs = points.map((point) => point.x);
   const ys = points.map((point) => point.y);
   return {
     points,
+    drawn,
+    squeeze,
     left: Math.min(...xs),
     right: Math.max(...xs),
     top: Math.min(...ys),
@@ -89,9 +109,9 @@ export function createLoopFx(
 
 /** 고리가 닫히는 순간 테두리를 따라 튀는 잉크 */
 export function splash(fx: LoopFx, particles: Particle[]): void {
-  const step = Math.max(1, Math.floor(fx.points.length / (fx.calm ? 8 : 26)));
-  for (let index = 0; index < fx.points.length; index += step) {
-    burst(particles, fx.points[index], {
+  const step = Math.max(1, Math.floor(fx.drawn.length / (fx.calm ? 8 : 26)));
+  for (let index = 0; index < fx.drawn.length; index += step) {
+    burst(particles, fx.drawn[index], {
       count: 2,
       speed: 210,
       color: fx.ink.main,
@@ -108,6 +128,11 @@ function scrubRatio(fx: LoopFx): number {
 /** 지우개가 지나간 자리의 적을 가루로 만든다. */
 export function advanceLoopFx(fx: LoopFx, dt: number, particles: Particle[]): void {
   fx.age += dt;
+  if (fx.squeeze) {
+    slideIn(fx.squeeze, fx.age);
+    // 다 끌려 들어오기 전에는 지우지 않는다.
+    if (fx.age < SQUEEZE_TIME) return;
+  }
   const ratio = scrubRatio(fx);
   const front = fx.left + (fx.right - fx.left) * ratio;
   const pieces = fx.calm ? 4 : 9;
@@ -145,8 +170,18 @@ function fillInside(pen: Pen, fx: LoopFx, shown: number): void {
   pen.globalAlpha = shown;
 }
 
+/** 조여드는 동안에는 그은 고리의 크기에서 줄어들며 그린다. */
+function squeezed(pen: Pen, fx: LoopFx, draw: () => void): void {
+  if (!fx.squeeze || fx.age >= SQUEEZE_TIME) draw();
+  else scaled(pen, fx.squeeze.center, tension(fx.squeeze, fx.age), draw);
+}
+
 /** 고리의 바탕. 적과 아이템보다 아래에 그린다. */
 export function drawLoopFloor(scene: Scene, fx: LoopFx): void {
+  squeezed(scene.pen, fx, () => drawFloor(scene, fx));
+}
+
+function drawFloor(scene: Scene, fx: LoopFx): void {
   const { pen } = scene;
   const ratio = scrubRatio(fx);
   const fade = Math.max(0, (fx.age - SNAP - SCRUB) / FADE);
@@ -167,9 +202,11 @@ export function drawLoopFloor(scene: Scene, fx: LoopFx): void {
 
 /** 안에서 바깥으로 한 번 퍼지는 테두리 */
 function drawRipple(scene: Scene, fx: LoopFx): void {
-  if (fx.calm || fx.kills === 0 || fx.age >= RIPPLE_TIME) return;
+  // 조여드는 고리는 다 줄어든 뒤에 퍼진다.
+  const since = fx.age - (fx.squeeze ? SQUEEZE_TIME : 0);
+  if (fx.calm || fx.kills === 0 || since < 0 || since >= RIPPLE_TIME) return;
   const { pen } = scene;
-  const progress = fx.age / RIPPLE_TIME;
+  const progress = since / RIPPLE_TIME;
   const grow = 1 + 0.28 * Math.sqrt(progress);
   const center = { x: (fx.left + fx.right) / 2, y: (fx.top + fx.bottom) / 2 };
   pen.save();
@@ -200,8 +237,11 @@ export function drawLoopTop(scene: Scene, fx: LoopFx): void {
     pen.globalAlpha = 1;
     return;
   }
-  pen.globalAlpha = 1 - fade;
-  drawRim(pen, fx.rim, fx.ink, snap);
-  pen.globalAlpha = 1;
+  if (fx.squeeze) drawTrace(pen, fx.squeeze, fx.rim, fx.ink, fx.age);
+  squeezed(pen, fx, () => {
+    pen.globalAlpha = 1 - fade;
+    drawRim(pen, fx.rim, fx.ink, snap);
+    pen.globalAlpha = 1;
+  });
   if (ratio > 0 && ratio < 1) drawEraser(scene, fx, ratio);
 }
