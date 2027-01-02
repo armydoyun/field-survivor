@@ -51,7 +51,7 @@ export const BOSSES: readonly BossData[] = [
   {
     id: 'redpen',
     name: '빨간 펜',
-    hp: 7000,
+    hp: 10000,
     speed: 55,
     damage: 20,
     xp: 0,
@@ -165,7 +165,7 @@ export const REDPEN = {
   underlineEvery: 5,
   underlineWarn: 1.2,
   underlineLife: 0.25,
-  underlineDamage: 14,
+  underlineDamage: 17,
   underlineWidth: 40,
   underlineLength: 1700,
   /** 두 번째 밑줄은 이만큼 위나 아래 */
@@ -182,7 +182,7 @@ export const REDPEN = {
   aim: 1,
   draw: 3.2,
   circleLife: 0.2,
-  circleDamage: 22,
+  circleDamage: 28,
   summonFirst: 6,
   summonEvery: 13,
   /** 부르는 것과, 나를 보는 방향에서 벌린 각. 각각 summonEach만큼 좌우에 */

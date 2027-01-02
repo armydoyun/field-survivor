@@ -5,7 +5,7 @@ const DUST_PACK: PackData = { size: 6, radius: 40 };
 
 const dust: WaveEntry = { id: 'dust', weight: 6, pack: DUST_PACK };
 const bug: WaveEntry = { id: 'bug', weight: 2.4 };
-const paren: WaveEntry = { id: 'paren', weight: 1.6 };
+const paren: WaveEntry = { id: 'paren', weight: 2.1 };
 const blot: WaveEntry = { id: 'blot', weight: 2 };
 const bang: WaveEntry = { id: 'bang', weight: 0.5 };
 const ellipsis: WaveEntry = { id: 'ellipsis', weight: 2 };
