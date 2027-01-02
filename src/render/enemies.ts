@@ -180,6 +180,11 @@ export interface FoeEffects extends WornEffects {
   dabs: Wears;
 }
 
+function drawFeet(scene: Scene, enemy: Enemy): void {
+  const at = between(enemy, scene.alpha);
+  if (isVisible(scene, at, enemy.radius * 2)) drawFoeStatuses(scene, enemy, at, ['feet']);
+}
+
 function drawEnemy(scene: Scene, enemy: Enemy, effects: FoeEffects): void {
   const at = between(enemy, scene.alpha);
   const boss = enemy.rank === 'boss';
@@ -215,5 +220,7 @@ export function drawEnemies(scene: Scene, effects: FoeEffects): void {
   for (const enemy of scene.state.enemies) {
     if (enemy.pose === 'suck') drawSuction(scene, enemy, between(enemy, scene.alpha));
   }
+  // 발밑의 것은 모든 몸보다 먼저 그린다. 옆의 적의 몸을 덮지 않는다.
+  for (const enemy of scene.state.enemies) drawFeet(scene, enemy);
   for (const enemy of scene.state.enemies) drawEnemy(scene, enemy, effects);
 }

@@ -96,7 +96,7 @@ export type ItemId = 'candy' | 'broom' | 'whiteout';
 export type GuideId = 'loop' | 'choice' | 'chest';
 
 /** 몸에 표시가 붙는 상태 */
-export type FoeStatusId = 'stun' | 'hush' | 'check';
+export type FoeStatusId = 'slow' | 'stun' | 'hush' | 'check';
 
 /** 나에게 표시가 붙는 상태 */
 export type MyStatusId = 'fast';

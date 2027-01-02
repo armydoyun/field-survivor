@@ -1,5 +1,5 @@
 /** 상태 표시: 자리의 순서와 그 그림. 목록의 차례가 그리는 차례다. */
-import { FOE_STATUSES, MY_STATUSES } from '../../data/statuses.ts';
+import { FOE_STATUSES, MY_STATUSES, SLOW_LINGER } from '../../data/statuses.ts';
 import type { StatusSlot } from '../../data/statuses.ts';
 import type { FoeStatusId, MyStatusId } from '../../data/schema.ts';
 import { foeStatusLeft, myStatusLeft } from '../../sim/index.ts';
@@ -8,11 +8,14 @@ import type { Scene } from '../scene.ts';
 import { drawCheck } from './check.ts';
 import { drawSpeedLines } from './fast.ts';
 import { drawEllipsis } from './hush.ts';
+import { drawSmear } from './slow.ts';
 import { drawStapled } from './stun.ts';
 
 type Draw = (scene: Scene, enemy: Enemy, at: Point, left: number) => void;
 
 const ART: Record<FoeStatusId, Draw> = {
+  slow: (scene, { radius, id }, at, left) =>
+    drawSmear(scene, at, { radius, seed: id, alpha: left / SLOW_LINGER }),
   stun: (scene, { radius }, at) => drawStapled(scene, at, radius),
   check: (scene, { radius, id }, at, left) => drawCheck(scene, at, { radius, seed: id, left }),
   hush: (scene, { radius, id }, at) => drawEllipsis(scene, at, radius, id),
