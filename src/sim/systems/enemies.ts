@@ -47,7 +47,9 @@ function act(ctx: SimContext, enemy: Enemy, sticky: boolean, crumby: boolean): v
   const from = { x: enemy.x, y: enemy.y };
   enemyDef(enemy.type).update(ctx, enemy);
   const slow = Math.min(sticky ? ctx.state.mods.inkSlow : 0, crumby ? -ERASER.dustSlow : 0);
-  if (slow < 0) holdBack(enemy, from, slow);
+  if (slow >= 0) return;
+  holdBack(enemy, from, slow);
+  enemy.memory.slowed = ctx.state.time;
 }
 
 export function updateEnemies(ctx: SimContext): void {

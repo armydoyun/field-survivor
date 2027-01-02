@@ -1,7 +1,7 @@
 # 여백 (MARGIN)
 
 종이 위에서 버티는 PC 키보드 · 마우스 게임. TypeScript + Canvas 2D + DOM, 런타임 의존성 없음, `deploy/index.html` 한 파일로 빌드한다.
-규칙과 수치는 `docs/design/GAME.md`, 폴더 사이의 계약은 `docs/design/ARCHITECTURE.md`, 1.1 설계는 `docs/design/UPDATE-1.md`, 1.2 설계는 `docs/design/UPDATE-2.md`, 1.3 설계(질감)는 `docs/design/UPDATE-3.md`, 1.4 설계(마우스 · 터치)는 `docs/design/UPDATE-4.md`, 1.5 설계(오선지)는 `docs/design/UPDATE-5.md`, 1.6 설계(화면의 라인 보일 · UI 소리 · 균형)는 `docs/design/UPDATE-6.md`, 1.7 설계(우클릭 · 가진 것 자세히 보기)는 `docs/design/UPDATE-7.md`, 1.8 설계(지우개 · 테이프 · 이번 판의 낙서)는 `docs/design/UPDATE-8.md`, 1.9 설계(두 지면 다듬기 — 예고 · 사건 · 아이템)는 `docs/design/UPDATE-9.md`, 2.0 설계(캐릭터 개성)는 `docs/design/UPDATE-10.md`, 2.1 설계(세 번째 지면 원고지)는 `docs/design/UPDATE-11.md`, 상태 표시 설계는 `docs/design/UPDATE-12.md`.
+규칙과 수치는 `docs/design/GAME.md`, 폴더 사이의 계약은 `docs/design/ARCHITECTURE.md`, 1.1 설계는 `docs/design/UPDATE-1.md`, 1.2 설계는 `docs/design/UPDATE-2.md`, 1.3 설계(질감)는 `docs/design/UPDATE-3.md`, 1.4 설계(마우스 · 터치)는 `docs/design/UPDATE-4.md`, 1.5 설계(오선지)는 `docs/design/UPDATE-5.md`, 1.6 설계(화면의 라인 보일 · UI 소리 · 균형)는 `docs/design/UPDATE-6.md`, 1.7 설계(우클릭 · 가진 것 자세히 보기)는 `docs/design/UPDATE-7.md`, 1.8 설계(지우개 · 테이프 · 이번 판의 낙서)는 `docs/design/UPDATE-8.md`, 1.9 설계(두 지면 다듬기 — 예고 · 사건 · 아이템)는 `docs/design/UPDATE-9.md`, 2.0 설계(캐릭터 개성)는 `docs/design/UPDATE-10.md`, 2.1 설계(세 번째 지면 원고지)는 `docs/design/UPDATE-11.md`, 2.0-6 설계(상태 표시)는 `docs/design/UPDATE-12.md`.
 
 ## 구조 원칙
 
@@ -38,12 +38,13 @@
 - **캐릭터의 소품**: `src/render/looks/`의 그 캐릭터 파일 하나(좌표는 점 반지름 9), 초상 `src/render/portrait.ts`
 - **제목 화면의 그림**: `src/render/title-demo.ts`, 자리와 글 `src/ui/screens/title.ts`
 - **적 추가**: `src/data/schema/ids.ts` → `src/data/enemies.ts` · `src/data/stages/`(나오는 지면마다) → `src/sim/enemies/` 파일 + `src/sim/enemies/index.ts` → `src/render/enemy-art.ts`
-- **캐릭터의 버릇(올가미를 닫는 순간)**: 수치 `src/data/habits.ts`, 규칙 `src/sim/habits/`의 그 캐릭터 파일 하나(목록 `index.ts`), 연출 `src/render/habit-marks.ts`(이벤트) · `habit-rings.ts`(둘레) · `habit-tags.ts`(적에게 붙는 표시) · `paint-pool.ts`(물감), 설명 글과 여는 조건 `src/data/characters.ts`. 덧그린 고리는 버릇을 일으키지 않는다
+- **캐릭터의 버릇(올가미를 닫는 순간)**: 수치 `src/data/habits.ts`, 규칙 `src/sim/habits/`의 그 캐릭터 파일 하나(목록 `index.ts`), 연출 `src/render/habit-marks.ts`(이벤트) · `habit-rings.ts`(둘레) · `status/`(적에게 붙는 표시) · `paint-pool.ts`(물감), 설명 글과 여는 조건 `src/data/characters.ts`. 덧그린 고리는 버릇을 일으키지 않는다
 - **올가미 규칙**: 닫힌 순간 `src/sim/systems/lasso.ts`(피해 `loop-damage.ts`, 덤 `loop-spoils.ts`), 선 `src/sim/systems/trail.ts`, 고리 찾기 `src/sim/loop-geometry.ts`, 연출 `src/render/loop-effect.ts`(빗금 · 테두리 · 지운 자국은 `loop-*.ts`)
 - **도장 판정**: `src/sim/systems/stamps.ts`, 이름 · 조건의 수 · 골드 `src/data/stamps.ts`
 - **덧칠**: 수치 `src/data/tiers.ts`. 쓰는 곳 — 체력 `src/sim/entities.ts` · 올가미 피해 `systems/loop-damage.ts` · 등장 `systems/spawn.ts` · 회복 `healing.ts` · 보스 간격 `bosses/pace.ts` · 재사용 `systems/lasso.ts` · 골드 `gold.ts`
 - **올가미 도구**: 풀 `src/sim/systems/ink-slow.ts`, 덧그리기 `echo.ts`, 압지(재사용 시간) `lasso.ts`의 `loopCooldown`
 - **감싸기**: 판정 `src/sim/systems/wrap.ts`, 상태 `src/sim/wrap-state.ts`, 언제 열리는가와 닦을 것은 그 보스 파일, 표시와 늘임표의 예고 `src/render/wrap-marks.ts`, 수치 `WRAP`(`src/data/bosses.ts`)
+- **상태 표시(몸에 붙는 것)**: 자리 `src/data/statuses.ts`(id `src/data/schema/ids.ts`), 남은 시간 읽기 `src/sim/status.ts`, 그림 `src/render/status/`의 그 파일 + `status/index.ts` 한 줄. 상태가 하는 일은 그 규칙이 있는 `sim` 파일
 - **질감**: 획으로 바로 그리는 이펙트 `src/render/pen-shapes.ts`, 그 칠의 종이 결 `src/render/grain.ts`, 내 선 `src/render/pen-line.ts`, 적 · 보스 · 내 점 · 발사체 · 아이콘 `src/render/pen-sprite.ts`(입힐 그림은 `blit` · `stamp`에 `bend`를 준다)
 - **형광펜에 칠해진 적**: 시간(언제 얼마나) `src/render/wear-timing.ts`, 칠(색 · 테) `src/render/marker-coat.ts`, 맨 그림과 겹쳐 찍기 `src/render/worn-layers.ts`, 맞음 알리기 `src/render/effect-events.ts`, 올가미 잔상에 넘기기 `src/render/loop-events.ts`
 - **지우개에 문질리는 적**: 덧칠(줄 · 지우는 양)과 발밑 가루 `src/render/rub-coat.ts`, 시간 `src/render/wear-timing.ts`
@@ -87,14 +88,14 @@
 - `passives.ts` 도구 · `characters.ts` · `meta.ts` 영구 강화 · `tiers.ts` 덧칠 · `stamps.ts` 도장 · `inks.ts` 선 색
 - `rules.ts` 플레이어 · 올가미 · 레벨업 · 등장 · 골드의 공통 수치, `RULES_VERSION`
 - `events.ts` 예고 · 보스의 등장과 퇴장 · 낙서 상자 · 지면 고유 사건 수치 · `items.ts` 문구 아이템
-- `habits.ts` 캐릭터의 버릇 수치
+- `habits.ts` 캐릭터의 버릇 수치 · `statuses.ts` 상태 표시의 자리
 - `settings.ts` 설정의 칸과 초기값 · `stat-labels.ts` 수치의 화면 이름과 단위
 
 ### `src/sim/` — 순수한 규칙. 화면 · 소리 · 저장을 모른다
 
 - `index.ts` 바깥이 부르는 함수 전부 · `create-run.ts` 새 판 · `step.ts` 한 틱의 순서
 - `types.ts` 계약의 입구 · `types/run.ts` `GameState`와 통계 · `types/director.ts` 정해진 시각의 일들의 상태 · `types/player.ts` · `types/body.ts` · `types/foes.ts` 적 · `types/attacks.ts` 발사체 · 위험 · 범위 · `types/growth.ts` 칸과 선택지 · `types/events.ts` · `types/defs.ts` 무기 · 적을 만드는 모양
-- `context.ts` 무기와 적이 받는 도구 · `entrance.ts` 보스가 그려지는 동안 · `entities.ts` 적 · 발사체 · 범위 · 위험 만들기 · `drops.ts` 주울 것 떨어뜨리기 · `doodle.ts` 이번 판의 낙서 적기 · `damage.ts` 피해 주기 · `wrap-state.ts` 보스의 감싸기 상태 · `healing.ts` 회복 배율 · `pull.ts` 끌려가 미끄러지는 적 · `beat.ts` 박자 · `cut-trail.ts` 그어 온 선 끊기
+- `context.ts` 무기와 적이 받는 도구 · `entrance.ts` 보스가 그려지는 동안 · `entities.ts` 적 · 발사체 · 범위 · 위험 만들기 · `drops.ts` 주울 것 떨어뜨리기 · `doodle.ts` 이번 판의 낙서 적기 · `damage.ts` 피해 주기 · `wrap-state.ts` 보스의 감싸기 상태 · `status.ts` 표시가 붙는 상태의 남은 시간 · `healing.ts` 회복 배율 · `pull.ts` 끌려가 미끄러지는 적 · `beat.ts` 박자 · `cut-trail.ts` 그어 온 선 끊기
 - `mods.ts` 배율 합계 · `weapon-stats.ts` 무기의 최종 수치 · `scaling.ts` 시간에 따른 적의 강해짐 · `gold.ts` 판에서 번 골드
 - `geometry.ts` 거리 · 다각형 · `loop-geometry.ts` 선 자르기와 고리 찾기 · `grid.ts` 가까운 적 찾기 · `rng.ts` 시드 난수
 
@@ -129,7 +130,8 @@
 - `index.ts` 입구와 겹치는 순서 · `scene.ts` 함께 들고 다니는 것 · `palette.ts` 색
 - `effects.ts` 연출의 상태와 진행 · `rings.ts` 퍼지는 고리 · 섬광 · `particles.ts` 튀는 잉크 방울과 가루 · `float-text.ts` 떠오르는 글자 · `overlays.ts` 화면 전체를 덮는 것
 - 이벤트 → 연출: `effect-events.ts` 입구 · `loop-events.ts` 올가미 · 덧그리기 · 지운 탄 · 끊긴 선 · `wrap-events.ts` 감싸기 · `attack-events.ts` 적의 공격
-- `habit-marks.ts` 버릇의 이벤트 → 연출('반듯!' · '쉿' · '톡!' · '×2') · `habit-rings.ts` 그 둘레(제도사의 자 눈금 · 사서의 연필 호) · `habit-tags.ts` 적에게 붙는 표시(멈춘 '…' · ✓) · `paint-pool.ts` 화가의 붓질과 발치의 방울
+- `status/index.ts` 상태 표시의 자리와 그리는 차례 · `status/fast.ts` 빨라짐의 속도선 · `status/slow.ts` 느려짐의 발밑 자국 · `status/stun.ts` 멈칫의 심 · `status/hush.ts` 멈춘 '…' · `status/check.ts` 교정 ✓
+- `habit-marks.ts` 버릇의 이벤트 → 연출('반듯!' · '쉿' · '톡!' · '×2') · `habit-rings.ts` 그 둘레(제도사의 자 눈금 · 사서의 연필 호) · `paint-pool.ts` 화가의 붓질과 발치의 방울
 - `peel-events.ts` 박스 테이프가 떼어짐 · `combat-events.ts` 피해 · 처치 · 휘두르기 · `moment-events.ts` 줍기 · 피격 · 레벨업 · 보스 · `item-events.ts` 낙서 상자 · 아이템
 - `wrap-marks.ts` 감싸기 표시(보스 · 닦을 웅덩이의 파란 점선, 늘임표의 예고, 남은 시간) · `echo-hint.ts` 덧그릴 고리 미리 보기 · `ink.ts` 선 색
 - `loop-effect.ts` 올가미가 닫힌 연출의 순서 · `loop-hatch.ts` 안의 빗금 · `loop-rim.ts` 테두리 · `loop-residue.ts` 지운 자국 · `loop-eraser.ts` 그 지우개 · `eraser-crumb.ts` 남는 지우개 똥 한 조각(무기 지우개의 가루와 함께) · `trail.ts` 잉크 선과 '곧 닫힘' 예고
