@@ -9,6 +9,7 @@ import type {
 } from '../data/schema.ts';
 import type { Settings } from '../data/settings.ts';
 import type { CharacterId, Choice, FoeId, GameState, StageId, StampId } from '../sim/types.ts';
+import type { FoeStatusId, ItemId, MyStatusId } from '../data/schema.ts';
 
 export type ScreenName =
   | 'title'
@@ -70,6 +71,8 @@ export interface Art {
   portrait(character: CharacterId, size: number): HTMLElement;
   /** 적 · 보스의 그림(size × size 논리 px) */
   foe(id: FoeId, size: number): HTMLElement;
+  /** 상태 표시 · 문구 아이템의 그림 */
+  mark(id: FoeStatusId | MyStatusId | ItemId, size: number): HTMLElement;
   /** 이번 판의 낙서를 그린 그림 한 장(1240×1000) */
   doodle(
     state: Readonly<GameState>,
@@ -179,8 +182,8 @@ export interface ScreenData {
   persistent: boolean;
 }
 
-/** 도감의 갈피. 무기 · 도구 · 캐릭터 · 그 밖은 2.3-3 */
-export type BookTab = 'foe' | 'boss';
+/** 도감의 갈피 */
+export type BookTab = 'foe' | 'boss' | 'weapon' | 'passive' | 'character' | 'other';
 
 export interface BookEntry {
   id: FoeId;
@@ -195,8 +198,8 @@ export interface BookEntry {
 
 export interface BookView {
   tab: BookTab;
-  /** 갈피마다의 것. 공개하지 않은 지면에만 나오는 것은 없다. */
-  pages: Record<BookTab, BookEntry[]>;
+  /** 적 · 보스 갈피의 것. 공개하지 않은 지면에만 나오는 것은 없다. */
+  pages: Record<'foe' | 'boss', BookEntry[]>;
 }
 
 export interface UiActions {

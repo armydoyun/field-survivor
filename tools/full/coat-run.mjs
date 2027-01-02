@@ -39,7 +39,7 @@ export async function coatRun(driver) {
     }, at);
 
   await settle();
-  await press('Escape', 'd', 'd', 'Enter');
+  await press('Escape', 'd', 'd', 'd', 'Enter');
   check('결과에서 캐릭터 선택으로', (await screen()) === 'result');
   await press('d', 'Enter');
   const before = await saved();

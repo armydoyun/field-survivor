@@ -24,6 +24,9 @@ import {
   statText,
 } from './cards.ts';
 
+/** 올가미의 하는 일. 도감도 같은 글을 쓴다. */
+export const LOOP_TEXT = '지나온 선에 다시 닿아 고리를 만들면 안에 갇힌 것이 지워진다.';
+
 export interface Info {
   /** 'weapon:pencil' · 'passive:lead' · 'loop' · 'me'. 아이콘과 목록이 같은 것을 가리킨다. */
   key: string;
@@ -149,7 +152,7 @@ function loopInfo(state: Readonly<GameState>): Info {
     icon: { kind: 'lasso', level, form },
     name,
     title: `${name} / ${LASSO_MAX}`,
-    text: done?.text ?? '지나온 선에 다시 닿아 고리를 만들면 안에 갇힌 것이 지워진다.',
+    text: done?.text ?? LOOP_TEXT,
     now: now.join(' · '),
     next: level < LASSO.levels.length ? `다음 Lv${level + 1}: ${lassoChange(level + 1)}` : '',
     more,

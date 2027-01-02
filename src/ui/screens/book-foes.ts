@@ -1,19 +1,16 @@
-/** 도감의 적 · 보스: 격자의 카드와 펼친 한 장. 안 만난 것은 회색 그림자와 ???. */
+/** 도감의 적 · 보스 갈피: 격자의 카드와 펼친 한 장. 안 만난 것은 회색 그림자와 ???. */
 import { BOSS_TEXT } from '../../data/book/bosses.ts';
 import { FOE_TEXT } from '../../data/book/foes.ts';
 import type { BossId, EnemyId } from '../../data/schema.ts';
 import { clock, h } from '../dom.ts';
 import type { Art, BookEntry, BookTab } from '../view.ts';
+import type { BookItem } from './book-parts.ts';
 
 const CARD_ART = 60;
 const PAGE_ART = 130;
 const UNKNOWN = '???';
 
-export function foeCard(
-  { id, name, met }: BookEntry,
-  art: Art,
-  onClick: () => void,
-): HTMLButtonElement {
+function foeCard({ id, name, met }: BookEntry, art: Art, onClick: () => void): HTMLButtonElement {
   return h(
     'button',
     { class: met ? 'book-card' : 'book-card unmet', onClick },
@@ -48,7 +45,7 @@ function rows(entry: BookEntry, tab: BookTab): [string, string][] {
   ];
 }
 
-export function foePage(entry: BookEntry, tab: BookTab, art: Art): HTMLElement[] {
+function foePage(entry: BookEntry, tab: BookTab, art: Art): HTMLElement[] {
   const picture = h(
     'div',
     { class: entry.met ? 'book-art' : 'book-art unmet' },
@@ -65,4 +62,16 @@ export function foePage(entry: BookEntry, tab: BookTab, art: Art): HTMLElement[]
     h('dl', {}, ...facts),
     h('p', { class: 'dim small' }, `지금까지 지운 수 ${entry.count}`),
   ];
+}
+
+export function foeItems(
+  entries: readonly BookEntry[],
+  tab: BookTab,
+  art: Art,
+  open: (index: number) => void,
+): BookItem[] {
+  return entries.map((entry, index) => ({
+    card: foeCard(entry, art, () => open(index)),
+    page: () => foePage(entry, tab, art),
+  }));
 }

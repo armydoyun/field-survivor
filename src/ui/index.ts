@@ -82,7 +82,7 @@ export function createUi(stage: HTMLElement, actions: () => UiActions, art: Art,
           : -1;
       screen?.remove();
       tooltip.hide();
-      if (name !== 'pause' && name !== 'settings') picks.chosen = null;
+      if (name !== 'pause' && name !== 'settings' && name !== 'book') picks.chosen = null;
       screen = build(name, data, actions(), art, picks);
       const arriving = current !== name;
       current = name;

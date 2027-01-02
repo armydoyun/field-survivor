@@ -34,8 +34,6 @@ export class Game extends MenuChoices implements Omit<UiActions, 'leafBook'> {
   readonly notes: Notes;
   private readonly deps: GameDeps;
   private readonly wait = new ScreenWait();
-  /** 설정 화면에서 돌아갈 곳 */
-  private returnTo: 'title' | 'pause' = 'title';
   /** 제목 화면에 보일 알림. 제목을 다시 열면 사라진다. */
   private notice: string | null = null;
 
@@ -154,7 +152,8 @@ export class Game extends MenuChoices implements Omit<UiActions, 'leafBook'> {
   }
 
   back(): void {
-    if (this.screen === 'settings') this.show(this.returnTo);
+    const inside = this.screen === 'book' && this.returnTo === 'pause';
+    if (this.screen === 'settings' || inside) this.show(this.returnTo);
     else if (this.screen !== 'play' && this.screen !== 'choice' && this.screen !== 'pause') {
       this.openTitle();
     }
@@ -234,7 +233,7 @@ export class Game extends MenuChoices implements Omit<UiActions, 'leafBook'> {
       if (run.status === 'running') this.session.advance(run, dt);
       else this.waitForScreen(run, dt);
     }
-    const still = this.screen === 'pause' || this.screen === 'settings';
+    const still = ['pause', 'settings', 'book'].includes(this.screen);
     if (!still) deps.renderer.advance(dt);
     deps.renderer.draw(run, this.session.alpha, this.settings, deps.pointer?.goal ?? null);
   }

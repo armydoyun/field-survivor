@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { lettering } from './lettering.mjs';
-import { bookChecks } from './book.mjs';
+import { bookChecks, bookFromPause } from './book.mjs';
 import { practiceRun } from './practice.mjs';
 
 /**
@@ -148,6 +148,7 @@ export async function firstRun(driver) {
   check('멈춘 그대로다', (await snapshot()) === left);
   await press('Escape');
   check('계속하면 전투로 돌아온다', (await screen()) === 'play');
+  await bookFromPause(driver);
 
   for (const [at, id, name] of [
     [300, 'crumple', '07-boss1'],
@@ -250,7 +251,7 @@ export async function firstRun(driver) {
   // 기본 체력은 100이고, 시작할 때 그보다 많으면 산 강화 때문이다.
   check('산 강화가 판에 적용된다', (await run('run.player.maxHp')) > 100);
   await play(3);
-  await press('Escape', 'd', 'd', 'Enter');
+  await press('Escape', 'd', 'd', 'd', 'Enter');
   check('포기하면 결과가 나온다', (await screen()) === 'result');
   await press('Enter');
   check('Enter로 바로 다시 시작한다', (await screen()) === 'play' && (await run('run.time')) === 0);

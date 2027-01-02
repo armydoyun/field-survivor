@@ -26,8 +26,13 @@ export abstract class MenuChoices {
     this.show('stamps');
   }
 
+  /** 도감 · 설정에서 돌아갈 곳 */
+  protected returnTo: 'title' | 'pause' = 'title';
+
+  /** 일시정지에서 열면 판을 그대로 두고, 닫으면 일시정지로 돌아간다. */
   openBook(): void {
-    this.session.close();
+    this.returnTo = this.screen === 'pause' ? 'pause' : 'title';
+    if (this.returnTo === 'title') this.session.close();
     this.bookPage = 'foe';
     this.show('book');
   }

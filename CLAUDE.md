@@ -64,7 +64,7 @@
 - **낙서 상자 · 문구 아이템**: 상자의 시각 `src/data/stages/`의 `box` 사건, 수치 `src/data/events.ts`의 `BOX`, 놓기 · 열기 `src/sim/systems/doodle-box.ts`, 아이템의 이름 · 비율 `src/data/items.ts`, 하는 일 `src/sim/systems/items.ts`, 그림 `src/render/doodle-box.ts` · `item-art.ts` · `whiteout.ts`, 소리 `src/audio/item-sounds.ts`
 - **지면 고유 사건(빈칸 문제 · 박자 맞추기 · 맞춤법)**: 시각 `src/data/stages/`의 `quiz` · `beat` · `spelling` 사건, 수치 `src/data/events.ts`의 `QUIZ` · `BEAT_GAME` · `SPELLING`, 낱말 쌍 `src/data/spelling.ts`, 카드 `src/sim/systems/spelling.ts` · `src/render/spelling-marks.ts`, 시작 · 남은 시간 · 상 `src/sim/systems/challenge.ts`, 채우기 `quiz.ts` · 박에 맞았나 `beat-game.ts`, 그림 `src/render/quiz-marks.ts` · `beat-ring.ts` · `challenge-events.ts`, 제목 띠 `src/ui/event-banner.ts`, 소리 `src/audio/challenge-sounds.ts`
 - **보스 행동**: `src/sim/bosses/`, 그림 `src/render/boss-art.ts` · `src/render/metronome-art.ts` · `src/render/redpen-art.ts`(빨간 원 · 밑줄은 `src/render/redpen-marks.ts`), 예고 그림 `src/render/hazards.ts` · `src/render/dash-warning.ts`
-- **도감**: 화면 `src/ui/screens/book.ts` · `book-foes.ts`, 모양 `src/ui/book.css`, 넘길 값(나오는 지면 · 수) `src/app/book-view.ts`, 만난 것 · 지운 수 `src/app/seen.ts`
+- **도감**: 화면 `src/ui/screens/book.ts` · 갈피 `book-*.ts`, '그 밖'의 글 `src/data/book/guide.ts`, 그림 `src/render/book-art.ts` · `book-marks.ts`, 모양 `src/ui/book.css`, 넘길 값(나오는 지면 · 수) `src/app/book-view.ts`, 만난 것 · 지운 수 `src/app/seen.ts`
 - **쪽지 · 도감의 글**: `src/data/book/`, 언제 띄우나 `src/app/notes.ts`, 모양 `src/ui/note.ts` · `src/ui/note.css`, 그림 `src/render/book-art.ts`
 - **새 이벤트**: `src/sim/types/events.ts` → 연출 `src/render/effect-events.ts`(갈래별 파일) → 소리 `src/audio/cues.ts` → 알림 `src/ui/toast.ts`
 - **`GameState`의 새 칸**: `src/sim/types/run.ts` → 처음 값 `src/sim/create-run.ts`
@@ -95,7 +95,7 @@
 - `rules.ts` 플레이어 · 올가미 · 레벨업 · 등장 · 골드의 공통 수치, `RULES_VERSION`
 - `events.ts` 예고 · 보스의 등장과 퇴장 · 낙서 상자 · 지면 고유 사건 수치 · `items.ts` 문구 아이템 · `spelling.ts` 맞춤법의 낱말 쌍
 - `habits.ts` 캐릭터의 버릇 수치 · `statuses.ts` 상태 표시의 자리
-- 도감 · 쪽지의 글: `book/foes.ts` 적 · `book/bosses.ts` 보스와 감싸기 · `book/characters.ts` 캐릭터의 요령 · `book/notes.ts` 쪽지 목록과 상자 · 완성형 · 덧칠
+- 도감 · 쪽지의 글: `book/foes.ts` 적 · `book/bosses.ts` 보스와 감싸기 · `book/characters.ts` 캐릭터의 요령 · `book/notes.ts` 쪽지 목록과 상자 · 완성형 · 덧칠 · `book/guide.ts` 도감 '그 밖'
 - `settings.ts` 설정의 칸과 초기값 · `stat-labels.ts` 수치의 화면 이름과 단위
 
 ### `src/sim/` — 순수한 규칙. 화면 · 소리 · 저장을 모른다
@@ -150,7 +150,7 @@
 - `quiz-marks.ts` 빈칸 문제의 칸 · `beat-ring.ts` 박자 고리 · `spelling-marks.ts` 맞춤법의 낱말 카드 · `challenge-events.ts` 지면 사건의 이벤트 → 연출
 - `hazards.ts` 적의 위험(예고 · 경계 · 칼날) · `puddle.ts` 쏟아진 잉크 웅덩이 · `bullets.ts` 적 탄 · `dash-warning.ts` 돌진 예고
 - `practice-marks.ts` 연습장의 연필 길 · `goal-mark.ts` 눌러서 정한 목적지의 표시 · `stick-mark.ts` 손가락 조이스틱의 모양 · `dot.ts` 내 점 · `looks/index.ts` 캐릭터의 소품(`looks/strokes.ts` 함께 쓰는 펜질 · `looks/clerk.ts` 연필 · `looks/drafter.ts` 삼각자 · `looks/librarian.ts` 안경 · `looks/painter.ts` 베레모 · `looks/prankster.ts` 뻗친 머리와 반창고 · `looks/proofreader.ts` 챙모자) · `portrait.ts` 고르기 화면의 초상 · `player.ts` 내 점과 체력 · 재사용 고리 · `shots.ts` 발사체 찍기 · `shot-art.ts` 발사체의 그림 · `shot-lead.ts` 그 가운데 연필 심 · `swings.ts` 휘두르기 · `pickups.ts` 주울 것 · `paper.ts` 바탕(결 · 줄을 한 장 구워 잇는다) · `paper-grid.ts` 모눈 · `paper-staff.ts` 오선 · `paper-manuscript.ts` 원고지 칸 · `paper-grain.ts` 종이 결
-- `book-art.ts` 쪽지의 적 · 보스 그림 · `title-demo.ts` 제목 화면의 반복 그림 · `doodle.ts` 이번 판의 낙서 그림(결과 화면 · PNG)
+- `book-art.ts` 쪽지 · 도감의 적 · 보스 그림 · `book-marks.ts` 도감의 상태 표시 · 아이템 그림 · `title-demo.ts` 제목 화면의 반복 그림 · `doodle.ts` 이번 판의 낙서 그림(결과 화면 · PNG)
 - `pen-shapes.ts` 바로 그리는 도형의 흔들린 윤곽과 필압 획(무기 이펙트) · `swing-tape.ts` 줄자 · `danger-shapes.ts` 적 위험(원 · 부채 · 띠)의 흔들린 둘레 · `health-bar.ts` 내 체력과 정예 체력의 막대 · `path-cache.ts` 흔들린 도형의 경로 보관 · `zones.ts` 내 범위와 폭발 · `zone-stripe.ts` 형광펜 띠 · `highlighter.ts` 형광펜 한 획(띠 · 표시 · 큰 글자의 밑줄) · `zone-compass.ts` 컴퍼스 · `zone-tack.ts` 압정 · `zone-rubber.ts` 무기 지우개와 가루 · `zone-tape.ts` 테이프 · `tape-sheets.ts` 붙은 테이프를 구워 두는 곳 · `tape-patch.ts` 붙은 적의 몸에 남는 조각
 - `grain.ts` 색에 종이 결을 뚫은 무늬(바로 그리는 선 · 면의 칠) · `zone-blast.ts` 폭발 · `trail-coating.ts` 내 선에 덧입는 굵은 마커 · `trail-glue.ts` 풀 자국 · `trail-anchors.ts` 그 꾸밈(과 쉬는 토막)의 세계에 고정된 자리
 - `sketch.ts` 손그림 도구 · `sprites.ts` 구운 그림 보관 · `redraws.ts` 배율이 바뀌면 다시 그릴 캔버스
@@ -167,7 +167,7 @@
 
 - `index.ts` 화면 띄우기와 초점 · `view.ts` app과 주고받는 모양 · `dom.ts` 요소 도구 · `key-hints.ts` 버튼 글의 키 이름 · `cards.ts` 레벨업 선택지를 글로 · `navigate.ts` 메뉴의 방향키 · `options.ts` 동그라미 치는 선택지(설정 · 덧칠) · `penned.ts` 무엇에 어떤 펜 그림을 입히나 · `boil-beat.ts` 라인 보일의 화면 박자
 - `hud.ts` 판 도중의 정보 · `loadout.ts` 왼쪽 위의 가진 것(그림과 레벨 점, 올가미 포함) · `tooltip.ts` 그 아이콘의 작은 설명 · `owned-info.ts` 가진 것의 설명 글(작은 설명과 일시정지 화면이 함께) · `boss-bars.ts` 보스 체력 띠 · `note.ts` 처음 만난 것의 쪽지 · `event-banner.ts` 지면 고유 사건의 제목 띠 · `gauge.ts` 값만큼 보이는 띠 · `toast.ts` 알림 · `practice-card.ts` 연습장의 걸음 상자와 건너뛰기
-- `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 지면 · 캐릭터 · 덧칠(`screens/select-stage.ts` 지면 줄 · `screens/character-card.ts` · `screens/character-panel.ts` · `screens/coat-picker.ts`) · `screens/upgrade.ts` 영구 강화 · `screens/book.ts` 도감(`screens/book-foes.ts` 적 · 보스 갈피)
+- `screens/title.ts` · `screens/discard.ts` 접기 확인 · `screens/select.ts` 지면 · 캐릭터 · 덧칠(`screens/select-stage.ts` 지면 줄 · `screens/character-card.ts` · `screens/character-panel.ts` · `screens/coat-picker.ts`) · `screens/upgrade.ts` 영구 강화 · `screens/book.ts` 도감(함께 쓰는 조각 `screens/book-parts.ts`, 갈피 `screens/book-foes.ts` 적 · 보스 · `screens/book-gear.ts` 무기 · 도구 · 올가미 · `screens/book-people.ts` 캐릭터 · `screens/book-other.ts` 그 밖)
 - `screens/settings.ts` · `screens/stamps.ts` 도장첩
 - `screens/choice.ts` 레벨업 · `screens/pause.ts`(가진 것의 목록 · 설명은 `screens/owned-view.ts`) · `screens/result.ts` · `screens/facts.ts` 이름과 값의 표 · `screens/notes.ts` 함께 쓰는 문구
 - 모양(뒤의 것이 앞을 덮는다. 순서는 `tools/build.mjs`): `base.css` 색과 바탕 · `hud.css` · `note.css` 쪽지와 시작 글 · `practice.css` 연습장 · `loadout.css` · `screens.css` 화면 공통 · `cards.css` · `title.css` · `cover.css` 숨김 화면 · `menus.css` 목록과 강조 · `select.css` 캐릭터 선택 · `owned.css` 가진 것 자세히 보기 · `options.css` 동그라미 · 음량 막대 · `book.css` 도감 · `penned.css` 펜 그림의 자리와 색 · `boil.css` 라인 보일의 장 · `lettering.css` 큰 글자의 손글씨 · `touch.css` 손가락 기기에서만 다른 크기와 일시정지 버튼

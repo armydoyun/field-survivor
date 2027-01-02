@@ -57,6 +57,11 @@ export async function phone(browser, shots, url, { width, height, density }) {
   await look('도감');
   await tap(button('보스'));
   check('도감의 보스 갈피', (await page.locator('.book-card').count()) === 5);
+  for (const tab of ['무기', '도구', '캐릭터', '그 밖']) {
+    await tap(button(tab));
+    await tap(page.locator('.book-row').last());
+    await look(`도감-${tab.replace(' ', '')}`);
+  }
   await tap(button('뒤로'));
   await tap(button('도장첩'));
   check('도장첩', (await screen()) === 'stamps');
