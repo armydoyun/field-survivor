@@ -71,8 +71,11 @@ export class RunSession {
     this.deps.audio.consume(state.events, state);
     this.deps.renderer.consume(state.events, state, this.archive.profile.settings);
     this.deps.notify?.(state.events, state);
-    // 연습장은 안내 · 해금 · 저장 어디에도 남기지 않는다.
-    if (state.practice) return;
+    // 연습장은 해금 · 저장에 남기지 않는다. 고리를 만들어 본 것(2걸음 통과)만 적어 두 번 말하지 않는다.
+    if (state.practice) {
+      if (state.practice.step === 'box') markGuides(this.archive, ['loop']);
+      return;
+    }
     markGuides(this.archive, learned(state.events));
     this.react(state);
     if (state.status === 'dead' || state.status === 'won') this.settle(state, state.status);
