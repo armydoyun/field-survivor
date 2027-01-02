@@ -35,7 +35,7 @@ function eatCandy(state: GameState): void {
 }
 
 /** 바닥의 경험치와 별이 어디에 있든 끌려온다. */
-function sweep(state: GameState): void {
+export function sweep(state: GameState): void {
   for (const pickup of state.pickups) {
     if (!isWalkedTo(pickup.kind)) pickup.pull = Math.max(pickup.pull, PICKUP.pullSpeed);
   }

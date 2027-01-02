@@ -8,7 +8,7 @@ import type { DamageSource, Enemy, GameState, HitOptions } from './types.ts';
 import { isHeld } from './wrap-state.ts';
 
 /** 정해진 거리를 밀어내는 처음 속도. 속도는 CROWD.pushDecay로 줄어든다. */
-function pushAway(enemy: Enemy, from: { x: number; y: number }, reach: number): void {
+export function pushAway(enemy: Enemy, from: { x: number; y: number }, reach: number): void {
   const gap = distance(enemy, from) || 1;
   const speed = reach * CROWD.pushDecay;
   enemy.push = { x: ((enemy.x - from.x) / gap) * speed, y: ((enemy.y - from.y) / gap) * speed };

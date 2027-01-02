@@ -1,11 +1,13 @@
 /** 올가미의 이벤트 → 연출: 닫힌 고리 · 덧그린 고리 · 지워진 탄 · 튄 얼룩 · 끊긴 선. */
 import { LOOP_FORMS } from '../data/lasso.ts';
+import { LOOP } from '../data/rules.ts';
 import type { DamageSource, GameEvent, Rank } from '../sim/types.ts';
 import type { Effects } from './effects.ts';
 import type { Ink } from './ink.ts';
 import { createLoopFx, splash } from './loop-effect.ts';
 import type { Ghost, LoopFx } from './loop-effect.ts';
 import { COLOR } from './palette.ts';
+import { createShoveMark } from './shove-marks.ts';
 import { burst, burstCalm } from './particles.ts';
 import type { Worn } from './worn-layers.ts';
 
@@ -38,7 +40,8 @@ function ghostsOf(events: readonly GameEvent[], source: DamageSource, wornBy: Wo
 function addCount(fx: Effects, loop: LoopFx, text: string, size: number, badge: boolean): void {
   const x = (loop.left + loop.right) / 2;
   // 조여들기 전의 둘레 위에 둔다.
-  const y = Math.min(...loop.drawn.map((point) => point.y)) - (badge ? 48 : 32);
+  const y =
+    Math.min(...loop.drawn.map((point) => point.y)) - (badge ? 48 : 32) - Math.max(0, size - 64);
   fx.labels.push({ x, y, text, size, color: loop.ink.main, age: 0, total: 1.2, badge });
 }
 
@@ -62,8 +65,11 @@ export function addLoop(
   // 같은 때의 피격이나 보스 등장이 더 크게 흔들고 있으면 줄이지 않는다.
   fx.shake = Math.max(fx.shake, Math.min(LOOP_SHAKE, 2 + event.kills * 0.4));
   const big = event.kills >= BIG_LOOP;
-  const size = Math.min(64, 30 + event.kills * 4);
-  addCount(fx, loop, `${event.kills} 지움`, size, big && !calm);
+  // 큰 고리는 마릿수를 크게 외친다.
+  const huge = event.kills >= LOOP.bigKills;
+  const size = huge ? 80 : Math.min(64, 30 + event.kills * 4);
+  const text = huge ? `${event.kills}마리!` : `${event.kills} 지움`;
+  addCount(fx, loop, text, size, big && !calm);
 }
 
 /** 덧그린 고리: 흔들림과 글자를 작게 해 처음 고리와 구별한다. */
@@ -98,6 +104,11 @@ export function addSplash(fx: Effects, event: EventOf<'splash'>, ink: Ink): void
   for (const { x, y } of event.spots) {
     fx.inkMarks.push({ kind: 'blot', x, y, radius, color: ink.main, age: 0, total: 0.5 });
   }
+}
+
+/** 큰 고리의 밀쳐 내기. 이펙트를 줄이면 획 없이 적만 밀린다. */
+export function addShove(fx: Effects, event: EventOf<'shove'>, ink: Ink, calm: boolean): void {
+  if (!calm) fx.shoves.push(createShoveMark(event.from, event.spots, ink));
 }
 
 /** 끊긴 선에서 가루가 떨어지는 간격(점의 수) */

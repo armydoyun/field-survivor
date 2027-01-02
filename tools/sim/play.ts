@@ -52,6 +52,8 @@ export interface Report {
   loops: number;
   loopKills: number;
   loopBest: number;
+  /** 구간(0–5분 · 5–10분 · 10분 뒤)마다의 처치와 올가미 처치 */
+  spans: { kills: number; loopKills: number }[];
   damage: Partial<Record<DamageSource, number>>;
   /** 무기를 들고 있던 시간(분) */
   held: Partial<Record<DamageSource, number>>;
@@ -78,6 +80,7 @@ const CHARACTER_ORDER = CHARACTERS.map(({ id }) => id);
 /** 올가미 도구 3종의 끝. 다른 도구도 여기까지만 주어 견준다. */
 const GIFT_LEVEL = 3;
 const TICKS_PER_MINUTE = Math.round(60 / TICK);
+const SPAN_ENDS = [5, 10];
 
 /** 규칙이 망가지면 여기서 멈춘다. */
 function verify(state: GameState): void {
@@ -107,6 +110,8 @@ export function play(spec: PlaySpec): Report {
   if (spec.arm) arm(state, spec.arm);
   const bot = createBot(spec.bot, spec.seed);
   const levels = [1];
+  /** 구간이 끝날 때까지의 누적 처치 */
+  const marks: Report['spans'] = [];
   const spawned: Partial<Record<BossId, number>> = {};
   const bosses: Report['bosses'] = {};
   const held: Report['held'] = {};
@@ -144,8 +149,16 @@ export function play(spec: PlaySpec): Report {
     if (tick % TICKS_PER_MINUTE !== 0) continue;
     levels.push(state.player.level);
     verify(state);
+    if (SPAN_ENDS.includes(tick / TICKS_PER_MINUTE)) {
+      marks.push({ kills: state.stats.kills, loopKills: state.stats.loopKills });
+    }
   }
   const { stats, player } = state;
+  marks.push({ kills: stats.kills, loopKills: stats.loopKills });
+  const spans = marks.map((mark, index) => ({
+    kills: mark.kills - (marks[index - 1]?.kills ?? 0),
+    loopKills: mark.loopKills - (marks[index - 1]?.loopKills ?? 0),
+  }));
   return {
     spec,
     character: characterId,
@@ -158,6 +171,7 @@ export function play(spec: PlaySpec): Report {
     loops: stats.loops,
     loopKills: stats.loopKills,
     loopBest: stats.loopBest,
+    spans,
     damage: stats.damage,
     held,
     build: [

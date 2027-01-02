@@ -6,9 +6,9 @@ const DUST_PACK: PackData = { size: 6, radius: 40 };
 const dust: WaveEntry = { id: 'dust', weight: 6, pack: DUST_PACK };
 const note: WaveEntry = { id: 'note', weight: 3 };
 const bug: WaveEntry = { id: 'bug', weight: 2.4 };
-const pair: WaveEntry = { id: 'pair', weight: 1.6 };
+const pair: WaveEntry = { id: 'pair', weight: 2.6 };
 const blot: WaveEntry = { id: 'blot', weight: 2 };
-const staccato: WaveEntry = { id: 'staccato', weight: 1.2 };
+const staccato: WaveEntry = { id: 'staccato', weight: 2.2 };
 const rest: WaveEntry = { id: 'rest', weight: 0.3 };
 
 /** 등장 속도와 상한은 1지면의 표에서 시작한다. 마지막 줄은 최종 보스전이다. */
@@ -20,7 +20,7 @@ const WAVES: readonly WaveData[] = [
   { from: 420, rate: 3.8, cap: 200, enemies: [dust, note, bug, pair, blot, staccato] },
   { from: 600, rate: 4.4, cap: 250, enemies: [dust, note, bug, pair, blot, staccato, rest] },
   { from: 780, rate: 5.6, cap: 300, enemies: [dust, note, bug, pair, blot, staccato, rest] },
-  { from: 900, rate: 2, cap: 80, enemies: [dust, note], fixedRate: true },
+  { from: 900, rate: 2.6, cap: 100, enemies: [dust, note, pair, staccato], fixedRate: true },
 ];
 
 export const STAFF: StageData = {

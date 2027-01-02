@@ -20,6 +20,8 @@ import { advanceResidues, createResidue } from './loop-residue.ts';
 import type { Residue } from './loop-residue.ts';
 import { advanceParticles } from './particles.ts';
 import type { Particle } from './particles.ts';
+import { advanceShoveMarks } from './shove-marks.ts';
+import type { ShoveMark } from './shove-marks.ts';
 import { SWING_TIME } from './swings.ts';
 import type { Swing } from './swings.ts';
 import { advanceWhiteout } from './whiteout.ts';
@@ -58,6 +60,8 @@ export interface Effects {
   particles: Particle[];
   labels: Label[];
   loops: LoopFx[];
+  /** 큰 고리가 밀쳐 낸 적의 바람 획 */
+  shoves: ShoveMark[];
   /** 지운 자국. 오래된 것부터 */
   residues: Residue[];
   swings: Swing[];
@@ -96,6 +100,7 @@ export function createEffects(): Effects {
     particles: [],
     labels: [],
     loops: [],
+    shoves: [],
     residues: [],
     swings: [],
     rings: [],
@@ -134,6 +139,7 @@ export function advanceEffects(fx: Effects, dt: number): void {
   fx.particles = advanceParticles(fx.particles, dt);
   fx.labels = advanceLabels(fx.labels, dt);
   advanceLoops(fx, dt);
+  fx.shoves = advanceShoveMarks(fx.shoves, dt);
   fx.exits = advanceExits(fx.exits, dt);
   fx.habits = advanceHabits(fx.habits, dt);
   fx.opened = advanceOpened(fx.opened, dt);

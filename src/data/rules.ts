@@ -4,7 +4,7 @@
  * 규칙 판 번호. 저장된 판(margin.v1.run)과 다르면 이어하지 않고 골드만 준다.
  * 배포된 뒤에 규칙 · data/ 수치 · GameState 모양을 바꾸면 하나 올린다.
  */
-export const RULES_VERSION = 19;
+export const RULES_VERSION = 20;
 
 /** 한 틱 */
 export const TICK = 1 / 60;
@@ -55,6 +55,12 @@ export const LOOP = {
   starXp: 5,
   /** 별을 줄 때 함께 회복하는 체력. 다른 회복처럼 덧칠의 배율이 걸린다. */
   starHeal: 2,
+  /** 한 번에 이만큼 지우면 'N마리!'와 함께 둘레의 남은 적을 밀쳐 낸다. */
+  bigKills: 10,
+  /** 이만큼이면 바닥의 경험치와 별도 모두 끌어온다. */
+  hugeKills: 20,
+  /** 밀쳐 내기: 그은 고리에서 reach 안(안쪽 포함)의 적을 가운데에서 바깥으로 distance만큼. 보스와 무거운 적은 아니다. */
+  shove: { reach: 100, distance: 90 },
   /** 선을 이루는 점 사이의 거리 */
   spacing: 6,
   /** 적의 몸이 선에서 이만큼 안이면 닿은 것(풀) */
@@ -79,9 +85,9 @@ export const SCALING = {
   hpQuadratic: 0.025,
   damageLinear: 0.015,
   /** 단단해지기: 체력에 한 번 더 곱하는 1 + toughRate × 시간 ÷ toughSpan(많아야 toughMax). 보스는 아니다. */
-  toughRate: 0.8,
+  toughRate: 1.2,
   toughSpan: 15 * 60,
-  toughMax: 1.8,
+  toughMax: 2.2,
 } as const;
 
 export const SPAWN = {

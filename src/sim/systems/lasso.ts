@@ -7,6 +7,7 @@ import { loopCooldown, loopPull } from '../loop-stats.ts';
 import type { GameState, Point } from '../types.ts';
 import { healByStar } from '../healing.ts';
 import { onBeat, scoreBeat } from './beat-game.ts';
+import { rewardBigLoop } from './big-loop.ts';
 import { openBoxes } from './doodle-box.ts';
 import { queueEcho } from './echo.ts';
 import { splashInk } from './ink-splash.ts';
@@ -52,6 +53,7 @@ export function closeLoop(state: GameState, loop: Point[]): void {
     healByStar(state);
     absorbed += 1;
   }
+  rewardBigLoop(state, loop, kills);
 
   player.invulnerable = Math.max(player.invulnerable, LOOP.invulnerable);
   trail.guard = LOOP.invulnerable;

@@ -2,7 +2,7 @@
 import { CANDY_HEAL } from '../../src/data/items.ts';
 import { PLAYER, TICK } from '../../src/data/rules.ts';
 import { isInside, touchesPolygon } from '../../src/sim/geometry.ts';
-import { loopDamage, magnetRadius } from '../../src/sim/index.ts';
+import { loopDamage, loopPull, magnetRadius } from '../../src/sim/index.ts';
 import type { GameState, Input, Pickup, Point } from '../../src/sim/types.ts';
 import { along, foresee, watch } from './foresee.ts';
 import { blanksLeft, drawingLeft, waitingGap, wrongCards } from './habits.ts';
@@ -32,6 +32,7 @@ export const DIRECTIONS: readonly Input[] = [
 export function catchValue(state: GameState, { ghosts, loop, time }: Forecast): number {
   if (!loop) return 0;
   const power = loopDamage(state);
+  const pull = loopPull(state);
   let value = 0;
   for (const { enemy, x, y, rides } of ghosts) {
     // 느낌표는 감싸면 터진다. 몸 가운데가 들면 불이 붙으므로 그만큼 깎는다.
@@ -40,7 +41,9 @@ export function catchValue(state: GameState, { ghosts, loop, time }: Forecast): 
       continue;
     }
     // 아직 그려지는 보스는 지워지지 않는다. 선에 올라탄 것은 고리 밖이어도 함께 맞는다.
-    const caught = rides || touchesPolygon({ x, y }, enemy.radius, loop);
+    // 조여들기만큼 바깥의 것도 지워진다. 보스는 끌리지 않는다.
+    const reach = enemy.radius + (enemy.rank === 'boss' ? 0 : pull);
+    const caught = rides || touchesPolygon({ x, y }, reach, loop);
     if (drawingLeft(enemy) > time || !caught) continue;
     // 괄호는 첫 고리에 벗겨지기만 한다.
     if (enemy.type === 'paren' && !enemy.memory.bare) value += STRIP_WORTH;
